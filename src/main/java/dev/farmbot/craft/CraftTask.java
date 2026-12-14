@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.NoteBlock;
 import net.minecraft.world.level.block.RespawnAnchorBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
@@ -670,7 +670,7 @@ public final class CraftTask extends WorkTask {
 		return st.isFaceSturdy(level, q, Direction.UP) && st.isCollisionShapeFullBlock(level, q)
 				&& !(b instanceof BaseEntityBlock) && st.getMenuProvider(level, q) == null && b != Blocks.CRAFTING_TABLE
 				&& !(b instanceof NoteBlock) && !(b instanceof TrapDoorBlock) && !(b instanceof DoorBlock)
-				&& !(b instanceof RespawnAnchorBlock) && !(b instanceof FarmBlock);
+				&& !(b instanceof RespawnAnchorBlock) && !(b instanceof FarmlandBlock);
 	}
 
 	private static boolean inArea(dev.farmbot.logic.Box b, BotContext ctx, BlockPos q) {
