@@ -1,0 +1,43 @@
+package dev.farmbot.logic;
+
+import java.util.Objects;
+
+/**
+ * A parsed bot command. Pure data, no Minecraft types, so it can be unit tested.
+ *
+ * @param type   command kind
+ * @param target block/alias for {@link Type#MINE}, player name for {@link Type#FOLLOW}, otherwise empty
+ * @param count  requested amount for MINE/WOOD (always >= 1), otherwise 0
+ */
+public record BotCommand(Type type, String target, int count) {
+	public enum Type {
+		MINE, WOOD, STOP, PAUSE, RESUME, STATUS, SETHOME, HOME, DEPOSIT, FOLLOW, COME, HELP, HUD
+	}
+
+	public BotCommand {
+		Objects.requireNonNull(type, "type");
+		target = target == null ? "" : target;
+	}
+
+	public static BotCommand of(Type type) {
+		return new BotCommand(type, "", 0);
+	}
+
+	/** True for commands that start a long-running work task. */
+	public boolean isWork() {
+		return switch (type) {
+			case MINE, WOOD, HOME, DEPOSIT, FOLLOW, COME -> true;
+			default -> false;
+		};
+	}
+
+	/** Canonical text form, e.g. "mine diamonds 5" (used for logs and resume-after-death). */
+	public String describe() {
+		return switch (type) {
+			case MINE -> "mine " + target + " " + count;
+			case WOOD -> "wood " + count;
+			case FOLLOW -> "follow " + target;
+			default -> type.name().toLowerCase(java.util.Locale.ROOT);
+		};
+	}
+}

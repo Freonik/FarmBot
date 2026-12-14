@@ -1,0 +1,263 @@
+package dev.farmbot.survival;
+
+import dev.farmbot.core.BotContext;
+import dev.farmbot.core.Log;
+import dev.farmbot.logic.Events;
+import dev.farmbot.logic.ItemRanks;
+import dev.farmbot.util.BaritoneBridge;
+import dev.farmbot.util.Ids;
+import dev.farmbot.util.InventoryUtil;
+import dev.farmbot.util.Look;
+import dev.farmbot.util.UseKey;
+import net.minecraft.network.protocol.game.ServerboundPunchPacket;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+
+
+/**
+ * Melee defence: picks the nearest hostile within {@code defendRadius} (wider right after taking
+ * damage), equips the best weapon, faces it and attacks only when the attack cooldown is (almost)
+ * full. Raises an offhand shield while waiting for the cooldown. Backs away from creepers that are
+ * about to explode or when no good weapon is available.
+ */
+public final class DefendModule implements SurvivalModule {
+	private static final float MIN_ATTACK_STRENGTH = 0.9f;
+	private static final double HURT_RADIUS = 8;
+	private static final int APPROACH_REPATH = 10;
+
+	private LivingEntity target;
+	private long lastPath = -1000;
+	private boolean shieldUp;
+	private String mode = "";
+	/** entity id -> tick until which it is ignored (unreachable targets). */
+	private final java.util.Map<Integer, Long> ignored = new java.util.HashMap<>();
+	private int engagedId = -1;
+	private long engagedSince;
+	private long lastHit;
+	private static final int GIVE_UP_TICKS = 200;
+	private static final int MAX_CREEPER_CYCLES = 4;
+	private int aimedId = -1;
+	private long aimedSince;
+	private int creeperId = -1;
+	private int creeperCycles;
+	private boolean creeperEvading;
+	private static final int IGNORE_TICKS = 600;
+
+	@Override
+	public String name() {
+		return "defend";
+	}
+
+	@Override
+	public int priority() {
+		return 90;
+	}
+
+	private double radius(BotContext ctx) {
+		return ctx.player().hurtTime > 0 ? Math.max(HURT_RADIUS, ctx.cfg().defendRadius) : ctx.cfg().defendRadius;
+	}
+
+	@Override
+	public boolean wantsControl(BotContext ctx) {
+		if (!ctx.cfg().fightBack || ctx.player().isSpectator()) {
+			return false;
+		}
+		ignored.values().removeIf(until -> until < ctx.tick());
+		target = null;
+		for (LivingEntity e : Threats.near(ctx, radius(ctx))) {
+			if (!ignored.containsKey(e.getId())) {
+				target = e;
+				break;
+			}
+		}
+		if (target != null && target.getId() != engagedId) {
+			engagedId = target.getId();
+			engagedSince = ctx.tick();
+			lastHit = ctx.tick();
+		}
+		return target != null;
+	}
+
+	@Override
+	public void onGainControl(BotContext ctx) {
+		BaritoneBridge.cancelAll();
+		lastPath = -1000;
+	}
+
+	@Override
+	public void tickControl(BotContext ctx) {
+		LivingEntity t = target;
+		if (t == null || !t.isAlive()) {
+			return;
+		}
+		var p = ctx.player();
+		if (ctx.tick() - Math.max(engagedSince, lastHit) > GIVE_UP_TICKS) {
+			// could not land a hit for 10 s: probably unreachable (behind a wall, flying...)
+			ignored.put(t.getId(), ctx.tick() + IGNORE_TICKS);
+			Log.info("giving up on unreachable " + typeId(t) + " id=" + t.getId());
+			return;
+		}
+		int weaponSlot = bestWeapon(ctx);
+		String weaponId = weaponSlot >= 0 ? Ids.of(InventoryUtil.get(p, weaponSlot)) : "";
+		boolean goodWeapon = ItemRanks.isGoodWeapon(weaponId);
+
+		if (weaponSlot >= 0 && p.getInventory().getSelectedSlot() != weaponSlot) {
+			InventoryUtil.select(ctx.mc(), p, weaponSlot);
+		}
+		Vec3 aim = new Vec3(t.getX(), t.getY() + t.getBbHeight() * 0.5, t.getZ());
+		Look.at(p, aim);
+		if (aimedId != t.getId()) {
+			aimedId = t.getId();
+			aimedSince = ctx.tick();
+		}
+		// The rotation is sent to the server during the next player tick: never hit in the tick we turned.
+		boolean aimed = ctx.tick() > aimedSince;
+		boolean inReach = p.isWithinEntityInteractionRange(t, 0.0) && p.hasLineOfSight(t);
+		boolean ready = p.getAttackStrengthScale(0.5f) >= MIN_ATTACK_STRENGTH;
+
+		if (t instanceof Creeper c) {
+			if (creeperId != c.getId()) {
+				creeperId = c.getId();
+				creeperCycles = 0;
+				creeperEvading = false;
+			}
+			// A hit knocks the creeper back and interrupts its fuse, so hit whenever possible.
+			if (inReach && aimed && ready) {
+				attack(ctx, t, weaponId);
+				return;
+			}
+			boolean evade = c.getSwelling(1.0f) > 0.0f || c.getSwellDir() > 0 || !goodWeapon;
+			if (evade && !creeperEvading && ++creeperCycles > MAX_CREEPER_CYCLES) {
+				ignored.put(c.getId(), ctx.tick() + IGNORE_TICKS);
+				Log.warn("creeper id=" + c.getId() + ": gave up after " + MAX_CREEPER_CYCLES
+						+ " approach/evade cycles; ignoring it for " + IGNORE_TICKS / 20 + "s");
+				ctx.chat().notifyOwners("A creeper keeps chasing me and I cannot kill it safely; ignoring it for a while.");
+				return;
+			}
+			creeperEvading = evade;
+			if (evade) {
+				lowerShield(ctx);
+				mode = "evading creeper (" + creeperCycles + "/" + MAX_CREEPER_CYCLES + ")";
+				if (ctx.tick() - lastPath >= APPROACH_REPATH) {
+					lastPath = ctx.tick();
+					BaritoneBridge.runAway(8, c.blockPosition());
+				}
+				return;
+			}
+		}
+
+		if (!inReach) {
+			lowerShield(ctx);
+			mode = "approaching " + Ids.shortId(typeId(t));
+			if (ctx.tick() - lastPath >= APPROACH_REPATH) {
+				lastPath = ctx.tick();
+				BaritoneBridge.goNear(t.blockPosition(), 1);
+			}
+			return;
+		}
+		if (BaritoneBridge.isPathing()) {
+			BaritoneBridge.cancelAll();
+		}
+		if (ready && aimed) {
+			attack(ctx, t, weaponId);
+		} else {
+			raiseShield(ctx);
+		}
+	}
+
+	private void attack(BotContext ctx, LivingEntity t, String weaponId) {
+		var p = ctx.player();
+		lowerShield(ctx);
+		mode = "fighting " + Ids.shortId(typeId(t));
+		ItemStack weapon = p.getMainHandItem();
+		ctx.mc().gameMode.attack(p, t);
+		swing(p, weapon);
+		ctx.bot().stats().attacks++;
+		lastHit = ctx.tick();
+		Log.event(Events.Type.ATTACKED, typeId(t) + " id=" + t.getId() + " hp=" + Math.round(t.getHealth())
+				+ " weapon=" + (weaponId.isEmpty() ? "hand" : Ids.shortId(weaponId)));
+	}
+
+	private static String typeId(LivingEntity t) {
+		var key = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t.getType());
+		return key == null ? "unknown" : key.toString();
+	}
+
+	/** Same as vanilla Minecraft.startAttack after an entity hit: local swing + punch packet. */
+	private static void swing(net.minecraft.client.player.LocalPlayer p, ItemStack weapon) {
+		p.swing(InteractionHand.MAIN_HAND, weapon.getAttackAnimation(), false);
+		p.connection.send(ServerboundPunchPacket.INSTANCE);
+	}
+
+	/** Best weapon slot in inventory 0-35, or -1. */
+	private static int bestWeapon(BotContext ctx) {
+		int best = -1;
+		int bestScore = 0;
+		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
+			ItemStack s = InventoryUtil.get(ctx.player(), i);
+			if (s.isEmpty() || InventoryUtil.remainingDurability(s) <= 1) {
+				continue;
+			}
+			int score = ItemRanks.weaponScore(Ids.of(s));
+			if (score > bestScore || score == bestScore && score > 0 && i == ctx.player().getInventory().getSelectedSlot()) {
+				best = i;
+				bestScore = score;
+			}
+		}
+		return best;
+	}
+
+	private void raiseShield(BotContext ctx) {
+		var p = ctx.player();
+		if (shieldUp || p.getOffhandItem().getItem() != Items.SHIELD) {
+			return;
+		}
+		if (p.isUsingItem()) {
+			return;
+		}
+		ctx.mc().gameMode.useItem(p, InteractionHand.OFF_HAND);
+		if (p.isUsingItem()) {
+			UseKey.hold(ctx.mc());
+			shieldUp = true;
+			mode = "blocking";
+		}
+	}
+
+	private void lowerShield(BotContext ctx) {
+		if (shieldUp) {
+			shieldUp = false;
+			UseKey.release(ctx.mc());
+			if (ctx.player().isUsingItem()) {
+				ctx.mc().gameMode.releaseUsingItem(ctx.player());
+			}
+		}
+	}
+
+	@Override
+	public void onLoseControl(BotContext ctx) {
+		lowerShield(ctx);
+		BaritoneBridge.cancelAll();
+		target = null;
+	}
+
+	@Override
+	public void reset() {
+		target = null;
+		ignored.clear();
+		engagedId = -1;
+		aimedId = -1;
+		creeperId = -1;
+		creeperCycles = 0;
+		shieldUp = false;
+		mode = "";
+	}
+
+	@Override
+	public String describe() {
+		return "defend: " + mode;
+	}
+}

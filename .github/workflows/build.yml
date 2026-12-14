@@ -50,6 +50,7 @@ jobs:
       if: always()
       continue-on-error: true
       run: |
+        set +e
         CP=$(cat /tmp/cp.txt 2>/dev/null)
         for j in $(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | sort -u); do CP=$CP:$j; done
         for j in $(find . -path ./node_modules -prune -o -name '*.jar' -path '*libs*' -print 2>/dev/null); do CP=$CP:$j; done
