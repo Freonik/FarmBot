@@ -1,6 +1,6 @@
+net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt
+net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider
+net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat
 net.minecraft.world.item.component.CookingFuel
-net.minecraft.core.component.DataComponents
-net.minecraft.world.inventory.AbstractFurnaceMenu$1
-net.minecraft.world.item.ItemStack
-net.minecraft.world.entity.player.Inventory
-net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase
+net.minecraft.world.level.block.entity.BlockEntity
+net.minecraft.world.level.block.entity.BaseContainerBlockEntity
