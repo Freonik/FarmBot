@@ -105,3 +105,16 @@ net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
 net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper
 net.fabricmc.loader.api.FabricLoader
+com.mojang.authlib.GameProfile
+net.minecraft.world.entity.player.Player$BedSleepingProblem
+net.minecraft.world.level.storage.LevelData
+net.minecraft.client.multiplayer.ClientLevel$ClientLevelData
+net.minecraft.world.level.LightLayer
+net.minecraft.client.player.Input
+net.minecraft.world.entity.monster.creeper.Creeper
+com.mojang.blaze3d.platform.InputConstants
+com.mojang.blaze3d.platform.InputConstants$Type
+net.minecraft.client.DeltaTracker
+net.minecraft.world.level.block.state.BlockState
+net.minecraft.world.inventory.ContainerInput
+net.minecraft.world.item.enchantment.EnchantmentHelper
