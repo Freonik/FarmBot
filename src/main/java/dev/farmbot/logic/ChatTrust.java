@@ -18,10 +18,14 @@ public final class ChatTrust {
 	}
 
 	public static boolean accept(Source source, InboundMessage.Kind kind, boolean trustUnsignedChat, boolean allowConsole) {
+		if (kind == InboundMessage.Kind.CONSOLE_PUBLIC) {
+			return false; // public "[Server] ..." lines are never commands
+		}
 		if (kind == InboundMessage.Kind.CONSOLE) {
 			return source == Source.UNVERIFIED_TEXT && allowConsole;
 		}
 		return switch (source) {
+			// (kind is PUBLIC or WHISPER here)
 			case SIGNED_PLAYER_CHAT -> true;
 			case UNSIGNED_PLAYER_CHAT, UNVERIFIED_TEXT -> trustUnsignedChat;
 		};

@@ -47,6 +47,14 @@ public abstract class WorkTask {
 		return false;
 	}
 
+	/**
+	 * True for tasks in fields/pens: Baritone may not break or place blocks and avoids jumping
+	 * (no trampling, no broken fences).
+	 */
+	public boolean gentle() {
+		return false;
+	}
+
 	public final boolean isSuspended() {
 		return suspended;
 	}

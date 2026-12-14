@@ -13,7 +13,9 @@ public record InboundMessage(String sender, String body, Kind kind) {
 		PUBLIC,
 		/** private message (/msg, /tell, /w) from a player */
 		WHISPER,
-		/** server console / rcon (/say, /tell from console, tellraw) */
-		CONSOLE
+		/** private message from the server console / rcon ("Server whispers to you: ...") */
+		CONSOLE,
+		/** public console broadcast ("[Server] ...", /say) - never accepted as a command */
+		CONSOLE_PUBLIC
 	}
 }

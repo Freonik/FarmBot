@@ -28,5 +28,8 @@ class ChatTrustTest {
 		assertTrue(ChatTrust.accept(UNVERIFIED_TEXT, CONSOLE, false, true));
 		assertFalse(ChatTrust.accept(UNVERIFIED_TEXT, CONSOLE, true, false));
 		assertFalse(ChatTrust.accept(SIGNED_PLAYER_CHAT, CONSOLE, true, true), "a player cannot be the console");
+		for (ChatTrust.Source s : ChatTrust.Source.values()) {
+			assertFalse(ChatTrust.accept(s, CONSOLE_PUBLIC, true, true), "public [Server] lines never");
+		}
 	}
 }

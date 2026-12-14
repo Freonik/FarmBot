@@ -42,6 +42,13 @@ public final class ItemRanks {
 		};
 	}
 
+	/** Tools Baritone's ToolSet may pick for breaking blocks (affected by its itemSaver threshold). */
+	public static boolean isBreakingTool(String id) {
+		String p = path(id);
+		return p.endsWith("_pickaxe") || p.endsWith("_axe") || p.endsWith("_shovel") || p.endsWith("_hoe")
+				|| p.endsWith("_sword") || p.equals("shears");
+	}
+
 	public static boolean isPickaxe(String id) {
 		return pickaxeTier(id) > 0;
 	}

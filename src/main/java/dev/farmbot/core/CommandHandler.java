@@ -6,7 +6,10 @@ import dev.farmbot.logic.BlockAliases;
 import dev.farmbot.logic.BotCommand;
 import dev.farmbot.logic.CommandParser;
 import dev.farmbot.logic.MiningTarget;
+import dev.farmbot.task.AnimalTask;
 import dev.farmbot.task.DepositTask;
+import dev.farmbot.task.FarmTask;
+import dev.farmbot.logic.Box;
 import dev.farmbot.task.FollowTask;
 import dev.farmbot.task.GoToTask;
 import dev.farmbot.task.MineTask;
@@ -100,8 +103,68 @@ public final class CommandHandler {
 				}
 			}
 			case WOOD -> start(ctx, new MineTask(cmd, BlockAliases.resolve("logs"), true), reply);
+			case WEBS -> start(ctx, new MineTask(cmd, new MiningTarget("cobwebs", java.util.List.of("minecraft:cobweb"),
+					java.util.List.of("minecraft:cobweb", "minecraft:string"), 0), false, true), reply);
+			case SETFIELD, SETPEN -> setArea(ctx, cmd, reply);
+			case FARM -> {
+				var f = ctx.cfg().field;
+				if (f == null) {
+					ctx.chat().reply(reply, "No field set. Use setfield (twice at opposite corners, or setfield <radius>).");
+				} else if (!f.dimension().equals(ctx.dimension())) {
+					ctx.chat().reply(reply, "The field is in " + f.dimension() + ".");
+				} else {
+					start(ctx, new FarmTask(cmd, f), reply);
+				}
+			}
+			case ANIMALS -> start(ctx, new AnimalTask(cmd), reply);
+			case GIVE -> {
+				bot.trade().arm(ctx, cmd.target(), cmd.count());
+				ctx.chat().reply(reply, "OK: send me a trade request within 60 s and I will offer "
+						+ (cmd.count() > 0 ? cmd.count() + " " : "") + cmd.target() + ".");
+			}
 			case COME -> ctx.chat().reply(reply, "'come' only works from chat (I need to see you).");
 		}
+	}
+
+	/** First corner of a two-call setfield/setpen. */
+	private BlockPos pendingCorner;
+	private BotCommand.Type pendingCornerType;
+	private String pendingCornerDim;
+	private long pendingCornerTick;
+	private static final int CORNER_TIMEOUT = 20 * 120;
+
+	private void setArea(BotContext ctx, BotCommand cmd, ReplyTarget reply) {
+		BlockPos p = ctx.player().blockPosition();
+		boolean field = cmd.type() == BotCommand.Type.SETFIELD;
+		String what = field ? "field" : "pen";
+		Box box;
+		if (cmd.count() > 0) {
+			box = Box.around(p.getX(), p.getY(), p.getZ(), cmd.count(), field ? 2 : 4, ctx.dimension());
+		} else if (pendingCorner == null || pendingCornerType != cmd.type() || !ctx.dimension().equals(pendingCornerDim)
+				|| ctx.tick() - pendingCornerTick > CORNER_TIMEOUT) {
+			pendingCorner = p;
+			pendingCornerType = cmd.type();
+			pendingCornerDim = ctx.dimension();
+			pendingCornerTick = ctx.tick();
+			ctx.chat().reply(reply, "First " + what + " corner at " + p.toShortString() + ". Go to the opposite corner and run "
+					+ (field ? "setfield" : "setpen") + " again within 120 s.");
+			return;
+		} else {
+			box = Box.fromCorners(pendingCorner.getX(), pendingCorner.getY(), pendingCorner.getZ(), p.getX(), p.getY(), p.getZ(),
+					field ? 2 : 4, ctx.dimension());
+			pendingCorner = null;
+		}
+		if (!box.reasonable()) {
+			ctx.chat().reply(reply, "That " + what + " is too large (max " + Box.MAX_SIDE + " blocks per side).");
+			return;
+		}
+		if (field) {
+			ctx.cfg().field = box;
+		} else {
+			ctx.cfg().pen = box;
+		}
+		boolean saved = bot.saveConfig();
+		ctx.chat().reply(reply, what + " set: " + box.describe() + (saved ? "" : " (WARNING: could not save config)"));
 	}
 
 	private void start(BotContext ctx, WorkTask task, ReplyTarget reply) {
@@ -118,6 +181,12 @@ public final class CommandHandler {
 			ctx.chat().reply(reply, "Automation re-enabled for the new task.");
 		}
 		bot.tasks().start(ctx, task, reply);
+		if (bot.tasks().current() == task && task instanceof MineTask mt && mt.layerY() != null) {
+			String m = mt.mode().isEmpty() ? "strip" : mt.mode();
+			ctx.chat().reply(reply, "mining " + task.command().target() + " (mode " + m
+					+ (m.equals("strip") ? "" : m.equals("caves") ? ": exposed ores in caves" : ": nearby first, then caves, then strip mining")
+					+ "), searching at Y " + mt.layerY());
+		}
 	}
 
 	private void come(BotContext ctx, ReplyTarget reply, String sender) {
@@ -166,8 +235,9 @@ public final class CommandHandler {
 				+ String.format(Locale.ROOT, " | HP %.1f/%.0f food %d", p.getHealth(), p.getMaxHealth(), p.getFoodData().getFoodLevel())
 				+ " | pos " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + Ids.shortId(ctx.dimension());
 		ctx.chat().reply(reply, line1);
+		String worn = dev.farmbot.util.ToolGuard.wornSummary(ctx);
 		ctx.chat().reply(reply, "Inventory: " + inventorySummary(p) + " | home: "
-				+ (ctx.cfg().home == null ? "not set" : ctx.cfg().home.describe()));
+				+ (ctx.cfg().home == null ? "not set" : ctx.cfg().home.describe()) + (worn.isEmpty() ? "" : " | " + worn));
 	}
 
 	static String inventorySummary(net.minecraft.client.player.LocalPlayer p) {

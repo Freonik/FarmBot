@@ -13,7 +13,11 @@ public final class ChatLineParser {
 	private static final Pattern FORMAT_CODES = Pattern.compile("\u00a7[0-9a-fk-orA-FK-OR]");
 	private static final Pattern PUBLIC = Pattern.compile("^<" + NAME + "> (.*)$", Pattern.DOTALL);
 	private static final Pattern VANILLA_WHISPER = Pattern.compile("^" + NAME + " whispers to you: (.*)$", Pattern.DOTALL);
-	private static final Pattern ESSENTIALS_WHISPER = Pattern.compile("^\\[" + NAME + " -> (?:me|you)\\] (.*)$",
+	private static final String ME = "(?:me|you|ja|j\u00e1|ty|tebe|m\u011b)";
+	private static final Pattern ESSENTIALS_WHISPER = Pattern.compile("^\\[" + NAME + " -> " + ME + "\\] (.*)$",
+			Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
+	/** "Freonik -> ty: text" style (plugin /msg). */
+	private static final Pattern ARROW_WHISPER = Pattern.compile("^" + NAME + " -> " + ME + "\\s*[:\u00bb] ?(.*)$",
 			Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
 	private static final Pattern CONSOLE_SAY = Pattern.compile("^\\[(Server|Rcon)\\] (.*)$", Pattern.DOTALL);
 
@@ -35,7 +39,7 @@ public final class ChatLineParser {
 		String s = stripFormatting(line).trim();
 		Matcher m = CONSOLE_SAY.matcher(s);
 		if (m.matches()) {
-			return new InboundMessage(m.group(1), m.group(2), InboundMessage.Kind.CONSOLE);
+			return new InboundMessage(m.group(1), m.group(2), InboundMessage.Kind.CONSOLE_PUBLIC);
 		}
 		m = VANILLA_WHISPER.matcher(s);
 		if (m.matches()) {
@@ -43,6 +47,11 @@ public final class ChatLineParser {
 			return new InboundMessage(who, m.group(2), isConsoleName(who) ? InboundMessage.Kind.CONSOLE : InboundMessage.Kind.WHISPER);
 		}
 		m = ESSENTIALS_WHISPER.matcher(s);
+		if (m.matches()) {
+			String who = m.group(1);
+			return new InboundMessage(who, m.group(2), isConsoleName(who) ? InboundMessage.Kind.CONSOLE : InboundMessage.Kind.WHISPER);
+		}
+		m = ARROW_WHISPER.matcher(s);
 		if (m.matches()) {
 			String who = m.group(1);
 			return new InboundMessage(who, m.group(2), isConsoleName(who) ? InboundMessage.Kind.CONSOLE : InboundMessage.Kind.WHISPER);

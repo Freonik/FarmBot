@@ -33,8 +33,9 @@ public final class CommandParser {
 		}
 	}
 
-	public static final String USAGE = "Commands: mine <block|alias> [count], wood [count], stop, pause, resume, status, sethome, "
-			+ "home, deposit, follow <player>, come, hud, help";
+	public static final String USAGE = "Commands: mine <block|alias> [count] [caves|strip|auto], wood [count], farm [loops], setfield [radius], "
+			+ "animals [type], setpen [radius], webs [count], give <item|all> [count], stop, pause, resume, status, "
+			+ "sethome, home, deposit, follow <player>, come, hud, help";
 
 	public static Result parse(String input) {
 		if (input == null) {
@@ -52,22 +53,30 @@ public final class CommandParser {
 				if (rest.isEmpty()) {
 					return Result.fail("usage: mine <block_id|alias> [count]");
 				}
-				if (rest.size() > 2) {
-					return Result.fail("too many arguments. usage: mine <block_id|alias> [count]");
+				if (rest.size() > 3) {
+					return Result.fail("too many arguments. usage: " + MINE_USAGE);
 				}
 				String block = rest.get(0).toLowerCase(Locale.ROOT);
 				if (!BLOCK_ID.matcher(block).matches()) {
 					return Result.fail("invalid block id '" + rest.get(0) + "'");
 				}
 				int count = DEFAULT_MINE_COUNT;
-				if (rest.size() == 2) {
-					Integer c = parseCount(rest.get(1));
+				String mode = "";
+				boolean haveCount = false;
+				for (String arg : rest.subList(1, rest.size())) {
+					String a = arg.toLowerCase(Locale.ROOT);
+					if (MINE_MODES.contains(a) && mode.isEmpty()) {
+						mode = a;
+						continue;
+					}
+					Integer c = haveCount ? null : parseCount(arg);
 					if (c == null) {
-						return Result.fail("count must be a number 1-" + MAX_COUNT + ", got '" + rest.get(1) + "'");
+						return Result.fail("bad argument '" + arg + "'. usage: " + MINE_USAGE);
 					}
 					count = c;
+					haveCount = true;
 				}
-				return Result.ok(new BotCommand(BotCommand.Type.MINE, block, count));
+				return Result.ok(new BotCommand(BotCommand.Type.MINE, block, count, mode));
 			}
 			case "wood":
 			case "logs":
@@ -84,6 +93,56 @@ public final class CommandParser {
 					count = c;
 				}
 				return Result.ok(new BotCommand(BotCommand.Type.WOOD, "", count));
+			}
+			case "setfield":
+			case "setpen": {
+				BotCommand.Type t = verb.equals("setfield") ? BotCommand.Type.SETFIELD : BotCommand.Type.SETPEN;
+				if (rest.isEmpty()) {
+					return Result.ok(new BotCommand(t, "", 0));
+				}
+				Integer r = rest.size() == 1 ? parseCount(rest.get(0)) : null;
+				if (r == null || r > MAX_AREA_RADIUS) {
+					return Result.fail("usage: " + verb + " [radius 1-" + MAX_AREA_RADIUS + "] (no radius: call twice at opposite corners)");
+				}
+				return Result.ok(new BotCommand(t, "", r));
+			}
+			case "farm": {
+				return countOnly(BotCommand.Type.FARM, rest, 1, MAX_LOOPS, "farm [loops]");
+			}
+			case "webs":
+			case "cobwebs": {
+				return countOnly(BotCommand.Type.WEBS, rest, DEFAULT_WEB_COUNT, MAX_COUNT, "webs [count]");
+			}
+			case "animals": {
+				if (rest.size() > 1) {
+					return Result.fail("usage: animals [cow|sheep|pig|chicken|all]");
+				}
+				String type = rest.isEmpty() ? "all" : rest.get(0).toLowerCase(Locale.ROOT);
+				if (type.endsWith("s") && ANIMAL_TYPES.contains(type.substring(0, type.length() - 1))) {
+					type = type.substring(0, type.length() - 1);
+				}
+				if (!ANIMAL_TYPES.contains(type)) {
+					return Result.fail("unknown animal '" + rest.get(0) + "' (cow, sheep, pig, chicken or all)");
+				}
+				return Result.ok(new BotCommand(BotCommand.Type.ANIMALS, type, 0));
+			}
+			case "give": {
+				if (rest.isEmpty() || rest.size() > 2) {
+					return Result.fail("usage: give <item|all> [count]");
+				}
+				String item = rest.get(0).toLowerCase(Locale.ROOT);
+				if (!item.equals("all") && !BLOCK_ID.matcher(item).matches()) {
+					return Result.fail("invalid item id '" + rest.get(0) + "'");
+				}
+				int count = 0;
+				if (rest.size() == 2) {
+					Integer c = parseCount(rest.get(1));
+					if (c == null) {
+						return Result.fail("count must be a number 1-" + MAX_COUNT);
+					}
+					count = c;
+				}
+				return Result.ok(new BotCommand(BotCommand.Type.GIVE, item, count));
 			}
 			case "follow": {
 				if (rest.size() != 1) {
@@ -118,6 +177,28 @@ public final class CommandParser {
 			return Result.fail("'" + verb + "' takes no arguments");
 		}
 		return Result.ok(BotCommand.of(simple));
+	}
+
+	public static final int MAX_AREA_RADIUS = 64;
+	public static final java.util.Set<String> MINE_MODES = java.util.Set.of("caves", "strip", "auto");
+	static final String MINE_USAGE = "mine <block_id|alias> [count] [caves|strip|auto]";
+	public static final int MAX_LOOPS = 1000;
+	public static final int DEFAULT_WEB_COUNT = 16;
+	public static final java.util.Set<String> ANIMAL_TYPES = java.util.Set.of("cow", "sheep", "pig", "chicken", "all");
+
+	private static Result countOnly(BotCommand.Type type, List<String> rest, int def, int max, String usage) {
+		if (rest.size() > 1) {
+			return Result.fail("usage: " + usage);
+		}
+		int count = def;
+		if (rest.size() == 1) {
+			Integer c = parseCount(rest.get(0));
+			if (c == null || c > max) {
+				return Result.fail("usage: " + usage + " (number 1-" + max + ")");
+			}
+			count = c;
+		}
+		return Result.ok(new BotCommand(type, "", count));
 	}
 
 	static Integer parseCount(String s) {

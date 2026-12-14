@@ -2,7 +2,8 @@ package dev.farmbot.logic;
 
 /** Machine readable event lines for the test harness: "FARMBOT_EVENT <TYPE> <details>". */
 public final class Events {
-	public enum Type { TASK_STARTED, TASK_DONE, TASK_FAILED, ATE, ATTACKED, DIED, DEPOSITED }
+	public enum Type { TASK_STARTED, TASK_DONE, TASK_FAILED, ATE, ATTACKED, DIED, DEPOSITED,
+		FARMED, BRED, KILLED, TPA_ACCEPTED, TRADE_ACCEPTED, MSG_IGNORED, OUTGOING_BLOCKED, ORE_LAYER, TOOL_LOW, TOOL_RETIRED, CAVE_REGION, ORE_FOUND }
 
 	private Events() {
 	}

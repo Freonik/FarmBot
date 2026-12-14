@@ -15,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.EnderChestBlock;
@@ -146,6 +147,9 @@ public final class BaritoneBridge {
 				}
 			}
 			set(s.blocksToDisallowBreaking, protect);
+			// Swim instead of walking along river/lake bottoms; keep sprinting.
+			set(s.allowSwimming, true);
+			set(s.allowSprint, true);
 			// Risky movement stays off (Baritone's defaults, set explicitly to be sure).
 			set(s.allowParkour, false);
 			set(s.allowParkourPlace, false);
@@ -158,6 +162,56 @@ public final class BaritoneBridge {
 		}
 	}
 
+	private static List<Block> areaBlocks;
+	private static java.util.Set<Block> areaExcept;
+
+	/** Farmland, crops, fences and fence gates (what a field or pen is made of). */
+	private static List<Block> areaBlocks() {
+		if (areaBlocks == null) {
+			List<Block> l = new ArrayList<>();
+			for (Block b : BuiltInRegistries.BLOCK) {
+				if (b == Blocks.FARMLAND || b instanceof net.minecraft.world.level.block.CropBlock
+						|| b instanceof net.minecraft.world.level.block.FenceBlock || b instanceof net.minecraft.world.level.block.FenceGateBlock) {
+					l.add(b);
+				}
+			}
+			areaBlocks = l;
+		}
+		return areaBlocks;
+	}
+
+	/**
+	 * Mining inside a field/pen: Baritone may break blocks, but never farmland, crops, fences or gates
+	 * unless they are the task's own targets ({@code except}); {@code null} lifts the extra protection.
+	 */
+	public static void protectAreaBlocks(java.util.Set<Block> except) {
+		if (!available() || java.util.Objects.equals(except, areaExcept)) {
+			return;
+		}
+		try {
+			Settings s = BaritoneAPI.getSettings();
+			@SuppressWarnings("unchecked")
+			List<Block> base = saved.containsKey(s.blocksToDisallowBreaking)
+					? new ArrayList<>((List<Block>) saved.get(s.blocksToDisallowBreaking)) : new ArrayList<>(s.blocksToDisallowBreaking.value);
+			for (Block b : BuiltInRegistries.BLOCK) {
+				if (isProtectedContainer(b) && !base.contains(b)) {
+					base.add(b);
+				}
+			}
+			if (except != null) {
+				for (Block b : areaBlocks()) {
+					if (!except.contains(b) && !base.contains(b)) {
+						base.add(b);
+					}
+				}
+			}
+			set(s.blocksToDisallowBreaking, base);
+			areaExcept = except == null ? null : java.util.Set.copyOf(except);
+		} catch (Throwable t) {
+			fail("protectAreaBlocks", t);
+		}
+	}
+
 	/** Puts every Baritone setting FarmBot changed back to its original value. */
 	public static void restoreSettings() {
 		if (saved.isEmpty() || !available()) {
@@ -167,6 +221,7 @@ public final class BaritoneBridge {
 			for (Settings.Setting<?> setting : new ArrayList<>(saved.keySet())) {
 				restore(setting);
 			}
+			areaExcept = null;
 			if (settingsApplied) {
 				Log.info("Restored original Baritone settings");
 			}
@@ -201,6 +256,161 @@ public final class BaritoneBridge {
 			return !available() || BaritoneAPI.getSettings().allowBreak.value;
 		} catch (Throwable t) {
 			return true;
+		}
+	}
+
+	/**
+	 * Baritone's itemSaver uses ONE global threshold (a tool is skipped when damage + threshold >= max):
+	 * FarmBot sets it to the strictest per-tool threshold of the current inventory while it drives Baritone.
+	 */
+	public static void setItemSaverThreshold(int threshold) {
+		if (!available()) {
+			return;
+		}
+		try {
+			Settings s = BaritoneAPI.getSettings();
+			set(s.itemSaver, true);
+			if (s.itemSaverThreshold.value != threshold) {
+				set(s.itemSaverThreshold, threshold);
+			}
+		} catch (Throwable t) {
+			fail("setItemSaverThreshold", t);
+		}
+	}
+
+	/**
+	 * Strip/branch mining at a Y level: when no target block is known, Baritone's mine process (with
+	 * exploreForBlocks) walks a straight tunnel while keeping {@code legitMineYLevel}.
+	 */
+	public static void setMiningLayer(int y) {
+		if (!available()) {
+			return;
+		}
+		try {
+			Settings s = BaritoneAPI.getSettings();
+			set(s.exploreForBlocks, true);
+			set(s.legitMineYLevel, y);
+		} catch (Throwable t) {
+			fail("setMiningLayer", t);
+		}
+	}
+
+	/** Cobweb mode: Baritone gives up when none is known (FarmBot then explores, time limited). */
+	public static void setExploreForBlocks(boolean explore) {
+		try {
+			if (available()) {
+				set(BaritoneAPI.getSettings().exploreForBlocks, explore);
+			}
+		} catch (Throwable t) {
+			fail("setExploreForBlocks", t);
+		}
+	}
+
+	public static void clearMiningLayer() {
+		try {
+			if (available()) {
+				Settings s = BaritoneAPI.getSettings();
+				restore(s.exploreForBlocks);
+				restore(s.legitMineYLevel);
+			}
+		} catch (Throwable t) {
+			fail("clearMiningLayer", t);
+		}
+	}
+
+	/** True while Baritone's mine process is branch-mining (no known target, goal is a run-away/Y-level goal). */
+	public static boolean isBranchMining() {
+		try {
+			if (!available() || !baritone().getMineProcess().isActive()) {
+				return false;
+			}
+			Goal g = baritone().getPathingBehavior().getGoal();
+			return g instanceof GoalRunAway || g instanceof baritone.api.pathing.goals.GoalYLevel;
+		} catch (Throwable t) {
+			return fail("isBranchMining", t);
+		}
+	}
+
+	/** Baritone's own inventory moves (tools into the hotbar); off while retired tools exist. */
+	public static void setAllowInventory(boolean allow) {
+		try {
+			if (available() && BaritoneAPI.getSettings().allowInventory.value != allow) {
+				set(BaritoneAPI.getSettings().allowInventory, allow);
+			}
+		} catch (Throwable t) {
+			fail("setAllowInventory", t);
+		}
+	}
+
+	/** Prefer shears over swords for cobwebs (Baritone's ToolSet otherwise may pick a sword). */
+	public static void setUseSwordToMine(boolean allow) {
+		try {
+			if (available()) {
+				set(BaritoneAPI.getSettings().useSwordToMine, allow);
+			}
+		} catch (Throwable t) {
+			fail("setUseSwordToMine", t);
+		}
+	}
+
+	public static void restoreUseSwordToMine() {
+		try {
+			if (available()) {
+				restore(BaritoneAPI.getSettings().useSwordToMine);
+			}
+		} catch (Throwable t) {
+			fail("restoreUseSwordToMine", t);
+		}
+	}
+
+	/**
+	 * Field/pen mode: no block breaking or placing by Baritone at all and no jumping where avoidable
+	 * (jumping or falling onto farmland tramples it). {@code false} restores the previous values.
+	 */
+	public static void setGentleMovement(boolean gentle) {
+		try {
+			if (!available()) {
+				return;
+			}
+			Settings s = BaritoneAPI.getSettings();
+			if (gentle) {
+				set(s.allowPlace, false);
+				set(s.sprintJumping, false);
+				set(s.sprintJumpingDiagonals, false);
+				set(s.jumpPenalty, Math.max(10.0, s.jumpPenalty.value));
+				// no multi-block drops onto farmland (Baritone still walks single steps down)
+				set(s.maxFallHeightNoWater, 0);
+			} else {
+				restore(s.maxFallHeightNoWater);
+				restore(s.allowPlace);
+				restore(s.sprintJumping);
+				restore(s.sprintJumpingDiagonals);
+				restore(s.jumpPenalty);
+				// allowBreak is handled by setBreakingAllowed (home guard)
+			}
+		} catch (Throwable t) {
+			fail("setGentleMovement", t);
+		}
+	}
+
+	/** Explores unloaded/unseen chunks starting at (x, z) (used when no cobwebs are known). */
+	public static boolean explore(int x, int z) {
+		if (!available()) {
+			return false;
+		}
+		try {
+			baritone().getExploreProcess().explore(x, z);
+			return true;
+		} catch (Throwable t) {
+			return fail("explore", t);
+		}
+	}
+
+	public static boolean isExploring() {
+		try {
+			return available() && baritone().getExploreProcess().isActive();
+		} catch (Throwable t) {
+			return fail("isExploring", t);
 		}
 	}
 

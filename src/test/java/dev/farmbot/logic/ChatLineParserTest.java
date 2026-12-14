@@ -33,9 +33,9 @@ class ChatLineParserTest {
 	@Test
 	void console() {
 		InboundMessage say = ChatLineParser.parse("[Server] !fb sethome");
-		assertEquals(InboundMessage.Kind.CONSOLE, say.kind());
+		assertEquals(InboundMessage.Kind.CONSOLE_PUBLIC, say.kind(), "public /say is not a console command");
 		assertEquals("!fb sethome", say.body());
-		assertEquals(InboundMessage.Kind.CONSOLE, ChatLineParser.parse("[Rcon] !fb stop").kind());
+		assertEquals(InboundMessage.Kind.CONSOLE_PUBLIC, ChatLineParser.parse("[Rcon] !fb stop").kind());
 		assertEquals(InboundMessage.Kind.CONSOLE, ChatLineParser.parse("Server whispers to you: !fb stop").kind());
 	}
 
