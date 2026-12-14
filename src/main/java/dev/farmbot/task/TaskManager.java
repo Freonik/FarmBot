@@ -143,12 +143,13 @@ public final class TaskManager {
 			Log.event(Events.Type.TASK_DONE, t.name() + (st.message().isEmpty() ? "" : " " + st.message()));
 			lastResult = "done: " + t.name() + " " + st.message();
 			ctx.chat().reply(to, "Done: " + t.name() + (st.message().isEmpty() ? "" : " - " + st.message()));
+			dev.farmbot.craft.CraftFeature.afterTask(ctx, t, st, to);
 		} else {
 			Log.event(Events.Type.TASK_FAILED, t.name() + " reason=" + st.message());
 			lastResult = "failed: " + t.name() + " (" + st.message() + ")";
 			ctx.chat().reply(to, "Stopped: " + t.name() + " - " + st.message()
 					+ (progress.isEmpty() ? "" : " [" + progress + "]"));
-			if (st.noTool() && ctx.cfg().home != null && ctx.inHomeDimension()) {
+			if (st.noTool() && !dev.farmbot.craft.CraftFeature.afterTask(ctx, t, st, to) && ctx.cfg().home != null && ctx.inHomeDimension()) {
 				var h = ctx.cfg().home;
 				ctx.chat().reply(to, "No usable tool left - going home and waiting.");
 				start(ctx, new GoToTask(dev.farmbot.logic.BotCommand.of(dev.farmbot.logic.BotCommand.Type.HOME),

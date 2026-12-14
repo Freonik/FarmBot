@@ -235,6 +235,37 @@ Death: owners get a message with position, dimension and the death message; with
 respawns, and with `resumeAfterDeath` it restarts the previous task (only if it respawned in the same
 dimension). Disconnects and dimension changes cancel the current task.
 
+### Crafting
+
+`craft <item> [count]` (e.g. `/msg FarmBot !fb craft stone_pickaxe`, `!fb craft sticks 16`). Items:
+`wooden_`/`stone_`/`iron_`/`diamond_` + `pickaxe`/`axe`/`shovel`/`sword`, or just `pickaxe`/`axe`/`shovel`/`sword`
+for the best tier the materials allow (up to `craft.maxTier`), `shears`, `planks` (any wood) or e.g.
+`birch_planks`, `stick`/`sticks`, `crafting_table`/`table`, `torch`, `chest`, `furnace`, `bread`, `bucket`.
+`count` (1-256) is the number of items wanted. Intermediates are made as needed (logs -> planks -> sticks,
+a crafting table). If the inventory is not enough, FarmBot walks home once and takes exactly the missing
+materials from the chests/barrels within `depositRadius` (single items, not whole stacks, when less than a
+stack is needed). 2x2 recipes use the inventory grid; 3x3 recipes use a crafting table within 12 blocks, or
+one from the inventory placed next to the bot (never in a field or pen; preferably outside the home zone)
+and broken and picked up again afterwards - a table placed inside the home zone is left there, because
+FarmBot never breaks blocks at home. Crafting is done with ordinary inventory clicks (no recipe book, works
+without unlocked recipes); every grid is checked (exact items and counts, and the result slot) before the
+result is taken, and on any mismatch the items go back into the inventory. `stop` or a survival action
+(eating, defence, flee) closes the grid at once; the server returns the grid items.
+
+**Auto-replace** (`craft.autoReplace`, default on): when a task stops because no usable tool is left
+(the last pickaxe of the needed tier, or shears/sword for `webs`, was retired by the durability rules),
+FarmBot crafts the best affordable replacement (at least the needed tier, at most `craft.maxTier`,
+default `iron`, so diamonds are only spent with `"maxTier": "diamond"`) from the inventory / home chests and
+then restarts the task. At most 3 replacements per 10 minutes; if it cannot craft one it goes home and
+waits as before. An explicit `craft diamond_pickaxe` is not limited by `maxTier`.
+
+Config: `"craft": {"autoReplace": true, "maxTier": "iron"}` (`wooden`, `stone`, `iron`, `diamond`).
+Events: `FARMBOT_EVENT CRAFT_DONE item=stone_pickaxe count=1 [auto=true]`,
+`FARMBOT_EVENT CRAFT_FAILED item=iron_pickaxe reason=...`,
+`FARMBOT_EVENT CRAFT_AUTO_REPLACE tool=pickaxe minTier=stone task=mine_iron_64`.
+Česky: `!fb craft <předmět> [počet]` vyrobí nástroj/věc (chybějící materiál vezme z truhel u domova);
+s `craft.autoReplace` bot sám vyrobí náhradu za opotřebovaný poslední krumpáč (nejvýš `craft.maxTier`).
+
 ### Configuration (`config/farmbot.json`)
 
 Missing or invalid fields keep their defaults (a warning is logged); a broken file never crashes the
