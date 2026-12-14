@@ -1,2 +1,3 @@
+net.minecraft.world.item.Items
 net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders
-net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders
+net.minecraft.world.item.Item$Properties
