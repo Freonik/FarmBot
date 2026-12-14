@@ -37,6 +37,9 @@ public final class CommandHandler {
 
 	/** Parses and executes a command line (text after the prefix, or after "/farmbot"). */
 	public void handle(BotContext ctx, String line, ReplyTarget reply, String sender) {
+		if (dev.farmbot.craft.CraftFeature.handle(ctx, line, reply)) {
+			return;
+		}
 		CommandParser.Result r = CommandParser.parse(line);
 		if (!r.ok()) {
 			ctx.chat().reply(reply, r.error());
@@ -123,6 +126,7 @@ public final class CommandHandler {
 						+ (cmd.count() > 0 ? cmd.count() + " " : "") + cmd.target() + ".");
 			}
 			case COME -> ctx.chat().reply(reply, "'come' only works from chat (I need to see you).");
+			case CRAFT -> dev.farmbot.craft.CraftFeature.execute(ctx, cmd, reply);
 		}
 	}
 

@@ -16,7 +16,8 @@ public record BotCommand(Type type, String target, int count, String mode) {
 
 	public enum Type {
 		MINE, WOOD, STOP, PAUSE, RESUME, STATUS, SETHOME, HOME, DEPOSIT, FOLLOW, COME, HELP, HUD,
-		SETFIELD, FARM, SETPEN, ANIMALS, WEBS, GIVE
+		SETFIELD, FARM, SETPEN, ANIMALS, WEBS, GIVE,
+		CRAFT
 	}
 
 	public BotCommand {
@@ -32,7 +33,7 @@ public record BotCommand(Type type, String target, int count, String mode) {
 	/** True for commands that start a long-running work task. */
 	public boolean isWork() {
 		return switch (type) {
-			case MINE, WOOD, HOME, DEPOSIT, FOLLOW, COME, FARM, ANIMALS, WEBS -> true;
+			case MINE, WOOD, HOME, DEPOSIT, FOLLOW, COME, FARM, ANIMALS, WEBS, CRAFT -> true;
 			default -> false;
 		};
 	}
@@ -49,6 +50,7 @@ public record BotCommand(Type type, String target, int count, String mode) {
 			case SETFIELD -> count > 0 ? "setfield " + count : "setfield";
 			case SETPEN -> count > 0 ? "setpen " + count : "setpen";
 			case GIVE -> "give " + target + (count > 0 ? " " + count : "");
+			case CRAFT -> "craft " + target.replace("minecraft:", "") + " " + Math.max(1, count);
 			default -> type.name().toLowerCase(java.util.Locale.ROOT);
 		};
 	}

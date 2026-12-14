@@ -1,1 +1,2 @@
-net.minecraft.world.inventory.CraftingMenu
+net.minecraft.world.inventory.InventoryMenu
+net.minecraft.world.inventory.AbstractContainerMenu
