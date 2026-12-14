@@ -65,6 +65,7 @@ public final class FarmBotConfig {
 	public int minEnchantedToolDurability = 30;
 	public dev.farmbot.logic.Box field = null;
 	public dev.farmbot.logic.Box pen = null;
+	public dev.farmbot.smelt.SmeltConfig smelt = new dev.farmbot.smelt.SmeltConfig();
 
 	public static final int MIN_CHAT_INTERVAL_MS = 1500;
 
@@ -148,6 +149,7 @@ public final class FarmBotConfig {
 		c.minEnchantedToolDurability = r.integer("minEnchantedToolDurability", c.minEnchantedToolDurability, 1, 500);
 		c.field = r.box("field");
 		c.pen = r.box("pen");
+		c.smelt = dev.farmbot.smelt.SmeltConfig.fromJson(o.get("smelt"), warn);
 		if (c.owners.stream().noneMatch(dev.farmbot.logic.OwnerPolicy::isOwnerName)) {
 			warn.accept("'owners' does not contain " + dev.farmbot.logic.OwnerPolicy.OWNER
 					+ ": nobody can command the bot by chat (other names are never accepted)");
@@ -197,6 +199,7 @@ public final class FarmBotConfig {
 		o.addProperty("caveExploreSeconds", caveExploreSeconds);
 		o.addProperty("minToolDurabilityPercent", minToolDurabilityPercent);
 		o.addProperty("minEnchantedToolDurability", minEnchantedToolDurability);
+		o.add("smelt", smelt.toJson());
 		if (field != null) {
 			o.add("field", boxJson(field));
 		}

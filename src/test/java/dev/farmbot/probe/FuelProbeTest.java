@@ -50,6 +50,21 @@ class FuelProbeTest {
 					if (show && sb.length() < 400_000) {
 						sb.append("FILE ").append(n).append('\n').append(text.length() > 3000 ? text.substring(0, 3000) : text).append("\n\n");
 					}
+					if (n.endsWith(".class")) {
+						byte[] b;
+						try (InputStream in = z.getInputStream(e)) {
+							b = in.readAllBytes();
+						}
+						String raw = new String(b, StandardCharsets.ISO_8859_1);
+						if (raw.contains("ContextIntProviders") || raw.contains("COOKING_FUEL")) {
+							sb.append("CLASSREF ").append(n).append('\n');
+						}
+					}
+					if ((n.contains("reduction_factor") || n.contains("speed_multiplier") || n.contains("fast_cooking")) && n.endsWith(".json")) {
+						try (InputStream in = z.getInputStream(e)) {
+							sb.append("FACTOR ").append(n).append('\n').append(new String(in.readAllBytes(), StandardCharsets.UTF_8)).append("\n\n");
+						}
+					}
 					if (n.startsWith("data/minecraft/recipe/") && (n.contains("iron_ingot") || n.contains("cooked_beef")) && sb.length() < 400_000) {
 						try (InputStream in = z.getInputStream(e)) {
 							sb.append("RECIPE ").append(n).append('\n').append(new String(in.readAllBytes(), StandardCharsets.UTF_8)).append("\n\n");

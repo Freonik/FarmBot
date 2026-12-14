@@ -37,6 +37,9 @@ public final class CommandHandler {
 
 	/** Parses and executes a command line (text after the prefix, or after "/farmbot"). */
 	public void handle(BotContext ctx, String line, ReplyTarget reply, String sender) {
+		if (dev.farmbot.smelt.SmeltCommands.handle(bot, ctx, line, reply)) {
+			return;
+		}
 		CommandParser.Result r = CommandParser.parse(line);
 		if (!r.ok()) {
 			ctx.chat().reply(reply, r.error());
@@ -90,7 +93,7 @@ public final class CommandHandler {
 					ctx.chat().reply(reply, "No home set. Use sethome first (chests must be within "
 							+ ctx.cfg().depositRadius + " blocks of home).");
 				} else {
-					start(ctx, new DepositTask(cmd), reply);
+					start(ctx, dev.farmbot.smelt.SmeltCommands.depositTask(ctx, cmd), reply);
 				}
 			}
 			case FOLLOW -> start(ctx, new FollowTask(cmd), reply);
