@@ -9,7 +9,9 @@ import dev.farmbot.logic.Events;
 import dev.farmbot.logic.ToolPolicy;
 import dev.farmbot.util.BaritoneBridge;
 import dev.farmbot.util.InventoryUtil;
+import dev.farmbot.util.Ids;
 import dev.farmbot.util.Look;
+import dev.farmbot.util.SweepGuard;
 import dev.farmbot.util.ToolGuard;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.world.InteractionHand;
@@ -217,14 +219,28 @@ public final class AnimalTask extends WorkTask {
 
 	private TaskStatus hit(BotContext ctx, Entity e) {
 		var p = ctx.player();
+		// re-check at hit time, not only when planning
+		if (!(e instanceof Animal a) || a.isBaby() || a.hasCustomName() || a instanceof TamableAnimal t && t.isTame()
+				|| a instanceof net.minecraft.world.entity.Leashable l && l.isLeashed() || !inArea(e)) {
+			Log.info("animals: not hitting id=" + e.getId() + " (baby/named/tamed/leashed/outside the pen)");
+			return nextAction(ctx);
+		}
+		// culling never uses a sword (its sweep would hit neighbours): best axe, else bare hands
 		int weapon = bestWeapon(ctx);
-		if (weapon >= 0 && p.getInventory().getSelectedSlot() != weapon) {
-			InventoryUtil.select(ctx.mc(), p, weapon);
-			return TaskStatus.RUNNING;
+		if (weapon >= 0) {
+			if (p.getInventory().getSelectedSlot() != weapon) {
+				InventoryUtil.select(ctx.mc(), p, weapon);
+				return TaskStatus.RUNNING;
+			}
+		} else if (!selectBareHands(ctx)) {
+			return nextAction(ctx);
 		}
 		ItemStack held = p.getMainHandItem();
 		if (held.isDamageableItem() && !ToolGuard.usable(held, ctx.cfg().toolLimits())) {
 			return nextAction(ctx); // never use a retired tool
+		}
+		if (dev.farmbot.logic.ItemRanks.isSword(Ids.of(held)) && SweepGuard.wouldSweepBystanders(ctx, e)) {
+			return TaskStatus.RUNNING; // wait until nothing else stands next to the target
 		}
 		if (p.getAttackStrengthScale(0.5f) >= 0.9f) {
 			ctx.mc().gameMode.attack(p, e);
@@ -242,7 +258,23 @@ public final class AnimalTask extends WorkTask {
 				tools.add(ToolGuard.describe(i, s));
 			}
 		}
-		return ToolPolicy.chooseWeapon(tools, ctx.cfg().toolLimits());
+		return ToolPolicy.chooseWeapon(tools, ctx.cfg().toolLimits(), false);
+	}
+
+	/** Selects an empty or non-damageable hotbar slot; false if there is none. */
+	private static boolean selectBareHands(BotContext ctx) {
+		ItemStack held = ctx.player().getMainHandItem();
+		if (held.isEmpty() || !held.isDamageableItem()) {
+			return true;
+		}
+		for (int h = 0; h < InventoryUtil.HOTBAR_SIZE; h++) {
+			ItemStack s = InventoryUtil.get(ctx.player(), h);
+			if (s.isEmpty() || !s.isDamageableItem()) {
+				ctx.player().getInventory().setSelectedSlot(h);
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private Entity target(BotContext ctx) {

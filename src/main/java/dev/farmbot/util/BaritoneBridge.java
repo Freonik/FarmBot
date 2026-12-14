@@ -315,7 +315,10 @@ public final class BaritoneBridge {
 				set(s.sprintJumping, false);
 				set(s.sprintJumpingDiagonals, false);
 				set(s.jumpPenalty, Math.max(10.0, s.jumpPenalty.value));
+				// no multi-block drops onto farmland (Baritone still walks single steps down)
+				set(s.maxFallHeightNoWater, 0);
 			} else {
+				restore(s.maxFallHeightNoWater);
 				restore(s.allowPlace);
 				restore(s.sprintJumping);
 				restore(s.sprintJumpingDiagonals);

@@ -1,5 +1,0 @@
-net.minecraft.client.gui.screens.Screen
-net.minecraft.client.multiplayer.PlayerInfo
-net.minecraft.world.entity.Leashable
-net.minecraft.world.entity.Mob
-net.minecraft.tags.BiomeTags

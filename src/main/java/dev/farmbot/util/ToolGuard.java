@@ -90,8 +90,20 @@ public final class ToolGuard {
 			check(ctx, es.name().toLowerCase(java.util.Locale.ROOT), ctx.player().getItemBySlot(es), limits, true, seen);
 		}
 		reported.keySet().retainAll(seen);
-		if (ctx.bot().tasks().current() != null || ctx.bot().survival().active() != null) {
-			BaritoneBridge.setItemSaverThreshold(ToolPolicy.strictestThreshold(tools(ctx), limits));
+	}
+
+	/**
+	 * Every tick while FarmBot drives Baritone: keeps Baritone's single itemSaver threshold just high
+	 * enough to exclude every retired breaking tool ({@link ToolPolicy#baritoneThreshold}), and stops a
+	 * block break at once if a retired tool is in the hand anyway (per-tool limit enforced by FarmBot).
+	 */
+	public void tickBaritone(BotContext ctx) {
+		ToolPolicy.Limits limits = ctx.cfg().toolLimits();
+		BaritoneBridge.setItemSaverThreshold(ToolPolicy.baritoneThreshold(tools(ctx), limits));
+		ItemStack held = ctx.player().getMainHandItem();
+		if (ctx.mc().gameMode != null && ctx.mc().gameMode.isDestroying() && held.isDamageableItem() && !usable(held, limits)) {
+			ctx.mc().gameMode.stopDestroyBlock();
+			Log.info("stopped breaking with retired " + Ids.of(held) + " (" + remaining(held) + "/" + held.getMaxDamage() + ")");
 		}
 	}
 

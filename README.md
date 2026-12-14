@@ -86,7 +86,20 @@ On a system message such as `Freonik ti poslal žádost o teleport! [✔] [✘]`
 `Freonik has requested to teleport to you` / `... that you teleport to them`, FarmBot reads the message's
 clickable "accept" part (Přijmout / ✔ / Accept) and runs its command - only if the guard accepts it: an
 accept-type command (`tpaccept`, `tpyes`, `trade accept`, ...) whose arguments are only `Freonik` or an
-opaque token/UUID; never deny, never anything else. Requests from other names are never accepted. The full
+opaque token/UUID; never deny, never anything else. Requests from other names are never accepted.
+Hardening:
+- only exact, anchored plugin formats are recognised (`Obchodování » Hráč … chce s vámi obchodovat`,
+  `… ti poslal žádost o teleport`, the two EssentialsX English lines) - public chat relayed as a system
+  message ("Mallory » Freonik ti poslal …") does not match;
+- the name must be exactly `Freonik` (case too) inside one text run without formatting codes, and Freonik
+  must be in the tab list with exactly that profile name;
+- `namedAccept` (default true) turns a bare accept into the named form (`tpaccept Freonik`,
+  `trade accept Freonik`), so plugins that accept "the latest request" cannot pick someone else's;
+- every request of the same type from anyone is tracked: if another player's request arrived after
+  Freonik's before the accept is sent, the accept is dropped (`OUTGOING_BLOCKED reason=race`) and Freonik is
+  told "another … request arrived, resend yours"; accepts older than 10 s are dropped; accepts go out
+  ahead of replies as soon as the rate limit allows;
+- buttons that arrive in a separate follow-up message are only used if their command names `Freonik`. The full
 component tree (text + click actions) of every recognised request is logged. Switches:
 `acceptTpaFromOwner`, `acceptTradeFromOwner` (default true). FarmBot never sends `/tpa` itself.
 
@@ -95,12 +108,15 @@ accepted and a window opens, FarmBot logs the full window layout (slot, item, na
 shift-clicks the requested items (whole stacks only) from its own inventory into the trade, and presses a
 confirm button only if exactly one is labelled Potvrdit/Confirm/Accept/Připraven/Ready; otherwise it
 whispers "trade window open, confirm it". It never takes anything out of the trade and closes the window
-after 60 s. Without a prior `give` it accepts but offers nothing.
+after 60 s. Without a prior `give` it accepts but offers nothing. The window must name exactly
+`Freonik` in its title or in a slot item's name (the title is logged); otherwise FarmBot offers nothing,
+never confirms and closes it.
 
 ### Commands
 
 Whisper from the owner: `/msg <bot> !fb <command>`, e.g. `/msg FarmBot !fb mine diamonds 5`.
-Locally on the bot's PC: `/farmbot <command>`. Replies are whispered back to Freonik (rate-limited to at
+Locally on the bot's PC: `/farmbot <command>`. Replies are whispered back to Freonik only while the tab list shows exactly `Freonik` (some
+servers' `/msg` partial-matches names; otherwise the reply is only logged) (rate-limited to at
 most one message per `chatIntervalMs`, minimum 1.5 s); replies to local commands appear only in the bot's
 own chat.
 
@@ -142,19 +158,22 @@ FarmBot knows where each ore generates. The table (`dev.farmbot.logic.OreTable`)
 | iron | overworld | -64..319 | 232 | 16 |
 | copper | overworld | -16..112 | 48 | 48 |
 | gold | overworld | -64..32 | -16 | -16 |
-| redstone | overworld | -64..15 | -64 | -58 |
+| redstone | overworld | -64..15 | -64 | -58 (18 % better than -53, so below the lava level) |
 | lapis | overworld | -64..64 | 0 | 0 |
-| diamond | overworld | -64..16 | -64 | -57 |
-| emerald | overworld, mountains only | -16..319 | 232 | 48 |
+| diamond | overworld | -64..16 | -64 | -53 (only 4 % better below the lava level) |
+| emerald | overworld: meadow, cherry grove, grove, snowy slopes, frozen/jagged/stony peaks, windswept hills/forest/gravelly hills | -16..319 | 232 | 48 |
 | quartz / nether gold | nether | 10..117 | flat | 77 |
 | ancient debris | nether | 8..119 | 16 | 16 |
 
 `mine <ore>` keeps Baritone's normal search while it knows target blocks; when none are known, Baritone
 strip-mines at that Y (`exploreForBlocks` + `legitMineYLevel`, restored afterwards), clamped to the
 world's real build height, and FarmBot logs `ORE_LAYER <ore> y=<Y>`. Overworld strip-mining stays at most
-Y 48 and at least 6 above the bottom (bedrock); flat nether distributions prefer Ys well above the lava
-sea (Y 31). Nether ores are refused in the overworld (and vice versa) and emerald outside mountain biomes,
-with a message instead.
+Y 48 and at least 6 above the bottom (bedrock), and below the cave-lava level (-54) only when the data says
+it is more than 15 % better; flat nether distributions prefer Ys well above the lava sea (Y 31). When the
+starting column is ocean or river, the Y is at most 30 (Baritone itself does not break blocks next to
+water). Nether ores are refused in the overworld (and vice versa); emerald only in the biomes whose 26.4
+biome JSON places `ore_emerald` (listed above - more than `#is_mountain`), and while tunnelling the bot walks
+back if it leaves them.
 
 ### Tool durability
 
@@ -164,8 +183,11 @@ max)`, or `minEnchantedToolDurability` instead of `minToolDurability` for enchan
 are never used, in combat neither (FarmBot then fights with a weaker weapon or bare hands, or flees);
 armor only gets a warning. The owner is told once below 25 % (`TOOL_LOW`) and once at retirement
 (`TOOL_RETIRED`), e.g. "diamond pickaxe has 79/1561 durability left, stopping using it" plus a Mending
-hint. Baritone's single `itemSaverThreshold` is kept at the strictest per-tool value of the inventory while
-FarmBot drives it. When no usable tool is left for a task, the task stops, the bot walks home (if set) and
+hint. Baritone's single `itemSaverThreshold` is set every tick to the highest remaining-uses value of the
+*retired* breaking tools (pickaxe/axe/shovel/hoe/sword/shears), so Baritone skips exactly those and can still
+use cheaper healthy tools; FarmBot also stops any block break done with a retired tool. Culling animals
+never uses a sword (axe or bare hands), and no sword is swung while its sweep could hit anything other than
+the target and hostile mobs. When no usable tool is left for a task, the task stops, the bot walks home (if set) and
 waits. `status` lists worn tools and Mending.
 
 ### Automatic behaviour
@@ -208,6 +230,7 @@ game (the first save after a bad load keeps a `farmbot.json.bak`).
 | `commandPrefix` | `"!fb"` | Chat command prefix. |
 | `trustUnsignedChat` | `false` | Accept owner commands from chat whose sender is not verified (unsigned player chat, plugin-formatted system messages such as `<Name> ...` or `[Name -> me] ...`). See *Security* below. |
 | `acceptTpaFromOwner` / `acceptTradeFromOwner` | `true` | Accept TPA / trade requests from Freonik. |
+| `namedAccept` | `true` | Send accepts in the named form (`tpaccept Freonik`). |
 | `keepAnimals` | `4` | Adults of each type that `animals` never kills (minimum 2). |
 | `webExploreSeconds` | `300` | Exploration time limit for `webs` when none are known (0 = don't explore). |
 | `minToolDurabilityPercent` | `5` | Percentage part of the tool threshold. |
@@ -248,7 +271,9 @@ there if you trust everyone who can connect.
 
 Inside the *home zone* (`depositRadius` blocks around home, at least 3 vertically) Baritone may not
 break blocks while FarmBot is defending, fleeing, walking or depositing (`allowBreak` is switched off
-temporarily). If any FarmBot-driven action starts breaking a block inside the zone (e.g. `mine logs`
+temporarily). Inside a field or pen, and for `farm`/`animals`, Baritone may neither break nor place blocks,
+sprint-jumping is off and `maxFallHeightNoWater` is 0 (no drops of more than one block onto farmland). When
+FarmBot is idle every FarmBot Baritone tweak is restored. If any FarmBot-driven action starts breaking a block inside the zone (e.g. `mine logs`
 picking a log of the house) it is stopped at once and the task fails with a message. All chests
 (including trapped and copper chests), barrels, ender chests and shulker boxes are on Baritone's
 never-break list. Deposits keep one stack of Baritone's throwaway blocks (cobblestone, dirt, ...) so it

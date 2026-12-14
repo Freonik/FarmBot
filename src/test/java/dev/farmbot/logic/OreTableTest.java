@@ -36,10 +36,14 @@ class OreTableTest {
 	void diamondsDeepButAboveBedrock() {
 		OreTable.Layer d = OreTable.layer("diamond");
 		assertEquals("minecraft:overworld", d.dimension());
-		assertTrue(d.bestY() > -64 && d.bestY() <= -50, "got " + d.bestY());
+		assertEquals(-53, d.bestY(), "lava rule: -53 unless more than 15 % better below the lava level");
 		assertEquals("minecraft:the_nether", OreTable.layer("ancient_debris").dimension());
 		assertEquals("minecraft:the_nether", OreTable.layer("quartz").dimension());
-		assertNotNull(OreTable.layer("emerald").biomeTag());
+		OreTable.Layer e = OreTable.layer("emerald");
+		assertTrue(OreTable.inBiome(e, "minecraft:windswept_hills"), "from the biome JSONs, not only #is_mountain");
+		assertTrue(OreTable.inBiome(e, "minecraft:grove"));
+		assertFalse(OreTable.inBiome(e, "minecraft:plains"));
+		assertTrue(OreTable.inBiome(d, "minecraft:plains"));
 	}
 
 	@Test
@@ -47,6 +51,18 @@ class OreTableTest {
 		OreTable.Layer d = OreTable.layer("diamond");
 		assertEquals(6, OreTable.clampedBestY(d, 0, 255), "custom world without negative Y");
 		assertEquals(OreTable.clampedBestY(d, -64, 319), d.bestY());
+	}
+
+	@Test
+	void underWater() {
+		OreTable.Layer coal = OreTable.layer("coal");
+		assertEquals(30, OreTable.waterSafeY(coal, 48, true));
+		assertEquals(48, OreTable.waterSafeY(coal, 48, false));
+		assertEquals(-53, OreTable.waterSafeY(OreTable.layer("diamond"), -53, true));
+		for (OreTable.Layer l : OreTable.all()) {
+			int y = OreTable.waterSafeY(l, l.bestY(), true);
+			assertTrue(y >= l.minY() && y <= l.maxY(), l.ore());
+		}
 	}
 
 	@Test

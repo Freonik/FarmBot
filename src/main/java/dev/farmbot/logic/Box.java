@@ -36,6 +36,20 @@ public record Box(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, St
 		return maxX - minX + 1 <= MAX_SIDE && maxZ - minZ + 1 <= MAX_SIDE && maxY - minY + 1 <= 32;
 	}
 
+	public long volume() {
+		return (long) (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1);
+	}
+
+	/** Block coordinates {x, y, z} of the i-th position (x fastest, then z, then y); 0 <= i < volume(). */
+	public int[] at(long i) {
+		long sx = maxX - minX + 1;
+		long sz = maxZ - minZ + 1;
+		int x = (int) (i % sx);
+		int z = (int) ((i / sx) % sz);
+		int y = (int) (i / (sx * sz));
+		return new int[] {minX + x, minY + y, minZ + z};
+	}
+
 	public int centerX() {
 		return (minX + maxX) >> 1;
 	}

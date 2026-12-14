@@ -3,6 +3,8 @@ package dev.farmbot.social;
 import dev.farmbot.core.BotContext;
 import dev.farmbot.core.Log;
 import dev.farmbot.logic.DepositPolicy;
+import dev.farmbot.logic.OwnerPolicy;
+import dev.farmbot.logic.PartnerCheck;
 import dev.farmbot.survival.SurvivalModule;
 import dev.farmbot.util.Ids;
 import net.minecraft.core.component.DataComponents;
@@ -41,6 +43,9 @@ public final class TradeSession implements SurvivalModule {
 	private long lastClick;
 	private boolean confirmDone;
 	private AbstractContainerMenu menu;
+	private long openedAt;
+	private String title = "";
+	private static final int SYNC_TICKS = 5;
 
 	@Override
 	public String name() {
@@ -98,15 +103,25 @@ public final class TradeSession implements SurvivalModule {
 		}
 		if (!opened) {
 			opened = true;
+			openedAt = ctx.tick();
 			menu = p.containerMenu;
-			Log.info("Trade window opened: " + menu.getClass().getName() + " id=" + menu.containerId);
+			title = ctx.mc().gui.screen() == null ? "" : ctx.mc().gui.screen().getTitle().getString();
+			Log.info("Trade window opened: " + menu.getClass().getName() + " id=" + menu.containerId + " title='" + title + "'");
 		}
 		if (p.containerMenu != menu) {
 			return; // some other screen replaced it; wait for timeout/close
 		}
+		if (ctx.tick() - openedAt < SYNC_TICKS) {
+			return; // let the server send the slot contents
+		}
 		if (!layoutLogged) {
 			layoutLogged = true;
 			logLayout(menu);
+			if (!partnerIsOwner(menu)) {
+				Log.warn("Trade window does not name " + OwnerPolicy.OWNER + " (title '" + title + "') - closing, nothing offered");
+				finish(ctx, "trade window partner could not be verified as " + OwnerPolicy.OWNER + " - closed it, offered nothing");
+				return;
+			}
 		}
 		if (ctx.tick() - lastClick < CLICK_SETTLE) {
 			return;
@@ -170,6 +185,18 @@ public final class TradeSession implements SurvivalModule {
 		}
 		String want = giveItem.contains(":") ? giveItem : "minecraft:" + giveItem;
 		return id.equals(want);
+	}
+
+	/** The window title or a (non-bot) slot item's name must contain exactly the owner's name. */
+	private boolean partnerIsOwner(AbstractContainerMenu menu) {
+		List<String> texts = new java.util.ArrayList<>();
+		texts.add(title);
+		for (Slot slot : menu.slots) {
+			if (!(slot.container instanceof Inventory) && slot.hasItem()) {
+				texts.add(slot.getItem().getHoverName().getString());
+			}
+		}
+		return PartnerCheck.anyNamesOwner(texts);
 	}
 
 	private static Slot findConfirm(AbstractContainerMenu menu) {

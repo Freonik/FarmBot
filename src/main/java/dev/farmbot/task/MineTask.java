@@ -158,15 +158,51 @@ public final class MineTask extends WorkTask {
 			String where = layer.dimension().endsWith("the_nether") ? "the Nether" : "the Overworld";
 			return TaskStatus.failed(target.displayName() + " only generates in " + where + " - I am in " + ctx.dimension());
 		}
-		if (layer.biomeTag() != null) {
-			var pos = ctx.player().blockPosition();
-			if (!ctx.level().getBiome(pos.getX(), pos.getY(), pos.getZ()).is(BiomeTags.IS_MOUNTAIN)) {
-				return TaskStatus.failed(target.displayName() + " only generates in mountain biomes - take me to a mountain");
-			}
+		var pos = ctx.player().blockPosition();
+		if (!OreTable.inBiome(layer, biomeId(ctx, pos))) {
+			return TaskStatus.failed(target.displayName() + " only generates in " + String.join(", ", layer.biomes())
+					+ " - I am in " + biomeId(ctx, pos));
 		}
 		layerY = OreTable.clampedBestY(layer, ctx.level().getMinY(), ctx.level().getMaxY());
+		var biome = ctx.level().getBiome(pos.getX(), pos.getY(), pos.getZ());
+		boolean water = biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN) || biome.is(BiomeTags.IS_RIVER);
+		layerY = Math.max(ctx.level().getMinY() + 6, OreTable.waterSafeY(layer, layerY, water));
+		lastInBiome = pos.immutable();
 		BaritoneBridge.setMiningLayer(layerY);
 		return null;
+	}
+
+	private BlockPos lastInBiome;
+	private boolean returningToBiome;
+
+	static String biomeId(BotContext ctx, BlockPos p) {
+		return ctx.level().getBiome(p.getX(), p.getY(), p.getZ()).unwrapKey().map(k -> k.identifier().toString()).orElse("unknown");
+	}
+
+	/**
+	 * Biome-limited ores (emerald): while tunnelling, stay in the ore's biomes - walk back to the last
+	 * position inside one when the tunnel leaves them.
+	 */
+	private void keepInBiome(BotContext ctx) {
+		if (layer == null || layer.biomes() == null || ctx.tick() % 40 != 0) {
+			return;
+		}
+		BlockPos me = ctx.player().blockPosition();
+		boolean inside = OreTable.inBiome(layer, biomeId(ctx, me));
+		if (inside) {
+			lastInBiome = me.immutable();
+			if (returningToBiome) {
+				returningToBiome = false;
+				issue(ctx);
+			}
+		} else if (!returningToBiome && lastInBiome != null) {
+			returningToBiome = true;
+			Log.info("left the " + target.displayName() + " biomes at " + me.toShortString() + ", going back to " + lastInBiome.toShortString());
+			BaritoneBridge.cancelAll();
+			BaritoneBridge.goTo(lastInBiome);
+			needReissue = false;
+			issuedTick = ctx.tick();
+		}
 	}
 
 	private boolean issue(BotContext ctx) {
@@ -210,6 +246,13 @@ public final class MineTask extends WorkTask {
 		lastCount = now;
 		if (webs) {
 			countWebs(ctx);
+		}
+		keepInBiome(ctx);
+		if (returningToBiome) {
+			if (ctx.tick() - issuedTick > 20 * 60) {
+				return TaskStatus.failed("left the " + target.displayName() + " biomes and could not get back");
+			}
+			return TaskStatus.RUNNING;
 		}
 		if (layer != null && !layerReported && ctx.tick() % 20 == 0 && BaritoneBridge.isBranchMining()) {
 			layerReported = true;

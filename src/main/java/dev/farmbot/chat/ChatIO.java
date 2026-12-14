@@ -3,7 +3,9 @@ package dev.farmbot.chat;
 import com.mojang.authlib.GameProfile;
 import dev.farmbot.config.FarmBotConfig;
 import dev.farmbot.core.Log;
+import dev.farmbot.logic.AcceptGate;
 import dev.farmbot.logic.ChatLineParser;
+import dev.farmbot.logic.OfferRace;
 import dev.farmbot.logic.ChatSanitizer;
 import dev.farmbot.logic.ChatTrust;
 import dev.farmbot.logic.Events;
@@ -194,18 +196,38 @@ public final class ChatIO {
 		}
 	}
 
+	private final Deque<AcceptGate.PendingAccept> accepts = new ArrayDeque<>();
+	private OfferRace race = new OfferRace();
+	private java.util.function.Consumer<AcceptGate.PendingAccept> onAcceptSent = a -> { };
+
+	public void setOfferRace(OfferRace race, java.util.function.Consumer<AcceptGate.PendingAccept> onSent) {
+		this.race = race;
+		this.onAcceptSent = onSent;
+	}
+
 	/**
-	 * Queues an accept command taken from a server message (TPA/trade). Returns false (and logs
-	 * OUTGOING_BLOCKED) if the guard refuses it.
+	 * Queues an accept command taken from a server message (TPA/trade). It is sent ahead of replies as soon
+	 * as the rate limit allows, after a final check ({@link AcceptGate}: not older than 10 s, no competing
+	 * request since, owner online, guard). Returns false (OUTGOING_BLOCKED logged) if the guard refuses it.
 	 */
-	public boolean sendAcceptCommand(String command) {
-		OutgoingGuard.Decision d = OutgoingGuard.checkCommand(command);
+	public boolean queueAccept(AcceptGate.PendingAccept a) {
+		OutgoingGuard.Decision d = OutgoingGuard.checkCommand(a.command());
 		if (!d.allowed()) {
-			Log.event(Events.Type.OUTGOING_BLOCKED, "command=" + command.replace(' ', '_') + " reason=" + d.reason().replace(' ', '_'));
+			Log.event(Events.Type.OUTGOING_BLOCKED, "command=" + a.command().replace(' ', '_') + " reason=" + d.reason().replace(' ', '_'));
 			return false;
 		}
-		outbox.addFirst(command.startsWith("/") ? command.substring(1) : command);
+		accepts.addLast(a);
 		return true;
+	}
+
+	/** The tab list has an entry whose profile name is exactly the owner's (so /msg cannot partial-match). */
+	public static boolean ownerOnline() {
+		ClientPacketListener conn = Minecraft.getInstance().getConnection();
+		if (conn == null) {
+			return false;
+		}
+		var info = conn.getPlayerInfo(OwnerPolicy.OWNER);
+		return info != null && OwnerPolicy.OWNER.equals(info.getProfile().name());
 	}
 
 	/** Shows a message in the bot's own chat window only (never sent to the server). */
@@ -236,11 +258,23 @@ public final class ChatIO {
 	/** Sends at most one queued command, respecting the rate limit. Call every client tick. */
 	public void tick() {
 		limiter.setInterval(Math.max(FarmBotConfig.MIN_CHAT_INTERVAL_MS, config.get().chatIntervalMs));
+		ClientPacketListener conn = Minecraft.getInstance().getConnection();
+		if (conn == null) {
+			return;
+		}
+		if (!accepts.isEmpty() && sendAccept(conn)) {
+			return;
+		}
 		if (outbox.isEmpty()) {
 			return;
 		}
-		ClientPacketListener conn = Minecraft.getInstance().getConnection();
-		if (conn == null || !limiter.tryAcquire()) {
+		if (!ownerOnline()) {
+			// /msg partial-matches names on some servers: never send unless the exact owner is online
+			String dropped = outbox.pollFirst();
+			Log.info("Owner offline - reply not sent: " + dropped);
+			return;
+		}
+		if (!limiter.tryAcquire()) {
 			return;
 		}
 		String cmd = outbox.pollFirst();
@@ -260,14 +294,42 @@ public final class ChatIO {
 		}
 	}
 
+	/** @return true if the rate-limit slot of this tick was used (or an accept is waiting for it) */
+	private boolean sendAccept(ClientPacketListener conn) {
+		AcceptGate.PendingAccept a = accepts.peekFirst();
+		AcceptGate.Verdict v = AcceptGate.check(a, System.currentTimeMillis(), race, ownerOnline());
+		if (v != AcceptGate.Verdict.SEND) {
+			accepts.pollFirst();
+			Log.event(Events.Type.OUTGOING_BLOCKED, "command=" + a.command().replace(' ', '_') + " reason="
+					+ v.name().toLowerCase(java.util.Locale.ROOT).replace("drop_", ""));
+			if (v == AcceptGate.Verdict.DROP_RACE) {
+				whisperOwner("another " + a.type().name().toLowerCase(java.util.Locale.ROOT) + " request arrived, resend yours");
+			}
+			return false;
+		}
+		if (!limiter.tryAcquire()) {
+			return true;
+		}
+		accepts.pollFirst();
+		try {
+			conn.sendCommand(a.command());
+			onAcceptSent.accept(a);
+		} catch (RuntimeException e) {
+			Log.error("failed to send accept command", e);
+		}
+		return true;
+	}
+
 	public void clear() {
 		outbox.clear();
 		inbound.clear();
+		accepts.clear();
 	}
 
 	/** Drops pending outgoing lines only (keeps commands that are waiting to be executed). */
 	public void clearOutbound() {
 		outbox.clear();
+		accepts.clear();
 	}
 
 	public int queued() {

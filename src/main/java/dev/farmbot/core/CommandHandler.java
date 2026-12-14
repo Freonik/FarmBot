@@ -129,6 +129,9 @@ public final class CommandHandler {
 	/** First corner of a two-call setfield/setpen. */
 	private BlockPos pendingCorner;
 	private BotCommand.Type pendingCornerType;
+	private String pendingCornerDim;
+	private long pendingCornerTick;
+	private static final int CORNER_TIMEOUT = 20 * 120;
 
 	private void setArea(BotContext ctx, BotCommand cmd, ReplyTarget reply) {
 		BlockPos p = ctx.player().blockPosition();
@@ -137,11 +140,14 @@ public final class CommandHandler {
 		Box box;
 		if (cmd.count() > 0) {
 			box = Box.around(p.getX(), p.getY(), p.getZ(), cmd.count(), field ? 2 : 4, ctx.dimension());
-		} else if (pendingCorner == null || pendingCornerType != cmd.type()) {
+		} else if (pendingCorner == null || pendingCornerType != cmd.type() || !ctx.dimension().equals(pendingCornerDim)
+				|| ctx.tick() - pendingCornerTick > CORNER_TIMEOUT) {
 			pendingCorner = p;
 			pendingCornerType = cmd.type();
+			pendingCornerDim = ctx.dimension();
+			pendingCornerTick = ctx.tick();
 			ctx.chat().reply(reply, "First " + what + " corner at " + p.toShortString() + ". Go to the opposite corner and run "
-					+ (field ? "setfield" : "setpen") + " again.");
+					+ (field ? "setfield" : "setpen") + " again within 120 s.");
 			return;
 		} else {
 			box = Box.fromCorners(pendingCorner.getX(), pendingCorner.getY(), pendingCorner.getZ(), p.getX(), p.getY(), p.getZ(),

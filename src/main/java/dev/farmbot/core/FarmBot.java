@@ -345,6 +345,9 @@ public final class FarmBot {
 		survival.act(ctx);
 		tasks.tick(ctx, busy);
 		homeGuard(ctx);
+		if (tasks.current() != null || survival.active() != null) {
+			toolGuard.tickBaritone(ctx);
+		}
 		if (tick % 20 == 0) {
 			toolGuard.tick(ctx);
 		}
@@ -359,12 +362,14 @@ public final class FarmBot {
 		WorkTask t = tasks.current();
 		boolean botActive = t != null || survival.active() != null;
 		if (!botActive) {
-			BaritoneBridge.setBreakingAllowed(true);
-			BaritoneBridge.setGentleMovement(false);
+			BaritoneBridge.restoreSettings(); // idle: Baritone is exactly as the user configured it
 			return;
 		}
 		BaritoneBridge.applySettings(config);
-		boolean gentle = t != null && t.gentle() && !t.isSuspended() && survival.active() == null;
+		BlockPos here = ctx.player().blockPosition();
+		boolean inArea = inBox(config.field, ctx, here) || inBox(config.pen, ctx, here);
+		// fields/pens: gentle for the gentle tasks and for any survival action that happens inside the area
+		boolean gentle = t != null && t.gentle() && !t.isSuspended() && survival.active() == null || inArea;
 		BaritoneBridge.setGentleMovement(gentle);
 		if (gentle) {
 			BaritoneBridge.setBreakingAllowed(false); // fields and pens: never break fences or trample by digging
@@ -395,6 +400,11 @@ public final class FarmBot {
 				}
 			}
 		}
+	}
+
+	private static boolean inBox(dev.farmbot.logic.Box b, BotContext ctx, BlockPos p) {
+		return b != null && b.dimension().equals(ctx.dimension()) && b.containsXZ(p.getX(), p.getZ())
+				&& p.getY() >= b.minY() - 2 && p.getY() <= b.maxY() + 2;
 	}
 
 	private void runCommand(BotContext ctx, String line, ReplyTarget reply, String sender) {

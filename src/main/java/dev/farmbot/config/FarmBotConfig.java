@@ -55,6 +55,7 @@ public final class FarmBotConfig {
 	public Home home = null;
 	public boolean acceptTpaFromOwner = true;
 	public boolean acceptTradeFromOwner = true;
+	public boolean namedAccept = true;
 	public int keepAnimals = 4;
 	public int webExploreSeconds = 300;
 	public int minToolDurabilityPercent = 5;
@@ -134,6 +135,7 @@ public final class FarmBotConfig {
 		c.home = r.home("home");
 		c.acceptTpaFromOwner = r.bool("acceptTpaFromOwner", c.acceptTpaFromOwner);
 		c.acceptTradeFromOwner = r.bool("acceptTradeFromOwner", c.acceptTradeFromOwner);
+		c.namedAccept = r.bool("namedAccept", c.namedAccept);
 		c.keepAnimals = r.integer("keepAnimals", c.keepAnimals, 2, 64);
 		c.webExploreSeconds = r.integer("webExploreSeconds", c.webExploreSeconds, 0, 3600);
 		c.minToolDurabilityPercent = r.integer("minToolDurabilityPercent", c.minToolDurabilityPercent, 0, 50);
@@ -181,6 +183,7 @@ public final class FarmBotConfig {
 		o.add("keepItems", keep);
 		o.addProperty("acceptTpaFromOwner", acceptTpaFromOwner);
 		o.addProperty("acceptTradeFromOwner", acceptTradeFromOwner);
+		o.addProperty("namedAccept", namedAccept);
 		o.addProperty("keepAnimals", keepAnimals);
 		o.addProperty("webExploreSeconds", webExploreSeconds);
 		o.addProperty("minToolDurabilityPercent", minToolDurabilityPercent);

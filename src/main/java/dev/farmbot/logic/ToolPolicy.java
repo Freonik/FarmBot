@@ -51,6 +51,11 @@ public final class ToolPolicy {
 	 * is the only one. Returns -1 for "bare hands".
 	 */
 	public static int chooseWeapon(List<Tool> tools, Limits l) {
+		return chooseWeapon(tools, l, true);
+	}
+
+	/** @param allowSwords false where a sword's sweep attack could hit protected animals */
+	public static int chooseWeapon(List<Tool> tools, Limits l, boolean allowSwords) {
 		int best = -1;
 		int bestScore = 0;
 		if (tools == null) {
@@ -61,6 +66,9 @@ public final class ToolPolicy {
 				continue;
 			}
 			int score = ItemRanks.weaponScore(t.itemId());
+			if (!allowSwords && ItemRanks.isSword(t.itemId())) {
+				continue;
+			}
 			if (score <= 0 || !usable(t.remaining(), t.maxDurability(), t.enchanted(), l)) {
 				continue;
 			}
@@ -72,7 +80,27 @@ public final class ToolPolicy {
 		return best;
 	}
 
-	/** The strictest (largest) threshold among the given tools, for Baritone's single itemSaverThreshold. */
+	/**
+	 * Value for Baritone's single global itemSaverThreshold (Baritone skips a tool when its remaining
+	 * uses are &lt;= the threshold). It is the largest remaining-uses value among RETIRED breaking tools
+	 * (so Baritone skips every retired one) and at least the absolute limit - never derived from unrelated
+	 * items (bows, armor, elytra) or from healthy tools, so a high threshold of one valuable enchanted tool
+	 * cannot lock Baritone out of cheaper tools.
+	 */
+	public static int baritoneThreshold(List<Tool> tools, Limits l) {
+		int t = l.absolute();
+		if (tools != null) {
+			for (Tool tool : tools) {
+				if (tool != null && tool.maxDurability() > 0 && ItemRanks.isBreakingTool(tool.itemId())
+						&& !usable(tool.remaining(), tool.maxDurability(), tool.enchanted(), l)) {
+					t = Math.max(t, tool.remaining());
+				}
+			}
+		}
+		return t;
+	}
+
+	/** The strictest (largest) threshold among the given tools (informational). */
 	public static int strictestThreshold(List<Tool> tools, Limits l) {
 		int max = l.absolute();
 		if (tools != null) {

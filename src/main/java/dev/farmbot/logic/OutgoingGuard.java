@@ -77,6 +77,30 @@ public final class OutgoingGuard {
 		return checkAccept(c);
 	}
 
+	/**
+	 * {@code namedAccept}: a bare accept ("tpaccept", "trade accept") names the owner explicitly so the
+	 * plugin cannot pick someone else's (later) request. Commands with arguments are kept as they are.
+	 */
+	public static String withOwnerName(String command) {
+		String c = command.startsWith("/") ? command.substring(1) : command;
+		String[] t = c.toLowerCase(Locale.ROOT).split(" ");
+		String verb = t[0].substring(t[0].indexOf(':') + 1);
+		boolean bare = ACCEPT_VERBS.contains(verb) ? t.length == 1 : SUB_VERBS.contains(verb) && t.length == 2 && ACCEPT_WORDS.contains(t[1]);
+		return bare ? c + " " + OwnerPolicy.OWNER : c;
+	}
+
+	/** True if the (accept) command names the owner as an argument. */
+	public static boolean namesOwner(String command) {
+		String c = command.startsWith("/") ? command.substring(1) : command;
+		String[] t = c.split(" ");
+		for (int i = 1; i < t.length; i++) {
+			if (OwnerPolicy.isOwnerName(t[i])) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Accept commands from click events (see class doc). */
 	public static Decision checkAccept(String command) {
 		String c = command.startsWith("/") ? command.substring(1) : command;

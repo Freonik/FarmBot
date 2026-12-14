@@ -1,5 +1,16 @@
 import json,os,sys
 W=sys.argv[1]
+B=sys.argv[2] if len(sys.argv)>2 else None  # data/minecraft/worldgen/biome (for biome-limited ores)
+def biomes_with(feats, dim):
+    if not B: return None
+    import glob
+    hit=[]; total=0
+    for f in sorted(glob.glob(B+'/*.json')):
+        txt=open(f).read()
+        ref='minecraft:ore_coal_upper"' if dim=='overworld' else 'minecraft:ore_debris_small"'
+        if ref in txt: total+=1
+        if any('minecraft:'+x+'"' in txt for x in feats): hit.append('minecraft:'+os.path.basename(f)[:-5])
+    return hit if total and len(hit) < total/2 else None
 DIMS={'overworld':(-64,319),'the_nether':(0,127)}
 GROUPS={ # alias -> (dimension, placed features)
  'coal':('overworld',['ore_coal_upper','ore_coal_lower']),
@@ -50,6 +61,13 @@ for alias,(dim,feats) in GROUPS.items():
     cand=sorted(y for y,w in ug.items() if w>=0.98*m)
     pref=[y for y in cand if y>=lava+5] or cand
     best=pref[len(pref)//2]
-    out.append((alias,dim,lo,hi,peak,best,air,descr))
+    # Below the overworld cave-lava level (-54) only if it is clearly better: use lava+1 (-53) unless the
+    # ore weight at 'best' is more than 15 % higher than at -53.
+    gain=None
+    if dim=='overworld' and best<lava+1 and weight.get(lava+1,0)>0:
+        gain=weight[best]/weight[lava+1]-1
+        if gain<=0.15: best=lava+1
+    print(alias,'gain vs lava+1:',gain,file=sys.stderr)
+    out.append((alias,dim,lo,hi,peak,best,air,descr,biomes_with(feats, dim)))
     print(alias,dim,lo,hi,'peak',peak,'best',best,'air',air,file=sys.stderr)
 for o in out: print(json.dumps(o))

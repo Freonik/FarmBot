@@ -56,14 +56,3 @@ java {
 }
 
 
-// TEMPORARY review probe: biome feature lists and biome tags from the client jar.
-tasks.register('worldgenProbe', Zip) {
-	onlyIf { file('/tmp/client.jar').exists() }
-	from(zipTree('/tmp/client.jar')) {
-		include 'data/minecraft/worldgen/biome/*.json'
-		include 'data/minecraft/tags/worldgen/biome/*.json'
-	}
-	archiveFileName = 'worldgen-probe.jar'
-	destinationDirectory = layout.buildDirectory.dir('libs')
-}
-tasks.named('build') { dependsOn 'worldgenProbe' }

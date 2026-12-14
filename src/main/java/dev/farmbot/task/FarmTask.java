@@ -57,6 +57,38 @@ public final class FarmTask extends WorkTask {
 	private final Set<BlockPos> skip = new HashSet<>();
 	private boolean goalIssued;
 	private long lastProgress;
+	/** Crop positions (one above farmland), found by an incremental scan of the field. */
+	private final java.util.LinkedHashSet<BlockPos> plots = new java.util.LinkedHashSet<>();
+	private final java.util.LinkedHashSet<BlockPos> scanning = new java.util.LinkedHashSet<>();
+	private long scanCursor;
+	private long lastFullScan = Long.MIN_VALUE;
+	private boolean scannedOnce;
+	private static final int SCAN_BUDGET = 16384;
+	private static final int RESCAN_TICKS = 20 * 30;
+
+	/** Scans up to SCAN_BUDGET positions of the field for farmland; returns true once a full scan finished. */
+	private boolean scanStep(BotContext ctx) {
+		long vol = field.volume();
+		int n = 0;
+		var m = new BlockPos.MutableBlockPos();
+		while (scanCursor < vol && n++ < SCAN_BUDGET) {
+			int[] c = field.at(scanCursor++);
+			m.set(c[0], c[1], c[2]);
+			if (ctx.level().getBlockState(m).getBlock() == Blocks.FARMLAND) {
+				scanning.add(m.above().immutable());
+			}
+		}
+		if (scanCursor >= vol) {
+			plots.clear();
+			plots.addAll(scanning);
+			scanning.clear();
+			scanCursor = 0;
+			lastFullScan = ctx.tick();
+			scannedOnce = true;
+			return true;
+		}
+		return false;
+	}
 
 	public FarmTask(BotCommand command, Box field) {
 		super(command);
@@ -96,6 +128,11 @@ public final class FarmTask extends WorkTask {
 		}
 		switch (phase) {
 			case SCAN -> {
+				if (!scannedOnce || ctx.tick() - lastFullScan > RESCAN_TICKS) {
+					if (!scanStep(ctx) && !scannedOnce) {
+						return TaskStatus.RUNNING; // first scan spread over ticks
+					}
+				}
 				if (findItem(ctx) || findCrop(ctx)) {
 					phase(ctx, Phase.MOVE);
 					return TaskStatus.RUNNING;
@@ -225,15 +262,14 @@ public final class FarmTask extends WorkTask {
 		BlockPos best = null;
 		boolean bestReplant = false;
 		double bestD = Double.MAX_VALUE;
-		for (BlockPos p : BlockPos.betweenClosed(new BlockPos(field.minX(), field.minY(), field.minZ()),
-				new BlockPos(field.maxX(), field.maxY(), field.maxZ()))) {
+		for (BlockPos p : plots) {
 			if (skip.contains(p)) {
 				continue;
 			}
 			BlockState s = ctx.level().getBlockState(p);
 			boolean harvest = s.getBlock() instanceof CropBlock crop && CropRules.isCrop(Ids.of(s.getBlock())) && crop.isMaxAge(s);
 			boolean replant = false;
-			if (!harvest && s.isAir() && lastCrop.containsKey(p) && ctx.level().getBlockState(p.below()).getBlock() == Blocks.FARMLAND) {
+			if (!harvest && s.isAir() && lastCrop.containsKey(p)) {
 				String seed = CropRules.seedFor(lastCrop.get(p));
 				replant = seed != null && InventoryUtil.find(ctx.player(), st -> Ids.of(st).equals(seed)) >= 0;
 			}

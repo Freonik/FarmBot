@@ -25,18 +25,19 @@ public final class OfferMatcher {
 	}
 
 	private static final String NAME = "([A-Za-z0-9_]{1,16})";
-	/** Optional plugin prefix such as "Obchodování » " (no chat-like "<" or ":" so player chat cannot pose as it). */
-	private static final String PREFIX = "^(?:[^<>:]{0,40}?\u00bb\\s*)?";
+	/** Clickable "[...]" buttons that may follow on the same line. */
+	private static final String BUTTONS = "\\.?!?(?:\\s*\\[[^\\]]*\\])*\\s*$";
+	/**
+	 * Exact, anchored plugin formats (no free-form prefix: public chat relayed as a system message, e.g.
+	 * "Mallory » Freonik ti poslal ...", cannot match).
+	 */
 	private static final List<Pattern> TRADE = List.of(
-			Pattern.compile(PREFIX + "(?:Hr\u00e1\u010d\\s+)?" + NAME + "\\s+chce\\s+s\\s+v\u00e1mi\\s+obchodovat", Pattern.CASE_INSENSITIVE),
-			Pattern.compile(PREFIX + "(?:Player\\s+)?" + NAME + "\\s+(?:wants\\s+to\\s+trade\\s+with\\s+you|has\\s+requested\\s+to\\s+trade\\s+with\\s+you|sent\\s+you\\s+a\\s+trade\\s+request)",
-					Pattern.CASE_INSENSITIVE));
+			Pattern.compile("^Obchodov\u00e1n\u00ed \u00bb Hr\u00e1\u010d " + NAME + " chce s v\u00e1mi obchodovat" + BUTTONS));
 	private static final List<Pattern> TPA = List.of(
-			Pattern.compile(PREFIX + NAME + "\\s+ti\\s+poslal[a]?\\s+\u017e\u00e1dost\\s+o\\s+teleport", Pattern.CASE_INSENSITIVE),
-			Pattern.compile(PREFIX + NAME + "\\s+t\u011b\\s+\u017e\u00e1d\u00e1\\s+o\\s+teleport", Pattern.CASE_INSENSITIVE),
-			Pattern.compile(PREFIX + NAME + "\\s+po\u017e\u00e1dal[a]?\\s+o\\s+teleport", Pattern.CASE_INSENSITIVE),
-			Pattern.compile(PREFIX + NAME + "\\s+has\\s+requested\\s+to\\s+teleport\\s+to\\s+you", Pattern.CASE_INSENSITIVE),
-			Pattern.compile(PREFIX + NAME + "\\s+has\\s+requested\\s+that\\s+you\\s+teleport\\s+to\\s+them", Pattern.CASE_INSENSITIVE));
+			Pattern.compile("^" + NAME + " ti poslal \u017e\u00e1dost o teleport" + BUTTONS),
+			Pattern.compile("^" + NAME + " has requested to teleport to you" + BUTTONS),
+			Pattern.compile("^" + NAME + " has requested that you teleport to them" + BUTTONS));
+	private static final Pattern OWNER_TOKEN = Pattern.compile("(?<![A-Za-z0-9_])" + OwnerPolicy.OWNER + "(?![A-Za-z0-9_])");
 	private static final List<String> ACCEPT_LABELS = List.of("p\u0159ijmout", "prijmout", "\u2714", "\u2713", "accept",
 			"ano", "yes", "potvrdit");
 
@@ -78,8 +79,29 @@ public final class OfferMatcher {
 		if (type == null) {
 			return null;
 		}
-		boolean owner = OwnerPolicy.isOwnerName(sender);
+		// The owner's name must appear exactly (case too) inside ONE text run: a name assembled from
+		// differently styled pieces or containing formatting codes ("Fre\u00a7aonik") is not the owner.
+		boolean owner = OwnerPolicy.OWNER.equals(sender) && nameInOneRun(parts);
 		return new Offer(type, sender, owner, owner ? findAccept(parts) : null);
+	}
+
+	static boolean nameInOneRun(List<Part> parts) {
+		if (parts == null || parts.isEmpty()) {
+			return false;
+		}
+		for (Part p : parts) {
+			// formatting codes become separators, so "Fre\u00a7aonik" no longer contains the token
+			if (p != null && p.text() != null && OWNER_TOKEN.matcher(p.text().replaceAll("\u00a7.?", " ")).find()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Follow-up buttons (separate message): only an accept that names the owner, never bare or token-only. */
+	public static String findNamedAccept(List<Part> parts) {
+		String cmd = findAccept(parts);
+		return cmd != null && OutgoingGuard.namesOwner(cmd) ? cmd : null;
 	}
 
 	private static String label(String text) {

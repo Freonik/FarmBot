@@ -8,6 +8,7 @@ import dev.farmbot.util.BaritoneBridge;
 import dev.farmbot.util.Ids;
 import dev.farmbot.util.InventoryUtil;
 import dev.farmbot.util.Look;
+import dev.farmbot.util.SweepGuard;
 import dev.farmbot.util.UseKey;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.world.InteractionHand;
@@ -101,7 +102,7 @@ public final class DefendModule implements SurvivalModule {
 			Log.info("giving up on unreachable " + typeId(t) + " id=" + t.getId());
 			return;
 		}
-		int weaponSlot = bestWeapon(ctx);
+		int weaponSlot = bestWeapon(ctx, !SweepGuard.wouldSweepBystanders(ctx, t));
 		String weaponId = weaponSlot >= 0 ? Ids.of(InventoryUtil.get(p, weaponSlot)) : "";
 		boolean goodWeapon = ItemRanks.isGoodWeapon(weaponId);
 
@@ -181,10 +182,27 @@ public final class DefendModule implements SurvivalModule {
 		}
 	}
 
-	/** The held item may be used to hit (not a retired tool). */
-	private static boolean handSafe(BotContext ctx) {
-		ItemStack held = ctx.player().getMainHandItem();
-		return !held.isDamageableItem() || dev.farmbot.util.ToolGuard.usable(held, ctx.cfg().toolLimits());
+	/**
+	 * The held item may be used to hit: not a retired tool, and not a sword while its sweep would hit
+	 * bystanders (animals, named/tamed mobs, players) - then the bot switches to bare hands first.
+	 */
+	private boolean handSafe(BotContext ctx) {
+		var p = ctx.player();
+		ItemStack held = p.getMainHandItem();
+		if (held.isDamageableItem() && !dev.farmbot.util.ToolGuard.usable(held, ctx.cfg().toolLimits())) {
+			return false;
+		}
+		if (target != null && ItemRanks.isSword(Ids.of(held)) && SweepGuard.wouldSweepBystanders(ctx, target)) {
+			for (int h = 0; h < InventoryUtil.HOTBAR_SIZE; h++) {
+				ItemStack s = InventoryUtil.get(p, h);
+				if (s.isEmpty() || !s.isDamageableItem()) {
+					p.getInventory().setSelectedSlot(h);
+					break;
+				}
+			}
+			return false;
+		}
+		return true;
 	}
 
 	private void attack(BotContext ctx, LivingEntity t, String weaponId) {
@@ -212,7 +230,7 @@ public final class DefendModule implements SurvivalModule {
 	}
 
 	/** Best usable (not retired) weapon slot in inventory 0-35, or -1 for bare hands. */
-	private static int bestWeapon(BotContext ctx) {
+	private static int bestWeapon(BotContext ctx, boolean allowSwords) {
 		var tools = new java.util.ArrayList<dev.farmbot.logic.ToolPolicy.Tool>();
 		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
 			ItemStack s = InventoryUtil.get(ctx.player(), i);
@@ -220,7 +238,7 @@ public final class DefendModule implements SurvivalModule {
 				tools.add(dev.farmbot.util.ToolGuard.describe(i, s));
 			}
 		}
-		return dev.farmbot.logic.ToolPolicy.chooseWeapon(tools, ctx.cfg().toolLimits());
+		return dev.farmbot.logic.ToolPolicy.chooseWeapon(tools, ctx.cfg().toolLimits(), allowSwords);
 	}
 
 	private void raiseShield(BotContext ctx) {
