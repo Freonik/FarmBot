@@ -9,6 +9,7 @@ import dev.farmbot.util.Ids;
 import dev.farmbot.util.InventoryUtil;
 import dev.farmbot.util.Look;
 import dev.farmbot.util.UseKey;
+import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Creeper;
@@ -130,8 +131,9 @@ public final class DefendModule implements SurvivalModule {
 		if (p.getAttackStrengthScale(0.5f) >= MIN_ATTACK_STRENGTH) {
 			lowerShield(ctx);
 			mode = "fighting " + Ids.shortId(typeId(t));
+			ItemStack weapon = p.getMainHandItem();
 			ctx.mc().gameMode.attack(p, t);
-			swing(p);
+			swing(p, weapon);
 			ctx.bot().stats().attacks++;
 			lastHit = ctx.tick();
 			Log.event(Events.Type.ATTACKED, typeId(t) + " id=" + t.getId() + " hp=" + Math.round(t.getHealth())
@@ -146,9 +148,10 @@ public final class DefendModule implements SurvivalModule {
 		return key == null ? "unknown" : key.toString();
 	}
 
-	private static void swing(net.minecraft.client.player.LocalPlayer p) {
-		ItemStack held = p.getMainHandItem();
-		p.swing(InteractionHand.MAIN_HAND, held.getAttackAnimation(), true);
+	/** Same as vanilla Minecraft.startAttack after an entity hit: local swing + punch packet. */
+	private static void swing(net.minecraft.client.player.LocalPlayer p, ItemStack weapon) {
+		p.swing(InteractionHand.MAIN_HAND, weapon.getAttackAnimation(), false);
+		p.connection.send(ServerboundPunchPacket.INSTANCE);
 	}
 
 	/** Best weapon slot in inventory 0-35, or -1. */

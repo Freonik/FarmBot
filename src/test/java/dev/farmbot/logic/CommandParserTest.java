@@ -65,6 +65,8 @@ class CommandParserTest {
 		assertEquals(BotCommand.Type.COME, ok("come").type());
 		assertEquals(BotCommand.Type.HELP, ok("help").type());
 		assertEquals(BotCommand.Type.HUD, ok("hud").type());
+		assertEquals(BotCommand.Type.PAUSE, ok("pause").type());
+		assertEquals(BotCommand.Type.RESUME, ok("resume").type());
 		err("stop now");
 	}
 

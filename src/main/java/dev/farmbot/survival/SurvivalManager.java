@@ -31,6 +31,11 @@ public final class SurvivalManager {
 		return enabled;
 	}
 
+	/** Disabling (pause) turns off all automatic survival behaviour until enabled again. */
+	public void setEnabled(boolean enabled) {
+		this.enabled = enabled;
+	}
+
 	/**
 	 * Runs one tick. Returns true if the work task must be suspended.
 	 */
@@ -146,6 +151,9 @@ public final class SurvivalManager {
 	}
 
 	public String describe() {
+		if (!enabled) {
+			return "PAUSED (automation off)";
+		}
 		return active == null ? "idle" : active.describe();
 	}
 }

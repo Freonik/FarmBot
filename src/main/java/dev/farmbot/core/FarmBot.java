@@ -279,11 +279,16 @@ public final class FarmBot {
 		}
 	}
 
-	/** Keybind / local stop that works even outside a world. */
+	/**
+	 * Stop key: stops everything and pauses all automation so a human can take over; pressing it
+	 * again re-enables automation. Works even outside a world.
+	 */
 	public void stopFromKey(Minecraft mc) {
 		if (mc.player != null && mc.level != null) {
 			BotContext ctx = new BotContext(this, mc, mc.player, mc.level, config, chat, tick);
-			commands.stop(ctx, ReplyTarget.LOCAL);
+			boolean wasRunning = survival.enabled();
+			commands.execute(ctx, dev.farmbot.logic.BotCommand.of(wasRunning
+					? dev.farmbot.logic.BotCommand.Type.PAUSE : dev.farmbot.logic.BotCommand.Type.RESUME), ReplyTarget.LOCAL);
 		} else {
 			tasks.reset("stop key");
 			survival.resetAll();

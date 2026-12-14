@@ -50,6 +50,15 @@ public final class CommandHandler {
 	public void execute(BotContext ctx, BotCommand cmd, ReplyTarget reply) {
 		switch (cmd.type()) {
 			case STOP -> stop(ctx, reply);
+			case PAUSE -> {
+				stop(ctx, null);
+				bot.survival().setEnabled(false);
+				ctx.chat().reply(reply, "Stopped and paused all automation (also eating/defence). Use 'resume' to re-enable.");
+			}
+			case RESUME -> {
+				bot.survival().setEnabled(true);
+				ctx.chat().reply(reply, "Automation enabled.");
+			}
 			case STATUS -> status(ctx, reply);
 			case HELP -> ctx.chat().reply(reply, CommandParser.USAGE + " (prefix " + ctx.cfg().commandPrefix + ")");
 			case HUD -> {
@@ -103,6 +112,10 @@ public final class CommandHandler {
 		if (bot.deaths().isDead()) {
 			ctx.chat().reply(reply, "I am dead; respawn me first.");
 			return;
+		}
+		if (!bot.survival().enabled()) {
+			bot.survival().setEnabled(true);
+			ctx.chat().reply(reply, "Automation re-enabled for the new task.");
 		}
 		bot.tasks().start(ctx, task, reply);
 	}

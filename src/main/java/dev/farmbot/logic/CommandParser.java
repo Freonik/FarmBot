@@ -33,8 +33,8 @@ public final class CommandParser {
 		}
 	}
 
-	public static final String USAGE = "Commands: mine <block|alias> [count], wood [count], stop, status, sethome, home, "
-			+ "deposit, follow <player>, come, hud, help";
+	public static final String USAGE = "Commands: mine <block|alias> [count], wood [count], stop, pause, resume, status, sethome, "
+			+ "home, deposit, follow <player>, come, hud, help";
 
 	public static Result parse(String input) {
 		if (input == null) {
@@ -100,6 +100,8 @@ public final class CommandParser {
 		}
 		BotCommand.Type simple = switch (verb) {
 			case "stop", "cancel", "halt", "s" -> BotCommand.Type.STOP;
+			case "pause", "off" -> BotCommand.Type.PAUSE;
+			case "resume", "on" -> BotCommand.Type.RESUME;
 			case "status", "st", "info" -> BotCommand.Type.STATUS;
 			case "sethome" -> BotCommand.Type.SETHOME;
 			case "home" -> BotCommand.Type.HOME;

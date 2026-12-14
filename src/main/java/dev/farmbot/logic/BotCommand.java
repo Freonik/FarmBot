@@ -11,7 +11,7 @@ import java.util.Objects;
  */
 public record BotCommand(Type type, String target, int count) {
 	public enum Type {
-		MINE, WOOD, STOP, STATUS, SETHOME, HOME, DEPOSIT, FOLLOW, COME, HELP, HUD
+		MINE, WOOD, STOP, PAUSE, RESUME, STATUS, SETHOME, HOME, DEPOSIT, FOLLOW, COME, HELP, HUD
 	}
 
 	public BotCommand {

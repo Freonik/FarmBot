@@ -181,7 +181,7 @@ public final class MineTask extends WorkTask {
 	// ------------------------------------------------------------------ replanting
 
 	private void replant(BotContext ctx) {
-		if (InventoryUtil.find(ctx.player(), s -> s.typeHolder().is(ItemTags.SAPLINGS)) < 0) {
+		if (InventoryUtil.find(ctx.player(), s -> s.is(ItemTags.SAPLINGS)) < 0) {
 			stumps.clear();
 			return;
 		}
@@ -196,11 +196,11 @@ public final class MineTask extends WorkTask {
 			var e = it.next();
 			BlockPos pos = e.getKey();
 			BlockState state = ctx.level().getBlockState(pos);
-			if (state.getBlock().builtInRegistryHolder().is(BlockTags.LOGS)) {
+			if (state.is(BlockTags.LOGS)) {
 				continue; // still standing
 			}
 			BlockPos soil = pos.below();
-			if (!state.isAir() || !ctx.level().getBlockState(soil).getBlock().builtInRegistryHolder().is(BlockTags.DIRT)) {
+			if (!state.isAir() || !ctx.level().getBlockState(soil).is(BlockTags.DIRT)) {
 				it.remove();
 				continue;
 			}
@@ -221,8 +221,8 @@ public final class MineTask extends WorkTask {
 				return;
 			}
 			BlockState s = ctx.level().getBlockState(p);
-			if (s.getBlock().builtInRegistryHolder().is(BlockTags.LOGS)
-					&& ctx.level().getBlockState(p.below()).getBlock().builtInRegistryHolder().is(BlockTags.DIRT)
+			if (s.is(BlockTags.LOGS)
+					&& ctx.level().getBlockState(p.below()).is(BlockTags.DIRT)
 					&& !stumps.containsKey(p)) {
 				stumps.put(p.immutable(), Ids.of(s.getBlock()));
 			}
@@ -233,7 +233,7 @@ public final class MineTask extends WorkTask {
 		String wanted = logId.endsWith("mangrove_log") ? "minecraft:mangrove_propagule" : logId.replace("_log", "_sapling");
 		int slot = InventoryUtil.find(ctx.player(), s -> Ids.of(s).equals(wanted));
 		if (slot < 0) {
-			slot = InventoryUtil.find(ctx.player(), s -> s.typeHolder().is(ItemTags.SAPLINGS));
+			slot = InventoryUtil.find(ctx.player(), s -> s.is(ItemTags.SAPLINGS));
 		}
 		if (slot < 0) {
 			return;
@@ -246,7 +246,7 @@ public final class MineTask extends WorkTask {
 			return;
 		}
 		ItemStack held = ctx.player().getMainHandItem();
-		if (!held.typeHolder().is(ItemTags.SAPLINGS)) {
+		if (!held.is(ItemTags.SAPLINGS)) {
 			return; // swap not applied yet; the stump is dropped, the next one will be tried
 		}
 		Vec3 hit = new Vec3(soil.getX() + 0.5, soil.getY() + 1.0, soil.getZ() + 0.5);
