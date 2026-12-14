@@ -1,2 +1,0 @@
-net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator
-net.minecraft.world.level.LevelReader

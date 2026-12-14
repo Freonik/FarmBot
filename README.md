@@ -31,6 +31,22 @@ Příkazy (prefix `!fb`, např. `!fb mine diamonds 5`):
 | `deposit` | dojde domů a uloží věci do truhel u domova (nechá si nástroje, jídlo, brnění) |
 | `follow <hráč>` / `come` | následuje hráče / přijde k tobě |
 | `hud`, `help` | přepne HUD / nápověda |
+| `setfield [r]` / `farm [n]` | označí pole (2x v rozích nebo poloměr) / sklízí a sází |
+| `setpen [r]` / `animals [druh]` | označí ohradu / množí a poráží přebytek |
+| `webs [počet]` | těží pavučiny (nůžky → pavučina, meč → provázek) |
+| `give <předmět\|all> [počet]` | připraví předání v obchodu (60 s) |
+
+**Soukromí (pevně v kódu):** jediný vlastník je hráč `Freonik`. Bot přijímá příkazy **jen ze soukromé
+zprávy** od Freonika (`/msg <bot> !fb ...`), veřejný chat a ostatní hráče tiše ignoruje a sám **nikdy
+nepíše do veřejného chatu** - odesílá jen `/msg Freonik ...` a potvrzení žádostí o teleport/obchod od
+Freonika (`acceptTpaFromOwner`, `acceptTradeFromOwner`). Sám `/tpa` neposílá.
+
+Další příkazy: `setfield [poloměr]` + `farm [kola]` (sklizeň a znovuzasazení pšenice, mrkve, brambor,
+řepy), `setpen [poloměr]` + `animals [druh]` (množení a porážka přebytku krav, ovcí, prasat, slepic),
+`webs [počet]` (pavučiny - nůžky nebo meč), `give <předmět|all> [počet]` (do 60 s pošli botovi obchod).
+U rud bot zná výšky výskytu (např. diamanty kolem Y -57) a když žádnou neví, kope tunel v té výšce.
+Nástroje nikdy neopotřebuje do zničení (`minToolDurability`, `minToolDurabilityPercent`,
+`minEnchantedToolDurability`).
 
 Bot sám jí, brání se monstrům, nasazuje lepší brnění, při nízkém zdraví ustoupí, při plném inventáři
 odnese věci domů (je-li nastaven domov) a po smrti to ohlásí (volitelně se oživí a pokračuje).
@@ -48,12 +64,45 @@ odnese věci domů (je-li nastaven domov) a po smrti to ohlásí (volitelně se 
 3. Start the game once; `config/farmbot.json` is created. Add your player name to `owners`.
 4. Log the bot account into a server that allows bots.
 
+### Privacy lock (fixed policy, compiled in)
+
+- **The only owner is `Freonik`** (case-insensitive). The config `owners` list can only *narrow* this:
+  keep `["Freonik"]` (default) or list other names only, which disables chat control entirely. Other
+  names are never accepted. The local `/farmbot` client command works for whoever sits at the bot's PC.
+- **Incoming:** commands are accepted **only from private messages** of Freonik: the vanilla signed
+  `/msg` (player chat of type `msg_command_incoming`). Plugin `/msg` formats that arrive as unsigned system
+  messages - `[Freonik -> ja] text`, `[Freonik -> me] text`, `Freonik -> ty: text` - are accepted only with
+  `trustUnsignedChat=true` (anyone who can make the server print such a line could then command the bot).
+  Public chat and all other players are ignored silently (no reply; the log gets a `MSG_IGNORED` line
+  for command-looking messages). `allowConsole` (default false) is for automated tests only.
+- **Outgoing:** every packet FarmBot sends goes through one `OutgoingGuard` that only allows
+  `msg Freonik <text>` and whitelisted accept commands (below). **FarmBot never sends public chat.**
+  Anything else is refused and logged as `OUTGOING_BLOCKED`. (The human at the PC can still type.)
+
+### TPA and trade requests (accept only, owner only)
+
+On a system message such as `Freonik ti poslal žádost o teleport! [✔] [✘]`,
+`Obchodování » Hráč Freonik chce s vámi obchodovat.` + `[Přijmout | Odmítnout]`, or the EssentialsX
+`Freonik has requested to teleport to you` / `... that you teleport to them`, FarmBot reads the message's
+clickable "accept" part (Přijmout / ✔ / Accept) and runs its command - only if the guard accepts it: an
+accept-type command (`tpaccept`, `tpyes`, `trade accept`, ...) whose arguments are only `Freonik` or an
+opaque token/UUID; never deny, never anything else. Requests from other names are never accepted. The full
+component tree (text + click actions) of every recognised request is logged. Switches:
+`acceptTpaFromOwner`, `acceptTradeFromOwner` (default true). FarmBot never sends `/tpa` itself.
+
+Trade: whisper `!fb give <item|all> [count]` first; this arms a 60 s window. When Freonik's trade is
+accepted and a window opens, FarmBot logs the full window layout (slot, item, name, lore) once,
+shift-clicks the requested items (whole stacks only) from its own inventory into the trade, and presses a
+confirm button only if exactly one is labelled Potvrdit/Confirm/Accept/Připraven/Ready; otherwise it
+whispers "trade window open, confirm it". It never takes anything out of the trade and closes the window
+after 60 s. Without a prior `give` it accepts but offers nothing.
+
 ### Commands
 
-In chat (public or whispered), from an owner: `!fb <command>`, e.g. `/msg FarmBot !fb mine diamonds 5`.
-Locally on the bot's PC: `/farmbot <command>`. Replies are whispered back to the owner who sent the
-command (rate-limited to at most one message per `chatIntervalMs`, minimum 1.5 s); replies to local
-commands appear only in the bot's own chat.
+Whisper from the owner: `/msg <bot> !fb <command>`, e.g. `/msg FarmBot !fb mine diamonds 5`.
+Locally on the bot's PC: `/farmbot <command>`. Replies are whispered back to Freonik (rate-limited to at
+most one message per `chatIntervalMs`, minimum 1.5 s); replies to local commands appear only in the bot's
+own chat.
 
 | Command | Description |
 |---|---|
@@ -69,11 +118,55 @@ commands appear only in the bot's own chat.
 | `follow <player>` | Follow a player until `stop`. |
 | `come` | Walk to the owner who sent the command (owner must be visible to the bot). |
 | `hud` | Toggle the HUD. |
+| `setfield [radius]` | Mark the crop field: call twice at opposite corners, or once with a radius around you. |
+| `farm [loops]` | Harvest fully grown wheat, carrots, potatoes and beetroots in the field, replant the same crop, pick up drops; deposits when full. `loops` passes (default 1), waiting for regrowth between passes. Crops are broken by hand (no tool wear); Baritone may not break/place blocks there and sprint-jumping is off (no trampling). Bone meal is never used. |
+| `setpen [radius]` | Mark the animal pen (like `setfield`). |
+| `animals [cow\|sheep\|pig\|chicken\|all]` | In the pen (or 16 blocks around home): feed pairs of adults that can breed (cooldown tracked per animal), kill only surplus adults above `keepAnimals` with the best usable weapon (never babies, named or tamed animals), collect drops. Never moves to targets outside the area. |
+| `webs [count]` | Mine cobwebs (default 16); prefers shears (drops cobweb), else a sword (drops string). Counts cobweb + string, status shows each. If none are known, explores for up to `webExploreSeconds`. |
+| `give <item\|all> [count]` | Arm a 60 s trade window (see above). |
 | `help` | List commands. |
 
 Key bindings (Options → Controls → FarmBot): **Stop everything** (default `End`; works like `pause`,
 pressing it again works like `resume`; with its default binding it also works while a screen such as a
 chest, chat or the pause menu is open), **Toggle HUD** (default `F8`). Closing a chest FarmBot is filling (Esc) interrupts the deposit.
+
+### Ore heights
+
+FarmBot knows where each ore generates. The table (`dev.farmbot.logic.OreTable`) is generated from the
+26.4 worldgen data in the client jar (`placed_feature/ore_*.json`: count + height range,
+`feature/ore_*.json`: size + air-exposure discard; generator `tools/gen_oretable.py`):
+
+| Ore | Dimension | Range | Peak | Strip-mines at |
+|---|---|---|---|---|
+| coal | overworld | 0..319 | 136 | 48 |
+| iron | overworld | -64..319 | 232 | 16 |
+| copper | overworld | -16..112 | 48 | 48 |
+| gold | overworld | -64..32 | -16 | -16 |
+| redstone | overworld | -64..15 | -64 | -58 |
+| lapis | overworld | -64..64 | 0 | 0 |
+| diamond | overworld | -64..16 | -64 | -57 |
+| emerald | overworld, mountains only | -16..319 | 232 | 48 |
+| quartz / nether gold | nether | 10..117 | flat | 77 |
+| ancient debris | nether | 8..119 | 16 | 16 |
+
+`mine <ore>` keeps Baritone's normal search while it knows target blocks; when none are known, Baritone
+strip-mines at that Y (`exploreForBlocks` + `legitMineYLevel`, restored afterwards), clamped to the
+world's real build height, and FarmBot logs `ORE_LAYER <ore> y=<Y>`. Overworld strip-mining stays at most
+Y 48 and at least 6 above the bottom (bedrock); flat nether distributions prefer Ys well above the lava
+sea (Y 31). Nether ores are refused in the overworld (and vice versa) and emerald outside mountain biomes,
+with a message instead.
+
+### Tool durability
+
+One rule for every damageable item (pickaxe, axe, shovel, hoe, shears, weapons, shield, armor): an item
+is retired when its remaining uses are at or below `max(minToolDurability, minToolDurabilityPercent % of
+max)`, or `minEnchantedToolDurability` instead of `minToolDurability` for enchanted items. Retired tools
+are never used, in combat neither (FarmBot then fights with a weaker weapon or bare hands, or flees);
+armor only gets a warning. The owner is told once below 25 % (`TOOL_LOW`) and once at retirement
+(`TOOL_RETIRED`), e.g. "diamond pickaxe has 79/1561 durability left, stopping using it" plus a Mending
+hint. Baritone's single `itemSaverThreshold` is kept at the strictest per-tool value of the inventory while
+FarmBot drives it. When no usable tool is left for a task, the task stops, the bot walks home (if set) and
+waits. `status` lists worn tools and Mending.
 
 ### Automatic behaviour
 
@@ -111,11 +204,16 @@ game (the first save after a bad load keeps a `farmbot.json.bak`).
 
 | Key | Default | Meaning |
 |---|---|---|
-| `owners` | `[]` | Player names allowed to command the bot. |
+| `owners` | `["Freonik"]` | Can only narrow the compiled-in owner Freonik (other names are ignored). |
 | `commandPrefix` | `"!fb"` | Chat command prefix. |
 | `trustUnsignedChat` | `false` | Accept owner commands from chat whose sender is not verified (unsigned player chat, plugin-formatted system messages such as `<Name> ...` or `[Name -> me] ...`). See *Security* below. |
+| `acceptTpaFromOwner` / `acceptTradeFromOwner` | `true` | Accept TPA / trade requests from Freonik. |
+| `keepAnimals` | `4` | Adults of each type that `animals` never kills (minimum 2). |
+| `webExploreSeconds` | `300` | Exploration time limit for `webs` when none are known (0 = don't explore). |
+| `minToolDurabilityPercent` | `5` | Percentage part of the tool threshold. |
+| `minEnchantedToolDurability` | `30` | Absolute threshold for enchanted tools. |
+| `field`, `pen` | `null` | Areas written by `setfield` / `setpen`. |
 | `allowConsole` | `false` | Also accept commands from the server console (`/say !fb ...` → `[Server] !fb ...`, `[Rcon] ...`, console `/tell`, or system messages starting with the prefix). For automated tests. |
-| `whisperCommand` | `"msg"` | Command used for replies (`msg`, `tell`, `w`...). |
 | `chatIntervalMs` | `1500` | Minimum time between outgoing chat lines (never below 1500). |
 | `autoRespawn` | `true` | Respawn automatically after death. |
 | `resumeAfterDeath` | `false` | Restart the previous task after respawning. |
@@ -133,16 +231,16 @@ game (the first save after a bad load keeps a `farmbot.json.bak`).
 | `keepItems` | `[]` | Extra item ids never deposited. |
 | `home` | `null` | `{x, y, z, dimension}`; written by `sethome`. |
 
-### Security: who counts as an owner
+### Security notes
 
 By default only **signed player chat** is trusted: the server names the sender in a player-chat packet
-and the message carries a chat signature (public chat or a vanilla `/msg`/`/tell` whisper). Plain text
+and the message carries a chat signature; of those only whispers (`/msg`) from Freonik count. Plain text
 that merely looks like `<Owner> !fb ...` - system messages from chat plugins, `/nick`, Discord bridges,
 unsigned chat - is ignored (and logged) unless `trustUnsignedChat` is `true`. Console lines
 (`[Server] ...`, `[Rcon] ...`, bare `!fb ...` system messages) need `allowConsole`; any plugin that can
 send system messages can imitate them, so keep `allowConsole` off outside test servers.
 
-On **offline-mode** servers names are not authenticated at all: anyone can join under an owner's name,
+On **offline-mode** servers names are not authenticated at all: anyone can join as "Freonik",
 and there are no chat signatures (so commands only work with `trustUnsignedChat`). Only run FarmBot
 there if you trust everyone who can connect.
 
@@ -169,6 +267,16 @@ FARMBOT_EVENT ATE bread food=13->18
 FARMBOT_EVENT ATTACKED minecraft:zombie id=123 hp=20 weapon=iron_sword
 FARMBOT_EVENT DIED pos=10,64,-3 dim=minecraft:overworld task=mine_diamonds_5 cause=...
 FARMBOT_EVENT DEPOSITED items=128 containers=1
+FARMBOT_EVENT FARMED pass=1 harvested=40 replanted=40
+FARMBOT_EVENT BRED type=cow id=812
+FARMBOT_EVENT KILLED type=cow id=815
+FARMBOT_EVENT TPA_ACCEPTED from=Freonik command=tpaccept
+FARMBOT_EVENT TRADE_ACCEPTED from=Freonik command=trade_accept_Freonik
+FARMBOT_EVENT MSG_IGNORED from=Mallory reason=public_chat
+FARMBOT_EVENT OUTGOING_BLOCKED command=tpaccept_Mallory reason=argument_'Mallory'_is_not_the_owner_or_a_token
+FARMBOT_EVENT ORE_LAYER diamond y=-57
+FARMBOT_EVENT TOOL_LOW minecraft:diamond_pickaxe 380/1561
+FARMBOT_EVENT TOOL_RETIRED minecraft:diamond_pickaxe 79/1561 armor=false
 ```
 
 `ATTACKED` is logged for each melee hit made by the bot. Cancelled tasks (stop, replacement, death,

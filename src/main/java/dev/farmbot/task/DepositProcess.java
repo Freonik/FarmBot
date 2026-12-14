@@ -66,7 +66,7 @@ public final class DepositProcess {
 	private boolean actionDone;
 	private int countAtOpen;
 	private int futileBatches;
-	private int keepSlot = -1;
+	private Set<Integer> keepSlots = Set.of();
 
 	public int deposited() {
 		return deposited;
@@ -181,7 +181,7 @@ public final class DepositProcess {
 			}
 			case OPEN -> {
 				if (isChestMenu(ctx)) {
-					keepSlot = chooseThrowawayKeep(ctx);
+					keepSlots = chooseKeepSlots(ctx);
 					countAtOpen = depositableCount(ctx);
 					countAtOpenLastBatch = -1;
 					futileBatches = 0;
@@ -274,7 +274,7 @@ public final class DepositProcess {
 			if (clicks >= CLICKS_PER_BATCH) {
 				break;
 			}
-			if (!(slot.container instanceof Inventory) || !slot.hasItem() || slot.getContainerSlot() == keepSlot) {
+			if (!(slot.container instanceof Inventory) || !slot.hasItem() || keepSlots.contains(slot.getContainerSlot())) {
 				continue;
 			}
 			ItemStack stack = slot.getItem();
@@ -339,14 +339,22 @@ public final class DepositProcess {
 		return DepositPolicy.keep(Ids.of(stack), stack.has(DataComponents.FOOD), ctx.cfg().keepItems);
 	}
 
-	/** Inventory slot (0-35) of the throwaway stack to keep, or -1. */
-	private static int chooseThrowawayKeep(BotContext ctx) {
-		Set<Item> throwaway = BaritoneBridge.throwawayItems();
-		if (throwaway.isEmpty()) {
-			return -1;
+	/**
+	 * Inventory slots (0-35) kept back: one stack of Baritone throwaway blocks (so it can still pillar)
+	 * and one stack of each replanting seed (wheat/beetroot seeds, carrot, potato).
+	 */
+	private static Set<Integer> chooseKeepSlots(BotContext ctx) {
+		Set<String> throwaway = new HashSet<>();
+		for (Item i : BaritoneBridge.throwawayItems()) {
+			throwaway.add(Ids.of(i));
 		}
-		Set<String> ids = new HashSet<>();
-		throwaway.forEach(i -> ids.add(Ids.of(i)));
+		List<java.util.Collection<String>> groups = new ArrayList<>();
+		if (!throwaway.isEmpty()) {
+			groups.add(throwaway);
+		}
+		for (String seed : dev.farmbot.logic.CropRules.seeds()) {
+			groups.add(List.of(seed));
+		}
 		List<DepositPolicy.Stack> stacks = new ArrayList<>();
 		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
 			ItemStack s = InventoryUtil.get(ctx.player(), i);
@@ -354,7 +362,7 @@ public final class DepositProcess {
 				stacks.add(new DepositPolicy.Stack(i, Ids.of(s), s.getCount()));
 			}
 		}
-		return DepositPolicy.throwawayToKeep(stacks, ids);
+		return DepositPolicy.keepOneStackPerGroup(stacks, groups);
 	}
 
 	/** Items that would be deposited, counted from the (server-synced) player inventory. */
@@ -363,7 +371,7 @@ public final class DepositProcess {
 		int n = 0;
 		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
 			ItemStack s = inv.getItem(i);
-			if (!s.isEmpty() && i != keepSlot && !keep(ctx, s)) {
+			if (!s.isEmpty() && !keepSlots.contains(i) && !keep(ctx, s)) {
 				n += s.getCount();
 			}
 		}
