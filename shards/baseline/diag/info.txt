@@ -1,0 +1,6 @@
+client jar: /home/runner/.minecraft/versions/fabric-loader-0.20.1-26.4/fabric-loader-0.20.1-26.4.jar
+/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-opengl/3.4.3-mojang/lwjgl-opengl-3.4.3-mojang-natives-linux.jar
+/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-opengl/3.4.3-mojang/lwjgl-opengl-3.4.3-mojang.jar
+/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-sdl/3.4.3-mojang/lwjgl-sdl-3.4.3-mojang-natives-linux.jar
+/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-sdl/3.4.3-mojang/lwjgl-sdl-3.4.3-mojang.jar
+/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-vulkan/3.4.3-mojang/lwjgl-vulkan-3.4.3-mojang.jar

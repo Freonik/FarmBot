@@ -1,0 +1,30 @@
+[17:01:39] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[17:01:39] [Render thread/INFO]: Command from console: sethome
+[17:01:39] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[17:01:39] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[17:01:44] [Render thread/INFO]: Loaded 5 advancements
+[17:01:44] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb craft wooden_pickaxe 1
+[17:01:44] [Render thread/INFO]: Command from console: craft wooden_pickaxe 1
+[17:01:44] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED craft wooden_pickaxe 1
+[17:01:44] [Render thread/INFO]: FarmBot reply [console]: Started: craft wooden_pickaxe 1
+[17:01:44] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: craft wooden_pickaxe 1
+[17:01:44] [Render thread/INFO]: craft plan: oak_planks x1 -> crafting_table x1 -> oak_planks x2 -> stick x1 -> wooden_pickaxe x1
+[17:01:44] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[17:01:44] [Render thread/INFO]: Loaded 16 advancements
+[17:01:45] [Render thread/INFO]: craft: made 4 minecraft:oak_planks
+[17:01:45] [Render thread/INFO]: Loaded 19 advancements
+[17:01:45] [Render thread/INFO]: craft: made 1 minecraft:crafting_table
+[17:01:46] [Render thread/INFO]: craft: made 8 minecraft:oak_planks
+[17:01:46] [Render thread/INFO]: Loaded 27 advancements
+[17:01:46] [Render thread/INFO]: craft: made 4 minecraft:stick
+[17:01:46] [Render thread/INFO]: craft: placed a crafting table at -1, -60, 0
+[17:01:47] [Render thread/INFO]: craft: made 1 minecraft:wooden_pickaxe
+[17:01:52] [Render thread/INFO]: FARMBOT_EVENT CRAFT_DONE item=wooden_pickaxe count=1
+[17:01:52] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE craft wooden_pickaxe 1 crafted 1 wooden_pickaxe
+[17:01:52] [Render thread/INFO]: FarmBot reply [console]: Done: craft wooden_pickaxe 1 - crafted 1 wooden_pickaxe
+[17:01:52] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: craft wooden_pickaxe 1 - crafted 1 wooden_pickaxe
+[17:01:52] [Render thread/INFO]: Restored original Baritone settings
+[17:01:53] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[17:01:53] [Render thread/INFO]: Command from console: stop
+[17:01:53] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[17:01:53] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

@@ -1,0 +1,83 @@
+[17:01:59] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[17:01:59] [Render thread/INFO]: Command from console: sethome
+[17:01:59] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[17:01:59] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[17:02:03] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:02:03] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:02:03] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:02:03] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:02:03] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[17:02:03] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[17:02:03] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[17:02:03] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[17:02:03] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 23ms
+[17:02:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[17:02:05] [Render thread/INFO]: Command from console: sethome
+[17:02:05] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 0 (minecraft:overworld)
+[17:02:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 0 (minecraft:overworld)
+[17:02:10] [Render thread/INFO]: FARMBOT_EVENT TOOL_RETIRED minecraft:diamond_pickaxe 12/1561 armor=false
+[17:02:10] [Render thread/INFO]: FarmBot notice: diamond pickaxe has 12/1561 durability left, stopping using it
+[17:02:10] [Render thread/INFO]: [System] [CHAT] [FarmBot] diamond pickaxe has 12/1561 durability left, stopping using it
+[17:02:10] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb mine diamond_ore 3
+[17:02:10] [Render thread/INFO]: Command from console: mine diamond_ore 3
+[17:02:10] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED mine diamond_ore 3
+[17:02:10] [Render thread/INFO]: FARMBOT_EVENT TASK_FAILED mine diamond_ore 3 reason=no usable pickaxe left (need iron or better)
+[17:02:10] [Render thread/INFO]: FarmBot reply [console]: Stopped: mine diamond_ore 3 - no usable pickaxe left (need iron or better) [0/3 diamond]
+[17:02:10] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped: mine diamond_ore 3 - no usable pickaxe left (need iron or better) [0/3 diamond]
+[17:02:10] [Render thread/INFO]: FARMBOT_EVENT CRAFT_AUTO_REPLACE tool=pickaxe minTier=iron task=mine_diamond_ore_3
+[17:02:10] [Render thread/INFO]: FarmBot reply [console]: Auto-replace: crafting a new pickaxe from the inventory / home chests.
+[17:02:10] [Render thread/INFO]: [System] [CHAT] [FarmBot] Auto-replace: crafting a new pickaxe from the inventory / home chests.
+[17:02:10] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED craft replacement pickaxe (then mine diamond_ore 3)
+[17:02:10] [Render thread/INFO]: FarmBot reply [console]: Started: craft replacement pickaxe (then mine diamond_ore 3)
+[17:02:10] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: craft replacement pickaxe (then mine diamond_ore 3)
+[17:02:10] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[17:02:11] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Acquire Hardware]
+[17:02:11] [Render thread/INFO]: Loaded 60 advancements
+[17:02:11] [Render thread/INFO]: craft plan: oak_planks x1 -> crafting_table x1 -> iron_pickaxe x1
+[17:02:11] [Render thread/INFO]: moved retired minecraft:air out of the hotbar
+[17:02:12] [Render thread/INFO]: craft: made 4 minecraft:oak_planks
+[17:02:12] [Render thread/INFO]: FARMBOT_EVENT TOOL_RETIRED minecraft:diamond_pickaxe 12/1561 armor=false
+[17:02:12] [Render thread/INFO]: FarmBot notice: diamond pickaxe has 12/1561 durability left, stopping using it
+[17:02:12] [Render thread/INFO]: [System] [CHAT] [FarmBot] diamond pickaxe has 12/1561 durability left, stopping using it
+[17:02:12] [Render thread/INFO]: craft: made 1 minecraft:crafting_table
+[17:02:12] [Render thread/INFO]: craft: placed a crafting table at -1, -60, 0
+[17:02:13] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Isn't It Iron Pick?]
+[17:02:13] [Render thread/INFO]: Loaded 64 advancements
+[17:02:13] [Render thread/INFO]: craft: made 1 minecraft:iron_pickaxe
+[17:02:13] [Render thread/INFO]: FARMBOT_EVENT CRAFT_DONE item=iron_pickaxe count=1 auto=true
+[17:02:13] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE craft replacement pickaxe (then mine diamond_ore 3) crafted 1 iron_pickaxe (; left the crafting table at -1, -60, 0 (home zone: FarmBot does not break blocks there))
+[17:02:13] [Render thread/INFO]: FarmBot reply [console]: Done: craft replacement pickaxe (then mine diamond_ore 3) - crafted 1 iron_pickaxe (; left the crafting table at -1, -60, 0 (home zone: FarmBot does not break blocks there))
+[17:02:13] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: craft replacement pickaxe (then mine diamond_ore 3) - crafted 1 iron_pickaxe (; left the crafting table at -1, -60, 0 (home zone: FarmBot does not break blocks there))
+[17:02:13] [Render thread/INFO]: FarmBot reply [console]: Replacement crafted - continuing: mine diamond_ore 3
+[17:02:13] [Render thread/INFO]: [System] [CHAT] [FarmBot] Replacement crafted - continuing: mine diamond_ore 3
+[17:02:13] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED mine diamond_ore 3
+[17:02:14] [Render thread/INFO]: [CHAT] [Baritone] Unable to mine when allowBreak is false and target block is not in allowBreakAnyway!
+[17:02:14] [Render thread/INFO]: FarmBot reply [console]: Started: mine diamond_ore 3
+[17:02:14] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: mine diamond_ore 3
+[17:02:14] [Render thread/INFO]: FarmBot reply [console]: mining diamond_ore (mode auto: nearby first, then caves, then strip mining), searching at Y -53
+[17:02:14] [Render thread/INFO]: [System] [CHAT] [FarmBot] mining diamond_ore (mode auto: nearby first, then caves, then strip mining), searching at Y -53
+[17:02:18] [Render thread/INFO]: auto: no known diamond_ore nearby, trying caves
+[17:02:19] [Render thread/INFO]: caves: 0 cave region(s) in Y -64..-37 within 96 blocks
+[17:02:19] [Render thread/INFO]: FarmBot reply [console]: No caves in the ore band - strip mining at Y -53
+[17:02:19] [Render thread/INFO]: [System] [CHAT] [FarmBot] No caves in the ore band - strip mining at Y -53
+[17:02:27] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Diamonds!]
+[17:02:27] [Render thread/INFO]: Loaded 76 advancements
+[17:02:29] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Stone Age]
+[17:02:29] [Render thread/INFO]: Loaded 91 advancements
+[17:02:32] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE mine diamond_ore 3 collected=3
+[17:02:32] [Render thread/INFO]: FarmBot reply [console]: Done: mine diamond_ore 3 - collected=3
+[17:02:32] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: mine diamond_ore 3 - collected=3
+[17:02:32] [Render thread/INFO]: Restored original Baritone settings
+[17:02:33] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:02:33] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:02:33] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:02:33] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:02:33] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[17:02:33] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[17:02:33] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[17:02:33] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[17:02:33] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 27ms
+[17:02:34] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[17:02:34] [Render thread/INFO]: Command from console: stop
+[17:02:34] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[17:02:34] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

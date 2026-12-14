@@ -1,0 +1,38 @@
+[17:02:06] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[17:02:06] [Render thread/INFO]: Command from console: sethome
+[17:02:06] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[17:02:06] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[17:02:11] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:02:11] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:02:11] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:02:11] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:02:11] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[17:02:11] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[17:02:11] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[17:02:11] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[17:02:11] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 13ms
+[17:02:13] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb mine coal_ore 20
+[17:02:13] [Render thread/INFO]: Command from console: mine coal_ore 20
+[17:02:13] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED mine coal_ore 20
+[17:02:13] [Render thread/INFO]: FARMBOT_EVENT TASK_FAILED mine coal_ore 20 reason=no usable pickaxe left (need wooden or better)
+[17:02:13] [Render thread/INFO]: FarmBot reply [console]: Stopped: mine coal_ore 20 - no usable pickaxe left (need wooden or better) [0/20 coal]
+[17:02:13] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped: mine coal_ore 20 - no usable pickaxe left (need wooden or better) [0/20 coal]
+[17:02:13] [Render thread/INFO]: FARMBOT_EVENT CRAFT_AUTO_REPLACE tool=pickaxe minTier=wooden task=mine_coal_ore_20
+[17:02:13] [Render thread/INFO]: FarmBot reply [console]: Auto-replace: crafting a new pickaxe from the inventory / home chests.
+[17:02:13] [Render thread/INFO]: [System] [CHAT] [FarmBot] Auto-replace: crafting a new pickaxe from the inventory / home chests.
+[17:02:13] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED craft replacement pickaxe (then mine coal_ore 20)
+[17:02:13] [Render thread/INFO]: FarmBot reply [console]: Started: craft replacement pickaxe (then mine coal_ore 20)
+[17:02:13] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: craft replacement pickaxe (then mine coal_ore 20)
+[17:02:13] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[17:02:13] [Render thread/INFO]: moved retired minecraft:air out of the hotbar
+[17:02:14] [Render thread/INFO]: FARMBOT_EVENT TOOL_RETIRED minecraft:diamond_pickaxe 12/1561 armor=false
+[17:02:14] [Render thread/INFO]: FarmBot notice: diamond pickaxe has 12/1561 durability left, stopping using it
+[17:02:14] [Render thread/INFO]: [System] [CHAT] [FarmBot] diamond pickaxe has 12/1561 durability left, stopping using it
+[17:02:15] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[17:02:15] [Render thread/INFO]: Command from console: stop
+[17:02:15] [Render thread/INFO]: FARMBOT_EVENT TASK_FAILED craft replacement pickaxe (then mine coal_ore 20) reason=cancelled: stop command
+[17:02:15] [Render thread/INFO]: FarmBot reply [console]: Stopped: craft replacement pickaxe (then mine coal_ore 20) - cancelled: stop command [withdraw go_home, took 0]
+[17:02:15] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped: craft replacement pickaxe (then mine coal_ore 20) - cancelled: stop command [withdraw go_home, took 0]
+[17:02:15] [Render thread/INFO]: Restored original Baritone settings
+[17:02:15] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[17:02:15] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

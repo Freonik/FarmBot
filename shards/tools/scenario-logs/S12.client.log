@@ -1,0 +1,22 @@
+[17:01:46] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[17:01:46] [Render thread/INFO]: Command from console: sethome
+[17:01:46] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[17:01:46] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[17:01:53] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb webs 3
+[17:01:53] [Render thread/INFO]: Command from console: webs 3
+[17:01:53] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED webs 3
+[17:01:53] [Render thread/INFO]: FarmBot reply [console]: Started: webs 3
+[17:01:53] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: webs 3
+[17:01:53] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[17:01:57] [baritone-pool-2/INFO]: [STDOUT]: 1453768 movements considered
+[17:01:57] [baritone-pool-2/INFO]: [STDOUT]: Open set size: 6637
+[17:01:57] [baritone-pool-2/INFO]: [STDOUT]: PathNode map size: 72723
+[17:01:57] [baritone-pool-2/INFO]: [STDOUT]: 177650 nodes per second
+[17:01:59] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE webs 3 collected=3
+[17:01:59] [Render thread/INFO]: FarmBot reply [console]: Done: webs 3 - collected=3
+[17:01:59] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: webs 3 - collected=3
+[17:01:59] [Render thread/INFO]: Restored original Baritone settings
+[17:02:00] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[17:02:00] [Render thread/INFO]: Command from console: stop
+[17:02:00] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[17:02:00] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

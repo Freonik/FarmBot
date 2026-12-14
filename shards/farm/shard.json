@@ -1,0 +1,6 @@
+{
+  "name": "farm",
+  "only": "S9,S10,S11",
+  "owner": false,
+  "exclude": ""
+}

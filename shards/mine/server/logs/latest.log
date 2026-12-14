@@ -1,0 +1,55 @@
+[17:00:18] [ServerMain/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[17:00:18] [Worker-Main-3/INFO]: No existing world data, creating new world
+[17:00:18] [Worker-Main-3/ERROR]: No key layers in MapLike[{}]
+[17:00:19] [Worker-Main-3/INFO]: Loaded 1919 advancements
+[17:00:19] [Server thread/INFO]: Starting minecraft server version 26.4
+[17:00:19] [Server thread/INFO]: Loading properties
+[17:00:19] [Server thread/INFO]: Default game type: SURVIVAL
+[17:00:19] [Server thread/INFO]: Starting Minecraft server on *:25565
+[17:00:19] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[17:00:19] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[17:00:19] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[17:00:19] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[17:00:19] [Server thread/INFO]: Preparing level "e2e-world"
+[17:00:19] [Server thread/INFO]: Selecting global world spawn...
+[17:00:19] [Server thread/INFO]: Loading 0 persistent chunks...
+[17:00:19] [Server thread/INFO]: Preparing spawn area: 100%
+[17:00:19] [Server thread/INFO]: Time elapsed: 282 ms
+[17:00:19] [Server thread/INFO]: Done (0.368s)! For help, type "help"
+[17:00:19] [Server thread/INFO]: Starting remote control listener
+[17:00:19] [Server thread/INFO]: Thread RCON Listener started
+[17:00:19] [Server thread/INFO]: RCON running on 0.0.0.0:25575
+[17:00:19] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:overworld
+[17:00:20] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:the_nether
+[17:00:20] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:the_end
+[17:00:20] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[17:00:38] [Server thread/INFO]: FarmBotTest[IP hidden] logged in with entity id 1 at (-7.5, -60.0, 0.5)
+[17:00:38] [Server thread/INFO]: System chat: FarmBotTest joined the game
+[17:01:14] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb sethome
+[17:01:21] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb mine diamond_ore 2
+[17:01:23] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[17:01:23] [Server thread/INFO]: System chat: FarmBotTest has made the advancement [Diamonds!]
+[17:01:27] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb stop
+[17:01:33] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb sethome
+[17:01:43] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb mine diamonds 1
+[17:01:50] [Server thread/INFO]: System chat: FarmBotTest has made the advancement [Stone Age]
+[17:01:53] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[17:02:03] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[17:02:15] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb stop
+[17:02:16] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb stop
+[17:02:23] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb sethome
+[17:02:30] [Server thread/INFO]: System chat: FarmBotTest has made the advancement [Isn't It Iron Pick?]
+[17:02:34] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb mine iron 3 caves
+[17:02:59] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb stop
+[17:03:03] [Server thread/INFO]: FarmBotTest lost connection: Disconnected
+[17:03:03] [Server thread/INFO]: System chat: FarmBotTest left the game
+[17:03:03] [Server thread/INFO]: System chat: Stopping the server
+[17:03:03] [Server thread/INFO]: Stopping server
+[17:03:03] [Server thread/INFO]: Saving players
+[17:03:03] [Server thread/INFO]: Saving worlds
+[17:03:03] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:overworld
+[17:03:03] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:the_nether
+[17:03:03] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:the_end
+[17:03:03] [Server thread/INFO]: Thread RCON Listener stopped
+[17:03:03] [RCON Client /127.0.0.1 #2/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[17:03:03] [Server thread/INFO]: Thread RCON Client /127.0.0.1 stopped

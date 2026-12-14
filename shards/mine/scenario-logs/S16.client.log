@@ -1,0 +1,37 @@
+[17:02:23] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[17:02:23] [Render thread/INFO]: Command from console: sethome
+[17:02:23] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[17:02:23] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[17:02:30] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Isn't It Iron Pick?]
+[17:02:30] [Render thread/INFO]: Loaded 39 advancements
+[17:02:34] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb mine iron 3 caves
+[17:02:34] [Render thread/INFO]: Command from console: mine iron 3 caves
+[17:02:34] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED mine iron 3 caves
+[17:02:34] [Render thread/INFO]: FarmBot reply [console]: Started: mine iron 3 caves
+[17:02:34] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: mine iron 3 caves
+[17:02:34] [Render thread/INFO]: FarmBot reply [console]: mining iron (mode caves: exposed ores in caves), searching at Y 16
+[17:02:34] [Render thread/INFO]: [System] [CHAT] [FarmBot] mining iron (mode caves: exposed ores in caves), searching at Y 16
+[17:02:34] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[17:02:35] [Render thread/INFO]: caves: 1 cave region(s) in Y 0..32 within 96 blocks
+[17:02:35] [Render thread/INFO]: FARMBOT_EVENT CAVE_REGION y=13 size=18 at=7,13,0
+[17:02:44] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:02:44] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:02:44] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:02:44] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:02:44] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[17:02:44] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[17:02:44] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[17:02:44] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[17:02:44] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 11ms
+[17:02:47] [Render thread/INFO]: FARMBOT_EVENT ORE_FOUND iron exposed=true at 7,11,-1
+[17:02:47] [Render thread/INFO]: FARMBOT_EVENT ORE_FOUND iron exposed=true at 4,13,0
+[17:02:47] [Render thread/INFO]: FARMBOT_EVENT ORE_FOUND iron exposed=true at 10,14,1
+[17:02:53] [Render thread/INFO]: Loaded 42 advancements
+[17:02:57] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE mine iron 3 caves collected=3
+[17:02:57] [Render thread/INFO]: FarmBot reply [console]: Done: mine iron 3 caves - collected=3
+[17:02:57] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: mine iron 3 caves - collected=3
+[17:02:57] [Render thread/INFO]: Restored original Baritone settings
+[17:02:59] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[17:02:59] [Render thread/INFO]: Command from console: stop
+[17:02:59] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[17:02:59] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

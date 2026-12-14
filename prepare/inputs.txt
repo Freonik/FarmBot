@@ -1,0 +1,13 @@
+E2E_BARITONE=auto
+E2E_CANDIDATES=/tmp/e2e-work/candidates
+E2E_DL=/home/runner/.cache/farmbot-e2e
+E2E_FABRIC_API=0.169.4+26.4
+E2E_FARMBOT=phase3-integration
+E2E_HMC=3.0.0-RC9
+E2E_LOADER=0.20.1
+E2E_MC=26.4
+E2E_OUT=/tmp/e2e-out
+E2E_RENDER=auto
+E2E_SCENARIOS=all
+E2E_USERNAME=FarmBotTest
+E2E_WORK=/tmp/e2e-work

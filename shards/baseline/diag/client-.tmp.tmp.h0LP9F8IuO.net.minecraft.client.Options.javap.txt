@@ -1,0 +1,1 @@
+Error: class not found: .tmp.tmp.h0LP9F8IuO.net.minecraft.client.Options

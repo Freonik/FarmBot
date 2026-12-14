@@ -1,0 +1,6 @@
+{
+  "name": "mine",
+  "only": "S1,S13,S16",
+  "owner": false,
+  "exclude": ""
+}

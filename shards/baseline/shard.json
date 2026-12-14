@@ -1,0 +1,6 @@
+{
+  "name": "baseline",
+  "only": "S0",
+  "owner": false,
+  "exclude": "farmbot"
+}

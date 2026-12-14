@@ -1,0 +1,44 @@
+[17:00:35] world init
+[17:00:36]   rcon> forceload add -32 -32 32 32
+           < Marked 25 chunks in minecraft:overworld from [-2, -2] to [2, 2] to be force loaded
+[17:00:37]   rcon> setworldspawn 0 -60 0
+           < Set the world spawn point to 0, -60, 0 [0.0, 0.0] in minecraft:overworld
+[17:00:37]   rcon> gamerule minecraft:advance_time false
+           < Game rule advance_time is now set to false
+[17:00:37]   rcon> gamerule minecraft:advance_weather false
+           < Game rule advance_weather is now set to false
+[17:00:37]   rcon> gamerule minecraft:spawn_mobs false
+           < Game rule spawn_mobs is now set to false
+[17:00:38]   rcon> gamerule minecraft:immediate_respawn true
+           < Game rule immediate_respawn is now set to true
+[17:00:38]   rcon> gamerule minecraft:spawn_phantoms false
+           < Game rule spawn_phantoms is now set to false
+[17:00:38]   rcon> time set noon
+           < Set minecraft:overworld to time marker minecraft:noon
+[17:00:38]   rcon> weather clear
+           < Set the weather to clear
+[17:00:39]   rcon> difficulty peaceful
+           < The difficulty did not change; it is already set to Peaceful
+[17:01:04] client attempt 1 (xvfb-egl): joined
+[17:01:05]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[17:01:05] === S0 smoke (timeout 120s, difficulty peaceful)
+[17:01:05]   check username
+[17:01:05]   check loader_version
+[17:01:05]   check mods_loaded
+[17:01:05]   await client log /Baritone world data dir: / (timeout 60s)
+[17:01:05]     matched: [17:01:05] [Render thread/INFO]: [STDOUT]: Baritone world data dir: /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384
+[17:01:05]   wait 30.0s
+[17:01:35]   check connected
+[17:01:36]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[17:01:36]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[17:01:36]   rcon> data get entity FarmBotTest Health
+           < FarmBotTest has the following entity data: 20.0f
+[17:01:36]   check mixin_clean
+[17:01:36]   check no_crash
+[17:01:37] === S0 smoke: PASS (31.9s)
+[17:01:37]   (step skipped, requires ['farmbot-has:MSG_IGNORED']): {"forbid_server_log": "<${BOT}> ", "from": "begin", "requires": ["farmbot-has:MSG_IGNORED"]}
+[17:01:37]   (step skipped, requires ['farmbot-has:MSG_IGNORED']): {"forbid_log": "FarmBot reply \\[(?!console\\]|Freonik\\])", "from": "begin", "requires": ["farmbot-has:MSG_IGNORED"]}
+[17:01:37]   (step skipped, requires ['farmbot-has:MSG_IGNORED']): {"forbid_log": "No player was found", "from": "begin", "requires": ["farmbot-has:MSG_IGNORED"]}
