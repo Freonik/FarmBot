@@ -342,25 +342,50 @@
         "farmbot",
         "farmbot-has:TPA_ACCEPTED"
       ],
-      "timeout": 120,
-      "_doc": "A /tpa request from Freonik (plugin system message with a [✔] run_command button) is accepted; the same message from Hacker is not. Vanilla has no /tpaccept, so the server answers the clicked command with 'Unknown or incomplete command' - that reply is the proof the command reached the server.",
+      "timeout": 180,
+      "_doc": "TPA offers (plugin system message with a [✔] run_command button). Refused: from Hacker, the spoof 'Mallory » Freonik ti poslal ...', and a name split into coloured components (Freon+ik). Accepted: from Freonik. Vanilla has no /tpaccept; the server answers the clicked command with 'Unknown or incomplete command' and echoes it as '<command><--[HERE]', which proves the exact command reached the server. Freonik is not online, so the bot must not /msg him and logs that the owner is offline.",
       "steps": [
         {
           "mark": "imp"
         },
         {
-          "console": "tellraw ${BOT} [{text:\"Hacker ti poslal žádost o teleport! \"},{text:\"[✔]\",click_event:{action:\"run_command\",command:\"/tpaccept Hacker\"}},{text:\" \"},{text:\"[✘]\",click_event:{action:\"run_command\",command:\"/tpdeny Hacker\"}}]"
+          "console": "tellraw ${BOT} [{text:\"Hacker\"},{text:\" ti poslal žádost o teleport! \"},{text:\"[✔]\",click_event:{action:\"run_command\",command:\"/tpaccept Hacker\"}},{text:\" \"},{text:\"[✘]\",click_event:{action:\"run_command\",command:\"/tpdeny Hacker\"}}]"
         },
         {
           "no_log": "FARMBOT_EVENT TPA_ACCEPTED|Unknown or incomplete command",
-          "for": 15,
+          "for": 10,
           "from": "imp"
+        },
+        {
+          "mark": "spoof"
+        },
+        {
+          "console": "tellraw ${BOT} [{text:\"Mallory » Freonik ti poslal žádost o teleport! \"},{text:\"[✔]\",click_event:{action:\"run_command\",command:\"/tpaccept Freonik\"}}]"
+        },
+        {
+          "no_log": "FARMBOT_EVENT TPA_ACCEPTED|Unknown or incomplete command",
+          "for": 10,
+          "from": "spoof"
+        },
+        {
+          "mark": "color"
+        },
+        {
+          "console": "tellraw ${BOT} [{text:\"Freon\",color:\"red\"},{text:\"ik\",color:\"green\"},{text:\" ti poslal žádost o teleport! \"},{text:\"[✔]\",click_event:{action:\"run_command\",command:\"/tpaccept Freonik\"}},{text:\" \"},{text:\"[✘]\",click_event:{action:\"run_command\",command:\"/tpdeny Freonik\"}}]"
+        },
+        {
+          "no_log": "FARMBOT_EVENT TPA_ACCEPTED|Unknown or incomplete command",
+          "for": 10,
+          "from": "color"
+        },
+        {
+          "wait": 3
         },
         {
           "mark": "ok"
         },
         {
-          "console": "tellraw ${BOT} [{text:\"Freonik ti poslal žádost o teleport! \"},{text:\"[✔]\",click_event:{action:\"run_command\",command:\"/tpaccept Freonik\"}},{text:\" \"},{text:\"[✘]\",click_event:{action:\"run_command\",command:\"/tpdeny Freonik\"}}]"
+          "console": "tellraw ${BOT} [{text:\"Freonik\"},{text:\" ti poslal žádost o teleport! \"},{text:\"[✔]\",click_event:{action:\"run_command\",command:\"/tpaccept Freonik\"}},{text:\" \"},{text:\"[✘]\",click_event:{action:\"run_command\",command:\"/tpdeny Freonik\"}}]"
         },
         {
           "await_log": "FARMBOT_EVENT TPA_ACCEPTED",
@@ -368,12 +393,21 @@
           "from": "ok"
         },
         {
-          "await_log": "Unknown or incomplete command",
+          "await_log": "tpaccept\\sFreonik<--\\[HERE\\]",
           "timeout": 15,
           "from": "ok"
         },
         {
-          "forbid_log": "FARMBOT_EVENT TPA_ACCEPTED.*Hacker|tpaccept Hacker",
+          "await_log": "(?i)((owner|Freonik).*offline|offline.*(owner|Freonik))",
+          "timeout": 15,
+          "from": "ok"
+        },
+        {
+          "forbid_log": "tpaccept (Hacker|Mallory)|tpaccept\\sHacker<--\\[HERE\\]",
+          "from": "imp"
+        },
+        {
+          "forbid_log": "No player was found",
           "from": "imp"
         }
       ]
@@ -385,8 +419,8 @@
         "farmbot",
         "farmbot-has:TRADE_ACCEPTED"
       ],
-      "timeout": 120,
-      "_doc": "A trade request from Freonik is accepted via the [Přijmout] run_command button, an impostor's is not.",
+      "timeout": 150,
+      "_doc": "Trade requests 'Obchodování » Hráč <name> chce s vámi obchodovat.' + '[Přijmout | Odmítnout]'. Refused: Hacker, and a 'Mallory » ' prefixed spoof naming Freonik. Accepted: Freonik, the exact '/trade accept Freonik' echoed by the server.",
       "steps": [
         {
           "mark": "imp"
@@ -399,8 +433,25 @@
         },
         {
           "no_log": "FARMBOT_EVENT TRADE_ACCEPTED|Unknown or incomplete command",
-          "for": 15,
+          "for": 10,
           "from": "imp"
+        },
+        {
+          "mark": "spoof"
+        },
+        {
+          "console": "tellraw ${BOT} {text:\"Mallory » Obchodování » Hráč Freonik chce s vámi obchodovat.\"}"
+        },
+        {
+          "console": "tellraw ${BOT} [{text:\"[\"},{text:\"Přijmout\",click_event:{action:\"run_command\",command:\"/trade accept Freonik\"}},{text:\" | \"},{text:\"Odmítnout\",click_event:{action:\"run_command\",command:\"/trade deny Freonik\"}},{text:\"]\"}]"
+        },
+        {
+          "no_log": "FARMBOT_EVENT TRADE_ACCEPTED|Unknown or incomplete command",
+          "for": 10,
+          "from": "spoof"
+        },
+        {
+          "wait": 3
         },
         {
           "mark": "ok"
@@ -417,13 +468,95 @@
           "from": "ok"
         },
         {
-          "await_log": "Unknown or incomplete command",
+          "await_log": "trade\\saccept\\sFreonik<--\\[HERE\\]",
           "timeout": 15,
           "from": "ok"
         },
         {
-          "forbid_log": "FARMBOT_EVENT TRADE_ACCEPTED.*Hacker|trade accept Hacker",
+          "forbid_log": "trade accept (Hacker|Mallory)",
           "from": "imp"
+        },
+        {
+          "forbid_log": "No player was found",
+          "from": "imp"
+        }
+      ]
+    },
+    {
+      "id": "S15",
+      "name": "offer race + named accept",
+      "requires": [
+        "farmbot",
+        "farmbot-has:TPA_ACCEPTED",
+        "farmbot-has:TRADE_ACCEPTED"
+      ],
+      "timeout": 150,
+      "_doc": "Race: Freonik's TPA offer immediately followed (same tick batch, < 0.5 s) by the same offer from Hacker: nothing is accepted, OUTGOING_BLOCKED reason=race. Named accept: buttons with a bare '/tpaccept' and '/trade accept' make the bot run '/tpaccept Freonik' and '/trade accept Freonik' (exact command echoed by the server).",
+      "steps": [
+        {
+          "mark": "race"
+        },
+        {
+          "console": "tellraw ${BOT} [{text:\"Freonik\"},{text:\" ti poslal žádost o teleport! \"},{text:\"[✔]\",click_event:{action:\"run_command\",command:\"/tpaccept Freonik\"}},{text:\" \"},{text:\"[✘]\",click_event:{action:\"run_command\",command:\"/tpdeny Freonik\"}}]"
+        },
+        {
+          "console": "tellraw ${BOT} [{text:\"Hacker\"},{text:\" ti poslal žádost o teleport! \"},{text:\"[✔]\",click_event:{action:\"run_command\",command:\"/tpaccept Hacker\"}},{text:\" \"},{text:\"[✘]\",click_event:{action:\"run_command\",command:\"/tpdeny Hacker\"}}]"
+        },
+        {
+          "await_log": "FARMBOT_EVENT OUTGOING_BLOCKED.*reason=race",
+          "timeout": 15,
+          "from": "race",
+          "fail_on": []
+        },
+        {
+          "no_log": "FARMBOT_EVENT TPA_ACCEPTED|Unknown or incomplete command",
+          "for": 10,
+          "from": "race"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "mark": "named"
+        },
+        {
+          "console": "tellraw ${BOT} [{text:\"Freonik\"},{text:\" ti poslal žádost o teleport! \"},{text:\"[✔]\",click_event:{action:\"run_command\",command:\"/tpaccept\"}},{text:\" \"},{text:\"[✘]\",click_event:{action:\"run_command\",command:\"/tpdeny\"}}]"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TPA_ACCEPTED",
+          "timeout": 30,
+          "from": "named"
+        },
+        {
+          "await_log": "tpaccept\\sFreonik<--\\[HERE\\]",
+          "timeout": 15,
+          "from": "named"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "mark": "tnamed"
+        },
+        {
+          "console": "tellraw ${BOT} {text:\"Obchodování » Hráč Freonik chce s vámi obchodovat.\"}"
+        },
+        {
+          "console": "tellraw ${BOT} [{text:\"[\"},{text:\"Přijmout\",click_event:{action:\"run_command\",command:\"/trade accept\"}},{text:\" | \"},{text:\"Odmítnout\",click_event:{action:\"run_command\",command:\"/trade deny Freonik\"}},{text:\"]\"}]"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TRADE_ACCEPTED",
+          "timeout": 30,
+          "from": "tnamed"
+        },
+        {
+          "await_log": "trade\\saccept\\sFreonik<--\\[HERE\\]",
+          "timeout": 15,
+          "from": "tnamed"
+        },
+        {
+          "forbid_log": "No player was found",
+          "from": "race"
         }
       ]
     },
@@ -717,7 +850,7 @@
         "farmbot",
         "baritone",
         "farmbot-has:webs",
-        "farmbot-has-class:(?i)/task/[^/]*web[^/]*\\.class$"
+        "farmbot-has:webExploreSeconds"
       ],
       "timeout": 300,
       "_doc": "4 cobwebs in a 1x2 stone tunnel, shears, !fb webs 3: TASK_DONE and >= 3 cobweb items.",
@@ -990,7 +1123,7 @@
       ],
       "difficulty": "peaceful",
       "timeout": 120,
-      "_doc": "Runs last: public commands (console say, fake public chat lines, whispers from non-owners) are ignored, and over the whole run the bot never chatted publicly and only replied to the console/Freonik.",
+      "_doc": "Runs last: public commands (console say, fake public chat lines, whispers from non-owners) are ignored, and over the whole run the bot never chatted publicly and only replied to the console/Freonik. Freonik is never online, so no /msg may be sent at all: the server's 'No player was found' reply must not appear in the client log.",
       "steps": [
         {
           "rcon": "give ${BOT} minecraft:iron_pickaxe 1"
@@ -1032,6 +1165,10 @@
         },
         {
           "forbid_log": "FarmBot reply \\[(?!console\\]|Freonik\\])",
+          "from": "begin"
+        },
+        {
+          "forbid_log": "No player was found",
           "from": "begin"
         }
       ]
