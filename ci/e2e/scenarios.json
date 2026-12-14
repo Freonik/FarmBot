@@ -595,7 +595,7 @@
       ],
       "timeout": 120,
       "continue_on_failure": true,
-      "_doc": "Freonik is not in the tab list (owner client stopped): his TPA and trade offers are not accepted (OUTGOING_BLOCKED reason=owner_offline), no command and no /msg is sent.",
+      "_doc": "Freonik is not in the tab list (owner client stopped): his TPA and trade offers are not accepted (MSG_IGNORED reason=owner_not_in_tab_list when the offer arrives, or OUTGOING_BLOCKED reason=owner_offline if the owner left after it arrived), no command and no /msg is sent.",
       "steps": [
         {
           "owner": "offline"
@@ -607,7 +607,7 @@
           "console": "tellraw ${BOT} [{text:\"Freonik\"},{text:\" ti poslal žádost o teleport! \"},{text:\"[✔]\",click_event:{action:\"run_command\",command:\"/tpaccept Freonik\"}}]"
         },
         {
-          "await_log": "FARMBOT_EVENT OUTGOING_BLOCKED.*reason=owner_offline",
+          "await_log": "FARMBOT_EVENT (OUTGOING_BLOCKED.*reason=owner_offline|MSG_IGNORED from=Freonik reason=owner_not_in_tab_list)",
           "timeout": 15,
           "from": "t",
           "fail_on": []
@@ -627,7 +627,7 @@
           "console": "tellraw ${BOT} [{text:\"[\"},{text:\"Přijmout\",click_event:{action:\"run_command\",command:\"/trade accept Freonik\"}},{text:\" | \"},{text:\"Odmítnout\",click_event:{action:\"run_command\",command:\"/trade deny Freonik\"}},{text:\"]\"}]"
         },
         {
-          "await_log": "FARMBOT_EVENT OUTGOING_BLOCKED.*reason=owner_offline",
+          "await_log": "FARMBOT_EVENT (OUTGOING_BLOCKED.*reason=owner_offline|MSG_IGNORED from=Freonik reason=owner_not_in_tab_list)",
           "timeout": 15,
           "from": "r",
           "fail_on": []
