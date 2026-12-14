@@ -682,6 +682,9 @@ class Session:
                     log(f"WARNING: client joined as {self.joined_name!r}, expected {self.bot!r}")
                     self.bot = self.joined_name
                 return True, "joined"
+            refused = self.server_log().find(r"\]: (\S+) \(.*\) lost connection: (.*)$", srv_start)
+            if refused:
+                return False, f"server refused the client: {refused[1].string.split(']: ', 1)[-1].strip()[:300]}"
             assert self.client is not None
             if not self.client.alive():
                 return False, f"client process exited with code {self.client.p.returncode} before joining"

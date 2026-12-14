@@ -164,7 +164,7 @@ case "$ROLE" in
         fi ;;
       auto)
         # 1) a jar committed for the E2E run
-        j="$(ls "$GITHUB_WORKSPACE"/ci/e2e/jars/baritone*.jar 2>/dev/null | head -n1)"
+        j="$(ls "$GITHUB_WORKSPACE"/ci/e2e/jars/baritone*.jar "$GITHUB_WORKSPACE"/libs/runtime/baritone*.jar 2>/dev/null | head -n1)"
         if [ -n "$j" ]; then
           cp "$j" "$JAR"; status OK auto "repo file ${j#$GITHUB_WORKSPACE/}"
         else
