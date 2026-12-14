@@ -1,0 +1,7 @@
+net.minecraft.world.inventory.CraftingMenu
+net.minecraft.world.inventory.AbstractCraftingMenu
+net.minecraft.world.inventory.ResultSlot
+net.minecraft.world.level.block.CraftingTableBlock
+net.minecraft.world.inventory.MenuType
+net.minecraft.world.level.block.FenceBlock
+net.minecraft.world.level.block.FenceGateBlock
