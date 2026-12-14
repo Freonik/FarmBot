@@ -110,4 +110,31 @@ class OfferMatcherTest {
 		assertNull(OfferMatcher.findNamedAccept(List.of(run("[Přijmout]", "/trade accept 3f2b8c1e-1a2b-4c3d-9e8f-123456789abc"))));
 		assertEquals("trade accept Freonik", OfferMatcher.findNamedAccept(List.of(run("[Přijmout]", "/trade accept Freonik"))));
 	}
+
+	@Test
+	void followUpBareAcceptOfMatchingType() {
+		var trade = List.of(plain("["), run("Přijmout", "/trade accept"), plain(" | "), run("Odmítnout", "/trade deny"), plain("]"));
+		assertEquals("trade accept", OfferMatcher.findFollowUpAccept(trade, OfferMatcher.Type.TRADE, true));
+		assertEquals("trade accept Freonik", OutgoingGuard.withOwnerName(OfferMatcher.findFollowUpAccept(trade, OfferMatcher.Type.TRADE, true)));
+		assertNull(OfferMatcher.findFollowUpAccept(trade, OfferMatcher.Type.TRADE, false), "bare only with namedAccept");
+		assertNull(OfferMatcher.findFollowUpAccept(trade, OfferMatcher.Type.TPA, true), "type must match");
+		var tpa = List.of(run("[✔]", "/tpaccept"));
+		assertEquals("tpaccept", OfferMatcher.findFollowUpAccept(tpa, OfferMatcher.Type.TPA, true));
+		assertNull(OfferMatcher.findFollowUpAccept(List.of(run("Přijmout", "/trade accept 3f2b8c1e-1a2b-4c3d-9e8f-123456789abc")),
+				OfferMatcher.Type.TRADE, true), "token only: never from a follow-up");
+		assertNull(OfferMatcher.findFollowUpAccept(List.of(run("Přijmout", "/trade accept Mallory")), OfferMatcher.Type.TRADE, true));
+		assertEquals("trade accept Freonik", OfferMatcher.findFollowUpAccept(List.of(run("Přijmout", "/trade accept Freonik")),
+				OfferMatcher.Type.TRADE, false));
+	}
+
+	@Test
+	void acceptTypes() {
+		assertEquals("tpa", OutgoingGuard.acceptType("/tpaccept"));
+		assertEquals("tpa", OutgoingGuard.acceptType("essentials:tpyes"));
+		assertEquals("trade", OutgoingGuard.acceptType("trade accept"));
+		assertEquals("trade", OutgoingGuard.acceptType("obchod prijmout"));
+		assertTrue(OutgoingGuard.isBare("tpaccept"));
+		assertFalse(OutgoingGuard.isBare("tpaccept Freonik"));
+		assertFalse(OutgoingGuard.isBare("tpdeny"));
+	}
 }

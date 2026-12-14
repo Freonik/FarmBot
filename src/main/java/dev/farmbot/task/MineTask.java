@@ -73,6 +73,17 @@ public final class MineTask extends WorkTask {
 	private final boolean webs;
 	private CaveMiner caves;
 	private boolean caveActive;
+	/** auto mode, stage 1 (Baritone's normal nearby search) is running. */
+	private boolean autoNormal;
+	private WebBreaker webBreaker;
+	/** cobwebs found by the direct scan are being broken (no Baritone mine process). */
+	private boolean webDirect;
+	private long lastWebScan;
+
+	private void startCaves() {
+		caves = new CaveMiner(new java.util.HashSet<>(blocks), layer, layerY, target.requiredPickTier());
+		caveActive = true;
+	}
 	private String mode = "";
 	/** Ore layer used for strip mining when no ore is known (null = none). */
 	private OreTable.Layer layer;
@@ -142,18 +153,33 @@ public final class MineTask extends WorkTask {
 			// shears give the cobweb itself; with useSwordToMine off Baritone's ToolSet picks the shears
 			BaritoneBridge.setUseSwordToMine(!shears);
 			BaritoneBridge.setExploreForBlocks(false);
+			if (WebBreaker.toolSlot(ctx) < 0) {
+				return TaskStatus.failedNoTool("cobwebs need shears or a sword above their durability limit (by hand they drop nothing)");
+			}
+			webBreaker = new WebBreaker();
+			if (webBreaker.start(ctx)) {
+				webDirect = true;
+				lastCount = InventoryUtil.count(ctx.player(), drops);
+				lastProgressTick = ctx.tick();
+				return TaskStatus.RUNNING;
+			}
 		}
 		lastCount = InventoryUtil.count(ctx.player(), drops);
 		lastProgressTick = ctx.tick();
 		if (layer != null) {
 			mode = command.mode().isEmpty() ? ctx.cfg().mineMode : command.mode();
-			if (!mode.equals("strip")) {
+			if (mode.equals("caves")) {
 				if (!BaritoneBridge.available()) {
 					return TaskStatus.failed("Baritone is not available");
 				}
-				caves = new CaveMiner(new java.util.HashSet<>(blocks), layer, layerY, target.requiredPickTier());
-				caveActive = true;
+				startCaves();
 				return TaskStatus.RUNNING;
+			}
+			if (mode.equals("auto")) {
+				// auto, stage 1: Baritone's normal search for ores it already knows or sees nearby
+				// (no strip mining yet); then caves, then strip mining at the layer
+				autoNormal = true;
+				BaritoneBridge.setExploreForBlocks(false);
 			}
 		}
 		return issue(ctx) ? TaskStatus.RUNNING : TaskStatus.failed("Baritone is not available");
@@ -295,6 +321,9 @@ public final class MineTask extends WorkTask {
 		if (caveActive) {
 			return caveTick(ctx);
 		}
+		if (webDirect) {
+			return webTick(ctx);
+		}
 		if (wood) {
 			replant(ctx);
 		}
@@ -312,7 +341,14 @@ public final class MineTask extends WorkTask {
 				if (st != null) {
 					return st;
 				}
-			} else if (++inactiveTicks > INACTIVE_LIMIT) {
+			} else if (autoNormal && ++inactiveTicks > INACTIVE_LIMIT / 4) {
+				// nothing known nearby: auto stage 2 = caves
+				autoNormal = false;
+				BaritoneBridge.cancelAll();
+				Log.info("auto: no known " + target.displayName() + " nearby, trying caves");
+				startCaves();
+				return TaskStatus.RUNNING;
+			} else if (!autoNormal && ++inactiveTicks > INACTIVE_LIMIT) {
 				return TaskStatus.failed("Baritone stopped mining (no more " + target.displayName()
 						+ " found nearby?) collected=" + collected);
 			}
@@ -340,6 +376,7 @@ public final class MineTask extends WorkTask {
 					+ collected);
 		}
 		caveActive = false;
+		BaritoneBridge.setMiningLayer(layerY); // strip mining: Baritone explores along the layer when nothing is known
 		ctx.chat().reply(ctx.bot().tasks().owner(), (noCaves ? "No caves in the ore band" : r == CaveMiner.Result.TIMEOUT
 				? "Cave time limit reached" : "No more caves") + " - strip mining at Y " + layerY);
 		lastProgressTick = ctx.tick();
@@ -364,8 +401,35 @@ public final class MineTask extends WorkTask {
 		lastStrings = s;
 	}
 
+	private TaskStatus webTick(BotContext ctx) {
+		WebBreaker.Result r = webBreaker.tick(ctx);
+		if (r == WebBreaker.Result.NO_TOOL) {
+			return TaskStatus.failedNoTool("no shears or sword above its durability limit left, collected=" + collected);
+		}
+		if (r == WebBreaker.Result.NONE_LEFT) {
+			if (webBreaker.start(ctx)) {
+				return TaskStatus.RUNNING; // more cobwebs came into range
+			}
+			webDirect = false; // none left nearby: Baritone / exploring
+			BaritoneBridge.cancelAll();
+			return issue(ctx) ? TaskStatus.RUNNING : TaskStatus.failed("Baritone is not available");
+		}
+		if (ctx.tick() - lastProgressTick > ctx.cfg().taskStallSeconds * 20L) {
+			return TaskStatus.failed("no progress for " + ctx.cfg().taskStallSeconds + "s, collected=" + collected);
+		}
+		return TaskStatus.RUNNING;
+	}
+
 	/** No cobweb known: explore (time limited) and look for cobwebs in the loaded world now and then. */
 	private TaskStatus exploreForWebs(BotContext ctx) {
+		if (ctx.tick() - lastWebScan >= 100) {
+			lastWebScan = ctx.tick();
+			if (webBreaker != null && webBreaker.start(ctx)) {
+				BaritoneBridge.cancelAll();
+				webDirect = true; // direct scan found some: break them ourselves
+				return null;
+			}
+		}
 		if (exploreSince < 0) {
 			exploreSince = ctx.tick();
 			var p = ctx.player().blockPosition();
@@ -378,22 +442,7 @@ public final class MineTask extends WorkTask {
 			return TaskStatus.failed("no cobwebs found within " + ctx.cfg().webExploreSeconds + " s of exploring, collected="
 					+ collected);
 		}
-		if (ctx.tick() % 100 == 0 && websLoadedNearby(ctx)) {
-			BaritoneBridge.cancelAll();
-			exploreSince = -1;
-			issue(ctx);
-		}
 		return null;
-	}
-
-	private boolean websLoadedNearby(BotContext ctx) {
-		BlockPos me = ctx.player().blockPosition();
-		for (BlockPos p : BlockPos.betweenClosed(me.offset(-24, -12, -24), me.offset(24, 12, 24))) {
-			if (blocks.contains(ctx.level().getBlockState(p).getBlock())) {
-				return true;
-			}
-		}
-		return false;
 	}
 
 	// ------------------------------------------------------------------ replanting
@@ -507,6 +556,9 @@ public final class MineTask extends WorkTask {
 		if (caves != null) {
 			caves.stop(ctx);
 		}
+		if (webBreaker != null) {
+			webBreaker.stop(ctx);
+		}
 		BaritoneBridge.cancelAll();
 	}
 
@@ -516,6 +568,9 @@ public final class MineTask extends WorkTask {
 		if (caveActive) {
 			caves.resume(ctx);
 			return;
+		}
+		if (webDirect) {
+			return; // the breaker re-paths from its state
 		}
 		issue(ctx);
 	}
