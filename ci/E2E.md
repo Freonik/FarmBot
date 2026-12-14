@@ -33,7 +33,8 @@ Shard layout (`"shard"` field of each scenario in scenarios.json; new scenarios 
 | basic | S2, S3, S4, S5, S6 | ~1.3 min |
 | baseline | S0 without FarmBot (+ graphics diagnostics) | ~0.5 min |
 
-Plus about 30 s of S0 in every shard. `scenarios=S3,S7` runs only the shards holding those
+Plus about 30 s of S0 in every shard. Wall time: single job ~30 min for the phase 2 suite, sharded
+~7 min (prepare ~1 min, the slowest shard `owner` ~6 min, aggregate ~10 s) with warm caches. `scenarios=S3,S7` runs only the shards holding those
 scenarios (here `basic` and `owner`), plus `baseline`. Whole-run checks live in
 `defaults.final_checks` and run in each shard's LOG step: no public chat by the bot, replies only to
 console/Freonik, and no `/msg` to an absent owner (gated on `farmbot-has:MSG_IGNORED`).
