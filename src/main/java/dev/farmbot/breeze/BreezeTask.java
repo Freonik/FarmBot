@@ -108,6 +108,11 @@ public final class BreezeTask extends WorkTask {
 	private boolean nearEdge;
 	private boolean edgeReported;
 	private boolean lowReported;
+	private long lowSince = -1;
+	private float lowStartHp;
+	private long offGroundSince = -1;
+	private static final int LOW_HEALTH_GIVE_UP = 20 * 90;
+	private static final int OFF_GROUND_RECOVER = 40;
 	private String mode = "";
 
 	// loot
@@ -358,6 +363,19 @@ public final class BreezeTask extends WorkTask {
 		}
 		if (v != EngagementPolicy.Verdict.LOW_HEALTH) {
 			lowReported = false;
+			lowSince = -1;
+		} else if (lowSince < 0) {
+			lowSince = ctx.tick();
+			lowStartHp = p.getHealth();
+		} else if (ctx.tick() - lowSince > LOW_HEALTH_GIVE_UP && p.getHealth() <= lowStartHp) {
+			beginFinish(ctx, false, "health stays at " + Math.round(p.getHealth()) + ", below minHealthToEngage "
+					+ cfg.minHealthToEngage + " (not regenerating - feed me)");
+			return TaskStatus.RUNNING;
+		}
+		if (onGround) {
+			offGroundSince = -1;
+		} else if (offGroundSince < 0) {
+			offGroundSince = ctx.tick();
 		}
 		if (v != EngagementPolicy.Verdict.NEAR_EDGE && onGround) {
 			edgeReported = false;
@@ -370,8 +388,16 @@ public final class BreezeTask extends WorkTask {
 				return TaskStatus.RUNNING;
 			}
 			case NOT_ON_GROUND -> {
-				// knocked back or jumping: no new actions until we land
-				mode = "airborne";
+				// knocked back or jumping: no new actions until we land; if this lasts (water, ladder,
+				// scaffolding) walk back to safe ground without fighting
+				mode = "not on solid ground";
+				if (ctx.tick() - offGroundSince > OFF_GROUND_RECOVER) {
+					lowerShield(ctx);
+					BlockPos cell = nearestSafeCell(p.position(), 64, null);
+					if (cell != null) {
+						pathTo(ctx, cell);
+					}
+				}
 				return TaskStatus.RUNNING;
 			}
 			case NEAR_EDGE -> {
@@ -921,12 +947,9 @@ public final class BreezeTask extends WorkTask {
 				+ " kills=" + session.kills + " deaths=" + session.deaths + " reason=" + why.replace(' ', '_'));
 		Home h = ctx.cfg().home;
 		boolean homeHere = h != null && ctx.inHomeDimension();
-		if (homeHere && ctx.cfg().breeze.depositAtEnd && DepositProcess.hasDepositable(ctx)) {
-			ctx.chat().reply(session.reply, "Breeze: " + why + ". Going home to deposit.");
-			deposit = new DepositProcess();
-			phase = Phase.FINISH_DEPOSIT;
-		} else if (homeHere) {
-			ctx.chat().reply(session.reply, "Breeze: " + why + ". Going home.");
+		if (homeHere) {
+			ctx.chat().reply(session.reply, "Breeze: " + why + ". Going home"
+					+ (ctx.cfg().breeze.depositAtEnd ? " to deposit." : "."));
 			phase = Phase.FINISH_HOME;
 			finishIssued = ctx.tick();
 			BaritoneBridge.goNear(new BlockPos(h.x(), h.y(), h.z()), 1);
@@ -966,6 +989,13 @@ public final class BreezeTask extends WorkTask {
 		}
 		BlockPos home = new BlockPos(h.x(), h.y(), h.z());
 		if (ctx.player().position().distanceToSqr(Vec3.atBottomCenterOf(home)) <= 2.5 * 2.5) {
+			BaritoneBridge.cancelAll();
+			if (ctx.cfg().breeze.depositAtEnd && DepositProcess.hasDepositable(ctx)) {
+				deposit = new DepositProcess(); // walks the last steps itself, then fills the chests
+				phase = Phase.FINISH_DEPOSIT;
+				mode = "depositing";
+				return TaskStatus.RUNNING;
+			}
 			end(finishOk, finishMessage + "; I am home");
 			return endStatus;
 		}
