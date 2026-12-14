@@ -67,7 +67,7 @@ Jar safety rules (in `e2e.py stage_mods`):
 
 | id | requires | what | pass condition |
 |---|---|---|---|
-| S0 smoke | - | client boots with all staged mods, joins, stays 30 s | joined as `FarmBotTest`; `Loading Minecraft <mc> with Fabric Loader <loader>`; every staged mod id in Fabric's mod list; still in `list` after 30 s, no `lost connection`/`left the game`; **no mixin problem lines** (`FAILED during APPLY`, `was not applied`, `Mixin apply ... failed`, `InvalidInjectionException`, `@Mixin target ... was not found`, ...); no crash/linkage lines (`NoSuchMethodError`, `NoClassDefFoundError`, crash report, ...) and no crash-report file |
+| S0 smoke | - | client boots with all staged mods, joins, stays 30 s | joined as `FarmBotTest`; `Loading Minecraft <mc> with Fabric Loader <loader>`; every staged mod id in Fabric's mod list; still in `list` after 30 s, no `lost connection`/`left the game`; **no mixin problem lines** (`FAILED during APPLY`, `was not applied`, `Mixin apply ... failed`, `InvalidInjectionException`, `@Mixin target ... was not found`, ...); no crash/linkage lines (`NoSuchMethodError`, `NoClassDefFoundError`, crash report, ...) and no crash-report file; with Baritone staged: `Baritone world data dir:` logged (Baritone's world-join hooks ran) |
 | S1 mining | farmbot, baritone | 3 diamond_ore next to the bot (1 and 2 blocks deep), diamond pickaxe, `!fb mine diamond_ore 2` | `FARMBOT_EVENT TASK_STARTED`, `FARMBOT_EVENT TASK_DONE`, `clear FarmBotTest minecraft:diamond 0` finds >= 2 |
 | S2 wood | farmbot, baritone | 2 oak trees + 1 log column, iron axe, `!fb wood 4` | TASK_STARTED, TASK_DONE, >= 4 `#minecraft:logs` in inventory |
 | S3 eat | farmbot | difficulty easy, 8 bread, Hunger 255 for 30 s | `FARMBOT_EVENT ATE`, <= 7 bread left |
@@ -110,14 +110,14 @@ Scenario keys: `id`, `name`, `requires` (subset of `farmbot`, `baritone`, `fabri
 `origin`, `timeout` (whole scenario, seconds), `setup`/`teardown` (false to skip the defaults),
 `continue_on_failure` (run all steps and report every failure, used by S0).
 
-Steps:
+Steps (any step may carry `"requires": [roles]`; it is skipped when a role is not staged):
 
 | step | meaning |
 |---|---|
 | `{"rcon": cmd}` | run a command via RCON; optional `expect` / `expect_not` (regex on the output), `count` (regex with a group `n`) + `min` / `max`, `until` (seconds to keep retrying every `interval`=2 s), `optional: true` |
 | `{"console": cmd}` | write a command to the server's stdin (no output) |
 | `{"chat": "mine x 2"}` | FarmBot command via `defaults.chat_template` (`say !fb {cmd}`); per-step `template` (e.g. `"tell {bot} !fb {cmd}"`) |
-| `{"await_log": regex, "timeout": s}` | wait for a client log line written since the scenario started; `fail_on` overrides `defaults.fail_on` |
+| `{"await_log": regex, "timeout": s}` | wait for a client log line written since the scenario started (`"from": "begin"`: anywhere in the log); `fail_on` overrides `defaults.fail_on` |
 | `{"forbid_log": regex}` | fail if such a client log line was written since the scenario started |
 | `{"wait": s}` | sleep (fails if the client process dies) |
 | `{"check": name}` | built-ins: `username`, `loader_version`, `mods_loaded`, `connected`, `mixin_clean`, `no_crash` |

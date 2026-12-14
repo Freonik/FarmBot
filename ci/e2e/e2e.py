@@ -790,6 +790,10 @@ class Session:
     # ---------------------------------------------------------------- scenario steps
     def run_step(self, step: dict, env: dict, start: int, deadline: float) -> None:
         clog = self.client_log()
+        need = [r for r in step.get("requires", []) if r not in self.capabilities]
+        if need:
+            self.slog(f"  (step skipped, requires {need}): {json.dumps(step)[:120]}")
+            return
         if "check" in step:
             self.slog(f"  check {step['check']}")
             self.check_builtin(step["check"], start)
@@ -836,9 +840,10 @@ class Session:
             fails = [re.compile(subst(f, env)) for f in step.get("fail_on", self.defaults.get("fail_on", []))]
             timeout = float(step.get("timeout", 60))
             t_end = min(now() + timeout, deadline)
+            begin = 0 if step.get("from") == "begin" else start
             self.slog(f"  await client log /{rx.pattern}/ (timeout {timeout:.0f}s)")
             while True:
-                hit = clog.find(rx, start)
+                hit = clog.find(rx, begin)
                 if hit:
                     self.slog(f"    matched: {hit[1].string.strip()[:300]}")
                     return

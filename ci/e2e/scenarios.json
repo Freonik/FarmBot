@@ -56,6 +56,7 @@
         {"check": "username"},
         {"check": "loader_version"},
         {"check": "mods_loaded"},
+        {"await_log": "Baritone world data dir: ", "timeout": 60, "requires": ["baritone"], "fail_on": [], "from": "begin"},
         {"wait": 30},
         {"check": "connected"},
         {"rcon": "list", "expect": "\\b${BOT}\\b"},
