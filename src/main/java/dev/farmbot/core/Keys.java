@@ -26,6 +26,24 @@ public final class Keys {
 	}
 
 	private static boolean stopWasDown;
+	private static int cachedStopCode = UNBOUND;
+	private static int cacheAge = Integer.MAX_VALUE;
+
+	/** GLFW key code the stop mapping is bound to (keyboard keys only), or {@link #UNBOUND}. */
+	private static int stopKeyCode() {
+		if (++cacheAge > 20) {
+			cacheAge = 0;
+			cachedStopCode = UNBOUND;
+			// GLFW printable + function key range (GLFW_KEY_SPACE .. GLFW_KEY_LAST)
+			for (int code = 32; code <= 348; code++) {
+				if (stop.matches(InputConstants.Type.KEYBOARD.getOrCreate(code))) {
+					cachedStopCode = code;
+					break;
+				}
+			}
+		}
+		return cachedStopCode;
+	}
 
 	/**
 	 * Key clicks are only delivered while no screen is open, so with a screen (chest, chat, death screen,
@@ -34,10 +52,8 @@ public final class Keys {
 	private static boolean polledStopPress(Minecraft mc) {
 		boolean down = false;
 		if (mc.gui.screen() != null) {
-			InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(stop);
-			if (key != null && key.getType() == InputConstants.Type.KEYSYM && key.getValue() != UNBOUND) {
-				down = InputConstants.isKeyDown(mc.getWindow(), key.getValue());
-			}
+			int code = stopKeyCode();
+			down = code != UNBOUND && InputConstants.isKeyDown(code);
 		}
 		boolean pressed = down && !stopWasDown;
 		stopWasDown = down;
