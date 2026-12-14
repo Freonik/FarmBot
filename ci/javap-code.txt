@@ -1,2 +1,2 @@
-net.minecraft.client.multiplayer.chat.ChatListener
-net.minecraft.client.gui.screens.DeathScreen
+net.minecraft.client.gui.Gui
+net.minecraft.client.multiplayer.ClientPacketListener
