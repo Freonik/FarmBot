@@ -152,6 +152,57 @@ Key bindings (Options → Controls → FarmBot): **Stop everything** (default `E
 pressing it again works like `resume`; with its default binding it also works while a screen such as a
 chest, chat or the pause menu is open), **Toggle HUD** (default `F8`). Closing a chest FarmBot is filling (Esc) interrupts the deposit.
 
+### Smelting
+
+`smelt [item|all] [count]` (e.g. `!fb smelt`, `!fb smelt raw_iron 20`, `!fb smelt sand`) smelts at home:
+
+- **What:** `all` (default) = `smelt.items`: raw iron/gold/copper, iron/gold/copper ore blocks and raw food (beef,
+  porkchop, chicken, mutton, rabbit, cod, salmon, potato, kelp). Also `ores`, `food`, `iron`, `gold`, `copper`,
+  `meat`, `fish`, any input id (`raw_gold`, `ancient_debris`) or output name (`iron_ingot`, `cooked_beef`). Sand
+  (`sand`/`glass`), cobblestone (`cobblestone` -> stone), `stone` (-> smooth stone), `clay_ball`, `cactus` only when
+  named. `count` = input items in total (default: everything available).
+- **From where:** the bot's inventory first, then the chests/barrels within `depositRadius` of home. It never uses
+  the last (largest) stack of a `keepItems` item, of a replanting seed (potato) or of Baritone's throwaway blocks.
+- **Furnaces:** every furnace, blast furnace and smoker within `depositRadius` of home (at most `smelt.maxFurnaces`
+  in parallel). Ores prefer blast furnaces, food prefers smokers, anything else needs a furnace; items are split so
+  that all furnaces finish at about the same time (26.4: 10 s per item in a furnace, 5 s in a blast furnace/smoker).
+  Furnaces holding someone else's input are left alone; outputs already inside are taken first.
+- **Fuel:** `smelt.fuel` in order of preference (default coal, charcoal, planks, logs, wood). One fuel item smelts
+  burn time / 200 items in every furnace kind (coal 8, planks/logs 1.5): the bot adds just enough (rounded up) for
+  what is in the furnace. Tools, weapons, armor, chests, barrels, shulker boxes, buckets and saplings are never
+  burnt, nor the last stack of a `keepItems` item.
+- **Then:** it waits the estimated time without doing anything else (status shows the seconds left), takes the
+  outputs (this also collects the furnace XP), waits again for furnaces that are still busy, takes the input back
+  from a furnace that stopped (e.g. out of fuel), repeats while material is left, and finally runs the normal
+  deposit (results go into the home chests; food stays with the bot as usual).
+- **After `deposit`:** with `smelt.autoAfterDeposit` (default true) the `deposit` command first deposits as usual,
+  then smelts the default items if the inventory held any before the deposit and a furnace exists near home. The
+  inventory-full auto-deposit during mining does not smelt.
+- **No furnace:** the owner is told (for the deposit hook once per session). With `smelt.placeFurnace` (default
+  false) and a furnace, blast furnace or smoker in the inventory it places one next to a home chest (inside the home
+  zone, never in the field or pen) and uses it.
+- Container clicks: one batch at a time with an empty cursor, then the furnace slots are compared with what was
+  expected; on any mismatch (or if someone else closes the furnace) the bot closes it and stops the task. Survival
+  actions pause smelting; it then re-opens the furnace and continues from its real contents.
+
+Config (`smelt` object in `config/farmbot.json`):
+
+| Key | Default | Meaning |
+|---|---|---|
+| `smelt.autoAfterDeposit` | `true` | Smelt after the `deposit` command (see above). |
+| `smelt.placeFurnace` | `false` | Place a furnace from the inventory next to the home chests when none exists. |
+| `smelt.fuel` | `["minecraft:coal", "minecraft:charcoal", "*_planks", "*_log", "*_wood"]` | Fuels, best first: item ids, `*_suffix` or `prefix_*` (vanilla items). |
+| `smelt.items` | raw ores, ore blocks, raw food | What `smelt` / `smelt all` / the deposit hook smelt. |
+| `smelt.maxFurnaces` | `8` | Furnaces used at the same time (1-16). |
+
+Events: `SMELT_FETCHED item=<id> count=<n> from=<x,y,z> [fuel=true]`, `SMELT_LOADED pos=<x,y,z> type=<furnace|blast_furnace|smoker>
+item=<id> count=<added> input=<now> fuel=<id>x<n>|none`, `SMELT_WAIT seconds=<s> furnaces=<n>`,
+`SMELT_COLLECTED pos=<x,y,z> item=<id> count=<n>`, `SMELT_STUCK pos=... item=... count=...`,
+`SMELT_DONE loaded=<n> collected=<n> rounds=<n>`, `SMELT_NO_FURNACE radius=<r>`, `SMELT_FURNACE_PLACED pos=... type=...`,
+`SMELT_ABORTED reason=<why> loaded=<n>`; deposits made by smelting log `DEPOSITED ... smelt=true`. A smelt task runs
+under the `deposit` command type, so `resumeAfterDeath` resumes it as a deposit (which smelts again with
+`autoAfterDeposit`).
+
 ### Ore heights
 
 FarmBot knows where each ore generates. The table (`dev.farmbot.logic.OreTable`) is generated from the

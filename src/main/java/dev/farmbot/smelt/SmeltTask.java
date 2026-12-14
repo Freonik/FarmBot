@@ -102,7 +102,6 @@ public final class SmeltTask extends WorkTask {
 
 	// fetch
 	private int fetchTarget;
-	private boolean fetchedAny;
 	private int futile;
 	private long settleUntil;
 	private long lastCountSum = -1;
@@ -135,6 +134,10 @@ public final class SmeltTask extends WorkTask {
 		String fuel;
 		/** Wanted input slot count, fixed at the first open (items already there + count). */
 		int wantTotal = -1;
+		/** Our input items that were already in the slot at the first open. */
+		int baseline;
+		/** Items of this load already counted in loadedTotal. */
+		int counted;
 
 		Planned(SmeltRules.Kind kind, String item, int count, String fuel) {
 			this.kind = kind;
@@ -489,7 +492,6 @@ public final class SmeltTask extends WorkTask {
 		if (needsFetch(ctx)) {
 			queue.addAll(chests);
 		}
-		fetchedAny = false;
 		phase(ctx, Phase.FETCH);
 	}
 
@@ -565,7 +567,6 @@ public final class SmeltTask extends WorkTask {
 				futile++;
 			} else {
 				futile = 0;
-				fetchedAny = true;
 				progressed(ctx);
 			}
 		}
@@ -629,22 +630,21 @@ public final class SmeltTask extends WorkTask {
 	private TaskStatus plan(BotContext ctx) {
 		Set<Integer> reserved = SmeltWorld.reservedSlots(ctx, SmeltWorld.reservedIds(ctx));
 		Map<String, Integer> have = SmeltWorld.usableInputs(ctx, request.items(), reserved);
-		int budget = remainingRequest();
-		Map<String, Integer> items = new LinkedHashMap<>();
-		for (Map.Entry<String, Integer> e : have.entrySet()) {
-			int n = Math.min(e.getValue(), budget);
-			if (n > 0) {
-				items.put(e.getKey(), n);
-				budget -= n;
-			}
-		}
 		List<BlockPos> usable = usableFurnaces();
 		List<SmeltPlanner.Furnace> fs = new ArrayList<>();
 		for (int i = 0; i < usable.size(); i++) {
 			fs.add(new SmeltPlanner.Furnace(i, kinds.get(usable.get(i))));
 		}
-		// runtime check: drop items the server has no recipe for in any of these furnaces
-		items.keySet().removeIf(id -> fs.stream().noneMatch(f -> runtimeCanSmelt(ctx, f.kind(), id)));
+		int budget = remainingRequest();
+		Map<String, Integer> items = new LinkedHashMap<>();
+		for (Map.Entry<String, Integer> e : have.entrySet()) {
+			int n = Math.min(e.getValue(), budget);
+			// runtime check too: skip items the server has no recipe for in any of these furnaces
+			if (n > 0 && fs.stream().anyMatch(f -> runtimeCanSmelt(ctx, f.kind(), e.getKey()))) {
+				items.put(e.getKey(), n);
+				budget -= n;
+			}
+		}
 		List<SmeltPlanner.Load> loads = SmeltPlanner.plan(fs, items);
 		List<SmeltWorld.Fuel> fuels = SmeltWorld.fuels(ctx, reserved);
 		List<SmeltPlanner.FuelStock> stocks = new ArrayList<>();
@@ -660,7 +660,10 @@ public final class SmeltTask extends WorkTask {
 			}
 		}
 		if (planned.isEmpty()) {
-			return endRound(ctx, items.isEmpty() ? (loadedTotal == 0 ? "nothing to smelt (" + request.label() + ") in my inventory or the home chests" : "")
+			boolean haveAny = have.values().stream().anyMatch(n -> n > 0);
+			return endRound(ctx, items.isEmpty() && haveAny && remainingRequest() > 0
+					? "no free furnace that can smelt " + String.join(", ", shortIds(have.keySet().stream().filter(k -> have.get(k) > 0).toList()))
+					: items.isEmpty() ? (loadedTotal == 0 ? "nothing to smelt (" + request.label() + ") in my inventory or the home chests" : "")
 					: loads.isEmpty() ? "no free furnace that can smelt " + String.join(", ", shortIds(items.keySet()))
 					: "no fuel (smelt.fuel: " + String.join(", ", ctx.cfg().smelt.fuel) + ") in my inventory or the home chests");
 		}
@@ -777,6 +780,7 @@ public final class SmeltTask extends WorkTask {
 				}
 				if (pl.wantTotal < 0) {
 					pl.wantTotal = Math.min(SmeltPlanner.SLOT_CAP, inCount + pl.count);
+					pl.baseline = inCount;
 				}
 				List<SmeltWorld.Fuel> fuels = SmeltWorld.fuels(ctx, reserved);
 				String slotFuel = fuel.hasItem() ? Ids.of(fuel.getItem()) : "";
@@ -859,7 +863,9 @@ public final class SmeltTask extends WorkTask {
 
 	private TaskStatus loadedOk(BotContext ctx, Planned pl, Slot in) {
 		int now = in.hasItem() && Ids.of(in.getItem()).equals(pl.item) ? in.getItem().getCount() : 0;
-		int added = load.inputAdded;
+		// counted against the slot as it was at the first open, so a load interrupted half way is not lost
+		int added = Math.max(0, Math.min(load.expectInput, pl.wantTotal) - pl.baseline - pl.counted);
+		pl.counted += added;
 		SmeltEvents.log(SmeltEvents.Type.SMELT_LOADED, "pos=" + pos(visit) + " type=" + pl.kind.id + " item=" + pl.item
 				+ " count=" + added + " input=" + now + " fuel=" + (load.addFuel > 0 ? load.fuel + "x" + load.addFuel : "none"));
 		loadedTotal += added;
@@ -983,7 +989,10 @@ public final class SmeltTask extends WorkTask {
 				return TaskStatus.RUNNING;
 			}
 			case VERIFY_TAKE_BACK -> {
-				int left = in.hasItem() ? in.getItem().getCount() : 0;
+				if (l == null) {
+					return finishVisit(ctx);
+				}
+				int left = in.hasItem() && Ids.of(in.getItem()).equals(l.item) ? in.getItem().getCount() : 0;
 				if (left >= collect.inputBefore) {
 					needDeposit = true;
 					notes.add(Ids.shortId(l.item) + " x" + left + " left in the furnace at " + visit.toShortString());
@@ -992,6 +1001,7 @@ public final class SmeltTask extends WorkTask {
 				}
 				notes.add("the furnace at " + visit.toShortString() + " stopped (no fuel?)");
 				loaded.remove(visit);
+				busy.add(visit); // not used again in this run
 				return finishVisit(ctx);
 			}
 		}
@@ -1270,7 +1280,7 @@ public final class SmeltTask extends WorkTask {
 					}
 					openMenu = m;
 					step(ctx, Step.WORK);
-					settleUntil = ctx.tick() + 2; // let the contents arrive
+					settleUntil = ctx.tick() + SETTLE; // let the contents arrive
 					return TaskStatus.RUNNING;
 				}
 				if (!actionDone) {
@@ -1303,8 +1313,17 @@ public final class SmeltTask extends WorkTask {
 		if (phase == Phase.LOAD && visit != null) {
 			busy.add(visit);
 		}
+		if (phase == Phase.COLLECT && visit != null && unreachable.merge(visit, 1, Integer::sum) >= 3) {
+			Loaded l = loaded.remove(visit);
+			busy.add(visit);
+			if (l != null) {
+				notes.add(Ids.shortId(l.item) + " left in the furnace at " + visit.toShortString() + " (cannot reach it)");
+			}
+		}
 		return finishVisit(ctx);
 	}
+
+	private final Map<BlockPos, Integer> unreachable = new HashMap<>();
 
 	private TaskStatus finishVisit(BotContext ctx) {
 		closeIfOpen(ctx);
