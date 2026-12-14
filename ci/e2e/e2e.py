@@ -1177,11 +1177,23 @@ class Session:
             # whole-log hygiene scan after all scenarios ran (late mixin / crash lines)
             final = {"id": "LOG", "name": "full client log scan (mixin/crash)", "status": PASS, "reason": "",
                      "duration": 0}
-            try:
-                self.check_builtin("mixin_clean", 0)
-                self.check_builtin("no_crash", 0)
-            except StepFailure as e:
-                final.update(status=FAIL, reason=str(e))
+            problems = []
+            for what in ("mixin_clean", "no_crash"):
+                try:
+                    self.check_builtin(what, 0)
+                except StepFailure as e:
+                    problems.append(str(e))
+            # whole-run checks of scenarios.json (e.g. privacy: no public chat by the bot), on every shard
+            self.scenario_server_start = 0
+            for step in self.defaults.get("final_checks", []):
+                try:
+                    self.run_step(step, self.base_env(), 0, now() + 60)
+                except StepFailure as e:
+                    problems.append(str(e))
+                except Exception as e:  # noqa: BLE001
+                    problems.append(f"harness error: {type(e).__name__}: {e}")
+            if problems:
+                final.update(status=FAIL, reason=" | ".join(problems))
             self.results.append(final)
         except RuntimeError as e:
             log(f"aborted: {e}")
@@ -1305,6 +1317,7 @@ class Session:
         text = "\n".join(lines) + "\n"
         (self.out / "summary.txt").write_text(text, encoding="utf-8")
         (self.out / "results.json").write_text(json.dumps({
+            "label": self.args.label, "summary_head": lines[:4 + len(self.mods) + 1],
             "result": overall, "render_mode": self.render_used, "attempts": self.attempts,
             "joined_as": self.joined_name, "mods": self.mods, "results": allres}, indent=2) + "\n",
             encoding="utf-8")
@@ -1314,6 +1327,99 @@ class Session:
             with open(gh_summary, "a", encoding="utf-8") as fh:
                 fh.write(f"## {self.args.label}\n\n```\n" + text + "```\n")
         return 0 if overall == PASS else 1
+
+
+# --------------------------------------------------------------------------------------
+# sharding
+
+
+def plan_shards(cfg: dict, only: str, baseline: bool) -> list[dict]:
+    """Matrix entries for the parallel E2E jobs. Every scenario names its shard in scenarios.json
+    ('shard'); S0 and the LOG scan run in every shard anyway, so they are not listed."""
+    wanted = None if only in ("", "all") else {s.strip() for s in only.split(",") if s.strip()}
+    order: list[str] = []
+    groups: dict[str, list[str]] = {}
+    owner: dict[str, bool] = {}
+    for sc in cfg["scenarios"]:
+        sid = sc["id"]
+        if sid == "S0" or (wanted is not None and sid not in wanted):
+            continue
+        shard = sc.get("shard", "misc")
+        if shard not in groups:
+            order.append(shard)
+            groups[shard] = []
+        groups[shard].append(sid)
+        owner[shard] = owner.get(shard, False) or "owner-client" in sc.get("requires", [])
+    matrix = [{"name": n, "only": ",".join(groups[n]), "owner": owner[n], "exclude": ""} for n in order]
+    if not matrix:
+        matrix = [{"name": "smoke", "only": "S0", "owner": False, "exclude": ""}]
+    if baseline:
+        matrix.append({"name": "baseline", "only": "S0", "owner": False, "exclude": "farmbot"})
+    return matrix
+
+
+def aggregate(results_dir: Path, plan: list[dict], out: Path) -> int:
+    """Merge the results.json of every shard (results_dir/<artifact>/results.json) into one summary."""
+    found: dict[str, dict] = {}
+    for f in sorted(results_dir.glob("*/results.json")):
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        shard = f.parent.name.removeprefix("e2e-shard-")
+        found[shard] = data
+    lines = [f"FarmBot E2E summary (sharded)  ({_dt.datetime.now(_dt.timezone.utc).isoformat(timespec='seconds')})",
+             f"commit: {os.environ.get('GITHUB_SHA', 'local')}  ref: {os.environ.get('GITHUB_REF_NAME', '-')}", ""]
+    rows: list[dict] = []
+    failed = False
+    for entry in plan:
+        name = entry["name"]
+        data = found.get(name)
+        head = f"[shard {name}] scenarios: S0 {entry['only'] if entry['only'] != 'S0' else ''}".rstrip()
+        if entry.get("owner"):
+            head += " (+ owner client)"
+        if entry.get("exclude"):
+            head += f" (without {entry['exclude']})"
+        lines.append(head)
+        if data is None:
+            failed = True
+            lines.append("  NO RESULTS - the shard job did not finish (see its job log / artifact)")
+            rows.append({"id": f"SHARD-{name}", "name": "shard finished", "status": FAIL, "shard": name,
+                         "reason": "no results.json", "duration": 0})
+            lines.append("")
+            continue
+        for h in data.get("summary_head", [])[2:]:
+            lines.append("  " + h)
+        for r in data.get("results", []):
+            r = dict(r, shard=name)
+            rows.append(r)
+            if r["status"] == FAIL:
+                failed = True
+            dots = "." * max(2, 34 - len(f"{r['id']} {r['name']}"))
+            reason = f" -- {r['reason']}" if r.get("reason") else ""
+            lines.append(f"  {r['id']} {r['name']} {dots} {r['status']} ({r.get('duration', 0)}s){reason}")
+        lines.append(f"  shard result: {data.get('result')}")
+        lines.append("")
+    lines.append("Scenario table (S0 and LOG once per shard):")
+    for r in rows:
+        if r["id"] in ("S0", "LOG") or r["id"].startswith(("PRE-", "SHARD-")):
+            label = f"{r['id']}@{r['shard']}"
+        else:
+            label = r["id"]
+        lines.append(f"  {label:<18} {r['status']:<8} {r.get('name', '')}")
+    overall = FAIL if failed or not rows else PASS
+    lines += ["", f"RESULT: {overall}"]
+    text = "\n".join(lines) + "\n"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "summary.txt").write_text(text, encoding="utf-8")
+    (out / "results.json").write_text(json.dumps({"result": overall, "plan": plan, "results": rows}, indent=2) + "\n",
+                                      encoding="utf-8")
+    print(text, flush=True)
+    gh = os.environ.get("GITHUB_STEP_SUMMARY")
+    if gh:
+        with open(gh, "a", encoding="utf-8") as fh:
+            fh.write("## FarmBot E2E (sharded)\n\n```\n" + text + "```\n")
+    return 0 if overall == PASS else 1
 
 
 # --------------------------------------------------------------------------------------
@@ -1363,6 +1469,16 @@ def main(argv: list[str]) -> int:
     i = sub.add_parser("inspect")
     i.add_argument("jar")
 
+    pl = sub.add_parser("plan", help="print the shard matrix as JSON")
+    pl.add_argument("--scenarios", default=str(here / "scenarios.json"))
+    pl.add_argument("--only", default="all")
+    pl.add_argument("--no-baseline", action="store_true")
+
+    ag = sub.add_parser("aggregate", help="merge shard results")
+    ag.add_argument("--results", required=True, help="dir with one sub-dir (artifact) per shard")
+    ag.add_argument("--plan", required=True, help="matrix JSON written by 'plan'")
+    ag.add_argument("--out", required=True)
+
     p = sub.add_parser("pick-jar")
     p.add_argument("root")
     p.add_argument("--prefer", default=None)
@@ -1371,6 +1487,12 @@ def main(argv: list[str]) -> int:
     if args.cmd == "inspect":
         print(json.dumps(jar_facts(Path(args.jar)), indent=2))
         return 0
+    if args.cmd == "plan":
+        cfg = json.loads(Path(args.scenarios).read_text(encoding="utf-8"))
+        print(json.dumps(plan_shards(cfg, args.only, not args.no_baseline)))
+        return 0
+    if args.cmd == "aggregate":
+        return aggregate(Path(args.results), json.loads(Path(args.plan).read_text(encoding="utf-8")), Path(args.out))
     if args.cmd == "pick-jar":
         j = pick_jar(Path(args.root), args.prefer)
         if j is None:

@@ -19,7 +19,15 @@ retry() { # n cmd...
 
 echo "::group::HeadlessMc $E2E_HMC"
 HMC_JAR="$E2E_WORK/headlessmc.jar"
-retry 4 curl -fsSL -o "$HMC_JAR" "https://github.com/headlesshq/headlessmc/releases/download/${E2E_HMC}/headlessmc.jar"
+DL="${E2E_DL:-$HOME/.cache/farmbot-e2e}"   # cached between runs (actions/cache)
+mkdir -p "$DL"
+if [ -s "$DL/headlessmc-$E2E_HMC.jar" ]; then
+  echo "HeadlessMc $E2E_HMC from cache"
+else
+  retry 4 curl -fsSL -o "$DL/headlessmc-$E2E_HMC.jar.part" "https://github.com/headlesshq/headlessmc/releases/download/${E2E_HMC}/headlessmc.jar"
+  mv "$DL/headlessmc-$E2E_HMC.jar.part" "$DL/headlessmc-$E2E_HMC.jar"
+fi
+cp "$DL/headlessmc-$E2E_HMC.jar" "$HMC_JAR"
 cat > "$HMC_FILES_LOCATION/config.properties" <<EOF
 hmc.java.versions=$JAVA_HOME
 hmc.java.download=false
@@ -39,6 +47,7 @@ HMC=("$JAVA_HOME/bin/java" -Dhmc.jline.enabled=false "-Dhmc.files.location=$HMC_
 "${HMC[@]}" debug || true
 echo "::endgroup::"
 
+if [ "${E2E_OWNER_SETUP:-1}" = 1 ]; then
 echo "::group::Owner client (second offline account ${E2E_OWNER:-Freonik}, plain Fabric without mods)"
 # A second client named like FarmBot's owner, so that the owner is in the tab list for the offer tests.
 # Own HeadlessMc location (config + game dir), shared ~/.minecraft. Best effort: without it the
@@ -59,6 +68,7 @@ else
   echo "::warning::owner account $OWNER was not created; owner-client scenarios will be SKIPPED"
 fi
 echo "::endgroup::"
+fi
 
 echo "::group::Offline account $E2E_USERNAME (logged in last, so it is the last-used account)"
 # 'login -p offline' asks: name, uuid (optional), token (optional), type (default msa).
@@ -87,6 +97,11 @@ VJSON="$(retry 4 curl -fsSL "$VURL")"
 SURL="$(jq -r '.downloads.server.url' <<<"$VJSON")"
 SSHA="$(jq -r '.downloads.server.sha1' <<<"$VJSON")"
 echo "java version required: $(jq -r '.javaVersion.majorVersion' <<<"$VJSON")"
-retry 4 curl -fsSL -o "$SERVER_JAR" "$SURL"
+if [ -s "$DL/server-$E2E_MC.jar" ] && echo "$SSHA  $DL/server-$E2E_MC.jar" | sha1sum -c --quiet - 2>/dev/null; then
+  echo "server jar from cache"
+else
+  retry 4 curl -fsSL -o "$DL/server-$E2E_MC.jar" "$SURL"
+fi
+cp "$DL/server-$E2E_MC.jar" "$SERVER_JAR"
 echo "$SSHA  $SERVER_JAR" | sha1sum -c -
 echo "::endgroup::"

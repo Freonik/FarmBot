@@ -5,6 +5,39 @@ real Fabric client (launched by [HeadlessMc](https://github.com/headlesshq/headl
 client to the server as `FarmBotTest`, drives FarmBot through the server console and checks the
 results in the server and client logs.
 
+## Parallel shards
+
+The workflow has three stages:
+
+1. **prepare**: resolves Fabric API and Baritone, builds FarmBot **once** (Gradle cache, 429 back-off),
+   and plans the shards (`e2e.py plan --only <scenarios>`). Jars, status files, build logs and
+   `plan.json` go to the artifact `e2e-candidates`.
+2. **shard** (matrix, in parallel, `fail-fast: false`): each shard is a runner with its own server
+   and bot client, plus the owner client only in shards that need it. It runs **S0 + its scenarios +
+   LOG**, so the smoke, mixin, crash and whole-run privacy checks hold on every client. `~/.minecraft`
+   and the HeadlessMc/server jars are cached (`actions/cache`), so a warm shard needs no Mojang
+   downloads. Each shard uploads its output as artifact `e2e-shard-<name>`.
+3. **aggregate**: merges all `results.json` into one `summary.txt` / `results.json` and gives the
+   overall PASS/FAIL. A shard without results counts as FAIL. It publishes everything to
+   `e2e-logs-<branch>` (`shards/<name>/...`, `prepare/...`); it is the only job that pushes.
+
+Shard layout (`"shard"` field of each scenario in scenarios.json; new scenarios without one go to
+`misc`). Times are scenario durations from the single-job run:
+
+| shard | scenarios | approx. scenario time |
+|---|---|---|
+| owner | S7, S8, S15, S17 (owner client) | ~3.5 min |
+| farm | S9, S10, S11 | ~2 min |
+| mine | S1, S13, S16 | ~1.7 min |
+| tools | S12, S14, S14b | ~1-5 min (S12 explores for up to 240 s when it finds no webs) |
+| basic | S2, S3, S4, S5, S6 | ~1.3 min |
+| baseline | S0 without FarmBot (+ graphics diagnostics) | ~0.5 min |
+
+Plus about 30 s of S0 in every shard. `scenarios=S3,S7` runs only the shards holding those
+scenarios (here `basic` and `owner`), plus `baseline`. Whole-run checks live in
+`defaults.final_checks` and run in each shard's LOG step: no public chat by the bot, replies only to
+console/Freonik, and no `/msg` to an absent owner (gated on `farmbot-has:MSG_IGNORED`).
+
 ## How to run
 
 - **Automatically**: every push to `ci/**` and `main`.
@@ -189,8 +222,8 @@ python3 -I ci/e2e/e2e.py run --out /tmp/e2e-out --work /tmp/e2e-work --game-dir 
 `--server-cmd` / `--client-cmd` take a JSON argv to replace the real processes (used to test the
 harness itself with fakes). `e2e.py inspect <jar>` prints a jar's fabric.mod.json facts.
 
-Before the main run (when FarmBot is staged), the workflow runs a **baseline smoke** (S0 + log scan with Fabric API + Baritone,
-FarmBot excluded, output in `baseline/`). It does not decide the job result, but tells at a glance
+The `baseline` shard runs a **baseline smoke** (S0 + log scan with Fabric API + Baritone,
+FarmBot excluded, output in `shards/baseline/`). It tells at a glance
 whether a failure comes from FarmBot or from the environment / Baritone.
 
 ## Headless client notes (Minecraft 26.4)
