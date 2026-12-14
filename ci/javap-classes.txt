@@ -23,3 +23,7 @@ net.minecraft.world.entity.animal.Cow
 net.minecraft.world.entity.animal.sheep.Sheep
 net.minecraft.world.entity.animal.pig.Pig
 net.minecraft.world.entity.animal.chicken.Chicken
+net.minecraft.world.level.biome.Biome
+net.minecraft.tags.BiomeTags
+net.minecraft.world.level.dimension.DimensionType
+net.minecraft.world.level.LevelHeightAccessor

@@ -54,3 +54,17 @@ java {
 	sourceCompatibility = JavaVersion.VERSION_25
 	targetCompatibility = JavaVersion.VERSION_25
 }
+
+// TEMPORARY phase-2 probe: extract the vanilla ore worldgen JSONs (CI downloads the client jar to /tmp/client.jar).
+tasks.register('worldgenProbe', Zip) {
+	onlyIf { file('/tmp/client.jar').exists() }
+	from(zipTree('/tmp/client.jar')) {
+		include 'data/minecraft/worldgen/placed_feature/ore_*.json'
+		include 'data/minecraft/worldgen/configured_feature/ore_*.json'
+		include 'data/minecraft/dimension_type/*.json'
+		include 'data/minecraft/worldgen/noise_settings/*.json'
+	}
+	archiveFileName = 'worldgen-probe.jar'
+	destinationDirectory = layout.buildDirectory.dir('libs')
+}
+tasks.named('build') { dependsOn 'worldgenProbe' }
