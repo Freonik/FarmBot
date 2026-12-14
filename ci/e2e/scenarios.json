@@ -716,7 +716,8 @@
       "requires": [
         "farmbot",
         "baritone",
-        "farmbot-has:webs"
+        "farmbot-has:webs",
+        "farmbot-has-class:(?i)/task/[^/]*web[^/]*\\.class$"
       ],
       "timeout": 300,
       "_doc": "4 cobwebs in a 1x2 stone tunnel, shears, !fb webs 3: TASK_DONE and >= 3 cobweb items.",

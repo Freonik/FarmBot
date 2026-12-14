@@ -477,6 +477,7 @@ class Session:
         self.defaults = self.cfg.get("defaults", {})
         self.crash_dirs_before: set[str] = set()
         self.farmbot_strings: set[str] = set()
+        self.farmbot_classes: list[str] = []
         self.marks: dict[str, tuple[int, int]] = {}
         self.scenario_server_start = 0
 
@@ -571,6 +572,8 @@ class Session:
             self.capabilities.add(role)
             if role == "farmbot":
                 self.farmbot_strings = jar_string_constants(Path(e["staged_as"]))
+                with zipfile.ZipFile(e["staged_as"]) as z:
+                    self.farmbot_classes = [n for n in z.namelist() if n.endswith(".class")]
         for e in self.mods:
             if e["role"] not in self.capabilities:
                 self.unavailable[e["role"]] = e["desc"]
@@ -776,10 +779,13 @@ class Session:
         constant (e.g. an event name), used to skip scenarios of features a build does not have yet."""
         if req.startswith("farmbot-has:"):
             return "farmbot" in self.capabilities and req.split(":", 1)[1] in self.farmbot_strings
+        if req.startswith("farmbot-has-class:"):
+            rx = re.compile(req.split(":", 1)[1])
+            return "farmbot" in self.capabilities and any(rx.search(n) for n in self.farmbot_classes)
         return req in self.capabilities
 
     def why_missing(self, req: str) -> str:
-        if req.startswith("farmbot-has:"):
+        if req.startswith("farmbot-has"):
             if "farmbot" not in self.capabilities:
                 return self.unavailable.get("farmbot", "farmbot not available")
             return f"this FarmBot build has no '{req.split(':', 1)[1]}' (feature not implemented in it)"

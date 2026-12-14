@@ -78,7 +78,7 @@ Jar safety rules (in `e2e.py stage_mods`):
 | S9 swim | farmbot, baritone | home on the far side of a 12 wide, 2 deep water channel that spans 61 blocks (no way around), `!fb sethome`, bot moved back, `!fb home` | bot sampled inside the channel's water volume (swimming), then inside the home area |
 | S10 farm | farmbot, baritone, `farmbot-has:FARMED` | 5x5 hydrated farmland with wheat age 7, seeds, `!fb setfield 3` at its centre, `!fb farm 1` | FARMED, TASK_DONE, wheat in inventory, 25/25 cells still farmland (nothing trampled), 25/25 cells wheat again (replanted) |
 | S11 animals | farmbot, baritone, `farmbot-has:BRED`, `farmbot-has:KILLED` | fenced 9x9 pen, `!fb setpen 4` at its centre, wheat + sword; 4 adult cows, `!fb animals cow`; then 6 adults + 2 babies, `!fb animals cow` | part 1: BRED, no KILLED, 4 adults; part 2: exactly 2 KILLED, 4 adults and both babies alive |
-| S12 webs | farmbot, baritone, `farmbot-has:webs` | 4 cobwebs in a 1x2 stone tunnel, shears, `!fb webs 3` | TASK_STARTED, TASK_DONE, >= 3 cobweb items |
+| S12 webs | farmbot, baritone, `farmbot-has:webs`, a `task/*Web*` class | 4 cobwebs in a 1x2 stone tunnel, shears, `!fb webs 3` | TASK_STARTED, TASK_DONE, >= 3 cobweb items |
 | S13 ore layer | farmbot, baritone, `farmbot-has:ORE_LAYER` | 9x9 stone pillar from y=-63 to y=40 (the flat surface is already at y=-60, so the pillar gives a surface above 0), bot on top, 3 diamond pickaxes, `!fb mine diamonds 1` | `FARMBOT_EVENT ORE_LAYER diamond y=<Y>` with Y < 0 (value in steps.log), bot's `Pos[1]` < 0 within 300 s, then `!fb stop` gives `TASK_FAILED ... reason=cancelled`. Same world, no restart: the pillar costs ~1 s to build and is removed afterwards |
 | S14 tool guard | farmbot, baritone, `farmbot-has:TOOL_RETIRED` | only pickaxe = diamond pickaxe `[minecraft:damage=1549]` (12 uses left, threshold max(10, 5 %) = 78), stone with 5 coal ore, `!fb mine coal_ore 20` | TOOL_RETIRED, then TASK_FAILED or TASK_DONE (no DIED, no exception), the pickaxe is still in the inventory with damage still 1549 (never used) |
 | S14b tool guard + spare | same | the worn diamond pickaxe + a fresh iron pickaxe, `!fb mine coal_ore 3` | TASK_DONE, >= 3 coal, diamond pickaxe still damage 1549, iron pickaxe used (damage > 0) |
@@ -88,7 +88,9 @@ Jar safety rules (in `e2e.py stage_mods`):
 `farmbot-has:<string>` is true when the FarmBot jar contains that exact class-file string constant
 (an event name such as `TPA_ACCEPTED`, or a command word such as `webs`). Scenarios for features a
 build does not have are SKIPPED with the reason ("this FarmBot build has no 'X'"), so the phase 2
-scenarios are harmless against phase 1 builds.
+scenarios are harmless against phase 1 builds. `farmbot-has-class:<regex>` matches class file names
+in the jar (S12 needs a `task/...Web...` class: the `webs` command word alone appeared before the task
+was implemented).
 
 Owner identity in phase 2: FarmBot is hard-locked to the owner `Freonik` and takes commands only by
 whisper. The harness sends every command as a console whisper (`tell FarmBotTest !fb ...`, received as
