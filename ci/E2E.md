@@ -140,7 +140,7 @@ python3 -I ci/e2e/e2e.py run --out /tmp/e2e-out --work /tmp/e2e-work --game-dir 
 `--server-cmd` / `--client-cmd` take a JSON argv to replace the real processes (used to test the
 harness itself with fakes). `e2e.py inspect <jar>` prints a jar's fabric.mod.json facts.
 
-Before the main run, the workflow runs a **baseline smoke** (S0 + log scan with Fabric API + Baritone,
+Before the main run (when FarmBot is staged), the workflow runs a **baseline smoke** (S0 + log scan with Fabric API + Baritone,
 FarmBot excluded, output in `baseline/`). It does not decide the job result, but tells at a glance
 whether a failure comes from FarmBot or from the environment / Baritone.
 
@@ -176,3 +176,9 @@ answers fed one line at a time. A launch attempt is abandoned at once (next mode
 26.4 server log formats: `System chat: FarmBotTest joined the game`, `FarmBotTest lost connection: ...`.
 Game rules only accept the new ids (`minecraft:advance_time`, `minecraft:spawn_mobs`, ...).
 The dedicated server needs `white-list=false` (otherwise `You are not white-listed on this server!`).
+
+## Status
+
+First full green run: ci/e2e fe2665c against FarmBot feature/core 357c532 and
+`libs/runtime/baritone-api-fabric-26.4.jar` (render mode `xvfb-egl`): baseline S0 PASS, and
+S0, S1, S2, S3, S4, S5 and LOG all PASS. The whole job takes about 8 minutes.
