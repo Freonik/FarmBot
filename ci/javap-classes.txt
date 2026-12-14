@@ -1,2 +1,0 @@
-net.minecraft.core.TypedInstance
-net.minecraft.world.item.component.SwingAnimation
