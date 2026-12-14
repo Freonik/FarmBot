@@ -130,12 +130,20 @@ jobs:
         distribution: 'temurin'
 
     - name: Install Xvfb and Mesa (llvmpipe OpenGL, lavapipe Vulkan)
-      continue-on-error: true
+      timeout-minutes: 10
       run: |
-        sudo DEBIAN_FRONTEND=noninteractive apt-get update -y -q
-        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
-          xvfb x11-xserver-utils libgl1-mesa-dri libgl1 libegl1 libglx-mesa0 mesa-vulkan-drivers \
-          libvulkan1 vulkan-tools mesa-utils ffmpeg
+        # an apt mirror once hung a shard for 30+ minutes: bound every attempt and retry
+        for i in 1 2 3; do
+          if sudo timeout 150 env DEBIAN_FRONTEND=noninteractive apt-get update -y -q -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
+             && sudo timeout 240 env DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
+                  -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
+                  xvfb x11-xserver-utils libgl1-mesa-dri libgl1 libegl1 libglx-mesa0 mesa-vulkan-drivers \
+                  libvulkan1 vulkan-tools mesa-utils ffmpeg; then
+            exit 0
+          fi
+          echo "::warning::apt attempt $i failed or timed out"; sleep 10
+        done
+        exit 1
 
     - name: Cache Minecraft files
       uses: actions/cache@v4

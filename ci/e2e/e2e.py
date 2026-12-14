@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import faulthandler
 import glob
 import json
 import os
@@ -482,6 +483,7 @@ class Session:
         self.scenario_server_start = 0
         self.owner: Proc | None = None
         self.owner_runs = 0
+        self.watchdog_fired: str | None = None
 
     # ---------------------------------------------------------------- helpers
     def slog(self, msg: str) -> None:
@@ -1073,6 +1075,12 @@ class Session:
         self.slog(f"=== {sid} {name} (timeout {timeout:.0f}s, difficulty {env['DIFFICULTY']})")
         t0 = now()
         deadline = t0 + timeout
+        # watchdog: every step is bounded by the deadline, but a JVM that stops reading its pipes could
+        # still block the harness. Well past the deadline: dump the Python stacks and kill the game
+        # processes, which unblocks any pending pipe or socket call, so the summary is still written.
+        wd = threading.Timer(timeout + 120, self.watchdog, args=(sid,))
+        wd.daemon = True
+        wd.start()
         start = self.client_log().size()
         self.scenario_server_start = self.server_log().size()
         self.marks = {}
@@ -1101,6 +1109,9 @@ class Session:
         except Exception as e:  # harness bug: still report, never crash the session
             res.update(status=FAIL, reason=f"harness error: {type(e).__name__}: {e}")
         finally:
+            wd.cancel()
+            if self.watchdog_fired == sid:
+                res.update(status=FAIL, reason=f"harness watchdog: scenario hung > timeout + 120 s; " + res["reason"])
             res["duration"] = round(now() - t0, 1)
             self.screenshot(f"{sid}-end")
             post = (self.defaults.get("teardown", []) if sc.get("teardown", True) else []) + sc.get("cleanup", [])
@@ -1228,6 +1239,20 @@ class Session:
         finally:
             self.shutdown()
         return self.write_summary()
+
+    def watchdog(self, sid: str) -> None:
+        self.watchdog_fired = sid
+        log(f"WATCHDOG: scenario {sid} is stuck - dumping stacks and killing the game processes")
+        with open(self.out / "watchdog-stacks.txt", "a", encoding="utf-8") as fh:
+            fh.write(f"=== watchdog {sid} at {ts()}\n")
+            fh.flush()
+            faulthandler.dump_traceback(file=fh, all_threads=True)
+        for p in (self.owner, self.client, self.server):
+            if p is not None:
+                try:
+                    os.killpg(p.p.pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError):
+                    pass
 
     # ---------------------------------------------------------------- owner client
     def owner_available(self) -> tuple[bool, str]:

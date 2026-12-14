@@ -35,7 +35,10 @@ Shard layout (`"shard"` field of each scenario in scenarios.json; new scenarios 
 | basic | S2, S3, S4, S5, S6 | ~1.3 min |
 | baseline | S0 without FarmBot (+ graphics diagnostics) | ~0.5 min |
 
-Plus about 30 s of S0 in every shard. Wall time: single job ~30 min for the phase 2 suite, sharded
+Plus about 30 s of S0 in every shard. Robustness: the apt install is bounded (150/240 s per
+attempt, 3 attempts, after an apt mirror hung one shard for 30+ min), and each scenario has a watchdog
+(timeout + 120 s) that dumps Python stacks to `watchdog-stacks.txt` and kills the game processes, so
+a hung JVM can never keep a shard from writing its results. Wall time: single job ~30 min for the phase 2 suite, sharded
 ~7 min (prepare ~1 min, the slowest shard `owner` ~6 min, aggregate ~10 s) with warm caches. `scenarios=S3,S7` runs only the shards holding those
 scenarios (here `basic` and `owner`), plus `baseline`. Whole-run checks live in
 `defaults.final_checks` and run in each shard's LOG step: no public chat by the bot, replies only to
