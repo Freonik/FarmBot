@@ -1,2 +1,2 @@
-net.minecraft.client.gui.Gui
-net.minecraft.client.multiplayer.ClientPacketListener
+net.minecraft.client.Minecraft
+net.minecraft.world.entity.LivingEntity

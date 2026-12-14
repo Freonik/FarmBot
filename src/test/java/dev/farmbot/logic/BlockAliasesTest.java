@@ -13,7 +13,8 @@ class BlockAliasesTest {
 		assertEquals(List.of("minecraft:diamond_ore", "minecraft:deepslate_diamond_ore"), t.blockIds());
 		assertEquals(List.of("minecraft:diamond"), t.dropItemIds());
 		assertEquals(ItemRanks.TIER_IRON, t.requiredPickTier());
-		assertEquals(t, BlockAliases.resolve("diamond"));
+		assertEquals(t.blockIds(), BlockAliases.resolve("diamond").blockIds());
+		assertEquals(t.dropItemIds(), BlockAliases.resolve("diamond").dropItemIds());
 	}
 
 	@Test

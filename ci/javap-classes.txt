@@ -1,10 +1,2 @@
-net.minecraft.client.gui.Hud
-net.minecraft.client.User
-net.minecraft.network.chat.contents.TranslatableContents
-net.minecraft.world.entity.NeutralMob
-net.minecraft.core.Vec3i
-net.minecraft.world.level.block.state.BlockState
-net.minecraft.world.item.ItemInstance
-net.minecraft.world.level.block.BarrelBlock
+net.minecraft.core.TypedInstance
 net.minecraft.world.item.component.SwingAnimation
-net.minecraft.world.entity.player.Abilities
