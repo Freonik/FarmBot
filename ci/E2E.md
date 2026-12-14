@@ -5,6 +5,40 @@ real Fabric client (launched by [HeadlessMc](https://github.com/headlesshq/headl
 client to the server as `FarmBotTest`, drives FarmBot through the server console and checks the
 results in the server and client logs.
 
+## Parallel shards
+
+The workflow has three stages:
+
+1. **prepare**: resolves Fabric API and Baritone, builds FarmBot **once** (Gradle cache, 429 back-off),
+   and plans the shards (`e2e.py plan --only <scenarios>`). Jars, status files, build logs and
+   `plan.json` go to the artifact `e2e-candidates`.
+2. **shard** (matrix, in parallel, `fail-fast: false`): each shard is a runner with its own server
+   and bot client, plus the owner client only in shards that need it. It runs **S0 + its scenarios +
+   LOG**, so the smoke, mixin, crash and whole-run privacy checks hold on every client. `~/.minecraft`
+   and the HeadlessMc/server jars are cached (`actions/cache`), so a warm shard needs no Mojang
+   downloads. Each shard uploads its output as artifact `e2e-shard-<name>`.
+3. **aggregate**: merges all `results.json` into one `summary.txt` / `results.json` and gives the
+   overall PASS/FAIL. A shard without results counts as FAIL. It publishes everything to
+   `e2e-logs-<branch>` (`shards/<name>/...`, `prepare/...`); it is the only job that pushes.
+
+Shard layout (`"shard"` field of each scenario in scenarios.json; new scenarios without one go to
+`misc`). Times are scenario durations from the single-job run:
+
+| shard | scenarios | approx. scenario time |
+|---|---|---|
+| owner | S7, S8, S15, S17 (owner client) | ~3.5 min |
+| farm | S9, S10, S11 | ~2 min |
+| mine | S1, S13, S16 | ~1.7 min |
+| tools | S12, S14, S14b | ~1-5 min (S12 explores for up to 240 s when it finds no webs) |
+| basic | S2, S3, S4, S5, S6 | ~1.3 min |
+| baseline | S0 without FarmBot (+ graphics diagnostics) | ~0.5 min |
+
+Plus about 30 s of S0 in every shard. Wall time: single job ~30 min for the phase 2 suite, sharded
+~7 min (prepare ~1 min, the slowest shard `owner` ~6 min, aggregate ~10 s) with warm caches. `scenarios=S3,S7` runs only the shards holding those
+scenarios (here `basic` and `owner`), plus `baseline`. Whole-run checks live in
+`defaults.final_checks` and run in each shard's LOG step: no public chat by the bot, replies only to
+console/Freonik, and no `/msg` to an absent owner (gated on `farmbot-has:MSG_IGNORED`).
+
 ## How to run
 
 - **Automatically**: every push to `ci/**` and `main`.
@@ -73,16 +107,57 @@ Jar safety rules (in `e2e.py stage_mods`):
 | S3 eat | farmbot | difficulty easy, 8 bread, Hunger 255 for 30 s | `FARMBOT_EVENT ATE`, <= 7 bread left |
 | S4 combat | farmbot, baritone | difficulty easy, iron sword + chestplate, persistent fire-resistant zombie 5 blocks away | `FARMBOT_EVENT ATTACKED`, zombie gone (`execute if entity` -> `Test failed`), no `DIED` |
 | S5 deposit | farmbot, baritone | `!fb sethome`, chest 3 blocks from home, logs/wheat/cobblestone, bot moved away, `!fb deposit` | `FARMBOT_EVENT DEPOSITED`, `data get block <chest> Items` lists an item |
+| S7 tpa | farmbot, `farmbot-has:TPA_ACCEPTED`, `owner-client` (Freonik online) | `tellraw` TPA offers `<name> ti poslal žádost o teleport! [✔] [✘]` (✔ = run_command): from Hacker, the spoof `Mallory » Freonik ti poslal ...`, a name split into coloured components `Freon`+`ik`, then the real one from Freonik | refused ones: no TPA_ACCEPTED and no command for 10 s each; Freonik: `FARMBOT_EVENT TPA_ACCEPTED`, the server's echo `tpaccept Freonik<--[HERE]` (vanilla has no /tpaccept, so it answers `Unknown or incomplete command` and echoes the exact command it received), and no `No player was found` |
+| S8 trade | farmbot, `farmbot-has:TRADE_ACCEPTED`, `owner-client` (Freonik online) | `Obchodování » Hráč <name> chce s vámi obchodovat.` + `[Přijmout \| Odmítnout]` (Přijmout = `/trade accept <name>`): Hacker, a `Mallory » ` prefixed spoof naming Freonik, then Freonik | same as S7 with TRADE_ACCEPTED and the echo `trade accept Freonik<--[HERE]` |
+| S15 offer race + named accept | farmbot, `farmbot-has:TPA_ACCEPTED`, `farmbot-has:TRADE_ACCEPTED`, `owner-client` (Freonik online) | Freonik's TPA offer immediately followed by Hacker's (two console lines, a few ms apart); then offers whose buttons carry a bare `/tpaccept` and `/trade accept` | race: `OUTGOING_BLOCKED ... reason=race` and nothing accepted; named accept: TPA_ACCEPTED / TRADE_ACCEPTED with the server echo `tpaccept Freonik<--[HERE]` / `trade accept Freonik<--[HERE]` |
+| S9 swim | farmbot, baritone | home on the far side of a 12 wide, 2 deep water channel that spans 61 blocks (no way around), `!fb sethome`, bot moved back, `!fb home` | bot sampled inside the channel's water volume (swimming), then inside the home area |
+| S10 farm | farmbot, baritone, `farmbot-has:FARMED` | 5x5 hydrated farmland with wheat age 7, seeds, `!fb setfield 3` at its centre, `!fb farm 1` | FARMED, TASK_DONE, wheat in inventory, 25/25 cells still farmland (nothing trampled), 25/25 cells wheat again (replanted) |
+| S11 animals | farmbot, baritone, `farmbot-has:BRED`, `farmbot-has:KILLED` | fenced 9x9 pen, `!fb setpen 4` at its centre, wheat + sword; 4 adult cows, `!fb animals cow`; then 6 adults + 2 babies, `!fb animals cow` | part 1: BRED, no KILLED, 4 adults; part 2: exactly 2 KILLED, 4 adults and both babies alive |
+| S12 webs | farmbot, baritone, `farmbot-has:webs`, `farmbot-has:webExploreSeconds` | 4 cobwebs in a 1x2 stone tunnel, shears, `!fb webs 3` | TASK_STARTED, TASK_DONE, >= 3 cobweb items |
+| S13 ore layer | farmbot, baritone, `farmbot-has:ORE_LAYER` | 9x9 stone pillar from y=-63 to y=40 (the flat surface is already at y=-60, so the pillar gives a surface above 0), bot on top, 3 diamond pickaxes, `!fb mine diamonds 1` | `FARMBOT_EVENT ORE_LAYER diamond y=<Y>` with Y < 0 (value in steps.log), bot's `Pos[1]` < 0 within 300 s, then `!fb stop` gives `TASK_FAILED ... reason=cancelled`. Same world, no restart: the pillar costs ~1 s to build and is removed afterwards |
+| S14 tool guard | farmbot, baritone, `farmbot-has:TOOL_RETIRED` | only pickaxe = diamond pickaxe `[minecraft:damage=1549]` (12 uses left, threshold max(10, 5 %) = 78), stone with 5 coal ore, `!fb mine coal_ore 20` | TOOL_RETIRED, then TASK_FAILED or TASK_DONE (no DIED, no exception), the pickaxe is still in the inventory with damage still 1549 (never used) |
+| S14b tool guard + spare | same | the worn diamond pickaxe + a fresh iron pickaxe, `!fb mine coal_ore 3` | TASK_DONE, >= 3 coal, diamond pickaxe still damage 1549, iron pickaxe used (damage > 0) |
+| S16 cave mining | farmbot, baritone, `farmbot-has:CAVE_REGION` | 9x9 stone block from y -63 to 34 with a closed 5x4x5 air cave at y 12..15 (iron band = best Y 16 +- 16, no sky access); 3 iron ores exposed to the cave air, 3 fully enclosed elsewhere in the stone; bot starts on top of the block; `!fb mine iron 3 caves` | CAVE_REGION, `ORE_FOUND ... exposed=true` (never `exposed=false`), TASK_DONE, >= 3 raw_iron, the 3 enclosed ores still there (`execute if block`) - no x-ray in caves mode |
+| S17 owner offline | farmbot, `farmbot-has:DROP_OWNER_OFFLINE` | owner client stopped; Freonik's TPA and trade offers | `MSG_IGNORED from=Freonik reason=owner_not_in_tab_list` (or `OUTGOING_BLOCKED ... reason=owner_offline`) for each, no TPA_/TRADE_ACCEPTED, no command echo, no `No player was found` |
+| S6 privacy | farmbot, baritone, `farmbot-has:MSG_IGNORED` | **runs last**: console `say !fb mine coal_ore 1`, fake lines `<Hacker> ...`, `<Freonik> ...` (public), `Hacker whispers to you: ...`, `[Hacker -> me] ...` | no TASK_* event for 20 s, at least one MSG_IGNORED; over the **whole run** the server log has no `<FarmBotTest> ` chat line and every `FarmBot reply [target]` went to `console` or `Freonik` |
 | LOG | - | after all scenarios | the whole client log has no mixin/crash lines |
+
+`farmbot-has:<string>` is true when the FarmBot jar contains that exact class-file string constant
+(an event name such as `TPA_ACCEPTED`, or a command word such as `webs`). Scenarios for features a
+build does not have are SKIPPED with the reason ("this FarmBot build has no 'X'"), so the phase 2
+scenarios are harmless against phase 1 builds. `farmbot-has-class:<regex>` matches class file names
+in the jar (the `webs` command word alone appeared in a build before the task was implemented, so S12
+also needs the `webExploreSeconds` config key).
+
+Owner identity in phase 2: FarmBot is hard-locked to the owner `Freonik` and takes commands only by
+whisper. The harness sends every command as a console whisper (`tell FarmBotTest !fb ...`, received as
+`Server whispers to you: ...`, accepted through `allowConsole: true`). A second headless client named **Freonik** (the "owner client") is used for the offer tests: FarmBot
+accepts offers only while the owner is in the tab list. It is plain Fabric without mods, has its own
+HeadlessMc location (`$E2E_WORK/HeadlessMC-owner`, game dir `$E2E_WORK/game-owner`, offline account
+Freonik, `maxFps:10`, render distance 2), is started by the step `{"owner": "online"}` and stopped by
+`{"owner": "offline"}`. Scenarios that need it require `owner-client` (SKIPPED if its setup failed).
+Starting it costs about 30-60 s once per run (S7 starts it, S8/S15 reuse it, S17 stops it). Its logs
+are in `owner-client-<n>.log` and `owner-client/`. In offline mode no client has a Mojang profile key, so
+chat and `/msg` stay unsigned whatever the clients do; a signed-chat test would need an online-mode
+server and real accounts. The server answers a `/msg` to an absent player with `No player was found`,
+and that line must never show up in the bot's log while the owner is away. Plugin messages (tpa, trade) and impostor lines are simulated with `tellraw` from the
+server console (UTF-8 safe, RCON is not used for them). `farmbot-config.json` sets
+`owners: ["Freonik"]` (a list without Freonik disables the owner: `reason=owner_disabled_in_config`) and
+`trustUnsignedChat: true`, the worst case for the impostor checks. A vanilla server never logs a
+player's commands. What the bot sends is checked from the server's answers in the client log: an unknown
+command comes back as `<command><--[HERE]` (exact text), and a `/msg` to an absent player comes back as
+`No player was found`. Public chat is checked in the server log (`<FarmBotTest>` lines).
 
 Every scenario except S0 starts with `defaults.setup`: survival mode, empty inventory, cleared effects,
 the scenario's difficulty, all non-player entities killed, a fresh 25x25 arena (dirt/grass floor, air
-above) at the origin `0 -60 0` (force-loaded), bot teleported to the origin, full health and food. In
+above) at the origin `0 -60 0` (force-loaded), FarmBot's home parked 40 blocks away with `!fb sethome` (phase 2 never touches ores or webs inside
+the home zone, `depositRadius` = 10, and S5/S9 move home), bot teleported to the origin, full
+health and food. In
 every await step the lines `FARMBOT_EVENT TASK_FAILED` and `FARMBOT_EVENT DIED` fail the scenario
 immediately (`defaults.fail_on`). After a scenario `!fb stop` is sent (`defaults.teardown`).
 
-FarmBot receives its commands from the server console: `say !fb <cmd>` is written to the server's
-stdin (so the sender is `Server`, not `Rcon`). `ci/e2e/farmbot-config.json` is written to
+FarmBot receives its commands from the server console: `tell FarmBotTest !fb <cmd>` is written to the
+server's stdin (so the sender is `Server`, not `Rcon`). `ci/e2e/farmbot-config.json` is written to
 `<game>/config/farmbot.json` before launch (`allowConsole: true`).
 
 ## Adding a scenario
@@ -108,7 +183,9 @@ bot's feet), offsets like `${X+3}` / `${Y-2}`, `${DIFFICULTY}`.
 
 Scenario keys: `id`, `name`, `requires` (subset of `farmbot`, `baritone`, `fabric-api`), `difficulty`,
 `origin`, `timeout` (whole scenario, seconds), `setup`/`teardown` (false to skip the defaults),
-`continue_on_failure` (run all steps and report every failure, used by S0).
+`continue_on_failure` (run all steps and report every failure, used by S0), `cleanup` (steps run after
+the teardown, e.g. removing S9's channel). Log steps take `"from"`: `scenario` (default), `begin`, or a
+mark name.
 
 Steps (any step may carry `"requires": [roles]`; it is skipped when a role is not staged):
 
@@ -116,9 +193,15 @@ Steps (any step may carry `"requires": [roles]`; it is skipped when a role is no
 |---|---|
 | `{"rcon": cmd}` | run a command via RCON; optional `expect` / `expect_not` (regex on the output), `count` (regex with a group `n`) + `min` / `max`, `until` (seconds to keep retrying every `interval`=2 s), `optional: true` |
 | `{"console": cmd}` | write a command to the server's stdin (no output) |
-| `{"chat": "mine x 2"}` | FarmBot command via `defaults.chat_template` (`say !fb {cmd}`); per-step `template` (e.g. `"tell {bot} !fb {cmd}"`) |
+| `{"chat": "mine x 2"}` | FarmBot command via `defaults.chat_template` (`tell {bot} !fb {cmd}`); per-step `template` (e.g. `"say !fb {cmd}"`) |
 | `{"await_log": regex, "timeout": s}` | wait for a client log line written since the scenario started (`"from": "begin"`: anywhere in the log); `fail_on` overrides `defaults.fail_on` |
 | `{"forbid_log": regex}` | fail if such a client log line was written since the scenario started |
+| `{"forbid_server_log": regex}` | the same for the server log |
+| `{"mark": name}` | remember the current log positions; `"from": name` on later log steps searches from there |
+| `{"no_log": regex, "for": s}` | wait `for` seconds and fail as soon as such a client line appears (from now, or `from`) |
+| `{"count_log": regex, "min": n, "max": m}` | number of matching client lines |
+| `{"count_blocks": [x1,y1,z1,x2,y2,z2], "block": pred, "min"/"max", "until"}` | cells of the box matching a block predicate (`execute if block` per cell) |
+| `await_log` with `"capture": "y", "min"/"max"` | integer bound on a named group of the matched line |
 | `{"wait": s}` | sleep (fails if the client process dies) |
 | `{"check": name}` | built-ins: `username`, `loader_version`, `mods_loaded`, `connected`, `mixin_clean`, `no_crash` |
 | `{"screenshot": name}` | PNG of the Xvfb display into `screenshots/` (xvfb mode only) |
@@ -140,8 +223,8 @@ python3 -I ci/e2e/e2e.py run --out /tmp/e2e-out --work /tmp/e2e-work --game-dir 
 `--server-cmd` / `--client-cmd` take a JSON argv to replace the real processes (used to test the
 harness itself with fakes). `e2e.py inspect <jar>` prints a jar's fabric.mod.json facts.
 
-Before the main run (when FarmBot is staged), the workflow runs a **baseline smoke** (S0 + log scan with Fabric API + Baritone,
-FarmBot excluded, output in `baseline/`). It does not decide the job result, but tells at a glance
+The `baseline` shard runs a **baseline smoke** (S0 + log scan with Fabric API + Baritone,
+FarmBot excluded, output in `shards/baseline/`). It tells at a glance
 whether a failure comes from FarmBot or from the environment / Baritone.
 
 ## Headless client notes (Minecraft 26.4)
@@ -182,3 +265,5 @@ The dedicated server needs `white-list=false` (otherwise `You are not white-list
 First full green run: ci/e2e fe2665c against FarmBot feature/core 357c532 and
 `libs/runtime/baritone-api-fabric-26.4.jar` (render mode `xvfb-egl`): baseline S0 PASS, and
 S0, S1, S2, S3, S4, S5 and LOG all PASS. The whole job takes about 8 minutes.
+
+Phase 2: sharded run against phase2 58c46ab was green on every shard (S0-S17, LOG, baseline) in 6 min wall time.

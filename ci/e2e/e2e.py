@@ -138,6 +138,42 @@ def jar_facts(jar: Path) -> dict:
     }
 
 
+def jar_string_constants(jar: Path) -> set[str]:
+    """All CONSTANT_Utf8 strings of the class files in a jar (cheap feature detection)."""
+    out: set[str] = set()
+    try:
+        with zipfile.ZipFile(jar) as z:
+            for n in z.namelist():
+                if not n.endswith(".class"):
+                    continue
+                data = z.read(n)
+                if data[:4] != b"\xca\xfe\xba\xbe":
+                    continue
+                count = struct.unpack(">H", data[8:10])[0]
+                i, idx = 10, 1
+                while idx < count and i < len(data):
+                    tag = data[i]
+                    if tag == 1:
+                        ln = struct.unpack(">H", data[i + 1:i + 3])[0]
+                        out.add(data[i + 3:i + 3 + ln].decode("utf-8", "replace"))
+                        i += 3 + ln
+                    elif tag in (3, 4, 9, 10, 11, 12, 17, 18):
+                        i += 5
+                    elif tag in (5, 6):
+                        i += 9
+                        idx += 1
+                    elif tag in (7, 8, 16, 19, 20):
+                        i += 3
+                    elif tag == 15:
+                        i += 4
+                    else:
+                        break
+                    idx += 1
+    except (zipfile.BadZipFile, OSError, struct.error):
+        pass
+    return out
+
+
 def baritone_api_usable(jar: Path) -> bool:
     try:
         with zipfile.ZipFile(jar) as z:
@@ -440,6 +476,12 @@ class Session:
         self.cfg = json.loads(Path(args.scenarios).read_text(encoding="utf-8"))
         self.defaults = self.cfg.get("defaults", {})
         self.crash_dirs_before: set[str] = set()
+        self.farmbot_strings: set[str] = set()
+        self.farmbot_classes: list[str] = []
+        self.marks: dict[str, tuple[int, int]] = {}
+        self.scenario_server_start = 0
+        self.owner: Proc | None = None
+        self.owner_runs = 0
 
     # ---------------------------------------------------------------- helpers
     def slog(self, msg: str) -> None:
@@ -530,6 +572,10 @@ class Session:
             shutil.copy2(e["jar"], dest)
             e["staged_as"] = str(dest)
             self.capabilities.add(role)
+            if role == "farmbot":
+                self.farmbot_strings = jar_string_constants(Path(e["staged_as"]))
+                with zipfile.ZipFile(e["staged_as"]) as z:
+                    self.farmbot_classes = [n for n in z.namelist() if n.endswith(".class")]
         for e in self.mods:
             if e["role"] not in self.capabilities:
                 self.unavailable[e["role"]] = e["desc"]
@@ -622,8 +668,10 @@ class Session:
         log("Xvfb did not come up")
         return False
 
-    def client_cmd(self, mode: str) -> tuple[list[str], dict]:
+    def client_cmd(self, mode: str, hmc_dir: str | None = None) -> tuple[list[str], dict]:
         env = dict(os.environ)
+        if hmc_dir:
+            env["HMC_FILES_LOCATION"] = hmc_dir
         for k in ("DISPLAY", "WAYLAND_DISPLAY", "SDL_VIDEO_DRIVER", "SDL_VIDEO_FORCE_EGL", "EGL_PLATFORM"):
             env.pop(k, None)
         env["E2E_RENDER_MODE"] = mode
@@ -631,8 +679,8 @@ class Session:
             return list(self.args.client_cmd), env
         jvm = self.args.client_jvm + " -Djava.awt.headless=true"
         cmd = [self.args.java, "-Dhmc.jline.enabled=false"]
-        if os.environ.get("HMC_FILES_LOCATION"):
-            cmd.append(f"-Dhmc.files.location={os.environ['HMC_FILES_LOCATION']}")
+        if env.get("HMC_FILES_LOCATION"):
+            cmd.append(f"-Dhmc.files.location={env['HMC_FILES_LOCATION']}")
         if mode != "headless":
             # Mesa software rendering: llvmpipe (OpenGL), lavapipe (Vulkan)
             cmd.append("-Dhmc.xvfb.check=true")
@@ -730,6 +778,37 @@ class Session:
             return False, f"bot not in player list: {out.strip()!r}"
         return True, "connected"
 
+    def has(self, req: str) -> bool:
+        """A staged role ('farmbot'), or 'farmbot-has:<string>': the FarmBot jar contains that exact string
+        constant (e.g. an event name), used to skip scenarios of features a build does not have yet."""
+        if req.startswith("farmbot-has:"):
+            return "farmbot" in self.capabilities and req.split(":", 1)[1] in self.farmbot_strings
+        if req == "owner-client":
+            return self.owner_available()[0]
+        if req.startswith("farmbot-has-class:"):
+            rx = re.compile(req.split(":", 1)[1])
+            return "farmbot" in self.capabilities and any(rx.search(n) for n in self.farmbot_classes)
+        return req in self.capabilities
+
+    def why_missing(self, req: str) -> str:
+        if req == "owner-client":
+            return self.owner_available()[1]
+        if req.startswith("farmbot-has"):
+            if "farmbot" not in self.capabilities:
+                return self.unavailable.get("farmbot", "farmbot not available")
+            return f"this FarmBot build has no '{req.split(':', 1)[1]}' (feature not implemented in it)"
+        return self.unavailable.get(req, "not available")
+
+    def log_index(self, step: dict, start: int, which: str = "client") -> int:
+        frm = step.get("from", "scenario")
+        if frm == "begin":
+            return 0
+        if frm == "scenario":
+            return start if which == "client" else self.scenario_server_start
+        if frm in self.marks:
+            return self.marks[frm][0 if which == "client" else 1]
+        raise StepFailure(f"unknown log position from={frm!r} (define it with a mark step first)")
+
     # ---------------------------------------------------------------- screenshots
     def screenshot(self, name: str) -> None:
         if self.render_used in (None, "headless", "offscreen") or shutil.which("ffmpeg") is None:
@@ -790,7 +869,7 @@ class Session:
     # ---------------------------------------------------------------- scenario steps
     def run_step(self, step: dict, env: dict, start: int, deadline: float) -> None:
         clog = self.client_log()
-        need = [r for r in step.get("requires", []) if r not in self.capabilities]
+        need = [r for r in step.get("requires", []) if not self.has(r)]
         if need:
             self.slog(f"  (step skipped, requires {need}): {json.dumps(step)[:120]}")
             return
@@ -840,12 +919,24 @@ class Session:
             fails = [re.compile(subst(f, env)) for f in step.get("fail_on", self.defaults.get("fail_on", []))]
             timeout = float(step.get("timeout", 60))
             t_end = min(now() + timeout, deadline)
-            begin = 0 if step.get("from") == "begin" else start
+            begin = self.log_index(step, start)
             self.slog(f"  await client log /{rx.pattern}/ (timeout {timeout:.0f}s)")
             while True:
                 hit = clog.find(rx, begin)
                 if hit:
                     self.slog(f"    matched: {hit[1].string.strip()[:300]}")
+                    if "capture" in step:
+                        # numeric bound on a named group of the matched line, e.g. y=<Y> of ORE_LAYER
+                        g = step["capture"]
+                        try:
+                            val = int(hit[1].group(g))
+                        except (IndexError, ValueError, TypeError):
+                            raise StepFailure(f"matched line has no integer group '{g}': {hit[1].string.strip()[:200]}")
+                        self.slog(f"    captured {g}={val}")
+                        if "min" in step and val < int(step["min"]):
+                            raise StepFailure(f"{g}={val} < min {step['min']} in: {hit[1].string.strip()[:200]}")
+                        if "max" in step and val > int(step["max"]):
+                            raise StepFailure(f"{g}={val} > max {step['max']} in: {hit[1].string.strip()[:200]}")
                     return
                 for f in fails:
                     bad = clog.find(f, start)
@@ -859,9 +950,75 @@ class Session:
         elif "forbid_log" in step:
             rx = subst(step["forbid_log"], env)
             self.slog(f"  forbid client log /{rx}/")
-            hit = clog.find(rx, start)
+            hit = clog.find(rx, self.log_index(step, start))
             if hit:
                 raise StepFailure(f"forbidden line in client log: {hit[1].string.strip()[:300]}")
+        elif "forbid_server_log" in step:
+            rx = subst(step["forbid_server_log"], env)
+            self.slog(f"  forbid server log /{rx}/")
+            hit = self.server_log().find(rx, self.log_index(step, start, "server"))
+            if hit:
+                raise StepFailure(f"forbidden line in server log: {hit[1].string.strip()[:300]}")
+        elif "owner" in step:
+            want = step["owner"]
+            self.slog(f"  owner client -> {want}")
+            if want == "online":
+                self.owner_online()
+            elif want == "offline":
+                self.owner_offline()
+            else:
+                raise StepFailure(f"owner must be online or offline, not {want!r}")
+        elif "mark" in step:
+            self.marks[step["mark"]] = (clog.size(), self.server_log().size())
+            self.slog(f"  mark {step['mark']}")
+        elif "no_log" in step:
+            # wait `for` seconds; fail as soon as the line shows up
+            rx = re.compile(subst(step["no_log"], env))
+            secs = float(step.get("for", 20))
+            begin = clog.size() if step.get("from") is None else self.log_index(step, start)
+            self.slog(f"  expect no client log /{rx.pattern}/ for {secs:.0f}s")
+            end = min(now() + secs, deadline)
+            while now() < end:
+                hit = clog.find(rx, begin)
+                if hit:
+                    raise StepFailure(f"unexpected client log line: {hit[1].string.strip()[:300]}")
+                if self.client is None or not self.client.alive():
+                    raise StepFailure("client process died")
+                time.sleep(0.5)
+        elif "count_log" in step:
+            rx = subst(step["count_log"], env)
+            n = len(clog.find_all(rx, self.log_index(step, start)))
+            self.slog(f"  count client log /{rx}/ = {n}")
+            if "min" in step and n < int(step["min"]):
+                raise StepFailure(f"/{rx}/ seen {n} times, expected at least {step['min']}")
+            if "max" in step and n > int(step["max"]):
+                raise StepFailure(f"/{rx}/ seen {n} times, expected at most {step['max']}")
+        elif "count_blocks" in step:
+            # count cells of a box that match a block predicate (one `execute if block` per cell)
+            box = [int(subst(str(v), env)) for v in step["count_blocks"]]
+            pred = subst(step["block"], env)
+            until = float(step.get("until", 0))
+            t_end = min(now() + until, deadline)
+            while True:
+                n = total = 0
+                for x in range(min(box[0], box[3]), max(box[0], box[3]) + 1):
+                    for y in range(min(box[1], box[4]), max(box[1], box[4]) + 1):
+                        for z in range(min(box[2], box[5]), max(box[2], box[5]) + 1):
+                            total += 1
+                            assert self.rcon is not None
+                            if "Test passed" in self.rcon.command(f"execute if block {x} {y} {z} {pred}"):
+                                n += 1
+                self.slog(f"  count_blocks {box} {pred}: {n}/{total}")
+                err = ""
+                if "min" in step and n < int(step["min"]):
+                    err = f"{n}/{total} cells are {pred}, expected at least {step['min']}"
+                if "max" in step and n > int(step["max"]):
+                    err = f"{n}/{total} cells are {pred}, expected at most {step['max']}"
+                if not err:
+                    break
+                if now() >= t_end:
+                    raise StepFailure(err)
+                time.sleep(float(step.get("interval", 3)))
         elif "screenshot" in step:
             self.screenshot(subst(step["screenshot"], env))
         else:
@@ -886,10 +1043,9 @@ class Session:
     def run_scenario(self, sc: dict) -> dict:
         sid, name = sc["id"], sc.get("name", sc["id"])
         res = {"id": sid, "name": name, "status": SKIPPED, "reason": "", "duration": 0.0}
-        missing = [r for r in sc.get("requires", []) if r not in self.capabilities]
+        missing = [r for r in sc.get("requires", []) if not self.has(r)]
         if missing:
-            res["reason"] = "requires " + ", ".join(
-                f"{r} ({self.unavailable.get(r, 'not available')})" for r in missing)
+            res["reason"] = "requires " + ", ".join(f"{r} ({self.why_missing(r)})" for r in missing)
             self.slog(f"=== {sid} {name}: SKIPPED: {res['reason']}")
             return res
         ok, why = self.bot_connected()
@@ -905,6 +1061,8 @@ class Session:
         t0 = now()
         deadline = t0 + timeout
         start = self.client_log().size()
+        self.scenario_server_start = self.server_log().size()
+        self.marks = {}
         steps = []
         if sc.get("setup", True):
             steps += self.defaults.get("setup", [])
@@ -932,8 +1090,9 @@ class Session:
         finally:
             res["duration"] = round(now() - t0, 1)
             self.screenshot(f"{sid}-end")
-            if sc.get("teardown", True):
-                for step in self.defaults.get("teardown", []):
+            post = (self.defaults.get("teardown", []) if sc.get("teardown", True) else []) + sc.get("cleanup", [])
+            if post:
+                for step in post:
                     try:
                         self.run_step(step, env, start, now() + 30)
                     except Exception as e:  # noqa: BLE001 - teardown is best effort
@@ -1018,11 +1177,23 @@ class Session:
             # whole-log hygiene scan after all scenarios ran (late mixin / crash lines)
             final = {"id": "LOG", "name": "full client log scan (mixin/crash)", "status": PASS, "reason": "",
                      "duration": 0}
-            try:
-                self.check_builtin("mixin_clean", 0)
-                self.check_builtin("no_crash", 0)
-            except StepFailure as e:
-                final.update(status=FAIL, reason=str(e))
+            problems = []
+            for what in ("mixin_clean", "no_crash"):
+                try:
+                    self.check_builtin(what, 0)
+                except StepFailure as e:
+                    problems.append(str(e))
+            # whole-run checks of scenarios.json (e.g. privacy: no public chat by the bot), on every shard
+            self.scenario_server_start = 0
+            for step in self.defaults.get("final_checks", []):
+                try:
+                    self.run_step(step, self.base_env(), 0, now() + 60)
+                except StepFailure as e:
+                    problems.append(str(e))
+                except Exception as e:  # noqa: BLE001
+                    problems.append(f"harness error: {type(e).__name__}: {e}")
+            if problems:
+                final.update(status=FAIL, reason=" | ".join(problems))
             self.results.append(final)
         except RuntimeError as e:
             log(f"aborted: {e}")
@@ -1034,7 +1205,70 @@ class Session:
             self.shutdown()
         return self.write_summary()
 
+    # ---------------------------------------------------------------- owner client
+    def owner_available(self) -> tuple[bool, str]:
+        d = self.args.owner_hmc_dir
+        if not d:
+            return False, "no owner client configured (--owner-hmc-dir)"
+        marker = Path(d) / "owner-ready.txt"
+        if not marker.exists():
+            return False, f"owner client setup did not finish ({marker} missing, see setup.log)"
+        return True, "ok"
+
+    def owner_online(self) -> None:
+        if self.owner and self.owner.alive():
+            return
+        ok, why = self.owner_available()
+        if not ok:
+            raise StepFailure(why)
+        name = self.args.owner_name
+        hmc = [self.args.java, "-Dhmc.jline.enabled=false", f"-Dhmc.files.location={self.args.owner_hmc_dir}",
+               "-jar", str(Path(self.args.hmc_jar).resolve())]
+        # the offline account store may be shared between HeadlessMc locations: select the owner right now
+        sel = subprocess.run(hmc + ["account", "select", name], capture_output=True, text=True, timeout=120,
+                             env=dict(os.environ, HMC_FILES_LOCATION=self.args.owner_hmc_dir))
+        self.slog(f"  owner: account select {name}: rc={sel.returncode} {sel.stdout.strip()[-200:]}")
+        mode = self.render_used or "xvfb-egl"
+        cmd, env = self.client_cmd(mode, self.args.owner_hmc_dir)
+        cmd = [c.replace(self.args.client_jvm, "-Xmx1500M -Xms512M") for c in cmd]
+        srv_start = self.server_log().size()
+        self.owner_runs += 1
+        self.owner = Proc("owner", cmd, Path(self.args.owner_game_dir), self.out / f"owner-client-{self.owner_runs}.log",
+                          env=env, echo=self.args.echo)
+        t0 = now()
+        rx = re.compile(rf"\]: (?:System chat: )?{re.escape(name)} joined the game")
+        while now() - t0 < self.args.join_timeout:
+            if self.server_log().find(rx, srv_start):
+                self.slog(f"  owner {name} joined after {now() - t0:.0f}s")
+                time.sleep(3)
+                return
+            other = self.server_log().find(r"\]: (?:System chat: )?(\S+) joined the game", srv_start)
+            if other and other[1].group(1) != name:
+                raise StepFailure(f"owner client joined as {other[1].group(1)!r}, not {name!r}")
+            if not self.owner.alive():
+                raise StepFailure(f"owner client exited with {self.owner.p.returncode} before joining")
+            time.sleep(0.5)
+        raise StepFailure(f"owner client {name} did not join within {self.args.join_timeout:.0f}s")
+
+    def owner_offline(self) -> None:
+        if not self.owner:
+            return
+        srv_start = self.server_log().size()
+        self.owner.write("quit")
+        self.owner.kill(grace=10)
+        name = re.escape(self.args.owner_name)
+        t0 = now()
+        while now() - t0 < 30:
+            if self.server_log().find(rf"\b{name}(?: \(.*?\))? (?:lost connection|left the game)", srv_start):
+                break
+            time.sleep(0.5)
+        self.slog(f"  owner {self.args.owner_name} offline")
+        self.owner = None
+        time.sleep(2)
+
     def shutdown(self) -> None:
+        if self.owner:
+            self.owner.kill(grace=5)
         if self.client:
             self.client.write("quit")
             self.client.kill(grace=15)
@@ -1052,6 +1286,11 @@ class Session:
             self.xvfb.kill(grace=2)
         self.collect_client_files()
         self.collect_server_files()
+        og = Path(self.args.owner_game_dir) if self.args.owner_game_dir else None
+        if og and og.exists():
+            for rel in ("logs", "crash-reports"):
+                if (og / rel).exists():
+                    shutil.copytree(og / rel, self.out / "owner-client" / rel, dirs_exist_ok=True)
 
     def write_summary(self) -> int:
         allres = self.pre + self.results
@@ -1078,6 +1317,7 @@ class Session:
         text = "\n".join(lines) + "\n"
         (self.out / "summary.txt").write_text(text, encoding="utf-8")
         (self.out / "results.json").write_text(json.dumps({
+            "label": self.args.label, "summary_head": lines[:4 + len(self.mods) + 1],
             "result": overall, "render_mode": self.render_used, "attempts": self.attempts,
             "joined_as": self.joined_name, "mods": self.mods, "results": allres}, indent=2) + "\n",
             encoding="utf-8")
@@ -1087,6 +1327,99 @@ class Session:
             with open(gh_summary, "a", encoding="utf-8") as fh:
                 fh.write(f"## {self.args.label}\n\n```\n" + text + "```\n")
         return 0 if overall == PASS else 1
+
+
+# --------------------------------------------------------------------------------------
+# sharding
+
+
+def plan_shards(cfg: dict, only: str, baseline: bool) -> list[dict]:
+    """Matrix entries for the parallel E2E jobs. Every scenario names its shard in scenarios.json
+    ('shard'); S0 and the LOG scan run in every shard anyway, so they are not listed."""
+    wanted = None if only in ("", "all") else {s.strip() for s in only.split(",") if s.strip()}
+    order: list[str] = []
+    groups: dict[str, list[str]] = {}
+    owner: dict[str, bool] = {}
+    for sc in cfg["scenarios"]:
+        sid = sc["id"]
+        if sid == "S0" or (wanted is not None and sid not in wanted):
+            continue
+        shard = sc.get("shard", "misc")
+        if shard not in groups:
+            order.append(shard)
+            groups[shard] = []
+        groups[shard].append(sid)
+        owner[shard] = owner.get(shard, False) or "owner-client" in sc.get("requires", [])
+    matrix = [{"name": n, "only": ",".join(groups[n]), "owner": owner[n], "exclude": ""} for n in order]
+    if not matrix:
+        matrix = [{"name": "smoke", "only": "S0", "owner": False, "exclude": ""}]
+    if baseline:
+        matrix.append({"name": "baseline", "only": "S0", "owner": False, "exclude": "farmbot"})
+    return matrix
+
+
+def aggregate(results_dir: Path, plan: list[dict], out: Path) -> int:
+    """Merge the results.json of every shard (results_dir/<artifact>/results.json) into one summary."""
+    found: dict[str, dict] = {}
+    for f in sorted(results_dir.glob("*/results.json")):
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        shard = f.parent.name.removeprefix("e2e-shard-")
+        found[shard] = data
+    lines = [f"FarmBot E2E summary (sharded)  ({_dt.datetime.now(_dt.timezone.utc).isoformat(timespec='seconds')})",
+             f"commit: {os.environ.get('GITHUB_SHA', 'local')}  ref: {os.environ.get('GITHUB_REF_NAME', '-')}", ""]
+    rows: list[dict] = []
+    failed = False
+    for entry in plan:
+        name = entry["name"]
+        data = found.get(name)
+        head = f"[shard {name}] scenarios: S0 {entry['only'] if entry['only'] != 'S0' else ''}".rstrip()
+        if entry.get("owner"):
+            head += " (+ owner client)"
+        if entry.get("exclude"):
+            head += f" (without {entry['exclude']})"
+        lines.append(head)
+        if data is None:
+            failed = True
+            lines.append("  NO RESULTS - the shard job did not finish (see its job log / artifact)")
+            rows.append({"id": f"SHARD-{name}", "name": "shard finished", "status": FAIL, "shard": name,
+                         "reason": "no results.json", "duration": 0})
+            lines.append("")
+            continue
+        for h in data.get("summary_head", [])[2:]:
+            lines.append("  " + h)
+        for r in data.get("results", []):
+            r = dict(r, shard=name)
+            rows.append(r)
+            if r["status"] == FAIL:
+                failed = True
+            dots = "." * max(2, 34 - len(f"{r['id']} {r['name']}"))
+            reason = f" -- {r['reason']}" if r.get("reason") else ""
+            lines.append(f"  {r['id']} {r['name']} {dots} {r['status']} ({r.get('duration', 0)}s){reason}")
+        lines.append(f"  shard result: {data.get('result')}")
+        lines.append("")
+    lines.append("Scenario table (S0 and LOG once per shard):")
+    for r in rows:
+        if r["id"] in ("S0", "LOG") or r["id"].startswith(("PRE-", "SHARD-")):
+            label = f"{r['id']}@{r['shard']}"
+        else:
+            label = r["id"]
+        lines.append(f"  {label:<18} {r['status']:<8} {r.get('name', '')}")
+    overall = FAIL if failed or not rows else PASS
+    lines += ["", f"RESULT: {overall}"]
+    text = "\n".join(lines) + "\n"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "summary.txt").write_text(text, encoding="utf-8")
+    (out / "results.json").write_text(json.dumps({"result": overall, "plan": plan, "results": rows}, indent=2) + "\n",
+                                      encoding="utf-8")
+    print(text, flush=True)
+    gh = os.environ.get("GITHUB_STEP_SUMMARY")
+    if gh:
+        with open(gh, "a", encoding="utf-8") as fh:
+            fh.write("## FarmBot E2E (sharded)\n\n```\n" + text + "```\n")
+    return 0 if overall == PASS else 1
 
 
 # --------------------------------------------------------------------------------------
@@ -1125,6 +1458,9 @@ def main(argv: list[str]) -> int:
     r.add_argument("--server-timeout", type=float, default=300)
     r.add_argument("--join-timeout", type=float, default=420)
     r.add_argument("--display", default=":99")
+    r.add_argument("--owner-hmc-dir", default="", help="HeadlessMc location of the second ('owner') client")
+    r.add_argument("--owner-game-dir", default="")
+    r.add_argument("--owner-name", default="Freonik")
     r.add_argument("--label", default="FarmBot E2E")
     r.add_argument("--echo", action="store_true", help="echo server/client output to stdout")
     r.add_argument("--server-cmd", type=json.loads, default=None, help="JSON argv override (tests)")
@@ -1132,6 +1468,16 @@ def main(argv: list[str]) -> int:
 
     i = sub.add_parser("inspect")
     i.add_argument("jar")
+
+    pl = sub.add_parser("plan", help="print the shard matrix as JSON")
+    pl.add_argument("--scenarios", default=str(here / "scenarios.json"))
+    pl.add_argument("--only", default="all")
+    pl.add_argument("--no-baseline", action="store_true")
+
+    ag = sub.add_parser("aggregate", help="merge shard results")
+    ag.add_argument("--results", required=True, help="dir with one sub-dir (artifact) per shard")
+    ag.add_argument("--plan", required=True, help="matrix JSON written by 'plan'")
+    ag.add_argument("--out", required=True)
 
     p = sub.add_parser("pick-jar")
     p.add_argument("root")
@@ -1141,6 +1487,12 @@ def main(argv: list[str]) -> int:
     if args.cmd == "inspect":
         print(json.dumps(jar_facts(Path(args.jar)), indent=2))
         return 0
+    if args.cmd == "plan":
+        cfg = json.loads(Path(args.scenarios).read_text(encoding="utf-8"))
+        print(json.dumps(plan_shards(cfg, args.only, not args.no_baseline)))
+        return 0
+    if args.cmd == "aggregate":
+        return aggregate(Path(args.results), json.loads(Path(args.plan).read_text(encoding="utf-8")), Path(args.out))
     if args.cmd == "pick-jar":
         j = pick_jar(Path(args.root), args.prefer)
         if j is None:
