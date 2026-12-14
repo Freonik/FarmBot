@@ -1,5 +1,6 @@
-net.minecraft.world.inventory.AbstractFurnaceMenu
-net.minecraft.world.level.block.entity.FuelValues
-net.minecraft.world.level.block.entity.BlastFurnaceBlockEntity
-net.minecraft.world.inventory.FurnaceResultSlot
-net.minecraft.world.inventory.FurnaceFuelSlot
+net.minecraft.world.item.component.CookingFuel
+net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity
+net.minecraft.world.inventory.AbstractFurnaceMenu$1
+net.minecraft.world.item.Items
+net.minecraft.world.item.ItemTags
+net.minecraft.tags.ItemTags
