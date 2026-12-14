@@ -1,0 +1,55 @@
+[15:19:01] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[15:19:01] [Render thread/INFO]: Command from console: sethome
+[15:19:01] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[15:19:01] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[15:19:10] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb mine diamonds 1
+[15:19:10] [Render thread/INFO]: Command from console: mine diamonds 1
+[15:19:10] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED mine diamonds 1
+[15:19:10] [Render thread/INFO]: [CHAT] [Baritone] No locations for BlockOptionalMetaLookup{[BlockOptionalMeta{block=Block{minecraft:diamond_ore},properties={}}, BlockOptionalMeta{block=Block{minecraft:deepslate_diamond_ore},properties={}}]} known, cancelling
+[15:19:10] [Render thread/INFO]: FarmBot reply [console]: Started: mine diamonds 1
+[15:19:10] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: mine diamonds 1
+[15:19:10] [Render thread/INFO]: FarmBot reply [console]: mining diamonds (mode auto: nearby first, then caves, then strip mining), searching at Y -53
+[15:19:10] [Render thread/INFO]: [System] [CHAT] [FarmBot] mining diamonds (mode auto: nearby first, then caves, then strip mining), searching at Y -53
+[15:19:10] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[15:19:11] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:19:11] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:19:11] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:19:11] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:19:11] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[15:19:11] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[15:19:11] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[15:19:11] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[15:19:11] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 23ms
+[15:19:14] [Render thread/INFO]: auto: no known diamonds nearby, trying caves
+[15:19:15] [Render thread/INFO]: caves: 0 cave region(s) in Y -64..-37 within 96 blocks
+[15:19:15] [Render thread/INFO]: FarmBot reply [console]: No caves in the ore band - strip mining at Y -53
+[15:19:15] [Render thread/INFO]: [System] [CHAT] [FarmBot] No caves in the ore band - strip mining at Y -53
+[15:19:15] [Render thread/INFO]: FARMBOT_EVENT ORE_LAYER diamond y=-53
+[15:19:15] [Render thread/INFO]: FarmBot reply [console]: No diamonds known nearby - strip mining at Y -53
+[15:19:15] [Render thread/INFO]: [System] [CHAT] [FarmBot] No diamonds known nearby - strip mining at Y -53
+[15:19:15] [baritone-pool-2/INFO]: [STDOUT]: 1414047 movements considered
+[15:19:15] [baritone-pool-2/INFO]: [STDOUT]: Open set size: 24074
+[15:19:15] [baritone-pool-2/INFO]: [STDOUT]: PathNode map size: 88357
+[15:19:15] [baritone-pool-2/INFO]: [STDOUT]: 217908 nodes per second
+[15:19:15] [baritone-pool-2/INFO]: [STDOUT]: Path goes for 5.656854249492381 blocks
+[15:19:16] [baritone-pool-2/INFO]: [STDOUT]: 1147148 movements considered
+[15:19:16] [baritone-pool-2/INFO]: [STDOUT]: Open set size: 21032
+[15:19:16] [baritone-pool-2/INFO]: [STDOUT]: PathNode map size: 73180
+[15:19:16] [baritone-pool-2/INFO]: [STDOUT]: 327974 nodes per second
+[15:19:16] [baritone-pool-2/INFO]: [STDOUT]: Path goes for 134.94813818648998 blocks
+[15:19:17] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Stone Age]
+[15:19:17] [Render thread/INFO]: Loaded 37 advancements
+[15:19:33] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[15:19:33] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[15:19:42] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[15:19:42] [Render thread/INFO]: Command from console: stop
+[15:19:42] [Render thread/INFO]: FARMBOT_EVENT TASK_FAILED mine diamonds 1 reason=cancelled: stop command
+[15:19:42] [Render thread/INFO]: FarmBot reply [console]: Stopped: mine diamonds 1 - cancelled: stop command [0/1 diamond, mode auto, searching at Y -53]
+[15:19:42] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped: mine diamonds 1 - cancelled: stop command [0/1 diamond, mode auto, searching at Y -53]
+[15:19:42] [Render thread/INFO]: Restored original Baritone settings
+[15:19:42] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[15:19:42] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[15:19:43] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[15:19:43] [Render thread/INFO]: Command from console: stop
+[15:19:43] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[15:19:43] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

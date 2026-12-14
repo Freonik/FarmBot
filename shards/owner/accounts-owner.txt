@@ -1,0 +1,6 @@
+headlessmc-application 3.0.0-RC9 on JVM (powered by Quarkus 3.40.1.2) started in 0.681s. 
+Profile prod activated. 
+Installed features: [cache, cdi, picocli, rest-client, rest-client-jackson, smallrye-context-propagation, vertx]
+name      uuid                                   type   provider
+Freonik   61c48259-216e-4cdc-9075-ec190ddc94c1   msa    offline
+headlessmc-application stopped in 0.035s

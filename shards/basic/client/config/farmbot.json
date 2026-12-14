@@ -1,0 +1,42 @@
+{
+  "owners": [
+    "Freonik"
+  ],
+  "commandPrefix": "!fb",
+  "allowConsole": true,
+  "trustUnsignedChat": true,
+  "chatIntervalMs": 1500,
+  "autoRespawn": true,
+  "resumeAfterDeath": false,
+  "eatAtFood": 14,
+  "fleeHealth": 6.0,
+  "resumeHealth": 14.0,
+  "defendRadius": 5.0,
+  "fightBack": true,
+  "autoArmor": true,
+  "autoDeposit": true,
+  "depositRadius": 10,
+  "minToolDurability": 10,
+  "hudEnabled": true,
+  "hudX": 4,
+  "hudY": 4,
+  "taskStallSeconds": 600,
+  "baritoneTweaks": true,
+  "keepItems": [],
+  "acceptTpaFromOwner": true,
+  "acceptTradeFromOwner": true,
+  "namedAccept": true,
+  "keepAnimals": 4,
+  "webExploreSeconds": 300,
+  "mineMode": "auto",
+  "caveSearchRadius": 96,
+  "caveExploreSeconds": 600,
+  "minToolDurabilityPercent": 5,
+  "minEnchantedToolDurability": 30,
+  "home": {
+    "x": 0,
+    "y": -60,
+    "z": 40,
+    "dimension": "minecraft:overworld"
+  }
+}

@@ -1,0 +1,26 @@
+[15:19:26] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[15:19:26] [Render thread/INFO]: Command from console: sethome
+[15:19:26] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[15:19:26] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[15:19:31] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[15:19:31] [Render thread/INFO]: Command from console: sethome
+[15:19:31] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 0 (minecraft:overworld)
+[15:19:31] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 0 (minecraft:overworld)
+[15:19:34] [Render thread/INFO]: Loaded 80 advancements
+[15:19:35] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Stone Age]
+[15:19:35] [Render thread/INFO]: Loaded 95 advancements
+[15:19:35] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb deposit
+[15:19:35] [Render thread/INFO]: Command from console: deposit
+[15:19:35] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED deposit
+[15:19:35] [Render thread/INFO]: FarmBot reply [console]: Started: deposit
+[15:19:35] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: deposit
+[15:19:35] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[15:19:37] [Render thread/INFO]: FARMBOT_EVENT DEPOSITED items=32 containers=1
+[15:19:37] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE deposit deposited 32 items into 1 container(s)
+[15:19:37] [Render thread/INFO]: FarmBot reply [console]: Done: deposit - deposited 32 items into 1 container(s)
+[15:19:37] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: deposit - deposited 32 items into 1 container(s)
+[15:19:37] [Render thread/INFO]: Restored original Baritone settings
+[15:19:38] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[15:19:38] [Render thread/INFO]: Command from console: stop
+[15:19:38] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[15:19:38] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

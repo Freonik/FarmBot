@@ -1,0 +1,52 @@
+[15:19:08] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:19:08] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:19:08] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:19:08] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:19:08] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[15:19:08] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[15:19:08] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[15:19:08] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[15:19:08] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 21ms
+[15:19:10] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[15:19:10] [Render thread/INFO]: Command from console: sethome
+[15:19:10] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[15:19:10] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[15:19:19] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setfield 3
+[15:19:19] [Render thread/INFO]: Command from console: setfield 3
+[15:19:19] [Render thread/INFO]: FarmBot reply [console]: field set: -3 -63 -3 .. 3 -59 3 (minecraft:overworld)
+[15:19:19] [Render thread/INFO]: [System] [CHAT] [FarmBot] field set: -3 -63 -3 .. 3 -59 3 (minecraft:overworld)
+[15:19:21] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb farm 1
+[15:19:21] [Render thread/INFO]: Command from console: farm 1
+[15:19:21] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED farm 1
+[15:19:21] [Render thread/INFO]: FarmBot reply [console]: Started: farm 1
+[15:19:21] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: farm 1
+[15:19:21] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[15:19:21] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [A Seedy Place]
+[15:19:21] [Render thread/INFO]: Loaded 17 advancements
+[15:19:22] [Render thread/INFO]: Loaded 19 advancements
+[15:19:38] [baritone-pool-3/INFO]: [STDOUT]: 568026 movements considered
+[15:19:38] [baritone-pool-3/INFO]: [STDOUT]: Open set size: 752
+[15:19:38] [baritone-pool-3/INFO]: [STDOUT]: PathNode map size: 26578
+[15:19:38] [baritone-pool-3/INFO]: [STDOUT]: 78737 nodes per second
+[15:19:38] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:19:38] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:19:38] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:19:38] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:19:38] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[15:19:38] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[15:19:38] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[15:19:38] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[15:19:38] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 26ms
+[15:19:41] [baritone-pool-3/INFO]: [STDOUT]: 568026 movements considered
+[15:19:41] [baritone-pool-3/INFO]: [STDOUT]: Open set size: 752
+[15:19:41] [baritone-pool-3/INFO]: [STDOUT]: PathNode map size: 26578
+[15:19:41] [baritone-pool-3/INFO]: [STDOUT]: 194180 nodes per second
+[15:19:49] [Render thread/INFO]: FARMBOT_EVENT FARMED pass=1 harvested=25 replanted=25
+[15:19:49] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE farm 1 harvested=25 replanted=25 passes=1
+[15:19:49] [Render thread/INFO]: FarmBot reply [console]: Done: farm 1 - harvested=25 replanted=25 passes=1
+[15:19:49] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: farm 1 - harvested=25 replanted=25 passes=1
+[15:19:49] [Render thread/INFO]: Restored original Baritone settings
+[15:20:03] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[15:20:03] [Render thread/INFO]: Command from console: stop
+[15:20:03] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[15:20:03] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

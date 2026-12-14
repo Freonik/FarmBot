@@ -1,0 +1,20 @@
+fetched phase2 at 754ef8d3d1cf928662c8857b1c74dec5161a62bb
+picked /tmp/e2e-work/farmbot-src/build/libs/farmbot-0.1.0.jar
+==> farmbot: OK [explicit] built from phase2 (754ef8d)
+af822439fd8f439a234bddde6086b8628e01796de8efb20626bf5847a457dc8a  /tmp/e2e-work/candidates/farmbot.jar
+{
+  "jar": "/tmp/e2e-work/candidates/farmbot.jar",
+  "valid": true,
+  "id": "farmbot",
+  "version": "0.1.0",
+  "minecraft": ">=26.4 <26.5",
+  "depends": [
+    "baritone-meteor",
+    "fabric-api",
+    "fabricloader",
+    "java",
+    "minecraft"
+  ],
+  "provides": [],
+  "environment": "client"
+}

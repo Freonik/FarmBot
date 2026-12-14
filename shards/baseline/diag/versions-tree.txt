@@ -1,0 +1,6 @@
+/home/runner/.minecraft/versions
+/home/runner/.minecraft/versions/fabric-loader-0.20.1-26.4
+/home/runner/.minecraft/versions/fabric-loader-0.20.1-26.4/fabric-loader-0.20.1-26.4.json
+/home/runner/.minecraft/versions/fabric-loader-0.20.1-26.4/fabric-loader-0.20.1-26.4.jar
+/home/runner/.minecraft/versions/26.4
+/home/runner/.minecraft/versions/26.4/26.4.json

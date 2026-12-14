@@ -1,0 +1,20 @@
+[15:18:26] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[15:18:26] [Render thread/INFO]: Command from console: sethome
+[15:18:26] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[15:18:26] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[15:18:31] [Render thread/INFO]: Loaded 4 advancements
+[15:18:33] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb wood 4
+[15:18:33] [Render thread/INFO]: Command from console: wood 4
+[15:18:33] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED wood 4
+[15:18:34] [Render thread/INFO]: FarmBot reply [console]: Started: wood 4
+[15:18:34] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: wood 4
+[15:18:34] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[15:18:36] [Render thread/INFO]: Loaded 7 advancements
+[15:18:38] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE wood 4 collected=4
+[15:18:38] [Render thread/INFO]: FarmBot reply [console]: Done: wood 4 - collected=4
+[15:18:38] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: wood 4 - collected=4
+[15:18:38] [Render thread/INFO]: Restored original Baritone settings
+[15:18:39] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[15:18:39] [Render thread/INFO]: Command from console: stop
+[15:18:39] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[15:18:39] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

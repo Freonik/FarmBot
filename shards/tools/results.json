@@ -1,0 +1,116 @@
+{
+  "label": "Shard tools",
+  "summary_head": [
+    "Shard tools summary  (2026-12-14T15:19:37+00:00)",
+    "commit: 01997adb612b9deaf667d1e47674d243b9a47b1d  ref: ci/e2e-phase2",
+    "minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)",
+    "render mode used: xvfb-egl  attempts: xvfb-egl: joined",
+    "mods:",
+    "  fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)",
+    "  baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar",
+    "  farmbot     OK          farmbot 0.1.0  [explicit] built from phase2 (754ef8d)"
+  ],
+  "result": "PASS",
+  "render_mode": "xvfb-egl",
+  "attempts": [
+    "xvfb-egl: joined"
+  ],
+  "joined_as": "FarmBotTest",
+  "mods": [
+    {
+      "role": "fabric-api",
+      "status": "OK",
+      "source": "explicit",
+      "desc": "fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)",
+      "jar": "/tmp/e2e-work/candidates/fabric-api.jar",
+      "valid": true,
+      "id": "fabric-api",
+      "version": "0.169.4+26.4",
+      "minecraft": "~26.4-",
+      "depends": [
+        "fabricloader",
+        "java",
+        "minecraft"
+      ],
+      "provides": [],
+      "environment": "*",
+      "staged_as": "/tmp/e2e-work/game/mods/fabric-api-fabric-api.jar"
+    },
+    {
+      "role": "baritone",
+      "status": "OK",
+      "source": "auto",
+      "desc": "repo file libs/runtime/baritone-api-fabric-26.4.jar",
+      "jar": "/tmp/e2e-work/candidates/baritone.jar",
+      "valid": true,
+      "id": "baritone-meteor",
+      "version": "26.4-SNAPSHOT",
+      "minecraft": ">=26.4 <26.5",
+      "depends": [
+        "fabricloader",
+        "minecraft"
+      ],
+      "provides": [],
+      "environment": "*",
+      "staged_as": "/tmp/e2e-work/game/mods/baritone-baritone.jar"
+    },
+    {
+      "role": "farmbot",
+      "status": "OK",
+      "source": "explicit",
+      "desc": "built from phase2 (754ef8d)",
+      "jar": "/tmp/e2e-work/candidates/farmbot.jar",
+      "valid": true,
+      "id": "farmbot",
+      "version": "0.1.0",
+      "minecraft": ">=26.4 <26.5",
+      "depends": [
+        "baritone-meteor",
+        "fabric-api",
+        "fabricloader",
+        "java",
+        "minecraft"
+      ],
+      "provides": [],
+      "environment": "client",
+      "staged_as": "/tmp/e2e-work/game/mods/farmbot-farmbot.jar"
+    }
+  ],
+  "results": [
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.9
+    },
+    {
+      "id": "S12",
+      "name": "webs",
+      "status": "PASS",
+      "reason": "",
+      "duration": 17.2
+    },
+    {
+      "id": "S14",
+      "name": "tool guard",
+      "status": "PASS",
+      "reason": "",
+      "duration": 11.9
+    },
+    {
+      "id": "S14b",
+      "name": "tool guard + spare",
+      "status": "PASS",
+      "reason": "",
+      "duration": 20.6
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0
+    }
+  ]
+}
