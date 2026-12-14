@@ -104,6 +104,10 @@ public final class MineTask extends WorkTask {
 		return mode;
 	}
 
+	public List<Block> targetBlocks() {
+		return blocks;
+	}
+
 	@Override
 	public boolean gathers() {
 		return true;
@@ -156,26 +160,27 @@ public final class MineTask extends WorkTask {
 			if (WebBreaker.toolSlot(ctx) < 0) {
 				return TaskStatus.failedNoTool("cobwebs need shears or a sword above their durability limit (by hand they drop nothing)");
 			}
+			// first a direct scan of the loaded world nearby (spread over ticks); Baritone/explore only if none
 			webBreaker = new WebBreaker();
-			if (webBreaker.start(ctx)) {
-				webDirect = true;
-				lastCount = InventoryUtil.count(ctx.player(), drops);
-				lastProgressTick = ctx.tick();
-				return TaskStatus.RUNNING;
-			}
+			webBreaker.rescan(ctx);
+			webDirect = true;
+			lastCount = InventoryUtil.count(ctx.player(), drops);
+			lastProgressTick = ctx.tick();
+			return TaskStatus.RUNNING;
 		}
 		lastCount = InventoryUtil.count(ctx.player(), drops);
 		lastProgressTick = ctx.tick();
 		if (layer != null) {
 			mode = command.mode().isEmpty() ? ctx.cfg().mineMode : command.mode();
-			if (mode.equals("caves")) {
+			var first = dev.farmbot.logic.MineStages.first(mode);
+			if (first == dev.farmbot.logic.MineStages.Stage.CAVES) {
 				if (!BaritoneBridge.available()) {
 					return TaskStatus.failed("Baritone is not available");
 				}
 				startCaves();
 				return TaskStatus.RUNNING;
 			}
-			if (mode.equals("auto")) {
+			if (first == dev.farmbot.logic.MineStages.Stage.NEARBY) {
 				// auto, stage 1: Baritone's normal search for ores it already knows or sees nearby
 				// (no strip mining yet); then caves, then strip mining at the layer
 				autoNormal = true;
@@ -342,11 +347,15 @@ public final class MineTask extends WorkTask {
 					return st;
 				}
 			} else if (autoNormal && ++inactiveTicks > INACTIVE_LIMIT / 4) {
-				// nothing known nearby: auto stage 2 = caves
+				// nothing known nearby: next auto stage (caves)
 				autoNormal = false;
 				BaritoneBridge.cancelAll();
-				Log.info("auto: no known " + target.displayName() + " nearby, trying caves");
-				startCaves();
+				if (dev.farmbot.logic.MineStages.next(mode, dev.farmbot.logic.MineStages.Stage.NEARBY)
+						== dev.farmbot.logic.MineStages.Stage.CAVES) {
+					Log.info("auto: no known " + target.displayName() + " nearby, trying caves");
+					lastProgressTick = ctx.tick();
+					startCaves();
+				}
 				return TaskStatus.RUNNING;
 			} else if (!autoNormal && ++inactiveTicks > INACTIVE_LIMIT) {
 				return TaskStatus.failed("Baritone stopped mining (no more " + target.displayName()
@@ -371,7 +380,7 @@ public final class MineTask extends WorkTask {
 			return TaskStatus.RUNNING;
 		}
 		caves.stop(ctx);
-		if (mode.equals("caves")) {
+		if (dev.farmbot.logic.MineStages.next(mode, dev.farmbot.logic.MineStages.Stage.CAVES) == dev.farmbot.logic.MineStages.Stage.DONE) {
 			return TaskStatus.failed((r == CaveMiner.Result.TIMEOUT ? "cave time limit reached" : "no more caves") + ", collected="
 					+ collected);
 		}
@@ -407,11 +416,13 @@ public final class MineTask extends WorkTask {
 			return TaskStatus.failedNoTool("no shears or sword above its durability limit left, collected=" + collected);
 		}
 		if (r == WebBreaker.Result.NONE_LEFT) {
-			if (webBreaker.start(ctx)) {
-				return TaskStatus.RUNNING; // more cobwebs came into range
+			if (webBreaker.found()) {
+				webBreaker.rescan(ctx); // we broke/skipped some: look again (skipped ones stay excluded)
+				return TaskStatus.RUNNING;
 			}
 			webDirect = false; // none left nearby: Baritone / exploring
 			BaritoneBridge.cancelAll();
+			webBreaker.rescan(ctx); // background scans while exploring
 			return issue(ctx) ? TaskStatus.RUNNING : TaskStatus.failed("Baritone is not available");
 		}
 		if (ctx.tick() - lastProgressTick > ctx.cfg().taskStallSeconds * 20L) {
@@ -422,12 +433,16 @@ public final class MineTask extends WorkTask {
 
 	/** No cobweb known: explore (time limited) and look for cobwebs in the loaded world now and then. */
 	private TaskStatus exploreForWebs(BotContext ctx) {
-		if (ctx.tick() - lastWebScan >= 100) {
-			lastWebScan = ctx.tick();
-			if (webBreaker != null && webBreaker.start(ctx)) {
+		if (webBreaker != null && webBreaker.scanTick(ctx)) {
+			if (webBreaker.found()) {
 				BaritoneBridge.cancelAll();
 				webDirect = true; // direct scan found some: break them ourselves
+				exploreSince = -1;
 				return null;
+			}
+			if (ctx.tick() - lastWebScan >= 100) {
+				lastWebScan = ctx.tick();
+				webBreaker.rescan(ctx);
 			}
 		}
 		if (exploreSince < 0) {
@@ -570,7 +585,8 @@ public final class MineTask extends WorkTask {
 			return;
 		}
 		if (webDirect) {
-			return; // the breaker re-paths from its state
+			webBreaker.resume(ctx); // re-path to the current web with fresh timers
+			return;
 		}
 		issue(ctx);
 	}
@@ -598,7 +614,8 @@ public final class MineTask extends WorkTask {
 		}
 		String what = drops.isEmpty() ? target.displayName() : Ids.shortId(Ids.of(drops.iterator().next()));
 		return collected + "/" + command.count() + " " + what + (planted > 0 ? ", replanted " + planted : "")
-				+ (layer != null ? (caveActive ? ", mode " + mode + ", " + caves.describe() : ", mode " + (mode.isEmpty() ? "strip" : mode)
+				+ (layer != null ? (caveActive ? ", mode " + mode + ", " + caves.describe()
+						: autoNormal ? ", mode auto, nearby search" : ", mode " + (mode.isEmpty() ? "strip" : mode)
 						+ ", searching at Y " + layerY) : "");
 	}
 }

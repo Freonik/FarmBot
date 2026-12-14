@@ -95,11 +95,12 @@ public final class OfferHandler {
 			// name the owner, or be a bare accept (rewritten to the named form, race-checked); never a
 			// command naming someone else or carrying only a token.
 			if (pending != null && now - pendingSince <= PENDING_TICKS) {
-				String cmd = OfferMatcher.findFollowUpAccept(parts, pending.type(), cfg.namedAccept);
-				if (!parts.isEmpty() && parts.stream().anyMatch(OfferMatcher.Part::runsCommand)) {
-					Log.info("Possible offer buttons (follow-up message):" + tree(parts));
+				String cmd = OfferMatcher.findFollowUpAccept(pending.type(), parts, cfg.namedAccept);
+				if (cmd == null && parts.stream().anyMatch(OfferMatcher.Part::runsCommand)) {
+					Log.info("Possible offer buttons (follow-up message, not used):" + tree(parts));
 				}
 				if (cmd != null) {
+					Log.info("Offer buttons (follow-up message):" + tree(parts));
 					OfferMatcher.Offer p = pending;
 					pending = null;
 					queue(new OfferMatcher.Offer(p.type(), p.sender(), true, cmd), pendingSeq, cfg);

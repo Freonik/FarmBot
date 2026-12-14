@@ -99,6 +99,13 @@ public final class ToolGuard {
 	 */
 	public void tickBaritone(BotContext ctx) {
 		ToolPolicy.Limits limits = ctx.cfg().toolLimits();
+		List<ToolPolicy.Tool> all = tools(ctx);
+		boolean retired = ToolPolicy.anyRetired(all, limits);
+		// while a retired tool exists Baritone may not move tools itself (it would pull the retired one back)
+		BaritoneBridge.setAllowInventory(!retired);
+		if (retired && ctx.tick() % 10 == 0) {
+			rearrange(ctx, all, limits);
+		}
 		BaritoneBridge.setItemSaverThreshold(ToolPolicy.baritoneThreshold(tools(ctx), limits));
 		ItemStack held = ctx.player().getMainHandItem();
 		if (ctx.mc().gameMode != null && ctx.mc().gameMode.isDestroying() && held.isDamageableItem() && !usable(held, limits)) {
@@ -132,6 +139,51 @@ public final class ToolGuard {
 			Log.event(Events.Type.TOOL_LOW, Ids.of(s) + " " + rem + "/" + max);
 			ctx.chat().notifyOwners(name + " is below 25% durability (" + rem + "/" + max + ")" + mending);
 		}
+	}
+
+	/**
+	 * One inventory move per call: a retired tool out of the hotbar, or the best healthy tool of a class
+	 * into it, so Baritone's single itemSaver threshold never blocks a healthy tool.
+	 */
+	private static void rearrange(BotContext ctx, List<ToolPolicy.Tool> all, ToolPolicy.Limits limits) {
+		var p = ctx.player();
+		if (!InventoryUtil.canClick(p) || ctx.mc().gameMode == null || ctx.mc().gameMode.isDestroying() || p.isUsingItem()) {
+			return;
+		}
+		int id = p.inventoryMenu.containerId;
+		List<Integer> stash = ToolPolicy.stashFromHotbar(all, limits);
+		if (!stash.isEmpty() && InventoryUtil.freeSlots(p) > 0) {
+			int slot = stash.get(0);
+			ctx.mc().gameMode.handleContainerInput(id, InventoryUtil.menuSlot(slot), 0,
+					net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, p);
+			Log.info("moved retired " + Ids.of(InventoryUtil.get(p, slot)) + " out of the hotbar");
+			return;
+		}
+		for (int from : ToolPolicy.bringToHotbar(all, limits)) {
+			int to = freeHotbarSlot(ctx, limits);
+			if (to >= 0) {
+				ctx.mc().gameMode.handleContainerInput(id, InventoryUtil.menuSlot(from), to,
+						net.minecraft.world.inventory.ContainerInput.SWAP, p);
+				return;
+			}
+		}
+	}
+
+	/** Empty hotbar slot, else one without a usable breaking tool or weapon/food; -1 if none. */
+	private static int freeHotbarSlot(BotContext ctx, ToolPolicy.Limits limits) {
+		int fallback = -1;
+		for (int h = 0; h < InventoryUtil.HOTBAR_SIZE; h++) {
+			ItemStack s = InventoryUtil.get(ctx.player(), h);
+			if (s.isEmpty()) {
+				return h;
+			}
+			String id = Ids.of(s);
+			boolean keep = ItemRanks.isBreakingTool(id) && usable(s, limits) || s.has(DataComponents.FOOD) || ItemRanks.weaponScore(id) > 0;
+			if (!keep && fallback < 0 && h != ctx.player().getInventory().getSelectedSlot()) {
+				fallback = h;
+			}
+		}
+		return fallback;
 	}
 
 	/** Status text about worn tools, incl. Mending hints. */

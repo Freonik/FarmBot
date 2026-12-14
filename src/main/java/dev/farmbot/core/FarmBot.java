@@ -371,9 +371,11 @@ public final class FarmBot {
 		// fields/pens: gentle for the gentle tasks and for any survival action that happens inside the area
 		// ... but a mining task the owner started there may break blocks (the home zone guard still applies)
 		boolean miningNow = t instanceof MineTask && !t.isSuspended() && survival.active() == null;
-		boolean gentle = t != null && t.gentle() && !t.isSuspended() && survival.active() == null || inArea && !miningNow;
-		BaritoneBridge.setGentleMovement(gentle);
-		if (gentle) {
+		boolean gentle = t != null && t.gentle() && !t.isSuspended() && survival.active() == null || inArea;
+		BaritoneBridge.setGentleMovement(gentle); // no sprint-jumping, no multi-block drops (no trampling)
+		// mining inside a field/pen may break blocks, but never farmland/crops/fences/gates unless they are targets
+		BaritoneBridge.protectAreaBlocks(inArea && miningNow ? new java.util.HashSet<>(((MineTask) t).targetBlocks()) : null);
+		if (gentle && !(inArea && miningNow)) {
 			BaritoneBridge.setBreakingAllowed(false); // fields and pens: never break fences or trample by digging
 			return;
 		}

@@ -184,7 +184,7 @@ public final class CommandHandler {
 		if (bot.tasks().current() == task && task instanceof MineTask mt && mt.layerY() != null) {
 			String m = mt.mode().isEmpty() ? "strip" : mt.mode();
 			ctx.chat().reply(reply, "mining " + task.command().target() + " (mode " + m
-					+ (m.equals("strip") ? "" : m.equals("caves") ? ": exposed ores in caves" : ": caves first, then strip mining")
+					+ (m.equals("strip") ? "" : m.equals("caves") ? ": exposed ores in caves" : ": nearby first, then caves, then strip mining")
 					+ "), searching at Y " + mt.layerY());
 		}
 	}

@@ -101,7 +101,11 @@ Hardening:
   Freonik's before the accept is sent, the accept is dropped (`OUTGOING_BLOCKED reason=race`) and Freonik is
   told "another … request arrived, resend yours"; accepts older than 10 s are dropped; accepts go out
   ahead of replies as soon as the rate limit allows;
-- buttons that arrive in a separate follow-up message are only used if their command names `Freonik`. The full
+- buttons that arrive in a separate follow-up message (e.g. `[Přijmout | Odmítnout]` after the trade line)
+  are used for the pending Freonik request of the same type if their command names `Freonik`, or - with
+  `namedAccept` - if it is a bare accept and the message contains nothing but accept/deny buttons; the bare
+  accept is then sent as `… Freonik` and still race-checked. Deny-labelled buttons (Odmítnout, ✘, deny, …)
+  are never used, nor commands naming someone else or carrying only a token. The full
 component tree (text + click actions) of every recognised request is logged. Switches:
 `acceptTpaFromOwner`, `acceptTradeFromOwner` (default true). FarmBot never sends `/tpa` itself.
 

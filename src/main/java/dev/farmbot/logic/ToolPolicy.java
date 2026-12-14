@@ -91,13 +91,80 @@ public final class ToolPolicy {
 		int t = l.absolute();
 		if (tools != null) {
 			for (Tool tool : tools) {
-				if (tool != null && tool.maxDurability() > 0 && ItemRanks.isBreakingTool(tool.itemId())
+				// only hotbar tools count: retired tools are stashed in the main inventory (stashFromHotbar) and
+				// Baritone may not pull them back (allowInventory is off while any retired tool exists)
+				if (tool != null && tool.slot() < HOTBAR && tool.maxDurability() > 0 && ItemRanks.isBreakingTool(tool.itemId())
 						&& !usable(tool.remaining(), tool.maxDurability(), tool.enchanted(), l)) {
 					t = Math.max(t, tool.remaining());
 				}
 			}
 		}
 		return t;
+	}
+
+	static final int HOTBAR = 9;
+
+	static String toolClass(String id) {
+		String p = ItemRanks.path(id);
+		if (p.equals("shears")) {
+			return "shears";
+		}
+		int u = p.lastIndexOf('_');
+		return u < 0 ? "" : p.substring(u + 1);
+	}
+
+	/** True if any breaking tool in the list is retired. */
+	public static boolean anyRetired(List<Tool> tools, Limits l) {
+		for (Tool t : tools) {
+			if (t != null && t.maxDurability() > 0 && ItemRanks.isBreakingTool(t.itemId())
+					&& !usable(t.remaining(), t.maxDurability(), t.enchanted(), l)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Hotbar slots holding retired breaking tools: they are moved to the main inventory. */
+	public static List<Integer> stashFromHotbar(List<Tool> tools, Limits l) {
+		List<Integer> out = new java.util.ArrayList<>();
+		for (Tool t : tools) {
+			if (t != null && t.slot() < HOTBAR && t.maxDurability() > 0 && ItemRanks.isBreakingTool(t.itemId())
+					&& !usable(t.remaining(), t.maxDurability(), t.enchanted(), l)) {
+				out.add(t.slot());
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * Main-inventory slots of the best usable pickaxe / axe / shovel / shears that should be brought into
+	 * the hotbar because no usable tool of that class is in the hotbar (Baritone's own inventory moves are
+	 * off while retired tools exist).
+	 */
+	public static List<Integer> bringToHotbar(List<Tool> tools, Limits l) {
+		List<Integer> out = new java.util.ArrayList<>();
+		for (String cls : List.of("pickaxe", "axe", "shovel", "shears")) {
+			boolean inHotbar = false;
+			Tool best = null;
+			int bestScore = -1;
+			for (Tool t : tools) {
+				if (t == null || !toolClass(t.itemId()).equals(cls) || !usable(t.remaining(), t.maxDurability(), t.enchanted(), l)) {
+					continue;
+				}
+				if (t.slot() < HOTBAR) {
+					inHotbar = true;
+				}
+				int score = cls.equals("pickaxe") ? ItemRanks.pickaxeTier(t.itemId()) * 10000 + t.remaining() : t.remaining();
+				if (score > bestScore) {
+					bestScore = score;
+					best = t;
+				}
+			}
+			if (!inHotbar && best != null && best.slot() >= HOTBAR && best.slot() < 36) {
+				out.add(best.slot());
+			}
+		}
+		return out;
 	}
 
 	/** The strictest (largest) threshold among the given tools (informational). */

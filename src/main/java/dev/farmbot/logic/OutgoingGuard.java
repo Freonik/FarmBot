@@ -90,6 +90,11 @@ public final class OutgoingGuard {
 	}
 
 	/** True for an accept command without any argument ("tpaccept", "trade accept"). */
+	public static boolean isBareAccept(String command) {
+		return isBare(command);
+	}
+
+	/** Same as {@link #isBareAccept}. */
 	public static boolean isBare(String command) {
 		String c = command.startsWith("/") ? command.substring(1) : command;
 		return checkAccept(c).allowed() && !withOwnerName(c).equals(c);

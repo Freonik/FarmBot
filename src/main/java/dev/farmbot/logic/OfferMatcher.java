@@ -40,6 +40,9 @@ public final class OfferMatcher {
 	private static final Pattern OWNER_TOKEN = Pattern.compile("(?<![A-Za-z0-9_])" + OwnerPolicy.OWNER + "(?![A-Za-z0-9_])");
 	private static final List<String> ACCEPT_LABELS = List.of("p\u0159ijmout", "prijmout", "\u2714", "\u2713", "accept",
 			"ano", "yes", "potvrdit");
+	/** Labels of refusing buttons: such a part is never chosen, whatever its command looks like. */
+	private static final List<String> DENY_LABELS = List.of("odm\u00edtnout", "odmitnout", "\u2718", "\u2717", "\u2716",
+			"\u274c", "deny", "decline", "reject", "cancel", "zru\u0161it", "zrusit", "ne", "no");
 
 	private OfferMatcher() {
 	}
@@ -105,23 +108,79 @@ public final class OfferMatcher {
 	}
 
 	/**
-	 * Follow-up buttons for a pending owner request of {@code type}: an accept of the same type that
-	 * names the owner, or - with {@code namedAccept}, which rewrites it to the named form, plus the race
-	 * check - a bare accept. Never one that names someone else or only carries a token.
+	 * Follow-up buttons (a separate message) for a pending owner request of {@code type}. Returns the
+	 * command to send, already in the named form, or null:
+	 * <ul>
+	 *   <li>an accept of the same type that names the owner - taken from any message;</li>
+	 *   <li>a bare accept - only with {@code namedAccept} (rewritten to "... Freonik", still race-checked
+	 *       before sending) and only if the follow-up consists of nothing but accept/deny buttons;</li>
+	 *   <li>never a deny-labelled button, a command naming someone else, or one with only a token.</li>
+	 * </ul>
 	 */
-	public static String findFollowUpAccept(List<Part> parts, Type type, boolean namedAccept) {
+	public static String findFollowUpAccept(Type type, List<Part> parts, boolean namedAccept) {
+		if (type == null || parts == null) {
+			return null;
+		}
 		String cmd = findAccept(parts);
-		if (cmd == null || !(type == Type.TPA ? "tpa" : "trade").equals(OutgoingGuard.acceptType(cmd))) {
+		if (cmd == null || commandType(cmd) != type) {
 			return null;
 		}
 		if (OutgoingGuard.namesOwner(cmd)) {
 			return cmd;
 		}
-		return namedAccept && OutgoingGuard.isBare(cmd) ? cmd : null;
+		if (namedAccept && OutgoingGuard.isBareAccept(cmd) && buttonsOnly(parts)) {
+			return OutgoingGuard.withOwnerName(cmd);
+		}
+		return null;
 	}
 
 	private static String label(String text) {
-		return normalize(text).replace("[", "").replace("]", "").replace("|", "").trim().toLowerCase(Locale.ROOT);
+		return normalize(text).replace("\ufe0f", "").replace("[", "").replace("]", "").replace("|", "").trim()
+				.toLowerCase(Locale.ROOT);
+	}
+
+	static boolean isDenyLabel(String text) {
+		return DENY_LABELS.contains(label(text == null ? "" : text));
+	}
+
+	/**
+	 * True if the message consists only of accept/deny labels and the separators "[ ] | / \u00bb"
+	 * (formatting codes and U+FE0F ignored) and contains at least one label.
+	 */
+	public static boolean buttonsOnly(List<Part> parts) {
+		if (parts == null || parts.isEmpty()) {
+			return false;
+		}
+		StringBuilder all = new StringBuilder();
+		for (Part p : parts) {
+			if (p != null && p.text() != null) {
+				all.append(' ').append(p.text());
+			}
+		}
+		String t = ChatLineParser.stripFormatting(all.toString()).replace("\ufe0f", "").toLowerCase(Locale.ROOT);
+		for (String sep : new String[] {"[", "]", "|", "/", "\u00bb"}) {
+			t = t.replace(sep, " ");
+		}
+		boolean any = false;
+		for (String word : t.trim().split("\\s+")) {
+			if (word.isEmpty()) {
+				continue;
+			}
+			if (!ACCEPT_LABELS.contains(word) && !DENY_LABELS.contains(word)) {
+				return false;
+			}
+			any = true;
+		}
+		return any;
+	}
+
+	/** TPA or TRADE for an accept command, null otherwise. */
+	public static Type commandType(String command) {
+		if (command == null) {
+			return null;
+		}
+		String t = OutgoingGuard.acceptType(command);
+		return t == null ? null : t.equals("tpa") ? Type.TPA : Type.TRADE;
 	}
 
 	/**
@@ -133,7 +192,7 @@ public final class OfferMatcher {
 			return null;
 		}
 		for (Part p : parts) {
-			if (p != null && p.runsCommand() && ACCEPT_LABELS.contains(label(p.text()))) {
+			if (p != null && p.runsCommand() && !isDenyLabel(p.text()) && ACCEPT_LABELS.contains(label(p.text()))) {
 				String cmd = stripSlash(p.clickValue());
 				if (OutgoingGuard.checkAccept(cmd).allowed()) {
 					return cmd;
@@ -142,7 +201,7 @@ public final class OfferMatcher {
 		}
 		List<String> candidates = new ArrayList<>();
 		for (Part p : parts) {
-			if (p != null && p.runsCommand()) {
+			if (p != null && p.runsCommand() && !isDenyLabel(p.text())) {
 				String cmd = stripSlash(p.clickValue());
 				if (OutgoingGuard.checkAccept(cmd).allowed() && !candidates.contains(cmd)) {
 					candidates.add(cmd);

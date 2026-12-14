@@ -96,7 +96,10 @@ final class CaveMiner {
 		phase = p;
 		phaseStart = ctx.tick();
 		goalIssued = false;
+		aimedTick = -1;
 	}
+
+	private long aimedTick = -1;
 
 	/** Called after an interruption (suspend/resume): re-path from the current state. */
 	void resume(BotContext ctx) {
@@ -186,7 +189,9 @@ final class CaveMiner {
 				Vec3 c = Vec3.atCenterOf(ore);
 				face = Direction.getApproximateNearest(p.getEyePosition().subtract(c));
 				Look.at(p, c);
-				if (ctx.tick() > phaseStart) {
+				if (aimedTick < 0) {
+					aimedTick = ctx.tick(); // break on a later tick, after the rotation reached the server
+				} else if (ctx.tick() > aimedTick) {
 					ctx.mc().gameMode.startDestroyBlock(ore, face);
 					phase(ctx, Phase.BREAK);
 				}

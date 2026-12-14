@@ -15,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.EnderChestBlock;
@@ -161,6 +162,56 @@ public final class BaritoneBridge {
 		}
 	}
 
+	private static List<Block> areaBlocks;
+	private static java.util.Set<Block> areaExcept;
+
+	/** Farmland, crops, fences and fence gates (what a field or pen is made of). */
+	private static List<Block> areaBlocks() {
+		if (areaBlocks == null) {
+			List<Block> l = new ArrayList<>();
+			for (Block b : BuiltInRegistries.BLOCK) {
+				if (b == Blocks.FARMLAND || b instanceof net.minecraft.world.level.block.CropBlock
+						|| b instanceof net.minecraft.world.level.block.FenceBlock || b instanceof net.minecraft.world.level.block.FenceGateBlock) {
+					l.add(b);
+				}
+			}
+			areaBlocks = l;
+		}
+		return areaBlocks;
+	}
+
+	/**
+	 * Mining inside a field/pen: Baritone may break blocks, but never farmland, crops, fences or gates
+	 * unless they are the task's own targets ({@code except}); {@code null} lifts the extra protection.
+	 */
+	public static void protectAreaBlocks(java.util.Set<Block> except) {
+		if (!available() || java.util.Objects.equals(except, areaExcept)) {
+			return;
+		}
+		try {
+			Settings s = BaritoneAPI.getSettings();
+			@SuppressWarnings("unchecked")
+			List<Block> base = saved.containsKey(s.blocksToDisallowBreaking)
+					? new ArrayList<>((List<Block>) saved.get(s.blocksToDisallowBreaking)) : new ArrayList<>(s.blocksToDisallowBreaking.value);
+			for (Block b : BuiltInRegistries.BLOCK) {
+				if (isProtectedContainer(b) && !base.contains(b)) {
+					base.add(b);
+				}
+			}
+			if (except != null) {
+				for (Block b : areaBlocks()) {
+					if (!except.contains(b) && !base.contains(b)) {
+						base.add(b);
+					}
+				}
+			}
+			set(s.blocksToDisallowBreaking, base);
+			areaExcept = except == null ? null : java.util.Set.copyOf(except);
+		} catch (Throwable t) {
+			fail("protectAreaBlocks", t);
+		}
+	}
+
 	/** Puts every Baritone setting FarmBot changed back to its original value. */
 	public static void restoreSettings() {
 		if (saved.isEmpty() || !available()) {
@@ -170,6 +221,7 @@ public final class BaritoneBridge {
 			for (Settings.Setting<?> setting : new ArrayList<>(saved.keySet())) {
 				restore(setting);
 			}
+			areaExcept = null;
 			if (settingsApplied) {
 				Log.info("Restored original Baritone settings");
 			}
@@ -276,6 +328,17 @@ public final class BaritoneBridge {
 			return g instanceof GoalRunAway || g instanceof baritone.api.pathing.goals.GoalYLevel;
 		} catch (Throwable t) {
 			return fail("isBranchMining", t);
+		}
+	}
+
+	/** Baritone's own inventory moves (tools into the hotbar); off while retired tools exist. */
+	public static void setAllowInventory(boolean allow) {
+		try {
+			if (available() && BaritoneAPI.getSettings().allowInventory.value != allow) {
+				set(BaritoneAPI.getSettings().allowInventory, allow);
+			}
+		} catch (Throwable t) {
+			fail("setAllowInventory", t);
 		}
 	}
 
