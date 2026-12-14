@@ -74,7 +74,9 @@ odnese věci domů (je-li nastaven domov) a po smrti to ohlásí (volitelně se 
   messages - `[Freonik -> ja] text`, `[Freonik -> me] text`, `Freonik -> ty: text` - are accepted only with
   `trustUnsignedChat=true` (anyone who can make the server print such a line could then command the bot).
   Public chat and all other players are ignored silently (no reply; the log gets a `MSG_IGNORED` line
-  for command-looking messages). `allowConsole` (default false) is for automated tests only.
+  for command-looking messages). `allowConsole` (default false) is for automated tests only, and even then
+console commands are only accepted as a private message from the console (`/tell <bot> !fb ...`, shown as
+"Server whispers to you: ..."), never from a public `[Server] ...` (`/say`) line or a bare system message.
 - **Outgoing:** every packet FarmBot sends goes through one `OutgoingGuard` that only allows
   `msg Freonik <text>` and whitelisted accept commands (below). **FarmBot never sends public chat.**
   Anything else is refused and logged as `OUTGOING_BLOCKED`. (The human at the PC can still type.)

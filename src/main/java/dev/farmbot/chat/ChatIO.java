@@ -104,15 +104,18 @@ public final class ChatIO {
 			}
 			return;
 		}
-		// A bare system message that starts with the prefix counts as console input.
+		// A bare system message with the prefix (tellraw, plugins) is never a command: console commands
+		// are only accepted as a private message from the console ("Server whispers to you: ...").
 		if (ChatLineParser.stripPrefix(text, cfg.commandPrefix) != null) {
-			accept("Server", text, InboundMessage.Kind.CONSOLE, cfg);
+			Log.event(Events.Type.MSG_IGNORED, "from=system reason=not_a_whisper");
 		}
 	}
 
 	/** Text-only messages (no verified sender). */
 	private void route(InboundMessage parsed, FarmBotConfig cfg) {
-		if (parsed.kind() == InboundMessage.Kind.CONSOLE) {
+		if (parsed.kind() == InboundMessage.Kind.CONSOLE_PUBLIC) {
+			ignored("public console message", parsed.sender(), parsed.body(), cfg);
+		} else if (parsed.kind() == InboundMessage.Kind.CONSOLE) {
 			accept(parsed.sender(), parsed.body(), InboundMessage.Kind.CONSOLE, cfg); // allowConsole checked there
 		} else if (ChatTrust.accept(ChatTrust.Source.UNVERIFIED_TEXT, parsed.kind(), cfg.trustUnsignedChat, cfg.allowConsole)) {
 			accept(parsed.sender(), parsed.body(), parsed.kind(), cfg);

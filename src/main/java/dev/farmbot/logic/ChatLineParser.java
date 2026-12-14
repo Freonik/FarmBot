@@ -39,7 +39,7 @@ public final class ChatLineParser {
 		String s = stripFormatting(line).trim();
 		Matcher m = CONSOLE_SAY.matcher(s);
 		if (m.matches()) {
-			return new InboundMessage(m.group(1), m.group(2), InboundMessage.Kind.CONSOLE);
+			return new InboundMessage(m.group(1), m.group(2), InboundMessage.Kind.CONSOLE_PUBLIC);
 		}
 		m = VANILLA_WHISPER.matcher(s);
 		if (m.matches()) {
