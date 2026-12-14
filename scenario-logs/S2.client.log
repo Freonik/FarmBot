@@ -1,0 +1,16 @@
+[11:19:43] [Render thread/INFO]: Loaded 24 advancements
+[11:19:44] [Render thread/INFO]: [System] [CHAT] [Server] !fb wood 4
+[11:19:44] [Render thread/INFO]: Command from console: wood 4
+[11:19:44] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED wood 4
+[11:19:44] [Render thread/INFO]: FarmBot reply [console]: Started: wood 4
+[11:19:44] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: wood 4
+[11:19:44] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[11:19:47] [Render thread/INFO]: Loaded 27 advancements
+[11:19:49] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE wood 4 collected=4
+[11:19:49] [Render thread/INFO]: FarmBot reply [console]: Done: wood 4 - collected=4
+[11:19:49] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: wood 4 - collected=4
+[11:19:49] [Render thread/INFO]: [System] [CHAT] [Server] !fb stop
+[11:19:49] [Render thread/INFO]: Command from console: stop
+[11:19:49] [Render thread/INFO]: Restored original Baritone settings
+[11:19:49] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[11:19:49] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

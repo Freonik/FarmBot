@@ -1,0 +1,14 @@
+[11:20:13] [Render thread/INFO]: eating bread was interrupted or had no effect
+[11:20:18] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Suit Up]
+[11:20:18] [Render thread/INFO]: Loaded 51 advancements
+[11:20:19] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=19 hp=20 weapon=iron_sword
+[11:20:20] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=19 hp=14 weapon=iron_sword
+[11:20:20] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=19 hp=8 weapon=iron_sword
+[11:20:21] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=19 hp=2 weapon=iron_sword
+[11:20:21] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Monster Hunter]
+[11:20:21] [Render thread/INFO]: Loaded 94 advancements
+[11:20:22] [Render thread/INFO]: [System] [CHAT] [Server] !fb stop
+[11:20:22] [Render thread/INFO]: Command from console: stop
+[11:20:22] [Render thread/INFO]: Restored original Baritone settings
+[11:20:22] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[11:20:22] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

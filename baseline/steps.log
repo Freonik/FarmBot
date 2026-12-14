@@ -1,0 +1,41 @@
+[11:17:10] world init
+[11:17:11]   rcon> forceload add -32 -32 32 32
+           < Marked 25 chunks in minecraft:overworld from [-2, -2] to [2, 2] to be force loaded
+[11:17:11]   rcon> setworldspawn 0 -60 0
+           < Set the world spawn point to 0, -60, 0 [0.0, 0.0] in minecraft:overworld
+[11:17:11]   rcon> gamerule minecraft:advance_time false
+           < Game rule advance_time is now set to false
+[11:17:12]   rcon> gamerule minecraft:advance_weather false
+           < Game rule advance_weather is now set to false
+[11:17:12]   rcon> gamerule minecraft:spawn_mobs false
+           < Game rule spawn_mobs is now set to false
+[11:17:12]   rcon> gamerule minecraft:immediate_respawn true
+           < Game rule immediate_respawn is now set to true
+[11:17:12]   rcon> gamerule minecraft:spawn_phantoms false
+           < Game rule spawn_phantoms is now set to false
+[11:17:13]   rcon> time set noon
+           < Set minecraft:overworld to time marker minecraft:noon
+[11:17:13]   rcon> weather clear
+           < Set the weather to clear
+[11:17:13]   rcon> difficulty peaceful
+           < The difficulty did not change; it is already set to Peaceful
+[11:17:38] client attempt 1 (xvfb-egl): joined
+[11:17:38]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[11:17:38] === S0 smoke (timeout 120s, difficulty peaceful)
+[11:17:38]   check username
+[11:17:38]   check loader_version
+[11:17:38]   check mods_loaded
+[11:17:38]   await client log /Baritone world data dir: / (timeout 60s)
+[11:17:39]     matched: [11:17:38] [Render thread/INFO]: [STDOUT]: Baritone world data dir: /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384
+[11:17:39]   wait 30.0s
+[11:18:09]   check connected
+[11:18:09]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[11:18:09]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[11:18:09]   rcon> data get entity FarmBotTest Health
+           < FarmBotTest has the following entity data: 20.0f
+[11:18:09]   check mixin_clean
+[11:18:09]   check no_crash
+[11:18:10] === S0 smoke: PASS (31.7s)

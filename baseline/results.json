@@ -1,0 +1,69 @@
+{
+  "result": "PASS",
+  "render_mode": "xvfb-egl",
+  "attempts": [
+    "xvfb-egl: joined"
+  ],
+  "joined_as": "FarmBotTest",
+  "mods": [
+    {
+      "role": "fabric-api",
+      "status": "OK",
+      "source": "explicit",
+      "desc": "fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)",
+      "jar": "/tmp/e2e-work/candidates/fabric-api.jar",
+      "valid": true,
+      "id": "fabric-api",
+      "version": "0.169.4+26.4",
+      "minecraft": "~26.4-",
+      "depends": [
+        "fabricloader",
+        "java",
+        "minecraft"
+      ],
+      "provides": [],
+      "environment": "*",
+      "staged_as": "/tmp/e2e-work/game/mods/fabric-api-fabric-api.jar"
+    },
+    {
+      "role": "baritone",
+      "status": "OK",
+      "source": "auto",
+      "desc": "repo file libs/runtime/baritone-api-fabric-26.4.jar",
+      "jar": "/tmp/e2e-work/candidates/baritone.jar",
+      "valid": true,
+      "id": "baritone-meteor",
+      "version": "26.4-SNAPSHOT",
+      "minecraft": ">=26.4 <26.5",
+      "depends": [
+        "fabricloader",
+        "minecraft"
+      ],
+      "provides": [],
+      "environment": "*",
+      "staged_as": "/tmp/e2e-work/game/mods/baritone-baritone.jar"
+    },
+    {
+      "role": "farmbot",
+      "status": "UNAVAILABLE",
+      "source": "auto",
+      "desc": "excluded for this run (--exclude)"
+    }
+  ],
+  "results": [
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.7
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+[11:19:54] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:19:54] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:19:54] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:19:54] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:19:54] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[11:19:54] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[11:19:54] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[11:19:54] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[11:19:54] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 36ms
+[11:20:01] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[11:20:03] [Render thread/INFO]: Loaded 49 advancements
+[11:20:03] [Render thread/INFO]: eating bread was interrupted or had no effect
+[11:20:06] [Render thread/INFO]: eating bread was interrupted or had no effect
+[11:20:09] [Render thread/INFO]: FARMBOT_EVENT ATE bread food=2->5
+[11:20:10] [Render thread/INFO]: [System] [CHAT] [Server] !fb stop
+[11:20:10] [Render thread/INFO]: Command from console: stop
+[11:20:10] [Render thread/INFO]: Restored original Baritone settings
+[11:20:10] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[11:20:10] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[11:20:10] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[11:20:12] [Render thread/INFO]: FARMBOT_EVENT ATE bread food=5->10

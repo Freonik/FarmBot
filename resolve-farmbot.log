@@ -1,0 +1,20 @@
+fetched feature/core at 357c5323c205262dc2ce8a03af49252f1640bdb1
+picked /tmp/e2e-work/farmbot-src/build/libs/farmbot-0.1.0.jar
+==> farmbot: OK [explicit] built from feature/core (357c532)
+ee9d4be5cc06d15b25229a166b4bd0a1282320950bdc29a2186b7935b74325e0  /tmp/e2e-work/candidates/farmbot.jar
+{
+  "jar": "/tmp/e2e-work/candidates/farmbot.jar",
+  "valid": true,
+  "id": "farmbot",
+  "version": "0.1.0",
+  "minecraft": ">=26.4 <26.5",
+  "depends": [
+    "baritone-meteor",
+    "fabric-api",
+    "fabricloader",
+    "java",
+    "minecraft"
+  ],
+  "provides": [],
+  "environment": "client"
+}

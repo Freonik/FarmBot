@@ -1,0 +1,119 @@
+{
+  "result": "PASS",
+  "render_mode": "xvfb-egl",
+  "attempts": [
+    "xvfb-egl: joined"
+  ],
+  "joined_as": "FarmBotTest",
+  "mods": [
+    {
+      "role": "fabric-api",
+      "status": "OK",
+      "source": "explicit",
+      "desc": "fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)",
+      "jar": "/tmp/e2e-work/candidates/fabric-api.jar",
+      "valid": true,
+      "id": "fabric-api",
+      "version": "0.169.4+26.4",
+      "minecraft": "~26.4-",
+      "depends": [
+        "fabricloader",
+        "java",
+        "minecraft"
+      ],
+      "provides": [],
+      "environment": "*",
+      "staged_as": "/tmp/e2e-work/game/mods/fabric-api-fabric-api.jar"
+    },
+    {
+      "role": "baritone",
+      "status": "OK",
+      "source": "auto",
+      "desc": "repo file libs/runtime/baritone-api-fabric-26.4.jar",
+      "jar": "/tmp/e2e-work/candidates/baritone.jar",
+      "valid": true,
+      "id": "baritone-meteor",
+      "version": "26.4-SNAPSHOT",
+      "minecraft": ">=26.4 <26.5",
+      "depends": [
+        "fabricloader",
+        "minecraft"
+      ],
+      "provides": [],
+      "environment": "*",
+      "staged_as": "/tmp/e2e-work/game/mods/baritone-baritone.jar"
+    },
+    {
+      "role": "farmbot",
+      "status": "OK",
+      "source": "explicit",
+      "desc": "built from feature/core (357c532)",
+      "jar": "/tmp/e2e-work/candidates/farmbot.jar",
+      "valid": true,
+      "id": "farmbot",
+      "version": "0.1.0",
+      "minecraft": ">=26.4 <26.5",
+      "depends": [
+        "baritone-meteor",
+        "fabric-api",
+        "fabricloader",
+        "java",
+        "minecraft"
+      ],
+      "provides": [],
+      "environment": "client",
+      "staged_as": "/tmp/e2e-work/game/mods/farmbot-farmbot.jar"
+    }
+  ],
+  "results": [
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.6
+    },
+    {
+      "id": "S1",
+      "name": "mining",
+      "status": "PASS",
+      "reason": "",
+      "duration": 14.1
+    },
+    {
+      "id": "S2",
+      "name": "wood",
+      "status": "PASS",
+      "reason": "",
+      "duration": 11.4
+    },
+    {
+      "id": "S3",
+      "name": "eat",
+      "status": "PASS",
+      "reason": "",
+      "duration": 17.8
+    },
+    {
+      "id": "S4",
+      "name": "combat",
+      "status": "PASS",
+      "reason": "",
+      "duration": 9.1
+    },
+    {
+      "id": "S5",
+      "name": "deposit",
+      "status": "PASS",
+      "reason": "",
+      "duration": 11.8
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0
+    }
+  ]
+}

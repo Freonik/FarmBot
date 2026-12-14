@@ -1,0 +1,33 @@
+{
+  "owners": [
+    "E2EOwner"
+  ],
+  "commandPrefix": "!fb",
+  "allowConsole": true,
+  "trustUnsignedChat": false,
+  "whisperCommand": "msg",
+  "chatIntervalMs": 1500,
+  "autoRespawn": true,
+  "resumeAfterDeath": false,
+  "eatAtFood": 14,
+  "fleeHealth": 6.0,
+  "resumeHealth": 14.0,
+  "defendRadius": 5.0,
+  "fightBack": true,
+  "autoArmor": true,
+  "autoDeposit": true,
+  "depositRadius": 10,
+  "minToolDurability": 10,
+  "hudEnabled": true,
+  "hudX": 4,
+  "hudY": 4,
+  "taskStallSeconds": 600,
+  "baritoneTweaks": true,
+  "keepItems": [],
+  "home": {
+    "x": 0,
+    "y": -60,
+    "z": 0,
+    "dimension": "minecraft:overworld"
+  }
+}

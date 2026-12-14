@@ -1,0 +1,1 @@
+Error: class not found: .tmp.tmp.U5C5ObSFoM.net.minecraft.util.datafix.fixes.OptionsForceDefaultGraphicsApiFix

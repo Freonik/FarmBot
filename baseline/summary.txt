@@ -1,0 +1,13 @@
+Baseline smoke (no FarmBot) summary  (2026-12-14T11:18:12+00:00)
+commit: 404851ca7cdf866bb4489e623e044e3374fee58b  ref: ci/e2e
+minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+render mode used: xvfb-egl  attempts: xvfb-egl: joined
+mods:
+  fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+  baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+  farmbot     UNAVAILABLE -   [auto] excluded for this run (--exclude)
+
+S0 smoke .......................... PASS (31.7s)
+LOG full client log scan (mixin/crash) .. PASS (0s)
+
+RESULT: PASS
