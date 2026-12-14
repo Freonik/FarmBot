@@ -138,6 +138,42 @@ def jar_facts(jar: Path) -> dict:
     }
 
 
+def jar_string_constants(jar: Path) -> set[str]:
+    """All CONSTANT_Utf8 strings of the class files in a jar (cheap feature detection)."""
+    out: set[str] = set()
+    try:
+        with zipfile.ZipFile(jar) as z:
+            for n in z.namelist():
+                if not n.endswith(".class"):
+                    continue
+                data = z.read(n)
+                if data[:4] != b"\xca\xfe\xba\xbe":
+                    continue
+                count = struct.unpack(">H", data[8:10])[0]
+                i, idx = 10, 1
+                while idx < count and i < len(data):
+                    tag = data[i]
+                    if tag == 1:
+                        ln = struct.unpack(">H", data[i + 1:i + 3])[0]
+                        out.add(data[i + 3:i + 3 + ln].decode("utf-8", "replace"))
+                        i += 3 + ln
+                    elif tag in (3, 4, 9, 10, 11, 12, 17, 18):
+                        i += 5
+                    elif tag in (5, 6):
+                        i += 9
+                        idx += 1
+                    elif tag in (7, 8, 16, 19, 20):
+                        i += 3
+                    elif tag == 15:
+                        i += 4
+                    else:
+                        break
+                    idx += 1
+    except (zipfile.BadZipFile, OSError, struct.error):
+        pass
+    return out
+
+
 def baritone_api_usable(jar: Path) -> bool:
     try:
         with zipfile.ZipFile(jar) as z:
@@ -440,6 +476,9 @@ class Session:
         self.cfg = json.loads(Path(args.scenarios).read_text(encoding="utf-8"))
         self.defaults = self.cfg.get("defaults", {})
         self.crash_dirs_before: set[str] = set()
+        self.farmbot_strings: set[str] = set()
+        self.marks: dict[str, tuple[int, int]] = {}
+        self.scenario_server_start = 0
 
     # ---------------------------------------------------------------- helpers
     def slog(self, msg: str) -> None:
@@ -530,6 +569,8 @@ class Session:
             shutil.copy2(e["jar"], dest)
             e["staged_as"] = str(dest)
             self.capabilities.add(role)
+            if role == "farmbot":
+                self.farmbot_strings = jar_string_constants(Path(e["staged_as"]))
         for e in self.mods:
             if e["role"] not in self.capabilities:
                 self.unavailable[e["role"]] = e["desc"]
@@ -730,6 +771,30 @@ class Session:
             return False, f"bot not in player list: {out.strip()!r}"
         return True, "connected"
 
+    def has(self, req: str) -> bool:
+        """A staged role ('farmbot'), or 'farmbot-has:<string>': the FarmBot jar contains that exact string
+        constant (e.g. an event name), used to skip scenarios of features a build does not have yet."""
+        if req.startswith("farmbot-has:"):
+            return "farmbot" in self.capabilities and req.split(":", 1)[1] in self.farmbot_strings
+        return req in self.capabilities
+
+    def why_missing(self, req: str) -> str:
+        if req.startswith("farmbot-has:"):
+            if "farmbot" not in self.capabilities:
+                return self.unavailable.get("farmbot", "farmbot not available")
+            return f"this FarmBot build has no '{req.split(':', 1)[1]}' (feature not implemented in it)"
+        return self.unavailable.get(req, "not available")
+
+    def log_index(self, step: dict, start: int, which: str = "client") -> int:
+        frm = step.get("from", "scenario")
+        if frm == "begin":
+            return 0
+        if frm == "scenario":
+            return start if which == "client" else self.scenario_server_start
+        if frm in self.marks:
+            return self.marks[frm][0 if which == "client" else 1]
+        raise StepFailure(f"unknown log position from={frm!r} (define it with a mark step first)")
+
     # ---------------------------------------------------------------- screenshots
     def screenshot(self, name: str) -> None:
         if self.render_used in (None, "headless", "offscreen") or shutil.which("ffmpeg") is None:
@@ -790,7 +855,7 @@ class Session:
     # ---------------------------------------------------------------- scenario steps
     def run_step(self, step: dict, env: dict, start: int, deadline: float) -> None:
         clog = self.client_log()
-        need = [r for r in step.get("requires", []) if r not in self.capabilities]
+        need = [r for r in step.get("requires", []) if not self.has(r)]
         if need:
             self.slog(f"  (step skipped, requires {need}): {json.dumps(step)[:120]}")
             return
@@ -840,12 +905,24 @@ class Session:
             fails = [re.compile(subst(f, env)) for f in step.get("fail_on", self.defaults.get("fail_on", []))]
             timeout = float(step.get("timeout", 60))
             t_end = min(now() + timeout, deadline)
-            begin = 0 if step.get("from") == "begin" else start
+            begin = self.log_index(step, start)
             self.slog(f"  await client log /{rx.pattern}/ (timeout {timeout:.0f}s)")
             while True:
                 hit = clog.find(rx, begin)
                 if hit:
                     self.slog(f"    matched: {hit[1].string.strip()[:300]}")
+                    if "capture" in step:
+                        # numeric bound on a named group of the matched line, e.g. y=<Y> of ORE_LAYER
+                        g = step["capture"]
+                        try:
+                            val = int(hit[1].group(g))
+                        except (IndexError, ValueError, TypeError):
+                            raise StepFailure(f"matched line has no integer group '{g}': {hit[1].string.strip()[:200]}")
+                        self.slog(f"    captured {g}={val}")
+                        if "min" in step and val < int(step["min"]):
+                            raise StepFailure(f"{g}={val} < min {step['min']} in: {hit[1].string.strip()[:200]}")
+                        if "max" in step and val > int(step["max"]):
+                            raise StepFailure(f"{g}={val} > max {step['max']} in: {hit[1].string.strip()[:200]}")
                     return
                 for f in fails:
                     bad = clog.find(f, start)
@@ -859,9 +936,66 @@ class Session:
         elif "forbid_log" in step:
             rx = subst(step["forbid_log"], env)
             self.slog(f"  forbid client log /{rx}/")
-            hit = clog.find(rx, start)
+            hit = clog.find(rx, self.log_index(step, start))
             if hit:
                 raise StepFailure(f"forbidden line in client log: {hit[1].string.strip()[:300]}")
+        elif "forbid_server_log" in step:
+            rx = subst(step["forbid_server_log"], env)
+            self.slog(f"  forbid server log /{rx}/")
+            hit = self.server_log().find(rx, self.log_index(step, start, "server"))
+            if hit:
+                raise StepFailure(f"forbidden line in server log: {hit[1].string.strip()[:300]}")
+        elif "mark" in step:
+            self.marks[step["mark"]] = (clog.size(), self.server_log().size())
+            self.slog(f"  mark {step['mark']}")
+        elif "no_log" in step:
+            # wait `for` seconds; fail as soon as the line shows up
+            rx = re.compile(subst(step["no_log"], env))
+            secs = float(step.get("for", 20))
+            begin = clog.size() if step.get("from") is None else self.log_index(step, start)
+            self.slog(f"  expect no client log /{rx.pattern}/ for {secs:.0f}s")
+            end = min(now() + secs, deadline)
+            while now() < end:
+                hit = clog.find(rx, begin)
+                if hit:
+                    raise StepFailure(f"unexpected client log line: {hit[1].string.strip()[:300]}")
+                if self.client is None or not self.client.alive():
+                    raise StepFailure("client process died")
+                time.sleep(0.5)
+        elif "count_log" in step:
+            rx = subst(step["count_log"], env)
+            n = len(clog.find_all(rx, self.log_index(step, start)))
+            self.slog(f"  count client log /{rx}/ = {n}")
+            if "min" in step and n < int(step["min"]):
+                raise StepFailure(f"/{rx}/ seen {n} times, expected at least {step['min']}")
+            if "max" in step and n > int(step["max"]):
+                raise StepFailure(f"/{rx}/ seen {n} times, expected at most {step['max']}")
+        elif "count_blocks" in step:
+            # count cells of a box that match a block predicate (one `execute if block` per cell)
+            box = [int(subst(str(v), env)) for v in step["count_blocks"]]
+            pred = subst(step["block"], env)
+            until = float(step.get("until", 0))
+            t_end = min(now() + until, deadline)
+            while True:
+                n = total = 0
+                for x in range(min(box[0], box[3]), max(box[0], box[3]) + 1):
+                    for y in range(min(box[1], box[4]), max(box[1], box[4]) + 1):
+                        for z in range(min(box[2], box[5]), max(box[2], box[5]) + 1):
+                            total += 1
+                            assert self.rcon is not None
+                            if "Test passed" in self.rcon.command(f"execute if block {x} {y} {z} {pred}"):
+                                n += 1
+                self.slog(f"  count_blocks {box} {pred}: {n}/{total}")
+                err = ""
+                if "min" in step and n < int(step["min"]):
+                    err = f"{n}/{total} cells are {pred}, expected at least {step['min']}"
+                if "max" in step and n > int(step["max"]):
+                    err = f"{n}/{total} cells are {pred}, expected at most {step['max']}"
+                if not err:
+                    break
+                if now() >= t_end:
+                    raise StepFailure(err)
+                time.sleep(float(step.get("interval", 3)))
         elif "screenshot" in step:
             self.screenshot(subst(step["screenshot"], env))
         else:
@@ -886,10 +1020,9 @@ class Session:
     def run_scenario(self, sc: dict) -> dict:
         sid, name = sc["id"], sc.get("name", sc["id"])
         res = {"id": sid, "name": name, "status": SKIPPED, "reason": "", "duration": 0.0}
-        missing = [r for r in sc.get("requires", []) if r not in self.capabilities]
+        missing = [r for r in sc.get("requires", []) if not self.has(r)]
         if missing:
-            res["reason"] = "requires " + ", ".join(
-                f"{r} ({self.unavailable.get(r, 'not available')})" for r in missing)
+            res["reason"] = "requires " + ", ".join(f"{r} ({self.why_missing(r)})" for r in missing)
             self.slog(f"=== {sid} {name}: SKIPPED: {res['reason']}")
             return res
         ok, why = self.bot_connected()
@@ -905,6 +1038,8 @@ class Session:
         t0 = now()
         deadline = t0 + timeout
         start = self.client_log().size()
+        self.scenario_server_start = self.server_log().size()
+        self.marks = {}
         steps = []
         if sc.get("setup", True):
             steps += self.defaults.get("setup", [])
@@ -932,8 +1067,9 @@ class Session:
         finally:
             res["duration"] = round(now() - t0, 1)
             self.screenshot(f"{sid}-end")
-            if sc.get("teardown", True):
-                for step in self.defaults.get("teardown", []):
+            post = (self.defaults.get("teardown", []) if sc.get("teardown", True) else []) + sc.get("cleanup", [])
+            if post:
+                for step in post:
                     try:
                         self.run_step(step, env, start, now() + 30)
                     except Exception as e:  # noqa: BLE001 - teardown is best effort

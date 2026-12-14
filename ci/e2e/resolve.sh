@@ -40,8 +40,16 @@ download() { # url dest
 
 gradle_build() { # dir -> builds, prints log to $E2E_OUT/<role>-build.log
   local dir="$1"
-  ( cd "$dir" && chmod +x ./gradlew && timeout 25m ./gradlew assemble --no-daemon --stacktrace --console=plain ) \
-    > "$E2E_OUT/$ROLE-build.log" 2>&1
+  local attempt
+  for attempt in 1 2; do  # one retry: Maven Central answers 429 now and then
+    if ( cd "$dir" && chmod +x ./gradlew && timeout 25m ./gradlew assemble --no-daemon --stacktrace --console=plain ) \
+         >> "$E2E_OUT/$ROLE-build.log" 2>&1; then
+      return 0
+    fi
+    echo "gradle build attempt $attempt failed" | tee -a "$E2E_OUT/$ROLE-build.log"
+    sleep 30
+  done
+  return 1
 }
 
 has_fabric_project() { # dir

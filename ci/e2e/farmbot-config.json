@@ -1,4 +1,7 @@
 {
   "allowConsole": true,
-  "owners": ["E2EOwner"]
+  "owners": [
+    "E2EOwner"
+  ],
+  "trustUnsignedChat": true
 }

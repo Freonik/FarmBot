@@ -73,7 +73,30 @@ Jar safety rules (in `e2e.py stage_mods`):
 | S3 eat | farmbot | difficulty easy, 8 bread, Hunger 255 for 30 s | `FARMBOT_EVENT ATE`, <= 7 bread left |
 | S4 combat | farmbot, baritone | difficulty easy, iron sword + chestplate, persistent fire-resistant zombie 5 blocks away | `FARMBOT_EVENT ATTACKED`, zombie gone (`execute if entity` -> `Test failed`), no `DIED` |
 | S5 deposit | farmbot, baritone | `!fb sethome`, chest 3 blocks from home, logs/wheat/cobblestone, bot moved away, `!fb deposit` | `FARMBOT_EVENT DEPOSITED`, `data get block <chest> Items` lists an item |
+| S7 tpa | farmbot, `farmbot-has:TPA_ACCEPTED` | `tellraw` of `Hacker ti poslal žádost o teleport! [✔] [✘]` (✔ = run_command `/tpaccept Hacker`), then the same from `Freonik` | impostor: no TPA_ACCEPTED / no command for 15 s; Freonik: `FARMBOT_EVENT TPA_ACCEPTED` and the server's `Unknown or incomplete command` reply (vanilla has no /tpaccept; that reply proves the clicked command reached the server) |
+| S8 trade | farmbot, `farmbot-has:TRADE_ACCEPTED` | `Obchodování » Hráč <name> chce s vámi obchodovat.` + `[Přijmout \| Odmítnout]` (Přijmout = `/trade accept <name>`), Hacker first, then Freonik | same as S7 with TRADE_ACCEPTED |
+| S9 swim | farmbot, baritone | home on the far side of a 12 wide, 2 deep water channel that spans 61 blocks (no way around), `!fb sethome`, bot moved back, `!fb home` | bot sampled inside the channel's water volume (swimming), then inside the home area |
+| S10 farm | farmbot, baritone, `farmbot-has:FARMED` | 5x5 hydrated farmland with wheat age 7, seeds, `!fb setfield 3` at its centre, `!fb farm 1` | FARMED, TASK_DONE, wheat in inventory, 25/25 cells still farmland (nothing trampled), 25/25 cells wheat again (replanted) |
+| S11 animals | farmbot, baritone, `farmbot-has:BRED`, `farmbot-has:KILLED` | fenced pen, wheat + sword; 4 adult cows, `!fb animals`; then 6 adults + 2 babies, `!fb animals` | part 1: BRED, no KILLED, 4 adults; part 2: exactly 2 KILLED, 4 adults and both babies alive. **The command name `animals` is a guess** - change it in scenarios.json if phase 2 names it differently |
+| S12 webs | farmbot, baritone, `farmbot-has:webs` | 4 cobwebs in a 1x2 stone tunnel, shears, `!fb webs 3` | TASK_STARTED, TASK_DONE, >= 3 cobweb items |
+| S13 ore layer | farmbot, baritone, `farmbot-has:ORE_LAYER` | 9x9 stone pillar from y=-63 to y=40 (the flat surface is already at y=-60, so the pillar gives a surface above 0), bot on top, 3 diamond pickaxes, `!fb mine diamonds 1` | `FARMBOT_EVENT ORE_LAYER diamond y=<Y>` with Y < 0 (value in steps.log), bot's `Pos[1]` < 0 within 300 s, then `!fb stop` gives `TASK_FAILED ... reason=cancelled`. Same world, no restart: the pillar costs ~1 s to build and is removed afterwards |
+| S6 privacy | farmbot, baritone, `farmbot-has:MSG_IGNORED` | **runs last**: console `say !fb mine coal_ore 1`, fake lines `<Hacker> ...`, `<Freonik> ...` (public), `Hacker whispers to you: ...`, `[Hacker -> me] ...` | no TASK_* event for 20 s, at least one MSG_IGNORED; over the **whole run** the server log has no `<FarmBotTest> ` chat line and every `FarmBot reply [target]` went to `console` or `Freonik` |
 | LOG | - | after all scenarios | the whole client log has no mixin/crash lines |
+
+`farmbot-has:<string>` is true when the FarmBot jar contains that exact class-file string constant
+(an event name such as `TPA_ACCEPTED`, or a command word such as `webs`). Scenarios for features a
+build does not have are SKIPPED with the reason ("this FarmBot build has no 'X'"), so the phase 2
+scenarios are harmless against phase 1 builds.
+
+Owner identity in phase 2: FarmBot is hard-locked to the owner `Freonik` and takes commands only by
+whisper. The harness sends every command as a console whisper (`tell FarmBotTest !fb ...`, received as
+`Server whispers to you: ...`, accepted through `allowConsole: true`). A second client named Freonik
+was not added: the vanilla server does not log `/msg` between players, so it would only add
+startup time. Plugin messages (tpa, trade) and impostor lines are simulated with `tellraw` from the
+server console (UTF-8 safe, RCON is not used for them). `farmbot-config.json` sets
+`trustUnsignedChat: true`, the worst case for the impostor checks. A vanilla server never logs a
+player's `/msg` or unknown commands, so "only `msg Freonik` is sent" is checked on the client side
+(`FarmBot reply [...]` targets), and public chat on the server side (`<FarmBotTest>` lines).
 
 Every scenario except S0 starts with `defaults.setup`: survival mode, empty inventory, cleared effects,
 the scenario's difficulty, all non-player entities killed, a fresh 25x25 arena (dirt/grass floor, air
@@ -81,8 +104,8 @@ above) at the origin `0 -60 0` (force-loaded), bot teleported to the origin, ful
 every await step the lines `FARMBOT_EVENT TASK_FAILED` and `FARMBOT_EVENT DIED` fail the scenario
 immediately (`defaults.fail_on`). After a scenario `!fb stop` is sent (`defaults.teardown`).
 
-FarmBot receives its commands from the server console: `say !fb <cmd>` is written to the server's
-stdin (so the sender is `Server`, not `Rcon`). `ci/e2e/farmbot-config.json` is written to
+FarmBot receives its commands from the server console: `tell FarmBotTest !fb <cmd>` is written to the
+server's stdin (so the sender is `Server`, not `Rcon`). `ci/e2e/farmbot-config.json` is written to
 `<game>/config/farmbot.json` before launch (`allowConsole: true`).
 
 ## Adding a scenario
@@ -108,7 +131,9 @@ bot's feet), offsets like `${X+3}` / `${Y-2}`, `${DIFFICULTY}`.
 
 Scenario keys: `id`, `name`, `requires` (subset of `farmbot`, `baritone`, `fabric-api`), `difficulty`,
 `origin`, `timeout` (whole scenario, seconds), `setup`/`teardown` (false to skip the defaults),
-`continue_on_failure` (run all steps and report every failure, used by S0).
+`continue_on_failure` (run all steps and report every failure, used by S0), `cleanup` (steps run after
+the teardown, e.g. removing S9's channel). Log steps take `"from"`: `scenario` (default), `begin`, or a
+mark name.
 
 Steps (any step may carry `"requires": [roles]`; it is skipped when a role is not staged):
 
@@ -116,9 +141,15 @@ Steps (any step may carry `"requires": [roles]`; it is skipped when a role is no
 |---|---|
 | `{"rcon": cmd}` | run a command via RCON; optional `expect` / `expect_not` (regex on the output), `count` (regex with a group `n`) + `min` / `max`, `until` (seconds to keep retrying every `interval`=2 s), `optional: true` |
 | `{"console": cmd}` | write a command to the server's stdin (no output) |
-| `{"chat": "mine x 2"}` | FarmBot command via `defaults.chat_template` (`say !fb {cmd}`); per-step `template` (e.g. `"tell {bot} !fb {cmd}"`) |
+| `{"chat": "mine x 2"}` | FarmBot command via `defaults.chat_template` (`tell {bot} !fb {cmd}`); per-step `template` (e.g. `"say !fb {cmd}"`) |
 | `{"await_log": regex, "timeout": s}` | wait for a client log line written since the scenario started (`"from": "begin"`: anywhere in the log); `fail_on` overrides `defaults.fail_on` |
 | `{"forbid_log": regex}` | fail if such a client log line was written since the scenario started |
+| `{"forbid_server_log": regex}` | the same for the server log |
+| `{"mark": name}` | remember the current log positions; `"from": name` on later log steps searches from there |
+| `{"no_log": regex, "for": s}` | wait `for` seconds and fail as soon as such a client line appears (from now, or `from`) |
+| `{"count_log": regex, "min": n, "max": m}` | number of matching client lines |
+| `{"count_blocks": [x1,y1,z1,x2,y2,z2], "block": pred, "min"/"max", "until"}` | cells of the box matching a block predicate (`execute if block` per cell) |
+| `await_log` with `"capture": "y", "min"/"max"` | integer bound on a named group of the matched line |
 | `{"wait": s}` | sleep (fails if the client process dies) |
 | `{"check": name}` | built-ins: `username`, `loader_version`, `mods_loaded`, `connected`, `mixin_clean`, `no_crash` |
 | `{"screenshot": name}` | PNG of the Xvfb display into `screenshots/` (xvfb mode only) |
