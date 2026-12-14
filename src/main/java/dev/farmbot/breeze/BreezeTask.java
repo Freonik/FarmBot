@@ -68,7 +68,6 @@ public final class BreezeTask extends WorkTask {
 	private static final float MIN_ATTACK_STRENGTH = 0.95f;
 	private static final int LOOT_TIMEOUT = 200;
 	private static final int LOOT_IGNORE = 1200;
-	private static final int INACTIVE_GIVE_UP = 20 * 60;
 	private static final int COOLDOWN_REPORT = 20 * 60 * 5;
 	private static final int FAR_REPORT = 20 * 60;
 
@@ -93,6 +92,8 @@ public final class BreezeTask extends WorkTask {
 	private SpawnerStates.Situation situation = SpawnerStates.Situation.NO_SPAWNERS;
 	private long lastSpawnerScan = -1000;
 	private long inactiveSince = -1;
+	/** Last tick a living breeze was within engagement range (start of the run counts as one). */
+	private long lastBreezeNear;
 	private boolean waitingCooldown;
 	private long lastCooldownReport = -1_000_000;
 
@@ -214,6 +215,7 @@ public final class BreezeTask extends WorkTask {
 		BreezeConfig.Spot s = ctx.cfg().breeze.spot;
 		spot = new BlockPos(s.x(), s.y(), s.z());
 		lastProgress = ctx.tick();
+		lastBreezeNear = ctx.tick();
 		countInventory(ctx);
 		BreezeEvents.log(BreezeEvents.Type.BREEZE_STARTED, "target=" + session.target + " spot=" + s.x() + "," + s.y() + "," + s.z()
 				+ " deaths=" + session.deaths);
@@ -390,6 +392,9 @@ public final class BreezeTask extends WorkTask {
 		}
 
 		List<Breeze> breezes = breezesNear(ctx);
+		if (!breezes.isEmpty()) {
+			lastBreezeNear = ctx.tick(); // breezes here: fight them, whatever the spawners show
+		}
 		switch (v) {
 			case LOW_HEALTH -> {
 				retreat(ctx, breezes);
@@ -437,22 +442,31 @@ public final class BreezeTask extends WorkTask {
 
 	/** Spawner situation when no breeze is around and nothing to pick up; null = keep farming. */
 	private TaskStatus handleSituation(BotContext ctx, BreezeConfig cfg, long ticksLeft) {
+		long quiet = ctx.tick() - lastBreezeNear;
+		if (situation != SpawnerStates.Situation.INACTIVE) {
+			inactiveSince = -1;
+		} else if (inactiveSince < 0) {
+			inactiveSince = ctx.tick();
+		}
 		switch (situation) {
 			case NO_SPAWNERS -> {
-				if (distToSpot(ctx) <= 16) {
-					beginFinish(ctx, false, "no trial spawner within " + SPAWNER_RADIUS + " blocks of the breeze spot");
+				if (distToSpot(ctx) <= 16 && EngagementPolicy.endForSpawners(situation, quiet, 0)) {
+					beginFinish(ctx, false, "no trial spawner within " + SPAWNER_RADIUS + " blocks of the breeze spot"
+							+ " and no breeze for " + quiet / 20 + " s");
 				}
 				return null;
 			}
 			case ONLY_OTHER_MOBS -> {
-				beginFinish(ctx, false, "the trial spawners near the spot spawn " + otherMobs() + ", not breezes");
+				if (EngagementPolicy.endForSpawners(situation, quiet, 0)) {
+					beginFinish(ctx, false, "the trial spawners near the spot spawn " + otherMobs() + ", not breezes"
+							+ ", and no breeze for " + quiet / 20 + " s");
+				}
 				return null;
 			}
 			case INACTIVE -> {
-				if (inactiveSince < 0) {
-					inactiveSince = ctx.tick();
-				} else if (ctx.tick() - inactiveSince > INACTIVE_GIVE_UP) {
-					beginFinish(ctx, false, "the breeze spawners stay inactive (peaceful difficulty or mob spawning off?)");
+				if (EngagementPolicy.endForSpawners(situation, quiet, ctx.tick() - inactiveSince)) {
+					beginFinish(ctx, false, "spawners inactive: no spawner is active and no breeze for " + quiet / 20
+							+ " s (peaceful difficulty or mob spawning off?)");
 				}
 				return null;
 			}
@@ -694,10 +708,46 @@ public final class BreezeTask extends WorkTask {
 			return;
 		}
 		if (ctx.tick() - lastPath >= 40) {
-			lastPath = ctx.tick();
-			goalCell = null;
-			BaritoneBridge.runAway(FIGHT_RADIUS, breezes.stream().map(Entity::blockPosition).toArray(BlockPos[]::new));
+			// back off only onto safe ground (knockback near a ledge can kill); no safe cell farther away: stay
+			BlockPos cell = retreatCell(ctx, breezes.stream().map(Entity::blockPosition).toList());
+			if (cell != null) {
+				pathTo(ctx, cell);
+			} else {
+				lastPath = ctx.tick();
+				holdPosition(ctx);
+				raiseShield(ctx);
+			}
 		}
+	}
+
+	/**
+	 * For a retreat in the breeze area (this task's own and FleeModule's): the safe cell within 16 blocks
+	 * of the bot farthest from the nearest threat (at least 2 blocks better than here), re-checked now;
+	 * null = stay where it is.
+	 */
+	public BlockPos retreatCell(BotContext ctx, List<BlockPos> threats) {
+		if (threats.isEmpty() || safeCells.isEmpty()) {
+			return null;
+		}
+		BlockPos me = ctx.player().blockPosition();
+		List<int[]> cells = new ArrayList<>(safeCells.size());
+		for (BlockPos c : safeCells) {
+			cells.add(new int[] {c.getX(), c.getY(), c.getZ()});
+		}
+		List<int[]> th = threats.stream().map(t -> new int[] {t.getX(), t.getY(), t.getZ()}).toList();
+		for (int attempt = 0; attempt < 8; attempt++) {
+			int i = SafeRetreat.choose(cells, new int[] {me.getX(), me.getY(), me.getZ()}, th, 16, 2);
+			if (i < 0) {
+				return null;
+			}
+			int[] c = cells.get(i);
+			if (DropEdge.safeCell(BreezeWorld.grid(ctx.level()), c[0], c[1], c[2])) {
+				return new BlockPos(c[0], c[1], c[2]);
+			}
+			safeCells.remove(new BlockPos(c[0], c[1], c[2]));
+			cells.remove(i);
+		}
+		return null;
 	}
 
 	private void leaveEdge(BotContext ctx) {

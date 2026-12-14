@@ -446,7 +446,11 @@ first) or below `breeze.minHealthToEngage` (backs off; the normal flee takes ove
 lying on safe ground near the spot are picked up. All survival modules pre-empt the task as usual. While a breeze run is
 active the normal defence ignores breezes (the task fights them) and, in the breeze area, walks only to the task's safe
 cells (next to another hostile, or away from a creeper) or stays where it is. Trial spawners and vaults are never broken.
-A breeze run restarts itself after a death (`breeze.maxDeaths`); `resumeAfterDeath` never adds a second restart.
+A breeze run restarts itself after a death (`breeze.maxDeaths`); `resumeAfterDeath` never adds a second restart. The low-health
+flee (and the task's own back-off) retreats in the breeze area only to the task's safe cells, away from the threats,
+or stays put with the shield up. Breezes nearby are always fought, even with no visible, known or active trial spawner
+(summoned breezes); "no spawner", "other mobs only" and "spawners inactive" end the run only after about 30 s without a
+living breeze in range.
 
 When all breeze/unknown spawners are on cooldown (vanilla 30 min; the bot can only estimate the rest - exactly if it saw
 the cooldown start, else "up to 30 min") it waits there if `breeze.waitForCooldown` and the estimate fits into the time

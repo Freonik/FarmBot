@@ -75,6 +75,29 @@ public final class EngagementPolicy {
 		return Verdict.ENGAGE;
 	}
 
+	/** Ticks without any living breeze in engagement range before spawner problems end the run (~30 s). */
+	public static final int QUIET_TICKS = 20 * 30;
+
+	/**
+	 * Whether the spawner situation ends the run. Breezes nearby (summoned, from a spawner the client cannot
+	 * read, ...) are always fought first: no spawners, other-mob spawners only, or inactive spawners end
+	 * the run only after {@link #QUIET_TICKS} without a living breeze in range (inactive: also that long
+	 * inactive). Cooldown is decided by {@link #onCooldown}; active spawners never end it.
+	 *
+	 * @param quietTicks    ticks since a living breeze was last within engagement range
+	 * @param inactiveTicks ticks the situation has been INACTIVE (ignored otherwise)
+	 */
+	public static boolean endForSpawners(SpawnerStates.Situation s, long quietTicks, long inactiveTicks) {
+		if (quietTicks < QUIET_TICKS) {
+			return false;
+		}
+		return switch (s) {
+			case NO_SPAWNERS, ONLY_OTHER_MOBS -> true;
+			case INACTIVE -> inactiveTicks >= QUIET_TICKS;
+			default -> false;
+		};
+	}
+
 	/**
 	 * All spawners are on cooldown: wait only if the config says so and even the upper estimate of the
 	 * remaining cooldown fits into the time left; otherwise leave (go home and report).
