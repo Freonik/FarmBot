@@ -136,7 +136,8 @@ public final class BreezeTask extends WorkTask {
 	}
 
 	BreezeTask(BreezeSession session) {
-		super(new BotCommand(BotCommand.Type.STATUS, "breeze", session.target));
+		// BREEZE with the command line; restarts after death are BreezeCommands' job (DeathHandler skips BREEZE)
+		super(new BotCommand(BotCommand.Type.BREEZE, "breeze " + session.target, session.target));
 		this.session = session;
 	}
 
@@ -202,6 +203,12 @@ public final class BreezeTask extends WorkTask {
 		String no = refusal(ctx, session);
 		if (no != null) {
 			BreezeEvents.log(BreezeEvents.Type.BREEZE_REFUSED, "reason=" + no.replace(' ', '_'));
+			LocalPlayer me = ctx.player();
+			if (no.startsWith(EngagementPolicy.Verdict.NO_WEAPON.reason) && EngagementPolicy.gear(hasChestplate(me), me.getArmorValue(),
+					ctx.cfg().breeze.minArmor, false) == EngagementPolicy.Verdict.NO_WEAPON) {
+				// only the weapon is missing: craft.autoReplace may craft a sword (at least stone) and restart
+				return TaskStatus.failedNoTool("refusing: " + no, "sword", ItemRanks.TIER_STONE);
+			}
 			return TaskStatus.failed("refusing: " + no);
 		}
 		BreezeConfig.Spot s = ctx.cfg().breeze.spot;
@@ -353,6 +360,7 @@ public final class BreezeTask extends WorkTask {
 				beginFinish(ctx, true, "time limit of " + cfg.timeLimitMinutes + " min reached");
 			} else {
 				BreezeEvents.log(BreezeEvents.Type.BREEZE_REFUSED, "reason=" + v.name());
+				noWeaponEnd = v == EngagementPolicy.Verdict.NO_WEAPON;
 				beginFinish(ctx, false, "stopped fighting: " + v.reason);
 			}
 			return TaskStatus.RUNNING;
@@ -849,6 +857,57 @@ public final class BreezeTask extends WorkTask {
 		return best;
 	}
 
+	// ------------------------------------------------------------------ for DefendModule (integration)
+
+	/** Breezes are fought by this task only; DefendModule leaves them alone while it runs. */
+	public static boolean isBreeze(Entity e) {
+		return e instanceof Breeze;
+	}
+
+	/** Distance from the spot within which the defence may only walk to this task's safe cells. */
+	private static final double DEFEND_CONSTRAINT_RADIUS = SPAWNER_RADIUS + SCAN_XZ;
+
+	/**
+	 * True while the bot is in the breeze area (ledges, knockback): other modules may then only walk to
+	 * {@link #safeCellNear} / {@link #safeCellAwayFrom} cells, or stay where they are.
+	 */
+	public boolean constrainsMovement(BotContext ctx) {
+		return spot != null && phase != Phase.END && distToSpot(ctx) <= DEFEND_CONSTRAINT_RADIUS;
+	}
+
+	/** A safe cell (re-checked now) within {@code maxDist} of {@code near}; null if none is known. */
+	public BlockPos safeCellNear(BotContext ctx, Vec3 near, double maxDist) {
+		for (int i = 0; i < 8; i++) {
+			BlockPos c = nearestSafeCell(near, maxDist, null);
+			if (c == null) {
+				return null;
+			}
+			if (DropEdge.safeCell(BreezeWorld.grid(ctx.level()), c.getX(), c.getY(), c.getZ())) {
+				return c;
+			}
+			safeCells.remove(c);
+		}
+		return null;
+	}
+
+	/** The safe cell within 10 blocks of the bot farthest from {@code from} (at least {@code minDist}); or null. */
+	public BlockPos safeCellAwayFrom(BotContext ctx, BlockPos from, double minDist) {
+		Vec3 me = ctx.player().position();
+		BlockPos best = null;
+		double bestD = minDist * minDist;
+		for (BlockPos c : safeCells) {
+			if (Vec3.atBottomCenterOf(c).distanceToSqr(me) > 100) {
+				continue;
+			}
+			double d = c.distSqr(from);
+			if (d >= bestD && DropEdge.safeCell(BreezeWorld.grid(ctx.level()), c.getX(), c.getY(), c.getZ())) {
+				bestD = d;
+				best = c;
+			}
+		}
+		return best;
+	}
+
 	private void pathTo(BotContext ctx, BlockPos cell) {
 		if (cell.equals(goalCell) && (BaritoneBridge.isPathing() || BaritoneBridge.isGoalActive()) && ctx.tick() - lastPath < 100) {
 			return;
@@ -959,9 +1018,13 @@ public final class BreezeTask extends WorkTask {
 		mode = "finishing";
 	}
 
+	/** The run ended only because no usable weapon is left (craft.autoReplace may craft one). */
+	private boolean noWeaponEnd;
+
 	private void end(boolean ok, String msg) {
 		phase = Phase.END;
-		endStatus = ok ? TaskStatus.done(msg) : TaskStatus.failed(msg);
+		endStatus = ok ? TaskStatus.done(msg)
+				: noWeaponEnd ? TaskStatus.failedNoTool(msg, "sword", ItemRanks.TIER_STONE) : TaskStatus.failed(msg);
 	}
 
 	private TaskStatus finishDeposit(BotContext ctx) {

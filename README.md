@@ -341,7 +341,9 @@ result is taken, and on any mismatch the items go back into the inventory. `stop
 (eating, defence, flee) closes the grid at once; the server returns the grid items.
 
 **Auto-replace** (`craft.autoReplace`, default on): when a task stops because no usable tool is left
-(the last pickaxe of the needed tier, or shears/sword for `webs`, was retired by the durability rules),
+(the last pickaxe of the needed tier, or shears/sword for `webs`, was retired by the durability rules; also
+`xp` without a non-Silk-Touch pickaxe (ores) or without a weapon (mob farm), and `breeze` without a usable
+weapon - then at least a stone sword),
 FarmBot crafts the best affordable replacement (at least the needed tier, at most `craft.maxTier`,
 default `iron`, so diamonds are only spent with `"maxTier": "diamond"`) from the inventory / home chests and
 then restarts the task. At most 3 replacements per 10 minutes; if it cannot craft one it goes home and
@@ -413,8 +415,8 @@ temporarily). Inside a field or pen, and for `farm`/`animals`, Baritone may neit
 sprint-jumping is off and `maxFallHeightNoWater` is 0 (no drops of more than one block onto farmland). When
 FarmBot is idle every FarmBot Baritone tweak is restored. If any FarmBot-driven action starts breaking a block inside the zone (e.g. `mine logs`
 picking a log of the house) it is stopped at once and the task fails with a message. All chests
-(including trapped and copper chests), barrels, ender chests and shulker boxes are on Baritone's
-never-break list. Deposits keep one stack of Baritone's throwaway blocks (cobblestone, dirt, ...) so it
+(including trapped and copper chests), barrels, ender chests, shulker boxes, trial spawners and vaults
+(normal and ominous) are on Baritone's never-break list while FarmBot drives Baritone. Deposits keep one stack of Baritone's throwaway blocks (cobblestone, dirt, ...) so it
 can still pillar and bridge. FarmBot's Baritone setting changes are undone on `stop`, `pause`, the
 stop key, disconnect, and when `baritoneTweaks` is off.
 
@@ -441,8 +443,10 @@ attack strength, with the best usable sword/axe (a mace only if nothing better).
 breeze inhales/shoots a wind charge and while waiting for the cooldown in melee. Never bows/crossbows (breezes deflect
 projectiles). It does not fight while airborne, while within 2 blocks of a drop (it walks to the nearest safe cell
 first) or below `breeze.minHealthToEngage` (backs off; the normal flee takes over at `fleeHealth`). Breeze rods and keys
-lying on safe ground near the spot are picked up. All survival modules pre-empt the task as usual; note that the normal
-defence also fights breezes that come within `defendRadius` (with its own movement rules).
+lying on safe ground near the spot are picked up. All survival modules pre-empt the task as usual. While a breeze run is
+active the normal defence ignores breezes (the task fights them) and, in the breeze area, walks only to the task's safe
+cells (next to another hostile, or away from a creeper) or stays where it is. Trial spawners and vaults are never broken.
+A breeze run restarts itself after a death (`breeze.maxDeaths`); `resumeAfterDeath` never adds a second restart.
 
 When all breeze/unknown spawners are on cooldown (vanilla 30 min; the bot can only estimate the rest - exactly if it saw
 the cooldown start, else "up to 30 min") it waits there if `breeze.waitForCooldown` and the estimate fits into the time

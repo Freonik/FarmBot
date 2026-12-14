@@ -90,8 +90,8 @@ public final class XpTask extends WorkTask {
 	private boolean announcedSpot;
 
 	public XpTask(int target, XpPlanner.Mode requested) {
-		// Minimal BotCommand for TaskManager/DeathHandler (there is no XP command type in the shared enum).
-		super(new BotCommand(BotCommand.Type.MINE, "xp", target, requested.id()));
+		// XP with the canonical command line, for TaskManager/DeathHandler (resume re-parses it)
+		super(new BotCommand(BotCommand.Type.XP, "xp " + target + " " + requested.id(), target, requested.id()));
 		this.target = target;
 		this.requested = requested;
 	}
@@ -151,7 +151,8 @@ public final class XpTask extends WorkTask {
 		spot = s;
 		if (XpCombat.bestWeapon(ctx, true) < 0) {
 			XpEvents.event(XpEvents.Type.XP_REFUSED, "reason=no_weapon");
-			return TaskStatus.failedNoTool("the mob farm needs a usable sword or axe (none above its durability limit)");
+			return TaskStatus.failedNoTool("the mob farm needs a usable sword or axe (none above its durability limit)",
+					"sword", ItemRanks.TIER_WOOD);
 		}
 		phase = Phase.GOING;
 		phaseSince = ctx.tick();
@@ -190,7 +191,8 @@ public final class XpTask extends WorkTask {
 
 	private static TaskStatus refuse(XpPlanner.PickCheck pc) {
 		XpEvents.event(XpEvents.Type.XP_REFUSED, "reason=" + (pc.noTool() ? "no_pickaxe" : "silk_touch_only"));
-		return pc.noTool() ? TaskStatus.failedNoTool(pc.refusal()) : TaskStatus.failed(pc.refusal());
+		// no non-Silk-Touch pickaxe: craft.autoReplace may craft one (a crafted pickaxe never has Silk Touch)
+		return pc.noTool() ? TaskStatus.failedNoTool(pc.refusal(), "pickaxe", ItemRanks.TIER_WOOD) : TaskStatus.failed(pc.refusal());
 	}
 
 	private TaskStatus startOres(BotContext ctx) {
@@ -379,7 +381,7 @@ public final class XpTask extends WorkTask {
 				return again == null ? TaskStatus.RUNNING : again;
 			}
 		}
-		return new TaskStatus(TaskStatus.State.FAILED, "ore mining stopped: " + st.message(), st.noTool());
+		return new TaskStatus(TaskStatus.State.FAILED, "ore mining stopped: " + st.message(), st.noTool(), st.neededTool(), st.neededTier());
 	}
 
 	// ------------------------------------------------------------------ mob farm
@@ -425,7 +427,8 @@ public final class XpTask extends WorkTask {
 		nearSpot = d <= GENTLE_RADIUS && dy <= 4;
 		if (ctx.tick() % RECHECK_TICKS == 0 && XpCombat.bestWeapon(ctx, true) < 0) {
 			XpEvents.event(XpEvents.Type.XP_LEFT_SPOT, "reason=no_weapon");
-			return TaskStatus.failedNoTool("no usable weapon left (sword/axe above its durability limit) - leaving the mob farm");
+			return TaskStatus.failedNoTool("no usable weapon left (sword/axe above its durability limit) - leaving the mob farm",
+					"sword", ItemRanks.TIER_WOOD);
 		}
 		switch (phase) {
 			case GOING -> {

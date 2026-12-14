@@ -1,5 +1,6 @@
 package dev.farmbot.survival;
 
+import dev.farmbot.breeze.BreezeTask;
 import dev.farmbot.core.BotContext;
 import dev.farmbot.core.Log;
 import dev.farmbot.logic.Events;
@@ -10,6 +11,8 @@ import dev.farmbot.util.InventoryUtil;
 import dev.farmbot.util.Look;
 import dev.farmbot.util.SweepGuard;
 import dev.farmbot.util.UseKey;
+import dev.farmbot.xp.XpGuard;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -69,7 +72,13 @@ public final class DefendModule implements SurvivalModule {
 		}
 		ignored.values().removeIf(until -> until < ctx.tick());
 		target = null;
+		BreezeTask breeze = breezeTask(ctx);
 		for (LivingEntity e : Threats.near(ctx, radius(ctx))) {
+			// a running breeze task fights breezes itself (from safe ground only); the xp mob farm guard
+			// handles mobs that cannot be hit from the xp spot (walking there would leave the spot)
+			if (breeze != null && BreezeTask.isBreeze(e) || XpGuard.defendShouldIgnore(ctx, e)) {
+				continue;
+			}
 			if (!ignored.containsKey(e.getId())) {
 				target = e;
 				break;
@@ -81,6 +90,16 @@ public final class DefendModule implements SurvivalModule {
 			lastHit = ctx.tick();
 		}
 		return target != null;
+	}
+
+	private static BreezeTask breezeTask(BotContext ctx) {
+		return ctx.bot().tasks().current() instanceof BreezeTask b ? b : null;
+	}
+
+	/** The running breeze task while the bot is in its area (movement limited to its safe cells), else null. */
+	private static BreezeTask constrained(BotContext ctx) {
+		BreezeTask b = breezeTask(ctx);
+		return b != null && b.constrainsMovement(ctx) ? b : null;
 	}
 
 	@Override
@@ -157,13 +176,40 @@ public final class DefendModule implements SurvivalModule {
 				mode = "evading creeper (" + creeperCycles + "/" + MAX_CREEPER_CYCLES + ")";
 				if (ctx.tick() - lastPath >= APPROACH_REPATH) {
 					lastPath = ctx.tick();
-					BaritoneBridge.runAway(8, c.blockPosition());
+					BreezeTask area = constrained(ctx);
+					if (area == null) {
+						BaritoneBridge.runAway(8, c.blockPosition());
+					} else {
+						// breeze area: only to safe ground (knockback near a ledge can kill), else stay
+						BlockPos away = area.safeCellAwayFrom(ctx, c.blockPosition(), 6);
+						if (away != null) {
+							BaritoneBridge.goTo(away);
+						} else {
+							BaritoneBridge.cancelAll();
+						}
+					}
 				}
 				return;
 			}
 		}
 
 		if (!inReach) {
+			BreezeTask area = constrained(ctx);
+			if (area != null) {
+				// breeze area: approach only onto a safe cell next to the target, never toward a ledge
+				if (ctx.tick() - lastPath >= APPROACH_REPATH) {
+					lastPath = ctx.tick();
+					BlockPos cell = area.safeCellNear(ctx, t.position(), 2.5);
+					if (cell != null) {
+						BaritoneBridge.goTo(cell);
+					} else if (BaritoneBridge.isPathing()) {
+						BaritoneBridge.cancelAll();
+					}
+					mode = (cell != null ? "approaching " : "waiting on safe ground for ") + Ids.shortId(typeId(t));
+				}
+				raiseShield(ctx);
+				return;
+			}
 			lowerShield(ctx);
 			mode = "approaching " + Ids.shortId(typeId(t));
 			if (ctx.tick() - lastPath >= APPROACH_REPATH) {

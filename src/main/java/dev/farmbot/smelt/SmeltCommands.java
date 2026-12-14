@@ -60,13 +60,9 @@ public final class SmeltCommands {
 		return new SmeltTask(cmd, all, true);
 	}
 
-	/**
-	 * The task's BotCommand: there is no SMELT command type (BotCommand is shared), so a smelt task
-	 * carries a DEPOSIT command; resume-after-death therefore runs a deposit (which smelts again when
-	 * smelt.autoAfterDeposit is on).
-	 */
+	/** The task's BotCommand: SMELT with the canonical command line (resume-after-death re-parses it). */
 	private static BotCommand command(SmeltParser.Request req) {
-		return BotCommand.of(BotCommand.Type.DEPOSIT);
+		return new BotCommand(BotCommand.Type.SMELT, req.describe(), req.count());
 	}
 
 	private static void start(FarmBot bot, BotContext ctx, WorkTask task, ReplyTarget reply) {

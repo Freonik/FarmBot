@@ -72,7 +72,27 @@ public final class XpGuard implements SurvivalModule {
 				defendWouldWalk = true; // Defend would approach it (or evade a creeper without a good weapon)
 			}
 		}
+		if (defendWouldWalk && ctx.player().getFoodData().getFoodLevel() <= ctx.cfg().eatAtFood && ctx.player().hurtTime == 0) {
+			// let EatModule (70) eat: Defend ignores the mobs this guard is about (defendShouldIgnore), so
+			// it will not walk off the spot meanwhile
+			return false;
+		}
 		return defendWouldWalk;
+	}
+
+	/**
+	 * For DefendModule: while an xp mob-farm task holds its spot, mobs that cannot be hit from there
+	 * (behind glass, in the chute, ...) are left alone instead of being walked to; a creeper that is
+	 * about to explode is never ignored (Defend hits or evades it).
+	 */
+	public static boolean defendShouldIgnore(BotContext ctx, LivingEntity e) {
+		if (!(ctx.bot().tasks().current() instanceof XpTask x) || !x.holdsSpot(ctx)) {
+			return false;
+		}
+		if (e instanceof Creeper c && (c.getSwelling(1.0f) > 0.0f || c.getSwellDir() > 0)) {
+			return false;
+		}
+		return !XpCombat.attackable(e, ctx.player()) || !XpCombat.hittable(ctx.player(), e);
 	}
 
 	@Override

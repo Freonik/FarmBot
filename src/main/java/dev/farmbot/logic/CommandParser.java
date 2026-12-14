@@ -35,7 +35,8 @@ public final class CommandParser {
 
 	public static final String USAGE = "Commands: mine <block|alias> [count] [caves|strip|auto], wood [count], farm [loops], setfield [radius], "
 			+ "animals [type], setpen [radius], webs [count], give <item|all> [count], stop, pause, resume, status, "
-			+ "sethome, home, deposit, follow <player>, come, hud, help";
+			+ "sethome, home, deposit, follow <player>, come, hud, help, craft <item> [count], smelt [item|all] [count], "
+			+ "xp <levels> [ores|mobfarm|auto], setxpspot [clear], breeze [rods], setbreeze [x y z]";
 
 	public static Result parse(String input) {
 		if (input == null) {
