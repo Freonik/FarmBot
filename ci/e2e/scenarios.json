@@ -1,0 +1,155 @@
+{
+  "_doc": "Data-driven E2E scenarios, see ci/E2E.md. Variables: ${BOT} ${X} ${Y} ${Z} (origin, ${X+3} etc. allowed) ${DIFFICULTY}.",
+  "defaults": {
+    "origin": [0, -60, 0],
+    "difficulty": "peaceful",
+    "timeout": 180,
+    "chat_template": "say !fb {cmd}",
+    "fail_on": [
+      "FARMBOT_EVENT TASK_FAILED",
+      "FARMBOT_EVENT DIED"
+    ],
+    "world_init": [
+      "forceload add -32 -32 32 32",
+      "setworldspawn 0 -60 0",
+      "gamerule minecraft:advance_time false",
+      "gamerule minecraft:advance_weather false",
+      "gamerule minecraft:spawn_mobs false",
+      "gamerule minecraft:immediate_respawn true",
+      "gamerule minecraft:spawn_phantoms false",
+      "time set noon",
+      "weather clear",
+      "difficulty peaceful"
+    ],
+    "setup": [
+      {"rcon": "gamemode survival ${BOT}"},
+      {"rcon": "clear ${BOT}"},
+      {"rcon": "effect clear ${BOT}"},
+      {"rcon": "difficulty ${DIFFICULTY}"},
+      {"rcon": "kill @e[type=!minecraft:player]"},
+      {"rcon": "fill ${X-12} ${Y-3} ${Z-12} ${X+12} ${Y-2} ${Z+12} minecraft:dirt"},
+      {"rcon": "fill ${X-12} ${Y-1} ${Z-12} ${X+12} ${Y-1} ${Z+12} minecraft:grass_block"},
+      {"rcon": "fill ${X-12} ${Y} ${Z-12} ${X+12} ${Y+12} ${Z+12} minecraft:air"},
+      {"rcon": "tp ${BOT} ${X} ${Y} ${Z}"},
+      {"rcon": "time set noon"},
+      {"rcon": "weather clear"},
+      {"rcon": "effect give ${BOT} minecraft:instant_health 1 10 true"},
+      {"rcon": "effect give ${BOT} minecraft:saturation 1 10 true"},
+      {"wait": 2}
+    ],
+    "teardown": [
+      {"chat": "stop"},
+      {"wait": 2},
+      {"rcon": "kill @e[type=!minecraft:player]"}
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "S0",
+      "name": "smoke",
+      "requires": [],
+      "timeout": 120,
+      "continue_on_failure": true,
+      "setup": false,
+      "teardown": false,
+      "steps": [
+        {"check": "username"},
+        {"check": "loader_version"},
+        {"check": "mods_loaded"},
+        {"await_log": "Baritone world data dir: ", "timeout": 60, "requires": ["baritone"], "fail_on": [], "from": "begin"},
+        {"wait": 30},
+        {"check": "connected"},
+        {"rcon": "list", "expect": "\\b${BOT}\\b"},
+        {"rcon": "data get entity ${BOT} Health", "expect": "has the following entity data"},
+        {"check": "mixin_clean"},
+        {"check": "no_crash"},
+        {"screenshot": "S0-joined"}
+      ]
+    },
+    {
+      "id": "S1",
+      "name": "mining",
+      "requires": ["farmbot", "baritone"],
+      "difficulty": "peaceful",
+      "timeout": 300,
+      "steps": [
+        {"rcon": "give ${BOT} minecraft:diamond_pickaxe 1"},
+        {"rcon": "setblock ${X+3} ${Y-1} ${Z+2} minecraft:diamond_ore"},
+        {"rcon": "setblock ${X-3} ${Y-2} ${Z+3} minecraft:diamond_ore"},
+        {"rcon": "setblock ${X+2} ${Y-2} ${Z-4} minecraft:diamond_ore"},
+        {"chat": "mine diamond_ore 2"},
+        {"await_log": "FARMBOT_EVENT TASK_STARTED", "timeout": 30},
+        {"await_log": "FARMBOT_EVENT TASK_DONE", "timeout": 240},
+        {"rcon": "clear ${BOT} minecraft:diamond 0", "count": "Found (?P<n>\\d+) matching", "min": 2, "until": 15}
+      ]
+    },
+    {
+      "id": "S2",
+      "name": "wood",
+      "requires": ["farmbot", "baritone"],
+      "difficulty": "peaceful",
+      "timeout": 300,
+      "steps": [
+        {"rcon": "give ${BOT} minecraft:iron_axe 1"},
+        {"rcon": "place feature minecraft:oak ${X+5} ${Y} ${Z+1}"},
+        {"rcon": "place feature minecraft:oak ${X-5} ${Y} ${Z-2}"},
+        {"rcon": "fill ${X+1} ${Y} ${Z-6} ${X+1} ${Y+3} ${Z-6} minecraft:oak_log"},
+        {"rcon": "fill ${X} ${Y+4} ${Z-7} ${X+2} ${Y+4} ${Z-5} minecraft:oak_leaves[persistent=true]"},
+        {"chat": "wood 4"},
+        {"await_log": "FARMBOT_EVENT TASK_STARTED", "timeout": 30},
+        {"await_log": "FARMBOT_EVENT TASK_DONE", "timeout": 240},
+        {"rcon": "clear ${BOT} #minecraft:logs 0", "count": "Found (?P<n>\\d+) matching", "min": 4, "until": 15}
+      ]
+    },
+    {
+      "id": "S3",
+      "name": "eat",
+      "requires": ["farmbot"],
+      "difficulty": "easy",
+      "timeout": 180,
+      "steps": [
+        {"rcon": "give ${BOT} minecraft:bread 8"},
+        {"rcon": "effect give ${BOT} minecraft:hunger 30 255 true"},
+        {"await_log": "FARMBOT_EVENT ATE", "timeout": 150},
+        {"rcon": "effect clear ${BOT} minecraft:hunger"},
+        {"rcon": "clear ${BOT} minecraft:bread 0", "count": "Found (?P<n>\\d+) matching", "max": 7, "until": 10}
+      ]
+    },
+    {
+      "id": "S4",
+      "name": "combat",
+      "requires": ["farmbot", "baritone"],
+      "difficulty": "easy",
+      "timeout": 180,
+      "steps": [
+        {"rcon": "give ${BOT} minecraft:iron_sword 1"},
+        {"rcon": "give ${BOT} minecraft:iron_chestplate 1"},
+        {"rcon": "summon minecraft:zombie ${X+5} ${Y} ${Z} {Tags:[\"e2e\"],PersistenceRequired:1b}"},
+        {"rcon": "effect give @e[type=minecraft:zombie,tag=e2e] minecraft:fire_resistance infinite 0 true"},
+        {"rcon": "execute if entity @e[type=minecraft:zombie,tag=e2e]", "expect": "Test passed"},
+        {"await_log": "FARMBOT_EVENT ATTACKED", "timeout": 120},
+        {"rcon": "execute if entity @e[type=minecraft:zombie,tag=e2e]", "expect": "Test failed", "until": 90},
+        {"forbid_log": "FARMBOT_EVENT DIED"}
+      ]
+    },
+    {
+      "id": "S5",
+      "name": "deposit",
+      "requires": ["farmbot", "baritone"],
+      "difficulty": "peaceful",
+      "timeout": 240,
+      "steps": [
+        {"chat": "sethome"},
+        {"wait": 3},
+        {"rcon": "setblock ${X+3} ${Y} ${Z} minecraft:chest"},
+        {"rcon": "give ${BOT} minecraft:oak_log 16"},
+        {"rcon": "give ${BOT} minecraft:wheat 16"},
+        {"rcon": "give ${BOT} minecraft:cobblestone 32"},
+        {"rcon": "tp ${BOT} ${X-4} ${Y} ${Z-4}"},
+        {"chat": "deposit"},
+        {"await_log": "FARMBOT_EVENT DEPOSITED", "timeout": 180},
+        {"rcon": "data get block ${X+3} ${Y} ${Z} Items", "expect": "id: \"minecraft:", "until": 20}
+      ]
+    }
+  ]
+}
