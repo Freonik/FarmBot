@@ -410,7 +410,8 @@
           "forbid_log": "No player was found",
           "from": "imp"
         }
-      ]
+      ],
+      "continue_on_failure": true
     },
     {
       "id": "S8",
@@ -480,7 +481,8 @@
           "forbid_log": "No player was found",
           "from": "imp"
         }
-      ]
+      ],
+      "continue_on_failure": true
     },
     {
       "id": "S15",
@@ -558,7 +560,8 @@
           "forbid_log": "No player was found",
           "from": "race"
         }
-      ]
+      ],
+      "continue_on_failure": true
     },
     {
       "id": "S9",
@@ -1000,10 +1003,10 @@
           "rcon": "setblock ${X+2} ${Y-2} ${Z-1} minecraft:coal_ore"
         },
         {
-          "rcon": "give ${BOT} minecraft:diamond_pickaxe[minecraft:damage=1549] 1"
+          "mark": "m"
         },
         {
-          "mark": "m"
+          "rcon": "give ${BOT} minecraft:diamond_pickaxe[minecraft:damage=1549] 1"
         },
         {
           "chat": "mine coal_ore 20"
@@ -1277,7 +1280,8 @@
           "forbid_log": "No player was found",
           "from": "begin"
         }
-      ]
+      ],
+      "continue_on_failure": true
     }
   ]
 }
