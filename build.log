@@ -1,0 +1,273 @@
+Downloading https://services.gradle.org/distributions/gradle-9.8.0-bin.zip
+..............10%..............20%...............30%..............40%...............50%..............60%...............70%..............80%...............90%..............100%
+
+Welcome to Gradle 9.8.0!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.0/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.19.7
+
+> Task :compileJava
+> Task :processResources
+> Task :classes
+> Task :processIncludeJars
+> Task :jar
+> Task :compileTestJava
+> Task :assemble
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+
+> Task :test
+
+FarmBotConfigTest > resumeHealthMustExceedFleeHealth() PASSED
+
+FarmBotConfigTest > homeParsing() PASSED
+
+FarmBotConfigTest > missingFileGivesDefaults(Path) PASSED
+
+FarmBotConfigTest > badJsonGivesDefaults() PASSED
+
+FarmBotConfigTest > roundTripThroughFile(Path) PASSED
+
+FarmBotConfigTest > invalidOwnerNamesDropped() PASSED
+
+FarmBotConfigTest > missingFieldsKeepDefaults() PASSED
+
+FarmBotConfigTest > wrongTypesAndRangesFallBackPerField() PASSED
+
+AnimalPlannerTest > onlyBabies() PASSED
+
+AnimalPlannerTest > breedsPairsKeepsMinimum() PASSED
+
+AnimalPlannerTest > respectsCooldownAndPrefersCullingRecentParents() PASSED
+
+AnimalPlannerTest > keepAtLeastTwo() PASSED
+
+AnimalPlannerTest > cullsOnlySurplusAdultsNeverBabiesNamedTamed() PASSED
+
+BlockAliasesTest > foreignNamespaceKept() PASSED
+
+BlockAliasesTest > iron() PASSED
+
+BlockAliasesTest > logs() PASSED
+
+BlockAliasesTest > unknownBlockPassesThroughWithoutDrops() PASSED
+
+BlockAliasesTest > singleOreIdsWithAndWithoutNamespace() PASSED
+
+BlockAliasesTest > diamondsAliasCoversBothOres() PASSED
+
+BlockAliasesTest > coalAndDebris() PASSED
+
+CavePlannerTest > chooseNearestUnvisitedPreferringBestY() PASSED
+
+CavePlannerTest > negativeCoordinatesCellCorrectly() PASSED
+
+CavePlannerTest > band() PASSED
+
+CavePlannerTest > twoSeparateCavesAndANoisePocket() PASSED
+
+CavePlannerTest > touchingCellsMerge() PASSED
+
+ChatLineParserTest > vanillaWhisper() PASSED
+
+ChatLineParserTest > unrecognised() PASSED
+
+ChatLineParserTest > stripPrefix() PASSED
+
+ChatLineParserTest > formattingCodesStripped() PASSED
+
+ChatLineParserTest > essentialsWhisper() PASSED
+
+ChatLineParserTest > console() PASSED
+
+ChatLineParserTest > anchoredSoNestedSpoofIsAttributedToRealSender() PASSED
+
+ChatLineParserTest > publicChat() PASSED
+
+ChatSanitizerTest > splitsLongWords() PASSED
+
+ChatSanitizerTest > shortStaysWhole() PASSED
+
+ChatSanitizerTest > removesIllegalCharacters() PASSED
+
+ChatSanitizerTest > splitsAtSpaces() PASSED
+
+ChatTrustTest > unsignedAndTextOnlyWithOptIn() PASSED
+
+ChatTrustTest > consoleOnlyFromServerTextAndWithAllowConsole() PASSED
+
+ChatTrustTest > signedPlayerChatAlwaysTrusted() PASSED
+
+CommandParserTest > follow() PASSED
+
+CommandParserTest > unknownAndEmpty() PASSED
+
+CommandParserTest > mineWithCount() PASSED
+
+CommandParserTest > mineErrors() PASSED
+
+CommandParserTest > mineDefaultsCountAndLowercases() PASSED
+
+CommandParserTest > wood() PASSED
+
+CommandParserTest > simpleCommands() PASSED
+
+CommandParserTest > describeRoundTrips() PASSED
+
+DepositPolicyTest > keepsEquipmentAndFood() PASSED
+
+DepositPolicyTest > depositsLoot() PASSED
+
+DepositPolicyTest > extraKeeps() PASSED
+
+DepositPolicyTest > keepsLargestThrowawayStack() PASSED
+
+EventsTest > format() PASSED
+
+FoodChooserTest > prefersGoodFoodOverBad() PASSED
+
+FoodChooserTest > shouldEat() PASSED
+
+FoodChooserTest > pufferfishAndChorusNever() PASSED
+
+FoodChooserTest > moddedFoodIsNormal() PASSED
+
+FoodChooserTest > goldenAppleBeforeRottenFleshWhenStarving() PASSED
+
+FoodChooserTest > emptyAndNull() PASSED
+
+FoodChooserTest > prefersHigherNutritionAndSaturation() PASSED
+
+FoodChooserTest > goldenAppleReserved() PASSED
+
+FoodChooserTest > badFoodOnlyWhenStarving() PASSED
+
+HomeZoneTest > noOverflowAtWorldEdge() PASSED
+
+HomeZoneTest > box() PASSED
+
+ItemRanksTest > pickaxes() PASSED
+
+ItemRanksTest > goodWeapon() PASSED
+
+ItemRanksTest > swordBeatsAxeOfSameMaterial() PASSED
+
+ItemRanksTest > armor() PASSED
+
+OfferMatcherTest > notAnOffer() PASSED
+
+OfferMatcherTest > dangerousClickCommandsRefused() PASSED
+
+OfferMatcherTest > czechTpa() PASSED
+
+OfferMatcherTest > followUpOnlyNamedAccept() PASSED
+
+OfferMatcherTest > acceptTypes() PASSED
+
+OfferMatcherTest > freeFormPrefixNoLongerMatches() PASSED
+
+OfferMatcherTest > nameMustBeOneRunWithoutCodesAndExactCase() PASSED
+
+OfferMatcherTest > followUpBareAcceptOfMatchingType() PASSED
+
+OfferMatcherTest > czechTrade() PASSED
+
+OfferMatcherTest > fallbackToSingleGuardApprovedCommand() PASSED
+
+OfferMatcherTest > otherPlayerNeverAccepted() PASSED
+
+OfferMatcherTest > playerChatCannotPose() PASSED
+
+OfferMatcherTest > essentialsEnglish() PASSED
+
+OreTableTest > underWater() PASSED
+
+OreTableTest > bestYInsideRange() PASSED
+
+OreTableTest > clamp() PASSED
+
+OreTableTest > everyOreAliasHasALayer() PASSED
+
+OreTableTest > diamondsDeepButAboveBedrock() PASSED
+
+OreTableTest > nonOres() PASSED
+
+OutgoingGuardTest > repliesOnlyToOwnerViaMsg() PASSED
+
+OutgoingGuardTest > publicChatNeverAllowed() PASSED
+
+OutgoingGuardTest > tokens() PASSED
+
+OutgoingGuardTest > everythingElseRefused() PASSED
+
+OutgoingGuardTest > acceptCommands() PASSED
+
+OwnerPolicyTest > configCanOnlyNarrow() PASSED
+
+OwnerPolicyTest > defaultIsFreonik() PASSED
+
+Phase2ParsingTest > keepOnePerGroup() PASSED
+
+Phase2ParsingTest > boxes() PASSED
+
+Phase2ParsingTest > crops() PASSED
+
+Phase2ParsingTest > newCommands() PASSED
+
+Phase2ParsingTest > mineModes() PASSED
+
+Phase2ParsingTest > pluginWhispers() PASSED
+
+RateLimiterTest > firstCallAlwaysAllowedEvenAtTimeZero() PASSED
+
+RateLimiterTest > enforcesInterval() PASSED
+
+ReviewFixesTest > noSwordsWhenAsked() PASSED
+
+ReviewFixesTest > raceAgainstLaterRequest() PASSED
+
+ReviewFixesTest > acceptGate() PASSED
+
+ReviewFixesTest > namedAcceptRewrite() PASSED
+
+ReviewFixesTest > partnerCheck() PASSED
+
+ReviewFixesTest > baritoneThresholdMixedInventory() PASSED
+
+ReviewFixesTest > boxIndexing() PASSED
+
+ToolPolicyTest > absoluteVsPercentVsEnchanted() PASSED
+
+ToolPolicyTest > strictest() PASSED
+
+ToolPolicyTest > usableAtThreshold() PASSED
+
+ToolPolicyTest > weaponChoiceSkipsRetired() PASSED
+
+ToolPolicyTest > lowWarning() PASSED
+
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+> Task :build
+
+[Incubating] Problems report is available at: file:///home/runner/work/FarmBot/FarmBot/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 53s
+6 actionable tasks: 6 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.0/userguide/configuration_cache_enabling.html
