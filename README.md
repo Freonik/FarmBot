@@ -299,6 +299,55 @@ never-break list. Deposits keep one stack of Baritone's throwaway blocks (cobble
 can still pillar and bridge. FarmBot's Baritone setting changes are undone on `stop`, `pause`, the
 stop key, disconnect, and when `baritoneTweaks` is off.
 
+### Breeze rods (`breeze`, `setbreeze`)
+
+Fights breezes at a trial chamber's breeze spawners and collects breeze rods (and trial / ominous trial keys).
+
+| Command | Description |
+|---|---|
+| `setbreeze` | Save the breeze spawner area: where Freonik stands if the bot can see him, else where the bot stands (position + dimension, `breeze.spot`). Reports the trial spawners it can see within 24 blocks. |
+| `setbreeze <x> <y> <z>` | Same with coordinates (dimension = the bot's current one). |
+| `breeze [rods]` | Collect `rods` breeze rods (default 16, max 2304). |
+
+Run: refuses to start without a chestplate, with fewer than `breeze.minArmor` armor points, without a usable (non-retired)
+sword/axe/mace, below `breeze.minHealthToEngage`, with a full inventory, or when the spot is in another dimension. Walks
+there with Baritone (distance + ETA reported when far), then scans the area for *safe cells*: standable, no hazard
+(lava, fire, magma, powder snow, fluids, ...), and no drop of 4+ blocks within 2 blocks (unloaded = drop; a 3-high wall
+counts as protection). It only ever walks to safe cells. Trial spawners within 24 blocks of the spot are read from the
+client (`trial_spawner_state` + the spawner's displayed mob): spawners known to spawn other mobs are ignored and the bot
+stays more than 15 blocks from them; unknown ones are engaged, but only breezes are ever targeted (other hostiles are
+left to the normal defence). It stands 3-9 blocks from a breeze/unknown spawner to activate it, targets the nearest
+landed breeze first, walks to a safe cell next to it, and hits it only when in reach, aimed for a tick and at >= 95 %
+attack strength, with the best usable sword/axe (a mace only if nothing better). An offhand shield is raised while a
+breeze inhales/shoots a wind charge and while waiting for the cooldown in melee. Never bows/crossbows (breezes deflect
+projectiles). It does not fight while airborne, while within 2 blocks of a drop (it walks to the nearest safe cell
+first) or below `breeze.minHealthToEngage` (backs off; the normal flee takes over at `fleeHealth`). Breeze rods and keys
+lying on safe ground near the spot are picked up. All survival modules pre-empt the task as usual; note that the normal
+defence also fights breezes that come within `defendRadius` (with its own movement rules).
+
+When all breeze/unknown spawners are on cooldown (vanilla 30 min; the bot can only estimate the rest - exactly if it saw
+the cooldown start, else "up to 30 min") it waits there if `breeze.waitForCooldown` and the estimate fits into the time
+limit, otherwise it finishes. Finishing (target reached, time limit, cooldown, gear problem, no progress for
+`taskStallSeconds`) means: deposit at home (`breeze.depositAtEnd`, existing deposit) or walk home, then report rods,
+keys, kills and deaths. A death cancels the run (with the death position in the report); with `breeze.maxDeaths` > 0
+and `autoRespawn` it restarts 5 s after respawning (start checks apply again, so lost gear stops it); any command except
+`status`/`help`/`hud` cancels that restart.
+
+| Key (`breeze.*`) | Default | Meaning |
+|---|---|---|
+| `spot` | `null` | `{x, y, z, dimension}`, written by `setbreeze`. |
+| `waitForCooldown` | `false` | Wait at the spot while all spawners are on cooldown. |
+| `depositAtEnd` | `true` | Deposit at home when done. |
+| `minHealthToEngage` | `14` | No fighting below this health (1-20). |
+| `maxDeaths` | `0` | Deaths tolerated per run (0 = stop after any death). |
+| `timeLimitMinutes` | `30` | Time at the spot, from the first arrival (1-600). |
+| `minArmor` | `10` | Minimum armor points (0-30); a chestplate is always required. |
+
+Events: `BREEZE_SPOT_SET`, `BREEZE_STARTED`, `BREEZE_REFUSED`, `BREEZE_TRAVEL distance= eta_s=`, `BREEZE_ARRIVED`,
+`BREEZE_SPAWNER pos= state= mob=`, `BREEZE_ENGAGE id=`, `BREEZE_KILLED`, `BREEZE_LOOT item= count= total=`,
+`BREEZE_EDGE`, `BREEZE_RETREAT`, `BREEZE_COOLDOWN remaining= action=wait|leave`, `BREEZE_DEATH deaths= max=`,
+`BREEZE_RESTART`, `BREEZE_DONE ok= rods= keys= kills= deaths= reason=` (hits are logged as `ATTACKED minecraft:breeze`).
+
 ### Test-harness events
 
 Every important action writes one machine-readable line to the game log (logger `FarmBot`):

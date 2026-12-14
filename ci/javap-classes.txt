@@ -36,3 +36,8 @@ net.minecraft.client.multiplayer.MultiPlayerGameMode
 net.minecraft.world.entity.ai.attributes.Attributes
 net.minecraft.world.level.storage.ValueInput
 net.minecraft.world.level.block.entity.trialspawner.PlayerDetector
+net.minecraft.world.level.block.entity.trialspawner.TrialSpawnerStateData$Packed
+net.minecraft.world.entity.Pose
+net.minecraft.nbt.CompoundTag
+net.minecraft.core.Vec3i
+net.minecraft.world.phys.Vec3
