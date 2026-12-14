@@ -265,3 +265,5 @@ The dedicated server needs `white-list=false` (otherwise `You are not white-list
 First full green run: ci/e2e fe2665c against FarmBot feature/core 357c532 and
 `libs/runtime/baritone-api-fabric-26.4.jar` (render mode `xvfb-egl`): baseline S0 PASS, and
 S0, S1, S2, S3, S4, S5 and LOG all PASS. The whole job takes about 8 minutes.
+
+Phase 2: sharded run against phase2 58c46ab was green on every shard (S0-S17, LOG, baseline) in 6 min wall time.
