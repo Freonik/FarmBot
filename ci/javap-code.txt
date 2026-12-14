@@ -1,2 +1,0 @@
-com.mojang.blaze3d.platform.InputConstants
-net.minecraft.client.KeyMapping

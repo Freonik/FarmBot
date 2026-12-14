@@ -1,6 +1,9 @@
 package dev.farmbot.core;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.sdl.SDLKeyboard;
+
+import java.nio.ByteBuffer;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -26,18 +29,21 @@ public final class Keys {
 
 	/**
 	 * Key clicks are only delivered while no screen is open, so with a screen (chest, chat, death screen,
-	 * pause menu) the key state is polled and edge-detected. {@code InputConstants.isKeyDown} takes a
-	 * physical scan code ({@code KEYCODE_*}; vanilla's hasShiftDown passes 225/229), whereas key mappings
-	 * store key codes ({@code KEY_*}). There is no verified conversion between the two, so polling is only
-	 * done for the default binding (End -> {@code KEYCODE_END}); a re-bound stop key works when no screen
-	 * is open. Any exception from the poll disables polling for the session instead of crashing.
+	 * pause menu) the stop key is polled and edge-detected.
+	 *
+	 * <p>26.4 facts (javap): key mappings store SDL scan codes ({@code KEY_END} = 77, {@code KEY_F8} = 65,
+	 * {@code UNKNOWN} = keyboard key 0); {@code InputConstants.isKeyDown(int)} indexes
+	 * {@code SDL_GetKeyboardState()} without a bounds check, and {@code KeyMapping.setAll} calls it for
+	 * every keyboard mapping whose value is not 0. So a code is only polled if it is a keyboard key with
+	 * {@code 0 < code < buffer.limit()} of that very buffer.
 	 */
 	private static boolean polledStopPress(Minecraft mc) {
 		boolean down = false;
 		if (!pollingBroken && mc.gui.screen() != null) {
 			try {
-				if (stop.matches(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_END))) {
-					down = InputConstants.isKeyDown(InputConstants.KEYCODE_END);
+				InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(stop);
+				if (key != null && key.getType() == InputConstants.Type.KEYBOARD && isPollable(key.getValue())) {
+					down = InputConstants.isKeyDown(key.getValue());
 				}
 			} catch (RuntimeException e) {
 				pollingBroken = true;
@@ -47,6 +53,12 @@ public final class Keys {
 		boolean pressed = down && !stopWasDown;
 		stopWasDown = down;
 		return pressed;
+	}
+
+	/** True if {@code code} is a valid index into SDL's current keyboard state buffer (0 = unknown key). */
+	static boolean isPollable(int code) {
+		ByteBuffer state = SDLKeyboard.SDL_GetKeyboardState();
+		return state != null && code > 0 && code < state.limit();
 	}
 
 	static void handle(FarmBot bot, Minecraft mc) {
