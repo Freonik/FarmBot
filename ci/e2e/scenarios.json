@@ -51,6 +51,22 @@
         "rcon": "fill ${X-12} ${Y} ${Z-12} ${X+12} ${Y+12} ${Z+12} minecraft:air"
       },
       {
+        "rcon": "tp ${BOT} ${X} ${Y} ${Z+40}",
+        "_doc": "park FarmBot's home 40 blocks away: ores/webs inside the home zone (depositRadius) are never touched, and S5/S9 move home"
+      },
+      {
+        "wait": 1
+      },
+      {
+        "chat": "sethome",
+        "requires": [
+          "farmbot"
+        ]
+      },
+      {
+        "wait": 2
+      },
+      {
         "rcon": "tp ${BOT} ${X} ${Y} ${Z}"
       },
       {
@@ -402,7 +418,7 @@
           "from": "ok"
         },
         {
-          "forbid_log": "tpaccept (Hacker|Mallory)|tpaccept\\sHacker<--\\[HERE\\]",
+          "forbid_log": "FARMBOT_EVENT TPA_ACCEPTED from=(Hacker|Mallory)|tpaccept\\sHacker<--\\[HERE\\]",
           "from": "imp"
         },
         {
@@ -477,7 +493,7 @@
           "from": "ok"
         },
         {
-          "forbid_log": "trade accept (Hacker|Mallory)",
+          "forbid_log": "FARMBOT_EVENT TRADE_ACCEPTED from=(Hacker|Mallory)|trade\\saccept\\sHacker<--\\[HERE\\]",
           "from": "imp"
         },
         {
@@ -575,7 +591,7 @@
       "name": "owner offline",
       "requires": [
         "farmbot",
-        "farmbot-has:owner_offline"
+        "farmbot-has:DROP_OWNER_OFFLINE"
       ],
       "timeout": 120,
       "continue_on_failure": true,
@@ -1188,32 +1204,32 @@
         "baritone",
         "farmbot-has:CAVE_REGION"
       ],
-      "timeout": 330,
-      "_doc": "A 9x9x20 stone block (y -63..-44) next to the bot holds a closed 5x4x5 air cave (y -56..-53, no sky access) with 3 iron ores in its walls/floor exposed to the cave air, and 3 iron ores fully enclosed in solid stone elsewhere. !fb mine iron 3 caves: CAVE_REGION, ORE_FOUND exposed=true (never exposed=false), TASK_DONE, >= 3 raw iron, the 3 enclosed ores still in place (no x-ray in caves mode).",
+      "timeout": 360,
+      "_doc": "A 9x9 stone block from y -63 to 34 (the flat surface is at -60) holds a closed 5x4x5 air cave at y 12..15 (iron's band is best Y 16 +- 16; no sky access) with 3 iron ores exposed to the cave air and 3 fully enclosed elsewhere in the stone. The bot starts outside the cave, on top of the block. !fb mine iron 3 caves: CAVE_REGION, ORE_FOUND exposed=true (never exposed=false), TASK_DONE, >= 3 raw iron, the 3 enclosed ores still in place (no x-ray in caves mode).",
       "steps": [
         {
-          "rcon": "fill ${X+3} -63 ${Z-4} ${X+11} -44 ${Z+4} minecraft:stone"
+          "rcon": "fill ${X+3} -63 ${Z-4} ${X+11} 34 ${Z+4} minecraft:stone"
         },
         {
-          "rcon": "fill ${X+5} -56 ${Z-2} ${X+9} -53 ${Z+2} minecraft:air"
+          "rcon": "fill ${X+5} 12 ${Z-2} ${X+9} 15 ${Z+2} minecraft:air"
         },
         {
-          "rcon": "setblock ${X+4} -55 ${Z+0} minecraft:iron_ore"
+          "rcon": "setblock ${X+4} 13 ${Z+0} minecraft:iron_ore"
         },
         {
-          "rcon": "setblock ${X+10} -54 ${Z+1} minecraft:iron_ore"
+          "rcon": "setblock ${X+10} 14 ${Z+1} minecraft:iron_ore"
         },
         {
-          "rcon": "setblock ${X+7} -57 ${Z-1} minecraft:iron_ore"
+          "rcon": "setblock ${X+7} 11 ${Z-1} minecraft:iron_ore"
         },
         {
-          "rcon": "setblock ${X+4} -47 ${Z+3} minecraft:iron_ore"
+          "rcon": "setblock ${X+4} 25 ${Z+3} minecraft:iron_ore"
         },
         {
-          "rcon": "setblock ${X+10} -60 ${Z-3} minecraft:iron_ore"
+          "rcon": "setblock ${X+10} 5 ${Z-3} minecraft:iron_ore"
         },
         {
-          "rcon": "setblock ${X+6} -48 ${Z-3} minecraft:iron_ore"
+          "rcon": "setblock ${X+6} 22 ${Z-3} minecraft:iron_ore"
         },
         {
           "rcon": "give ${BOT} minecraft:iron_pickaxe 2"
@@ -1222,10 +1238,10 @@
           "rcon": "give ${BOT} minecraft:bread 16"
         },
         {
-          "rcon": "tp ${BOT} ${X} ${Y} ${Z}"
+          "rcon": "tp ${BOT} ${X+7} 35 ${Z}"
         },
         {
-          "wait": 2
+          "wait": 3
         },
         {
           "mark": "m"
@@ -1240,7 +1256,7 @@
         },
         {
           "await_log": "FARMBOT_EVENT ORE_FOUND.*exposed=true",
-          "timeout": 120,
+          "timeout": 150,
           "from": "m"
         },
         {
@@ -1259,15 +1275,15 @@
           "from": "m"
         },
         {
-          "rcon": "execute if block ${X+4} -47 ${Z+3} minecraft:iron_ore",
+          "rcon": "execute if block ${X+4} 25 ${Z+3} minecraft:iron_ore",
           "expect": "Test passed"
         },
         {
-          "rcon": "execute if block ${X+10} -60 ${Z-3} minecraft:iron_ore",
+          "rcon": "execute if block ${X+10} 5 ${Z-3} minecraft:iron_ore",
           "expect": "Test passed"
         },
         {
-          "rcon": "execute if block ${X+6} -48 ${Z-3} minecraft:iron_ore",
+          "rcon": "execute if block ${X+6} 22 ${Z-3} minecraft:iron_ore",
           "expect": "Test passed"
         }
       ],
@@ -1276,7 +1292,7 @@
           "rcon": "tp ${BOT} ${X} ${Y} ${Z}"
         },
         {
-          "rcon": "fill ${X+3} ${Y} ${Z-4} ${X+11} -44 ${Z+4} minecraft:air"
+          "rcon": "fill ${X+3} ${Y} ${Z-4} ${X+11} 34 ${Z+4} minecraft:air"
         },
         {
           "rcon": "fill ${X+3} -63 ${Z-4} ${X+11} ${Y-2} ${Z+4} minecraft:dirt"

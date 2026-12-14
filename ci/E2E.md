@@ -83,8 +83,8 @@ Jar safety rules (in `e2e.py stage_mods`):
 | S13 ore layer | farmbot, baritone, `farmbot-has:ORE_LAYER` | 9x9 stone pillar from y=-63 to y=40 (the flat surface is already at y=-60, so the pillar gives a surface above 0), bot on top, 3 diamond pickaxes, `!fb mine diamonds 1` | `FARMBOT_EVENT ORE_LAYER diamond y=<Y>` with Y < 0 (value in steps.log), bot's `Pos[1]` < 0 within 300 s, then `!fb stop` gives `TASK_FAILED ... reason=cancelled`. Same world, no restart: the pillar costs ~1 s to build and is removed afterwards |
 | S14 tool guard | farmbot, baritone, `farmbot-has:TOOL_RETIRED` | only pickaxe = diamond pickaxe `[minecraft:damage=1549]` (12 uses left, threshold max(10, 5 %) = 78), stone with 5 coal ore, `!fb mine coal_ore 20` | TOOL_RETIRED, then TASK_FAILED or TASK_DONE (no DIED, no exception), the pickaxe is still in the inventory with damage still 1549 (never used) |
 | S14b tool guard + spare | same | the worn diamond pickaxe + a fresh iron pickaxe, `!fb mine coal_ore 3` | TASK_DONE, >= 3 coal, diamond pickaxe still damage 1549, iron pickaxe used (damage > 0) |
-| S16 cave mining | farmbot, baritone, `farmbot-has:CAVE_REGION` | 9x9x20 stone block (y -63..-44, the flat world's lowest region) beside the bot with a closed 5x4x5 air cave at y -56..-53 (no sky access); 3 iron ores exposed to the cave air, 3 fully enclosed elsewhere; `!fb mine iron 3 caves` | CAVE_REGION, `ORE_FOUND ... exposed=true` (never `exposed=false`), TASK_DONE, >= 3 raw_iron, the 3 enclosed ores still there (`execute if block`) - no x-ray in caves mode |
-| S17 owner offline | farmbot, `farmbot-has:owner_offline` | owner client stopped; Freonik's TPA and trade offers | `OUTGOING_BLOCKED ... reason=owner_offline` for each, no TPA_/TRADE_ACCEPTED, no command echo, no `No player was found` |
+| S16 cave mining | farmbot, baritone, `farmbot-has:CAVE_REGION` | 9x9 stone block from y -63 to 34 with a closed 5x4x5 air cave at y 12..15 (iron band = best Y 16 +- 16, no sky access); 3 iron ores exposed to the cave air, 3 fully enclosed elsewhere in the stone; bot starts on top of the block; `!fb mine iron 3 caves` | CAVE_REGION, `ORE_FOUND ... exposed=true` (never `exposed=false`), TASK_DONE, >= 3 raw_iron, the 3 enclosed ores still there (`execute if block`) - no x-ray in caves mode |
+| S17 owner offline | farmbot, `farmbot-has:DROP_OWNER_OFFLINE` | owner client stopped; Freonik's TPA and trade offers | `OUTGOING_BLOCKED ... reason=owner_offline` for each, no TPA_/TRADE_ACCEPTED, no command echo, no `No player was found` |
 | S6 privacy | farmbot, baritone, `farmbot-has:MSG_IGNORED` | **runs last**: console `say !fb mine coal_ore 1`, fake lines `<Hacker> ...`, `<Freonik> ...` (public), `Hacker whispers to you: ...`, `[Hacker -> me] ...` | no TASK_* event for 20 s, at least one MSG_IGNORED; over the **whole run** the server log has no `<FarmBotTest> ` chat line and every `FarmBot reply [target]` went to `console` or `Freonik` |
 | LOG | - | after all scenarios | the whole client log has no mixin/crash lines |
 
@@ -116,7 +116,9 @@ command comes back as `<command><--[HERE]` (exact text), and a `/msg` to an abse
 
 Every scenario except S0 starts with `defaults.setup`: survival mode, empty inventory, cleared effects,
 the scenario's difficulty, all non-player entities killed, a fresh 25x25 arena (dirt/grass floor, air
-above) at the origin `0 -60 0` (force-loaded), bot teleported to the origin, full health and food. In
+above) at the origin `0 -60 0` (force-loaded), FarmBot's home parked 40 blocks away with `!fb sethome` (phase 2 never touches ores or webs inside
+the home zone, `depositRadius` = 10, and S5/S9 move home), bot teleported to the origin, full
+health and food. In
 every await step the lines `FARMBOT_EVENT TASK_FAILED` and `FARMBOT_EVENT DIED` fail the scenario
 immediately (`defaults.fail_on`). After a scenario `!fb stop` is sent (`defaults.teardown`).
 
