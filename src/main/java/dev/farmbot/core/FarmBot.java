@@ -369,7 +369,9 @@ public final class FarmBot {
 		BlockPos here = ctx.player().blockPosition();
 		boolean inArea = inBox(config.field, ctx, here) || inBox(config.pen, ctx, here);
 		// fields/pens: gentle for the gentle tasks and for any survival action that happens inside the area
-		boolean gentle = t != null && t.gentle() && !t.isSuspended() && survival.active() == null || inArea;
+		// ... but a mining task the owner started there may break blocks (the home zone guard still applies)
+		boolean miningNow = t instanceof MineTask && !t.isSuspended() && survival.active() == null;
+		boolean gentle = t != null && t.gentle() && !t.isSuspended() && survival.active() == null || inArea && !miningNow;
 		BaritoneBridge.setGentleMovement(gentle);
 		if (gentle) {
 			BaritoneBridge.setBreakingAllowed(false); // fields and pens: never break fences or trample by digging

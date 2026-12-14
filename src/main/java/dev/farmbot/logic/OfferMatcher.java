@@ -104,6 +104,22 @@ public final class OfferMatcher {
 		return cmd != null && OutgoingGuard.namesOwner(cmd) ? cmd : null;
 	}
 
+	/**
+	 * Follow-up buttons for a pending owner request of {@code type}: an accept of the same type that
+	 * names the owner, or - with {@code namedAccept}, which rewrites it to the named form, plus the race
+	 * check - a bare accept. Never one that names someone else or only carries a token.
+	 */
+	public static String findFollowUpAccept(List<Part> parts, Type type, boolean namedAccept) {
+		String cmd = findAccept(parts);
+		if (cmd == null || !(type == Type.TPA ? "tpa" : "trade").equals(OutgoingGuard.acceptType(cmd))) {
+			return null;
+		}
+		if (OutgoingGuard.namesOwner(cmd)) {
+			return cmd;
+		}
+		return namedAccept && OutgoingGuard.isBare(cmd) ? cmd : null;
+	}
+
 	private static String label(String text) {
 		return normalize(text).replace("[", "").replace("]", "").replace("|", "").trim().toLowerCase(Locale.ROOT);
 	}

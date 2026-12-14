@@ -89,6 +89,26 @@ public final class OutgoingGuard {
 		return bare ? c + " " + OwnerPolicy.OWNER : c;
 	}
 
+	/** True for an accept command without any argument ("tpaccept", "trade accept"). */
+	public static boolean isBare(String command) {
+		String c = command.startsWith("/") ? command.substring(1) : command;
+		return checkAccept(c).allowed() && !withOwnerName(c).equals(c);
+	}
+
+	/** "tpa" or "trade" for an accept command, null otherwise. */
+	public static String acceptType(String command) {
+		String c = (command.startsWith("/") ? command.substring(1) : command).toLowerCase(Locale.ROOT);
+		String verb = c.split(" ")[0];
+		verb = verb.substring(verb.indexOf(':') + 1);
+		if (verb.startsWith("tp") || verb.startsWith("etp")) {
+			return "tpa";
+		}
+		if (verb.contains("trade") || verb.startsWith("obchod")) {
+			return "trade";
+		}
+		return null;
+	}
+
 	/** True if the (accept) command names the owner as an argument. */
 	public static boolean namesOwner(String command) {
 		String c = command.startsWith("/") ? command.substring(1) : command;

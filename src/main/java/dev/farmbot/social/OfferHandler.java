@@ -91,12 +91,15 @@ public final class OfferHandler {
 		OfferMatcher.Offer offer = OfferMatcher.match(text, parts);
 		long now = tick.getAsLong();
 		if (offer == null) {
-			// buttons for the owner's request that arrived in the previous message? Only commands that name
-			// the owner are taken from such a follow-up (never a bare or token-only accept).
+			// buttons for the owner's request that arrived in the previous message? A follow-up accept must
+			// name the owner, or be a bare accept (rewritten to the named form, race-checked); never a
+			// command naming someone else or carrying only a token.
 			if (pending != null && now - pendingSince <= PENDING_TICKS) {
-				String cmd = OfferMatcher.findNamedAccept(parts);
+				String cmd = OfferMatcher.findFollowUpAccept(parts, pending.type(), cfg.namedAccept);
+				if (!parts.isEmpty() && parts.stream().anyMatch(OfferMatcher.Part::runsCommand)) {
+					Log.info("Possible offer buttons (follow-up message):" + tree(parts));
+				}
 				if (cmd != null) {
-					Log.info("Offer buttons (follow-up message):" + tree(parts));
 					OfferMatcher.Offer p = pending;
 					pending = null;
 					queue(new OfferMatcher.Offer(p.type(), p.sender(), true, cmd), pendingSeq, cfg);
