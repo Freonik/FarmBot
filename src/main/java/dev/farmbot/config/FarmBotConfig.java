@@ -29,11 +29,11 @@ public final class FarmBotConfig {
 	private static final Pattern NAME = Pattern.compile("[A-Za-z0-9_]{1,16}");
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
-	public List<String> owners = new ArrayList<>();
+	/** Can only narrow the compiled-in owner (see {@link dev.farmbot.logic.OwnerPolicy}). */
+	public List<String> owners = new ArrayList<>(List.of(dev.farmbot.logic.OwnerPolicy.OWNER));
 	public String commandPrefix = "!fb";
 	public boolean allowConsole = false;
 	public boolean trustUnsignedChat = false;
-	public String whisperCommand = "msg";
 	public int chatIntervalMs = 1500;
 	public boolean autoRespawn = true;
 	public boolean resumeAfterDeath = false;
@@ -53,19 +53,24 @@ public final class FarmBotConfig {
 	public boolean baritoneTweaks = true;
 	public List<String> keepItems = new ArrayList<>();
 	public Home home = null;
+	public boolean acceptTpaFromOwner = true;
+	public boolean acceptTradeFromOwner = true;
+	public int keepAnimals = 4;
+	public int webExploreSeconds = 300;
+	public int minToolDurabilityPercent = 5;
+	public int minEnchantedToolDurability = 30;
+	public dev.farmbot.logic.Box field = null;
+	public dev.farmbot.logic.Box pen = null;
 
 	public static final int MIN_CHAT_INTERVAL_MS = 1500;
 
+	/** True only for the compiled-in owner, and only if the config did not remove it. */
 	public boolean isOwner(String name) {
-		if (name == null) {
-			return false;
-		}
-		for (String o : owners) {
-			if (o.equalsIgnoreCase(name)) {
-				return true;
-			}
-		}
-		return false;
+		return dev.farmbot.logic.OwnerPolicy.isOwner(name, owners);
+	}
+
+	public dev.farmbot.logic.ToolPolicy.Limits toolLimits() {
+		return new dev.farmbot.logic.ToolPolicy.Limits(minToolDurability, minToolDurabilityPercent, minEnchantedToolDurability);
 	}
 
 	// ---------------------------------------------------------------- load / save
@@ -105,7 +110,9 @@ public final class FarmBotConfig {
 		c.commandPrefix = r.string("commandPrefix", c.commandPrefix, s -> !s.isBlank() && s.length() <= 16 && !s.contains(" "));
 		c.allowConsole = r.bool("allowConsole", c.allowConsole);
 		c.trustUnsignedChat = r.bool("trustUnsignedChat", c.trustUnsignedChat);
-		c.whisperCommand = r.string("whisperCommand", c.whisperCommand, s -> s.matches("[A-Za-z0-9_:.-]{1,32}"));
+		if (o.has("whisperCommand")) {
+			warn.accept("'whisperCommand' is no longer configurable: replies always use /msg " + dev.farmbot.logic.OwnerPolicy.OWNER);
+		}
 		c.chatIntervalMs = r.integer("chatIntervalMs", c.chatIntervalMs, MIN_CHAT_INTERVAL_MS, 60_000);
 		c.autoRespawn = r.bool("autoRespawn", c.autoRespawn);
 		c.resumeAfterDeath = r.bool("resumeAfterDeath", c.resumeAfterDeath);
@@ -125,6 +132,18 @@ public final class FarmBotConfig {
 		c.baritoneTweaks = r.bool("baritoneTweaks", c.baritoneTweaks);
 		c.keepItems = r.strings("keepItems", c.keepItems);
 		c.home = r.home("home");
+		c.acceptTpaFromOwner = r.bool("acceptTpaFromOwner", c.acceptTpaFromOwner);
+		c.acceptTradeFromOwner = r.bool("acceptTradeFromOwner", c.acceptTradeFromOwner);
+		c.keepAnimals = r.integer("keepAnimals", c.keepAnimals, 2, 64);
+		c.webExploreSeconds = r.integer("webExploreSeconds", c.webExploreSeconds, 0, 3600);
+		c.minToolDurabilityPercent = r.integer("minToolDurabilityPercent", c.minToolDurabilityPercent, 0, 50);
+		c.minEnchantedToolDurability = r.integer("minEnchantedToolDurability", c.minEnchantedToolDurability, 1, 500);
+		c.field = r.box("field");
+		c.pen = r.box("pen");
+		if (c.owners.stream().noneMatch(dev.farmbot.logic.OwnerPolicy::isOwnerName)) {
+			warn.accept("'owners' does not contain " + dev.farmbot.logic.OwnerPolicy.OWNER
+					+ ": nobody can command the bot by chat (other names are never accepted)");
+		}
 		if (c.resumeHealth <= c.fleeHealth) {
 			warn.accept("resumeHealth must be greater than fleeHealth - using fleeHealth + 4");
 			c.resumeHealth = Math.min(20f, c.fleeHealth + 4f);
@@ -140,7 +159,6 @@ public final class FarmBotConfig {
 		o.addProperty("commandPrefix", commandPrefix);
 		o.addProperty("allowConsole", allowConsole);
 		o.addProperty("trustUnsignedChat", trustUnsignedChat);
-		o.addProperty("whisperCommand", whisperCommand);
 		o.addProperty("chatIntervalMs", chatIntervalMs);
 		o.addProperty("autoRespawn", autoRespawn);
 		o.addProperty("resumeAfterDeath", resumeAfterDeath);
@@ -161,6 +179,18 @@ public final class FarmBotConfig {
 		JsonArray keep = new JsonArray();
 		keepItems.forEach(keep::add);
 		o.add("keepItems", keep);
+		o.addProperty("acceptTpaFromOwner", acceptTpaFromOwner);
+		o.addProperty("acceptTradeFromOwner", acceptTradeFromOwner);
+		o.addProperty("keepAnimals", keepAnimals);
+		o.addProperty("webExploreSeconds", webExploreSeconds);
+		o.addProperty("minToolDurabilityPercent", minToolDurabilityPercent);
+		o.addProperty("minEnchantedToolDurability", minEnchantedToolDurability);
+		if (field != null) {
+			o.add("field", boxJson(field));
+		}
+		if (pen != null) {
+			o.add("pen", boxJson(pen));
+		}
 		if (home != null) {
 			JsonObject h = new JsonObject();
 			h.addProperty("x", home.x());
@@ -170,6 +200,18 @@ public final class FarmBotConfig {
 			o.add("home", h);
 		}
 		return GSON.toJson(o);
+	}
+
+	private static JsonObject boxJson(dev.farmbot.logic.Box b) {
+		JsonObject j = new JsonObject();
+		j.addProperty("minX", b.minX());
+		j.addProperty("minY", b.minY());
+		j.addProperty("minZ", b.minZ());
+		j.addProperty("maxX", b.maxX());
+		j.addProperty("maxY", b.maxY());
+		j.addProperty("maxZ", b.maxZ());
+		j.addProperty("dimension", b.dimension());
+		return j;
 	}
 
 	/** Writes atomically (temp file + move). Returns false (never throws) on failure. */
@@ -307,6 +349,25 @@ public final class FarmBotConfig {
 				}
 			}
 			return raw;
+		}
+
+		dev.farmbot.logic.Box box(String key) {
+			if (!o.has(key) || o.get(key).isJsonNull()) {
+				return null;
+			}
+			try {
+				JsonObject b = o.get(key).getAsJsonObject();
+				dev.farmbot.logic.Box box = new dev.farmbot.logic.Box(b.get("minX").getAsInt(), b.get("minY").getAsInt(),
+						b.get("minZ").getAsInt(), b.get("maxX").getAsInt(), b.get("maxY").getAsInt(), b.get("maxZ").getAsInt(),
+						b.get("dimension").getAsString());
+				if (!box.reasonable()) {
+					throw new IllegalArgumentException("too large");
+				}
+				return box;
+			} catch (RuntimeException ex) {
+				warn.accept("'" + key + "' is invalid (" + ex.getMessage() + ") - cleared");
+				return null;
+			}
 		}
 
 		Home home(String key) {

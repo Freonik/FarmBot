@@ -45,6 +45,9 @@ public final class FarmBot {
 	private final CommandHandler commands = new CommandHandler(this);
 	private final Stats stats = new Stats();
 	private final Queue<String> localCommands = new ConcurrentLinkedQueue<>();
+	private final dev.farmbot.social.TradeSession trade = new dev.farmbot.social.TradeSession();
+	private final dev.farmbot.social.OfferHandler offers;
+	private final dev.farmbot.util.ToolGuard toolGuard = new dev.farmbot.util.ToolGuard();
 
 	private long tick;
 	private ClientLevel lastLevel;
@@ -56,7 +59,9 @@ public final class FarmBot {
 		this.configPath = configPath;
 		this.config = loadConfig();
 		this.chat = new ChatIO(() -> config);
+		this.offers = new dev.farmbot.social.OfferHandler(() -> config, chat, () -> tick, trade);
 		FleeModule flee = new FleeModule();
+		survival.add(trade);
 		survival.add(flee);
 		survival.add(new DefendModule());
 		survival.add(new EatModule(flee));
@@ -92,6 +97,10 @@ public final class FarmBot {
 
 	public Stats stats() {
 		return stats;
+	}
+
+	public dev.farmbot.social.TradeSession trade() {
+		return trade;
 	}
 
 	// ------------------------------------------------------------------ config
@@ -146,6 +155,13 @@ public final class FarmBot {
 			Log.error("death message check failed", e);
 		}
 		chat.onGame(message, overlay);
+		if (!overlay) {
+			try {
+				offers.onGame(message);
+			} catch (RuntimeException | LinkageError e) {
+				Log.error("TPA/trade message handling failed", e);
+			}
+		}
 	}
 
 	private volatile boolean pendingJoin;
@@ -185,6 +201,8 @@ public final class FarmBot {
 			tasks.reset(reason);
 			survival.resetAll();
 			deaths.reset();
+			offers.reset();
+			toolGuard.reset();
 			if (keepInbound) {
 				chat.clearOutbound();
 			} else {
@@ -327,6 +345,9 @@ public final class FarmBot {
 		survival.act(ctx);
 		tasks.tick(ctx, busy);
 		homeGuard(ctx);
+		if (tick % 20 == 0) {
+			toolGuard.tick(ctx);
+		}
 	}
 
 	/**
@@ -339,9 +360,16 @@ public final class FarmBot {
 		boolean botActive = t != null || survival.active() != null;
 		if (!botActive) {
 			BaritoneBridge.setBreakingAllowed(true);
+			BaritoneBridge.setGentleMovement(false);
 			return;
 		}
 		BaritoneBridge.applySettings(config);
+		boolean gentle = t != null && t.gentle() && !t.isSuspended() && survival.active() == null;
+		BaritoneBridge.setGentleMovement(gentle);
+		if (gentle) {
+			BaritoneBridge.setBreakingAllowed(false); // fields and pens: never break fences or trample by digging
+			return;
+		}
 		Home h = config.home;
 		if (h == null || !ctx.inHomeDimension()) {
 			BaritoneBridge.setBreakingAllowed(true);

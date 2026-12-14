@@ -146,6 +146,9 @@ public final class BaritoneBridge {
 				}
 			}
 			set(s.blocksToDisallowBreaking, protect);
+			// Swim instead of walking along river/lake bottoms; keep sprinting.
+			set(s.allowSwimming, true);
+			set(s.allowSprint, true);
 			// Risky movement stays off (Baritone's defaults, set explicitly to be sure).
 			set(s.allowParkour, false);
 			set(s.allowParkourPlace, false);
@@ -201,6 +204,147 @@ public final class BaritoneBridge {
 			return !available() || BaritoneAPI.getSettings().allowBreak.value;
 		} catch (Throwable t) {
 			return true;
+		}
+	}
+
+	/**
+	 * Baritone's itemSaver uses ONE global threshold (a tool is skipped when damage + threshold >= max):
+	 * FarmBot sets it to the strictest per-tool threshold of the current inventory while it drives Baritone.
+	 */
+	public static void setItemSaverThreshold(int threshold) {
+		if (!available()) {
+			return;
+		}
+		try {
+			Settings s = BaritoneAPI.getSettings();
+			set(s.itemSaver, true);
+			if (s.itemSaverThreshold.value != threshold) {
+				set(s.itemSaverThreshold, threshold);
+			}
+		} catch (Throwable t) {
+			fail("setItemSaverThreshold", t);
+		}
+	}
+
+	/**
+	 * Strip/branch mining at a Y level: when no target block is known, Baritone's mine process (with
+	 * exploreForBlocks) walks a straight tunnel while keeping {@code legitMineYLevel}.
+	 */
+	public static void setMiningLayer(int y) {
+		if (!available()) {
+			return;
+		}
+		try {
+			Settings s = BaritoneAPI.getSettings();
+			set(s.exploreForBlocks, true);
+			set(s.legitMineYLevel, y);
+		} catch (Throwable t) {
+			fail("setMiningLayer", t);
+		}
+	}
+
+	/** Cobweb mode: Baritone gives up when none is known (FarmBot then explores, time limited). */
+	public static void setExploreForBlocks(boolean explore) {
+		try {
+			if (available()) {
+				set(BaritoneAPI.getSettings().exploreForBlocks, explore);
+			}
+		} catch (Throwable t) {
+			fail("setExploreForBlocks", t);
+		}
+	}
+
+	public static void clearMiningLayer() {
+		try {
+			if (available()) {
+				Settings s = BaritoneAPI.getSettings();
+				restore(s.exploreForBlocks);
+				restore(s.legitMineYLevel);
+			}
+		} catch (Throwable t) {
+			fail("clearMiningLayer", t);
+		}
+	}
+
+	/** True while Baritone's mine process is branch-mining (no known target, goal is a run-away/Y-level goal). */
+	public static boolean isBranchMining() {
+		try {
+			if (!available() || !baritone().getMineProcess().isActive()) {
+				return false;
+			}
+			Goal g = baritone().getPathingBehavior().getGoal();
+			return g instanceof GoalRunAway || g instanceof baritone.api.pathing.goals.GoalYLevel;
+		} catch (Throwable t) {
+			return fail("isBranchMining", t);
+		}
+	}
+
+	/** Prefer shears over swords for cobwebs (Baritone's ToolSet otherwise may pick a sword). */
+	public static void setUseSwordToMine(boolean allow) {
+		try {
+			if (available()) {
+				set(BaritoneAPI.getSettings().useSwordToMine, allow);
+			}
+		} catch (Throwable t) {
+			fail("setUseSwordToMine", t);
+		}
+	}
+
+	public static void restoreUseSwordToMine() {
+		try {
+			if (available()) {
+				restore(BaritoneAPI.getSettings().useSwordToMine);
+			}
+		} catch (Throwable t) {
+			fail("restoreUseSwordToMine", t);
+		}
+	}
+
+	/**
+	 * Field/pen mode: no block breaking or placing by Baritone at all and no jumping where avoidable
+	 * (jumping or falling onto farmland tramples it). {@code false} restores the previous values.
+	 */
+	public static void setGentleMovement(boolean gentle) {
+		try {
+			if (!available()) {
+				return;
+			}
+			Settings s = BaritoneAPI.getSettings();
+			if (gentle) {
+				set(s.allowPlace, false);
+				set(s.sprintJumping, false);
+				set(s.sprintJumpingDiagonals, false);
+				set(s.jumpPenalty, Math.max(10.0, s.jumpPenalty.value));
+			} else {
+				restore(s.allowPlace);
+				restore(s.sprintJumping);
+				restore(s.sprintJumpingDiagonals);
+				restore(s.jumpPenalty);
+				// allowBreak is handled by setBreakingAllowed (home guard)
+			}
+		} catch (Throwable t) {
+			fail("setGentleMovement", t);
+		}
+	}
+
+	/** Explores unloaded/unseen chunks starting at (x, z) (used when no cobwebs are known). */
+	public static boolean explore(int x, int z) {
+		if (!available()) {
+			return false;
+		}
+		try {
+			baritone().getExploreProcess().explore(x, z);
+			return true;
+		} catch (Throwable t) {
+			return fail("explore", t);
+		}
+	}
+
+	public static boolean isExploring() {
+		try {
+			return available() && baritone().getExploreProcess().isActive();
+		} catch (Throwable t) {
+			return fail("isExploring", t);
 		}
 	}
 

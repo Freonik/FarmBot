@@ -4,6 +4,10 @@ import dev.farmbot.core.BotContext;
 import dev.farmbot.logic.BotCommand;
 import dev.farmbot.logic.ItemRanks;
 import dev.farmbot.logic.MiningTarget;
+import dev.farmbot.logic.OreTable;
+import dev.farmbot.logic.Events;
+import dev.farmbot.core.Log;
+import net.minecraft.tags.BiomeTags;
 import dev.farmbot.util.BaritoneBridge;
 import dev.farmbot.util.Ids;
 import dev.farmbot.util.InventoryUtil;
@@ -55,9 +59,31 @@ public final class MineTask extends WorkTask {
 	private final Map<BlockPos, String> stumps = new LinkedHashMap<>();
 
 	public MineTask(BotCommand command, MiningTarget target, boolean wood) {
+		this(command, target, wood, false);
+	}
+
+	/** @param webs cobweb mode: counts cobweb or string, prefers shears, explores if none are known */
+	public MineTask(BotCommand command, MiningTarget target, boolean wood, boolean webs) {
 		super(command);
 		this.target = target;
 		this.wood = wood;
+		this.webs = webs;
+	}
+
+	private final boolean webs;
+	/** Ore layer used for strip mining when no ore is known (null = none). */
+	private OreTable.Layer layer;
+	private int layerY = Integer.MIN_VALUE;
+	private boolean layerReported;
+	private long exploreSince = -1;
+	private int cobwebs;
+	private int strings;
+	private Item cobwebItem;
+	private Item stringItem;
+
+	/** Strip-mining Y (for status), or null. */
+	public Integer layerY() {
+		return layer == null ? null : layerY;
 	}
 
 	@Override
@@ -97,9 +123,50 @@ public final class MineTask extends WorkTask {
 		if (tool != null) {
 			return tool;
 		}
+		TaskStatus where = setupLayer(ctx);
+		if (where != null) {
+			return where;
+		}
+		if (webs) {
+			cobwebItem = Ids.item("minecraft:cobweb").orElse(null);
+			stringItem = Ids.item("minecraft:string").orElse(null);
+			boolean shears = InventoryUtil.find(ctx.player(), st -> Ids.of(st).equals("minecraft:shears")
+					&& dev.farmbot.util.ToolGuard.usable(st, ctx.cfg().toolLimits())) >= 0;
+			// shears give the cobweb itself; with useSwordToMine off Baritone's ToolSet picks the shears
+			BaritoneBridge.setUseSwordToMine(!shears);
+			BaritoneBridge.setExploreForBlocks(false);
+		}
 		lastCount = InventoryUtil.count(ctx.player(), drops);
 		lastProgressTick = ctx.tick();
 		return issue(ctx) ? TaskStatus.RUNNING : TaskStatus.failed("Baritone is not available");
+	}
+
+	/** Ore height knowledge: dimension/biome check and the strip-mining Y for Baritone. */
+	private TaskStatus setupLayer(BotContext ctx) {
+		String key = null;
+		for (String id : target.blockIds()) {
+			key = OreTable.oreKey(id);
+			if (key != null) {
+				break;
+			}
+		}
+		layer = OreTable.layer(key);
+		if (layer == null) {
+			return null;
+		}
+		if (!layer.dimension().equals(ctx.dimension())) {
+			String where = layer.dimension().endsWith("the_nether") ? "the Nether" : "the Overworld";
+			return TaskStatus.failed(target.displayName() + " only generates in " + where + " - I am in " + ctx.dimension());
+		}
+		if (layer.biomeTag() != null) {
+			var pos = ctx.player().blockPosition();
+			if (!ctx.level().getBiome(pos.getX(), pos.getY(), pos.getZ()).is(BiomeTags.IS_MOUNTAIN)) {
+				return TaskStatus.failed(target.displayName() + " only generates in mountain biomes - take me to a mountain");
+			}
+		}
+		layerY = OreTable.clampedBestY(layer, ctx.level().getMinY(), ctx.level().getMaxY());
+		BaritoneBridge.setMiningLayer(layerY);
+		return null;
 	}
 
 	private boolean issue(BotContext ctx) {
@@ -114,9 +181,9 @@ public final class MineTask extends WorkTask {
 		if (need <= 0) {
 			return null;
 		}
-		int have = InventoryUtil.bestUsablePickaxeTier(ctx.player(), ctx.cfg().minToolDurability);
+		int have = dev.farmbot.util.ToolGuard.bestUsablePickaxeTier(ctx);
 		if (have < need) {
-			return TaskStatus.failed(have == 0
+			return TaskStatus.failedNoTool(have == 0
 					? "no usable pickaxe left (need " + tierName(need) + " or better)"
 					: "need a " + tierName(need) + " pickaxe or better (best usable: " + tierName(have) + ")");
 		}
@@ -141,6 +208,14 @@ public final class MineTask extends WorkTask {
 			lastProgressTick = ctx.tick();
 		}
 		lastCount = now;
+		if (webs) {
+			countWebs(ctx);
+		}
+		if (layer != null && !layerReported && ctx.tick() % 20 == 0 && BaritoneBridge.isBranchMining()) {
+			layerReported = true;
+			Log.event(Events.Type.ORE_LAYER, OreTable.oreKey(target.blockIds().get(0)) + " y=" + layerY);
+			ctx.chat().reply(ctx.bot().tasks().owner(), "No " + target.displayName() + " known nearby - strip mining at Y " + layerY);
+		}
 		if (collected >= command.count()) {
 			return TaskStatus.done("collected=" + collected);
 		}
@@ -167,15 +242,71 @@ public final class MineTask extends WorkTask {
 		if (!needReissue && ctx.tick() - issuedTick > GRACE_TICKS) {
 			if (BaritoneBridge.isMining()) {
 				inactiveTicks = 0;
+				exploreSince = -1;
+			} else if (webs && ctx.cfg().webExploreSeconds > 0) {
+				TaskStatus st = exploreForWebs(ctx);
+				if (st != null) {
+					return st;
+				}
 			} else if (++inactiveTicks > INACTIVE_LIMIT) {
 				return TaskStatus.failed("Baritone stopped mining (no more " + target.displayName()
 						+ " found nearby?) collected=" + collected);
 			}
 		}
-		if (ctx.tick() - lastProgressTick > ctx.cfg().taskStallSeconds * 20L) {
+		if (exploreSince < 0 && ctx.tick() - lastProgressTick > ctx.cfg().taskStallSeconds * 20L) {
 			return TaskStatus.failed("no progress for " + ctx.cfg().taskStallSeconds + "s, collected=" + collected);
 		}
 		return TaskStatus.RUNNING;
+	}
+
+	// ------------------------------------------------------------------ cobwebs
+
+	private int lastCobwebs = -1;
+	private int lastStrings = -1;
+
+	private void countWebs(BotContext ctx) {
+		int c = cobwebItem == null ? 0 : InventoryUtil.count(ctx.player(), java.util.Set.of(cobwebItem));
+		int s = stringItem == null ? 0 : InventoryUtil.count(ctx.player(), java.util.Set.of(stringItem));
+		if (lastCobwebs >= 0 && c > lastCobwebs) {
+			cobwebs += c - lastCobwebs;
+		}
+		if (lastStrings >= 0 && s > lastStrings) {
+			strings += s - lastStrings;
+		}
+		lastCobwebs = c;
+		lastStrings = s;
+	}
+
+	/** No cobweb known: explore (time limited) and look for cobwebs in the loaded world now and then. */
+	private TaskStatus exploreForWebs(BotContext ctx) {
+		if (exploreSince < 0) {
+			exploreSince = ctx.tick();
+			var p = ctx.player().blockPosition();
+			BaritoneBridge.explore(p.getX(), p.getZ());
+			ctx.chat().reply(ctx.bot().tasks().owner(), "No cobwebs known nearby - exploring for up to "
+					+ ctx.cfg().webExploreSeconds + " s");
+			return null;
+		}
+		if (ctx.tick() - exploreSince > ctx.cfg().webExploreSeconds * 20L) {
+			return TaskStatus.failed("no cobwebs found within " + ctx.cfg().webExploreSeconds + " s of exploring, collected="
+					+ collected);
+		}
+		if (ctx.tick() % 100 == 0 && websLoadedNearby(ctx)) {
+			BaritoneBridge.cancelAll();
+			exploreSince = -1;
+			issue(ctx);
+		}
+		return null;
+	}
+
+	private boolean websLoadedNearby(BotContext ctx) {
+		BlockPos me = ctx.player().blockPosition();
+		for (BlockPos p : BlockPos.betweenClosed(me.offset(-24, -12, -24), me.offset(24, 12, 24))) {
+			if (blocks.contains(ctx.level().getBlockState(p).getBlock())) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	// ------------------------------------------------------------------ replanting
@@ -298,11 +429,23 @@ public final class MineTask extends WorkTask {
 	@Override
 	public void stop(BotContext ctx) {
 		BaritoneBridge.cancelAll();
+		if (layer != null) {
+			BaritoneBridge.clearMiningLayer();
+		}
+		if (webs) {
+			BaritoneBridge.restoreUseSwordToMine();
+			BaritoneBridge.clearMiningLayer(); // also restores exploreForBlocks
+		}
 	}
 
 	@Override
 	public String progress() {
+		if (webs) {
+			return collected + "/" + command.count() + " (cobweb " + cobwebs + ", string " + strings + ")"
+					+ (exploreSince >= 0 ? " exploring" : "");
+		}
 		String what = drops.isEmpty() ? target.displayName() : Ids.shortId(Ids.of(drops.iterator().next()));
-		return collected + "/" + command.count() + " " + what + (planted > 0 ? ", replanted " + planted : "");
+		return collected + "/" + command.count() + " " + what + (planted > 0 ? ", replanted " + planted : "")
+				+ (layer != null ? ", searching at Y " + layerY : "");
 	}
 }

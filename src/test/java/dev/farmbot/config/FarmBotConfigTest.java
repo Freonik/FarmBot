@@ -19,8 +19,8 @@ class FarmBotConfigTest {
 
 	@Test
 	void missingFieldsKeepDefaults() {
-		FarmBotConfig c = parse("{\"owners\":[\"Steve\"]}");
-		assertEquals(List.of("Steve"), c.owners);
+		FarmBotConfig c = parse("{\"owners\":[\"Freonik\"]}");
+		assertEquals(List.of("Freonik"), c.owners);
 		assertEquals("!fb", c.commandPrefix);
 		assertFalse(c.allowConsole);
 		assertEquals(1500, c.chatIntervalMs);
@@ -33,7 +33,7 @@ class FarmBotConfigTest {
 		for (String bad : new String[] {"", "{", "[1,2]", "null", "garbage", "{\"owners\": }"}) {
 			FarmBotConfig c = parse(bad);
 			assertNotNull(c);
-			assertTrue(c.owners.isEmpty());
+			assertEquals(List.of("Freonik"), c.owners);
 		}
 		assertFalse(warnings.isEmpty());
 	}
@@ -42,7 +42,7 @@ class FarmBotConfigTest {
 	void wrongTypesAndRangesFallBackPerField() {
 		FarmBotConfig c = parse("{\"owners\":\"Steve\",\"allowConsole\":\"yes\",\"eatAtFood\":99,"
 				+ "\"chatIntervalMs\":100,\"defendRadius\":4.5,\"fleeHealth\":[1],\"hudX\":2.5}");
-		assertTrue(c.owners.isEmpty());
+		assertEquals(List.of("Freonik"), c.owners);
 		assertFalse(c.allowConsole);
 		assertEquals(14, c.eatAtFood);
 		assertEquals(1500, c.chatIntervalMs, "never faster than 1.5 s");
@@ -56,9 +56,11 @@ class FarmBotConfigTest {
 	void invalidOwnerNamesDropped() {
 		FarmBotConfig c = parse("{\"owners\":[\"Steve\",\"bad name\",5,\"steve\",\"Alex_1\"]}");
 		assertEquals(List.of("Steve", "Alex_1"), c.owners);
-		assertTrue(c.isOwner("STEVE"));
-		assertFalse(c.isOwner("Bob"));
+		assertFalse(c.isOwner("STEVE"), "only the compiled-in owner can ever be an owner");
+		assertFalse(c.isOwner("Freonik"), "a list without Freonik narrows to nobody");
 		assertFalse(c.isOwner(null));
+		assertTrue(parse("{\"owners\":[\"freonik\",\"Steve\"]}").isOwner("FREONIK"));
+		assertFalse(parse("{\"owners\":[\"freonik\",\"Steve\"]}").isOwner("Steve"));
 	}
 
 	@Test
@@ -79,7 +81,8 @@ class FarmBotConfigTest {
 	@Test
 	void roundTripThroughFile(@TempDir Path dir) throws Exception {
 		FarmBotConfig c = new FarmBotConfig();
-		c.owners.add("Steve");
+		c.field = new dev.farmbot.logic.Box(0, 60, 0, 10, 66, 10, "minecraft:overworld");
+		c.keepAnimals = 6;
 		c.allowConsole = true;
 		c.home = new Home(1, 70, 2, "minecraft:overworld");
 		c.keepItems.add("minecraft:cobblestone");

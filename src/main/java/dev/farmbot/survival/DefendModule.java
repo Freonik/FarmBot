@@ -107,6 +107,18 @@ public final class DefendModule implements SurvivalModule {
 
 		if (weaponSlot >= 0 && p.getInventory().getSelectedSlot() != weaponSlot) {
 			InventoryUtil.select(ctx.mc(), p, weaponSlot);
+		} else if (weaponSlot < 0) {
+			ItemStack held = p.getMainHandItem();
+			if (held.isDamageableItem() && !dev.farmbot.util.ToolGuard.usable(held, ctx.cfg().toolLimits())) {
+				// never hit with a retired tool: switch to an empty / non-damageable hotbar slot (bare hands)
+				for (int h = 0; h < InventoryUtil.HOTBAR_SIZE; h++) {
+					ItemStack s = InventoryUtil.get(p, h);
+					if (s.isEmpty() || !s.isDamageableItem()) {
+						p.getInventory().setSelectedSlot(h);
+						break;
+					}
+				}
+			}
 		}
 		Vec3 aim = new Vec3(t.getX(), t.getY() + t.getBbHeight() * 0.5, t.getZ());
 		Look.at(p, aim);
@@ -126,7 +138,7 @@ public final class DefendModule implements SurvivalModule {
 				creeperEvading = false;
 			}
 			// A hit knocks the creeper back and interrupts its fuse, so hit whenever possible.
-			if (inReach && aimed && ready) {
+			if (inReach && aimed && ready && handSafe(ctx)) {
 				attack(ctx, t, weaponId);
 				return;
 			}
@@ -162,11 +174,17 @@ public final class DefendModule implements SurvivalModule {
 		if (BaritoneBridge.isPathing()) {
 			BaritoneBridge.cancelAll();
 		}
-		if (ready && aimed) {
+		if (ready && aimed && handSafe(ctx)) {
 			attack(ctx, t, weaponId);
 		} else {
 			raiseShield(ctx);
 		}
+	}
+
+	/** The held item may be used to hit (not a retired tool). */
+	private static boolean handSafe(BotContext ctx) {
+		ItemStack held = ctx.player().getMainHandItem();
+		return !held.isDamageableItem() || dev.farmbot.util.ToolGuard.usable(held, ctx.cfg().toolLimits());
 	}
 
 	private void attack(BotContext ctx, LivingEntity t, String weaponId) {
@@ -193,27 +211,22 @@ public final class DefendModule implements SurvivalModule {
 		p.connection.send(ServerboundPunchPacket.INSTANCE);
 	}
 
-	/** Best weapon slot in inventory 0-35, or -1. */
+	/** Best usable (not retired) weapon slot in inventory 0-35, or -1 for bare hands. */
 	private static int bestWeapon(BotContext ctx) {
-		int best = -1;
-		int bestScore = 0;
+		var tools = new java.util.ArrayList<dev.farmbot.logic.ToolPolicy.Tool>();
 		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
 			ItemStack s = InventoryUtil.get(ctx.player(), i);
-			if (s.isEmpty() || InventoryUtil.remainingDurability(s) <= 1) {
-				continue;
-			}
-			int score = ItemRanks.weaponScore(Ids.of(s));
-			if (score > bestScore || score == bestScore && score > 0 && i == ctx.player().getInventory().getSelectedSlot()) {
-				best = i;
-				bestScore = score;
+			if (!s.isEmpty() && s.isDamageableItem()) {
+				tools.add(dev.farmbot.util.ToolGuard.describe(i, s));
 			}
 		}
-		return best;
+		return dev.farmbot.logic.ToolPolicy.chooseWeapon(tools, ctx.cfg().toolLimits());
 	}
 
 	private void raiseShield(BotContext ctx) {
 		var p = ctx.player();
-		if (shieldUp || p.getOffhandItem().getItem() != Items.SHIELD) {
+		if (shieldUp || p.getOffhandItem().getItem() != Items.SHIELD
+				|| !dev.farmbot.util.ToolGuard.usable(p.getOffhandItem(), ctx.cfg().toolLimits())) {
 			return;
 		}
 		if (p.isUsingItem()) {

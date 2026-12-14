@@ -148,6 +148,12 @@ public final class TaskManager {
 			lastResult = "failed: " + t.name() + " (" + st.message() + ")";
 			ctx.chat().reply(to, "Stopped: " + t.name() + " - " + st.message()
 					+ (progress.isEmpty() ? "" : " [" + progress + "]"));
+			if (st.noTool() && ctx.cfg().home != null && ctx.inHomeDimension()) {
+				var h = ctx.cfg().home;
+				ctx.chat().reply(to, "No usable tool left - going home and waiting.");
+				start(ctx, new GoToTask(dev.farmbot.logic.BotCommand.of(dev.farmbot.logic.BotCommand.Type.HOME),
+						new net.minecraft.core.BlockPos(h.x(), h.y(), h.z()), 0, "home"), to);
+			}
 		}
 	}
 
