@@ -785,6 +785,9 @@ class Session:
             return "farmbot" in self.capabilities and req.split(":", 1)[1] in self.farmbot_strings
         if req == "owner-client":
             return self.owner_available()[0]
+        if req.startswith("farmbot-has-prefix:"):
+            pre = req.split(":", 1)[1]
+            return "farmbot" in self.capabilities and any(s.startswith(pre) for s in self.farmbot_strings)
         if req.startswith("farmbot-has-class:"):
             rx = re.compile(req.split(":", 1)[1])
             return "farmbot" in self.capabilities and any(rx.search(n) for n in self.farmbot_classes)
@@ -1171,6 +1174,17 @@ class Session:
                                          "reason": blocked, "duration": 0})
                     continue
                 r = self.run_scenario(sc)
+                # "retries": n marks a scenario as allowed-flaky (e.g. mob AI): re-run it from its setup
+                tries, earlier = int(sc.get("retries", 0)), []
+                while r["status"] == FAIL and tries > 0 and self.bot_connected()[0]:
+                    earlier.append(r["reason"])
+                    tries -= 1
+                    self.slog(f"=== {sc['id']} failed, allowed-flaky retry ({tries} left)")
+                    r = self.run_scenario(sc)
+                if earlier:
+                    r["flaky_attempts"] = len(earlier) + 1
+                    prefix = f"FLAKY: attempt {len(earlier) + 1}; earlier: " + " || ".join(earlier)
+                    r["reason"] = prefix + (f" || last: {r['reason']}" if r["reason"] else "")
                 self.results.append(r)
                 if sc["id"] == "S0" and r["status"] == FAIL and not self.bot_connected()[0]:
                     blocked = "client is not connected after S0 failed"

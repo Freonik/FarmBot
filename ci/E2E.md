@@ -29,6 +29,8 @@ Shard layout (`"shard"` field of each scenario in scenarios.json; new scenarios 
 | owner | S7, S8, S15, S17 (owner client) | ~3.5 min |
 | farm | S9, S10, S11 | ~2 min |
 | mine | S1, S13, S16 | ~1.7 min |
+| craft | S18, S18b, S19 | phase 3 |
+| xp | S20, S20b, S21 | phase 3 |
 | tools | S12, S14, S14b | ~1-5 min (S12 explores for up to 240 s when it finds no webs) |
 | basic | S2, S3, S4, S5, S6 | ~1.3 min |
 | baseline | S0 without FarmBot (+ graphics diagnostics) | ~0.5 min |
@@ -119,13 +121,20 @@ Jar safety rules (in `e2e.py stage_mods`):
 | S14b tool guard + spare | same | the worn diamond pickaxe + a fresh iron pickaxe, `!fb mine coal_ore 3` | TASK_DONE, >= 3 coal, diamond pickaxe still damage 1549, iron pickaxe used (damage > 0) |
 | S16 cave mining | farmbot, baritone, `farmbot-has:CAVE_REGION` | 9x9 stone block from y -63 to 34 with a closed 5x4x5 air cave at y 12..15 (iron band = best Y 16 +- 16, no sky access); 3 iron ores exposed to the cave air, 3 fully enclosed elsewhere in the stone; bot starts on top of the block; `!fb mine iron 3 caves` | CAVE_REGION, `ORE_FOUND ... exposed=true` (never `exposed=false`), TASK_DONE, >= 3 raw_iron, the 3 enclosed ores still there (`execute if block`) - no x-ray in caves mode |
 | S17 owner offline | farmbot, `farmbot-has:DROP_OWNER_OFFLINE` | owner client stopped; Freonik's TPA and trade offers | `MSG_IGNORED from=Freonik reason=owner_not_in_tab_list` (or `OUTGOING_BLOCKED ... reason=owner_offline`) for each, no TPA_/TRADE_ACCEPTED, no command echo, no `No player was found` |
+| S18 craft | farmbot, `farmbot-has-prefix:CRAFT_`, `farmbot-has:craft` | only 4 oak logs, `!fb craft wooden_pickaxe 1` | `CRAFT_DONE`, a wooden pickaxe in the inventory |
+| S18b craft auto-replace | farmbot, baritone, `farmbot-has-prefix:CRAFT_`, `farmbot-has:TOOL_RETIRED` | home chest with 3 iron ingots + 2 sticks, 4 oak logs, worn diamond pickaxe as the only pickaxe, 7 coal ores 13-16 blocks from home, `!fb mine coal_ore 5` | TOOL_RETIRED, `CRAFT_DONE ... iron_pickaxe`, TASK_DONE, >= 5 coal, an iron pickaxe, worn pickaxe untouched |
+| S19 smelt | farmbot, baritone, `farmbot-has-prefix:SMELT_`, `farmbot-has:smelt` | furnace, blast furnace, smoker and an empty chest at home; 8 raw iron, 4 raw beef, 16 coal; `!fb smelt all` | SMELT_ event, TASK_DONE, iron ingots and cooked beef in the chest, all three furnaces `block data: []` |
+| S20 xp ores | farmbot, baritone, `farmbot-has-prefix:XP_`, `farmbot-has:xp` | 48 placed coal/lapis/redstone ores (16 each, >= 48 XP at minimum drops), iron pickaxes, XP reset; `!fb xp 2 ores` | XP_ event, `XpLevel` >= 2, TASK_DONE |
+| S20b xp mobfarm | farmbot, baritone, `farmbot-has-prefix:XP_`, `farmbot-has:setxpspot` | difficulty easy, `!fb setxpspot`, 5 NoAI fire-resistant zombies next to the spot, sword; `!fb xp 1 mobfarm` | XP_ event, `XpLevel` >= 1, no DIED |
+| S21 breeze (**allowed flaky, 1 retry**) | farmbot, baritone, `farmbot-has-prefix:BREEZE_`, `farmbot-has:setbreeze` | closed 15x8x15 glass box, iron armor + diamond sword + shield + bread, 3 summoned persistent breezes (summoned instead of a trial spawner, whose spawn data is impractical to set by command), `!fb setbreeze`, `!fb breeze 2` | BREEZE_ event, >= 2 breeze rods, no DIED |
 | S6 privacy | farmbot, baritone, `farmbot-has:MSG_IGNORED` | **runs last**: console `say !fb mine coal_ore 1`, fake lines `<Hacker> ...`, `<Freonik> ...` (public), `Hacker whispers to you: ...`, `[Hacker -> me] ...` | no TASK_* event for 20 s, at least one MSG_IGNORED; over the **whole run** the server log has no `<FarmBotTest> ` chat line and every `FarmBot reply [target]` went to `console` or `Freonik` |
 | LOG | - | after all scenarios | the whole client log has no mixin/crash lines |
 
 `farmbot-has:<string>` is true when the FarmBot jar contains that exact class-file string constant
 (an event name such as `TPA_ACCEPTED`, or a command word such as `webs`). Scenarios for features a
 build does not have are SKIPPED with the reason ("this FarmBot build has no 'X'"), so the phase 2
-scenarios are harmless against phase 1 builds. `farmbot-has-class:<regex>` matches class file names
+scenarios are harmless against phase 1 builds. `farmbot-has-prefix:<P>` is true when any string constant starts with `P` (phase 3: `CRAFT_`, `SMELT_`,
+`XP_`, `BREEZE_` until the exact event names are fixed). `farmbot-has-class:<regex>` matches class file names
 in the jar (the `webs` command word alone appeared in a build before the task was implemented, so S12
 also needs the `webExploreSeconds` config key).
 
@@ -183,7 +192,9 @@ bot's feet), offsets like `${X+3}` / `${Y-2}`, `${DIFFICULTY}`.
 
 Scenario keys: `id`, `name`, `requires` (subset of `farmbot`, `baritone`, `fabric-api`), `difficulty`,
 `origin`, `timeout` (whole scenario, seconds), `setup`/`teardown` (false to skip the defaults),
-`continue_on_failure` (run all steps and report every failure, used by S0), `cleanup` (steps run after
+`continue_on_failure` (run all steps and report every failure, used by S0), `retries` (allowed-flaky:
+re-run the whole scenario after a FAIL up to n times; a pass after a retry is reported as
+`PASS -- FLAKY: attempt 2; earlier: <reason>`), `cleanup` (steps run after
 the teardown, e.g. removing S9's channel). Log steps take `"from"`: `scenario` (default), `begin`, or a
 mark name.
 
