@@ -1,3 +1,4 @@
-`baritone-api-fabric.jar` is the Baritone API (LGPL-3.0) used as a compile-only dependency.
-It is replaced by the 26.4 build from Freonik/baritone-26.4 once that port is finished.
-At runtime the player installs the full Baritone 26.4 mod jar next to FarmBot.
+- `baritone-api-fabric.jar`: Baritone API (LGPL-3.0) for Minecraft 26.4, compile-only dependency.
+- `runtime/baritone-standalone-fabric-26.4.jar`: full Baritone mod for 26.4 (mod id `baritone-meteor`), used by the E2E tests
+  and installed by the player next to FarmBot.
+Both are built from Freonik/baritone-26.4 (branch port/26.4 @ 22413d3).
