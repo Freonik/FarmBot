@@ -8,7 +8,7 @@ import dev.farmbot.core.Log;
  */
 public final class XpEvents {
 	public enum Type { XP_STARTED, XP_ORES, XP_REFUSED, XP_LEVEL, XP_REACHED, XP_ORB_FETCH, XP_AT_SPOT, XP_LEFT_SPOT,
-		XP_SPOT_SET, XP_SPOT_CLEARED, XP_GUARD }
+		XP_SPOT_SET, XP_SPOT_CLEARED }
 
 	private XpEvents() {
 	}
