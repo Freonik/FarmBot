@@ -1,0 +1,91 @@
+name: Build
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Set up JDK 25
+      uses: actions/setup-java@v4
+      with:
+        java-version: 25
+        distribution: 'zulu'
+
+    - name: Prepare output folder
+      run: |
+        chmod +x gradlew
+        mkdir -p /tmp/out
+        echo "${GITHUB_SHA}" > /tmp/out/commit.txt
+
+    - name: Fetch Minecraft client jar (for javap probes)
+      continue-on-error: true
+      run: |
+        MC=$(grep -oE '^minecraft_version=.*' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+        URL=$(curl -s https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r --arg v "$MC" '.versions[] | select(.id==$v) | .url')
+        curl -s -o /tmp/client.jar "$(curl -s "$URL" | jq -r '.downloads.client.url')"
+        CP=/tmp/client.jar
+        for l in $(curl -s "$URL" | jq -r '.libraries[].downloads.artifact.url' | grep -iE 'blaze3d|renderpearl|brigadier|datafixer|authlib|joml|lwjgl-[0-9]|/lwjgl/[0-9]' || true); do f=/tmp/$(basename $l); curl -s -o $f $l; CP=$CP:$f; done
+        echo "$CP" > /tmp/cp.txt
+        unzip -l /tmp/client.jar | awk '{print $4}' | grep '\.class$' > /tmp/out/class-list.txt
+
+    - name: Build with Gradle
+      id: build
+      continue-on-error: true
+      run: |
+        set -o pipefail
+        ./gradlew build --no-daemon --stacktrace 2>&1 | tee /tmp/out/build.log
+
+    - name: javap probes
+      if: always()
+      continue-on-error: true
+      run: |
+        CP=$(cat /tmp/cp.txt 2>/dev/null)
+        for j in $(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | sort -u); do CP=$CP:$j; done
+        for j in $(find . -path ./node_modules -prune -o -name '*.jar' -path '*libs*' -print 2>/dev/null); do CP=$CP:$j; done
+        for j in $(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | sort -u); do unzip -l $j | awk '{print $4}' | grep '\.class$' >> /tmp/out/fabric-class-list.txt; done
+        if [ -f ci/javap-classes.txt ]; then
+          while read -r c; do [ -z "$c" ] && continue
+            echo "===== $c" >> /tmp/out/javap.txt; javap -cp "$CP" -p "$c" >> /tmp/out/javap.txt 2>&1 || true
+          done < ci/javap-classes.txt
+        fi
+        if [ -f ci/javap-code.txt ]; then
+          while read -r c; do [ -z "$c" ] && continue
+            echo "===== CODE $c" >> /tmp/out/javap-code.txt; javap -cp "$CP" -p -c "$c" >> /tmp/out/javap-code.txt 2>&1 || true
+          done < ci/javap-code.txt
+        fi
+
+    - name: Publish logs and jars to ci-logs branch
+      if: always()
+      run: |
+        mkdir -p /tmp/out/jars
+        find . -path ./.git -prune -o \( -path '*/build/libs/*.jar' -o -path './dist/*.jar' \) -print -exec cp {} /tmp/out/jars/ \; 2>/dev/null || true
+        echo "${{ steps.build.outcome }}" > /tmp/out/result.txt
+        cd /tmp/out
+        BR="ci-logs-${GITHUB_REF_NAME//\//-}"
+        git init -q -b "$BR"
+        git config user.name "github-actions"
+        git config user.email "github-actions@users.noreply.github.com"
+        git add -A
+        git commit -qm "CI output for ${GITHUB_SHA}"
+        git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$BR"
+
+    - name: Fail if build failed
+      if: steps.build.outcome != 'success'
+      run: exit 1
+
+    - name: Upload jars
+      uses: actions/upload-artifact@v4
+      with:
+        name: jars
+        path: /tmp/out/jars/*.jar
