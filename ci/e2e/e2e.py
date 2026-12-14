@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import faulthandler
 import glob
 import json
 import os
@@ -482,6 +483,7 @@ class Session:
         self.scenario_server_start = 0
         self.owner: Proc | None = None
         self.owner_runs = 0
+        self.watchdog_fired: str | None = None
 
     # ---------------------------------------------------------------- helpers
     def slog(self, msg: str) -> None:
@@ -785,6 +787,9 @@ class Session:
             return "farmbot" in self.capabilities and req.split(":", 1)[1] in self.farmbot_strings
         if req == "owner-client":
             return self.owner_available()[0]
+        if req.startswith("farmbot-has-prefix:"):
+            pre = req.split(":", 1)[1]
+            return "farmbot" in self.capabilities and any(s.startswith(pre) for s in self.farmbot_strings)
         if req.startswith("farmbot-has-class:"):
             rx = re.compile(req.split(":", 1)[1])
             return "farmbot" in self.capabilities and any(rx.search(n) for n in self.farmbot_classes)
@@ -959,6 +964,16 @@ class Session:
             hit = self.server_log().find(rx, self.log_index(step, start, "server"))
             if hit:
                 raise StepFailure(f"forbidden line in server log: {hit[1].string.strip()[:300]}")
+        elif "any_of" in step:
+            # passes if at least one of the alternative steps passes (each tried once, in order)
+            errors = []
+            for alt in step["any_of"]:
+                try:
+                    self.run_step(alt, env, start, deadline)
+                    return
+                except StepFailure as e:
+                    errors.append(str(e))
+            raise StepFailure("none of the alternatives passed: " + " / ".join(errors))
         elif "owner" in step:
             want = step["owner"]
             self.slog(f"  owner client -> {want}")
@@ -1060,6 +1075,12 @@ class Session:
         self.slog(f"=== {sid} {name} (timeout {timeout:.0f}s, difficulty {env['DIFFICULTY']})")
         t0 = now()
         deadline = t0 + timeout
+        # watchdog: every step is bounded by the deadline, but a JVM that stops reading its pipes could
+        # still block the harness. Well past the deadline: dump the Python stacks and kill the game
+        # processes, which unblocks any pending pipe or socket call, so the summary is still written.
+        wd = threading.Timer(timeout + 120, self.watchdog, args=(sid,))
+        wd.daemon = True
+        wd.start()
         start = self.client_log().size()
         self.scenario_server_start = self.server_log().size()
         self.marks = {}
@@ -1088,6 +1109,9 @@ class Session:
         except Exception as e:  # harness bug: still report, never crash the session
             res.update(status=FAIL, reason=f"harness error: {type(e).__name__}: {e}")
         finally:
+            wd.cancel()
+            if self.watchdog_fired == sid:
+                res.update(status=FAIL, reason=f"harness watchdog: scenario hung > timeout + 120 s; " + res["reason"])
             res["duration"] = round(now() - t0, 1)
             self.screenshot(f"{sid}-end")
             post = (self.defaults.get("teardown", []) if sc.get("teardown", True) else []) + sc.get("cleanup", [])
@@ -1171,6 +1195,17 @@ class Session:
                                          "reason": blocked, "duration": 0})
                     continue
                 r = self.run_scenario(sc)
+                # "retries": n marks a scenario as allowed-flaky (e.g. mob AI): re-run it from its setup
+                tries, earlier = int(sc.get("retries", 0)), []
+                while r["status"] == FAIL and tries > 0 and self.bot_connected()[0]:
+                    earlier.append(r["reason"])
+                    tries -= 1
+                    self.slog(f"=== {sc['id']} failed, allowed-flaky retry ({tries} left)")
+                    r = self.run_scenario(sc)
+                if earlier:
+                    r["flaky_attempts"] = len(earlier) + 1
+                    prefix = f"FLAKY: attempt {len(earlier) + 1}; earlier: " + " || ".join(earlier)
+                    r["reason"] = prefix + (f" || last: {r['reason']}" if r["reason"] else "")
                 self.results.append(r)
                 if sc["id"] == "S0" and r["status"] == FAIL and not self.bot_connected()[0]:
                     blocked = "client is not connected after S0 failed"
@@ -1204,6 +1239,20 @@ class Session:
         finally:
             self.shutdown()
         return self.write_summary()
+
+    def watchdog(self, sid: str) -> None:
+        self.watchdog_fired = sid
+        log(f"WATCHDOG: scenario {sid} is stuck - dumping stacks and killing the game processes")
+        with open(self.out / "watchdog-stacks.txt", "a", encoding="utf-8") as fh:
+            fh.write(f"=== watchdog {sid} at {ts()}\n")
+            fh.flush()
+            faulthandler.dump_traceback(file=fh, all_threads=True)
+        for p in (self.owner, self.client, self.server):
+            if p is not None:
+                try:
+                    os.killpg(p.p.pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError):
+                    pass
 
     # ---------------------------------------------------------------- owner client
     def owner_available(self) -> tuple[bool, str]:

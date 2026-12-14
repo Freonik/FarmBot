@@ -1392,6 +1392,752 @@
       ],
       "continue_on_failure": true,
       "shard": "basic"
+    },
+    {
+      "id": "S18",
+      "name": "craft",
+      "shard": "craft",
+      "requires": [
+        "farmbot",
+        "farmbot-has:CRAFT_DONE"
+      ],
+      "timeout": 180,
+      "_doc": "Only 4 oak logs, away from home: !fb craft wooden_pickaxe 1 makes planks and sticks in the 2x2 grid, crafts and places a crafting table, crafts the pickaxe and picks the table up again (outside the home zone): CRAFT_DONE item=wooden_pickaxe, TASK_DONE, the pickaxe and the crafting table in the inventory.",
+      "steps": [
+        {
+          "rcon": "give ${BOT} minecraft:oak_log 4"
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "craft wooden_pickaxe 1"
+        },
+        {
+          "await_log": "FARMBOT_EVENT CRAFT_DONE item=(minecraft:)?wooden_pickaxe",
+          "timeout": 150,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TASK_DONE",
+          "timeout": 60,
+          "from": "m"
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT CRAFT_FAILED",
+          "from": "m"
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:wooden_pickaxe 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 1,
+          "until": 10
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:crafting_table 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 1,
+          "until": 15
+        }
+      ]
+    },
+    {
+      "id": "S18b",
+      "name": "craft auto-replace",
+      "shard": "craft",
+      "requires": [
+        "farmbot",
+        "baritone",
+        "farmbot-has:CRAFT_AUTO_REPLACE",
+        "farmbot-has:TOOL_RETIRED"
+      ],
+      "timeout": 360,
+      "_doc": "Home chest with 3 iron ingots + 2 sticks, 4 oak logs, only pickaxe = worn diamond (12 uses), 7 diamond ores 13-16 blocks from home (outside the home zone; diamond needs an iron pickaxe, so auto-replace has to craft iron, not wood): !fb mine diamond_ore 3: TOOL_RETIRED, CRAFT_AUTO_REPLACE tool=pickaxe minTier=iron, CRAFT_DONE item=iron_pickaxe auto=true, TASK_DONE mine diamond_ore (an intermediate TASK_FAILED for the missing pickaxe is allowed), >= 3 diamonds, an iron pickaxe, the worn pickaxe untouched.",
+      "steps": [
+        {
+          "rcon": "tp ${BOT} ${X} ${Y} ${Z}"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "chat": "sethome"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "rcon": "setblock ${X-2} ${Y} ${Z} minecraft:chest{Items:[{Slot:0b,id:\"minecraft:iron_ingot\",count:3},{Slot:1b,id:\"minecraft:stick\",count:2}]}"
+        },
+        {
+          "rcon": "fill ${X+13} ${Y-3} ${Z-2} ${X+16} ${Y-1} ${Z+2} minecraft:stone"
+        },
+        {
+          "rcon": "setblock ${X+13} ${Y-1} ${Z-2} minecraft:diamond_ore"
+        },
+        {
+          "rcon": "setblock ${X+14} ${Y-1} ${Z+0} minecraft:diamond_ore"
+        },
+        {
+          "rcon": "setblock ${X+15} ${Y-1} ${Z+2} minecraft:diamond_ore"
+        },
+        {
+          "rcon": "setblock ${X+16} ${Y-2} ${Z-1} minecraft:diamond_ore"
+        },
+        {
+          "rcon": "setblock ${X+14} ${Y-2} ${Z+1} minecraft:diamond_ore"
+        },
+        {
+          "rcon": "setblock ${X+15} ${Y-3} ${Z+0} minecraft:diamond_ore"
+        },
+        {
+          "rcon": "setblock ${X+13} ${Y-2} ${Z+2} minecraft:diamond_ore"
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:diamond_pickaxe[minecraft:damage=1549] 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:oak_log 4"
+        },
+        {
+          "chat": "mine diamond_ore 3"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TOOL_RETIRED",
+          "timeout": 30,
+          "from": "m",
+          "fail_on": [
+            "FARMBOT_EVENT DIED"
+          ]
+        },
+        {
+          "await_log": "FARMBOT_EVENT CRAFT_AUTO_REPLACE tool=\\S*pickaxe minTier=iron",
+          "timeout": 120,
+          "from": "m",
+          "fail_on": [
+            "FARMBOT_EVENT DIED"
+          ]
+        },
+        {
+          "await_log": "FARMBOT_EVENT CRAFT_DONE item=(minecraft:)?iron_pickaxe.*auto=true",
+          "timeout": 150,
+          "from": "m",
+          "fail_on": [
+            "FARMBOT_EVENT DIED"
+          ]
+        },
+        {
+          "await_log": "FARMBOT_EVENT TASK_DONE mine diamond_ore",
+          "timeout": 240,
+          "from": "m",
+          "fail_on": [
+            "FARMBOT_EVENT DIED"
+          ]
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT CRAFT_FAILED",
+          "from": "m"
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:diamond 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 3,
+          "until": 10
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:iron_pickaxe 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 1
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:diamond_pickaxe[minecraft:damage=1549] 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "cleanup": [
+        {
+          "rcon": "fill ${X+13} ${Y-3} ${Z-2} ${X+16} ${Y-2} ${Z+2} minecraft:dirt"
+        },
+        {
+          "rcon": "fill ${X+13} ${Y-1} ${Z-2} ${X+16} ${Y-1} ${Z+2} minecraft:grass_block"
+        }
+      ]
+    },
+    {
+      "id": "S19",
+      "name": "smelt",
+      "shard": "craft",
+      "requires": [
+        "farmbot",
+        "baritone",
+        "farmbot-has:SMELT_DONE"
+      ],
+      "timeout": 360,
+      "_doc": "Furnace, blast furnace and smoker next to home, an empty home chest; 8 raw iron, 4 raw beef, 16 coal; !fb smelt all: SMELT_LOADED/SMELT_COLLECTED, SMELT_DONE, results deposited (DEPOSITED ... smelt=true), TASK_DONE, iron ingots in the chest, cooked beef in the chest or kept by the bot (it keeps one stack of cooked food), all three furnaces empty.",
+      "steps": [
+        {
+          "rcon": "tp ${BOT} ${X} ${Y} ${Z}"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "chat": "sethome"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "rcon": "setblock ${X+2} ${Y} ${Z} minecraft:furnace"
+        },
+        {
+          "rcon": "setblock ${X+2} ${Y} ${Z+1} minecraft:blast_furnace"
+        },
+        {
+          "rcon": "setblock ${X+2} ${Y} ${Z-1} minecraft:smoker"
+        },
+        {
+          "rcon": "setblock ${X-2} ${Y} ${Z} minecraft:chest"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:raw_iron 8"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:beef 4"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:coal 16"
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "smelt all"
+        },
+        {
+          "await_log": "FARMBOT_EVENT SMELT_LOADED",
+          "timeout": 90,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT SMELT_COLLECTED",
+          "timeout": 150,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT SMELT_DONE",
+          "timeout": 200,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT DEPOSITED.*smelt=true",
+          "timeout": 60,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TASK_DONE",
+          "timeout": 60,
+          "from": "m"
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT SMELT_(STUCK|ABORTED|NO_FURNACE)",
+          "from": "m"
+        },
+        {
+          "rcon": "data get block ${X-2} ${Y} ${Z} Items",
+          "expect": "id: \"minecraft:iron_ingot\"",
+          "until": 30
+        },
+        {
+          "any_of": [
+            {
+              "rcon": "data get block ${X-2} ${Y} ${Z} Items",
+              "expect": "id: \"minecraft:cooked_beef\""
+            },
+            {
+              "rcon": "clear ${BOT} minecraft:cooked_beef 0",
+              "count": "Found (?P<n>\\d+) matching",
+              "min": 1
+            }
+          ]
+        },
+        {
+          "rcon": "data get block ${X+2} ${Y} ${Z} Items",
+          "expect": "block data: \\[\\]",
+          "until": 30
+        },
+        {
+          "rcon": "data get block ${X+2} ${Y} ${Z+1} Items",
+          "expect": "block data: \\[\\]",
+          "until": 30
+        },
+        {
+          "rcon": "data get block ${X+2} ${Y} ${Z-1} Items",
+          "expect": "block data: \\[\\]",
+          "until": 30
+        }
+      ]
+    },
+    {
+      "id": "S20",
+      "name": "xp ores",
+      "shard": "xp",
+      "requires": [
+        "farmbot",
+        "baritone",
+        "farmbot-has:XP_REACHED",
+        "farmbot-has:XP_ORES"
+      ],
+      "timeout": 300,
+      "_doc": "A stone block with 48 placed coal/lapis/redstone ores (16 of each: at least 48 XP even at the minimum drop, level 2 needs 16), iron pickaxes, XP reset to 0: !fb xp 2 ores: XP_ events and XpLevel >= 2. Events: XP_STARTED, XP_ORES, XP_REACHED, TASK_DONE, no XP_REFUSED.",
+      "steps": [
+        {
+          "rcon": "fill ${X+3} ${Y-4} ${Z-3} ${X+8} ${Y-1} ${Z+3} minecraft:stone"
+        },
+        {
+          "rcon": "setblock ${X+3} ${Y-1} ${Z-3} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+3} ${Y-3} ${Z-3} minecraft:redstone_ore"
+        },
+        {
+          "rcon": "setblock ${X+3} ${Y-1} ${Z-1} minecraft:lapis_ore"
+        },
+        {
+          "rcon": "setblock ${X+3} ${Y-3} ${Z-1} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+3} ${Y-1} ${Z+1} minecraft:redstone_ore"
+        },
+        {
+          "rcon": "setblock ${X+3} ${Y-3} ${Z+1} minecraft:lapis_ore"
+        },
+        {
+          "rcon": "setblock ${X+3} ${Y-1} ${Z+3} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+3} ${Y-3} ${Z+3} minecraft:redstone_ore"
+        },
+        {
+          "rcon": "setblock ${X+4} ${Y-1} ${Z-3} minecraft:lapis_ore"
+        },
+        {
+          "rcon": "setblock ${X+4} ${Y-3} ${Z-3} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+4} ${Y-1} ${Z-1} minecraft:redstone_ore"
+        },
+        {
+          "rcon": "setblock ${X+4} ${Y-3} ${Z-1} minecraft:lapis_ore"
+        },
+        {
+          "rcon": "setblock ${X+4} ${Y-1} ${Z+1} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+4} ${Y-3} ${Z+1} minecraft:redstone_ore"
+        },
+        {
+          "rcon": "setblock ${X+4} ${Y-1} ${Z+3} minecraft:lapis_ore"
+        },
+        {
+          "rcon": "setblock ${X+4} ${Y-3} ${Z+3} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+5} ${Y-1} ${Z-3} minecraft:redstone_ore"
+        },
+        {
+          "rcon": "setblock ${X+5} ${Y-3} ${Z-3} minecraft:lapis_ore"
+        },
+        {
+          "rcon": "setblock ${X+5} ${Y-1} ${Z-1} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+5} ${Y-3} ${Z-1} minecraft:redstone_ore"
+        },
+        {
+          "rcon": "setblock ${X+5} ${Y-1} ${Z+1} minecraft:lapis_ore"
+        },
+        {
+          "rcon": "setblock ${X+5} ${Y-3} ${Z+1} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+5} ${Y-1} ${Z+3} minecraft:redstone_ore"
+        },
+        {
+          "rcon": "setblock ${X+5} ${Y-3} ${Z+3} minecraft:lapis_ore"
+        },
+        {
+          "rcon": "setblock ${X+6} ${Y-1} ${Z-3} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+6} ${Y-3} ${Z-3} minecraft:redstone_ore"
+        },
+        {
+          "rcon": "setblock ${X+6} ${Y-1} ${Z-1} minecraft:lapis_ore"
+        },
+        {
+          "rcon": "setblock ${X+6} ${Y-3} ${Z-1} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+6} ${Y-1} ${Z+1} minecraft:redstone_ore"
+        },
+        {
+          "rcon": "setblock ${X+6} ${Y-3} ${Z+1} minecraft:lapis_ore"
+        },
+        {
+          "rcon": "setblock ${X+6} ${Y-1} ${Z+3} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+6} ${Y-3} ${Z+3} minecraft:redstone_ore"
+        },
+        {
+          "rcon": "setblock ${X+7} ${Y-1} ${Z-3} minecraft:lapis_ore"
+        },
+        {
+          "rcon": "setblock ${X+7} ${Y-3} ${Z-3} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+7} ${Y-1} ${Z-1} minecraft:redstone_ore"
+        },
+        {
+          "rcon": "setblock ${X+7} ${Y-3} ${Z-1} minecraft:lapis_ore"
+        },
+        {
+          "rcon": "setblock ${X+7} ${Y-1} ${Z+1} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+7} ${Y-3} ${Z+1} minecraft:redstone_ore"
+        },
+        {
+          "rcon": "setblock ${X+7} ${Y-1} ${Z+3} minecraft:lapis_ore"
+        },
+        {
+          "rcon": "setblock ${X+7} ${Y-3} ${Z+3} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+8} ${Y-1} ${Z-3} minecraft:redstone_ore"
+        },
+        {
+          "rcon": "setblock ${X+8} ${Y-3} ${Z-3} minecraft:lapis_ore"
+        },
+        {
+          "rcon": "setblock ${X+8} ${Y-1} ${Z-1} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+8} ${Y-3} ${Z-1} minecraft:redstone_ore"
+        },
+        {
+          "rcon": "setblock ${X+8} ${Y-1} ${Z+1} minecraft:lapis_ore"
+        },
+        {
+          "rcon": "setblock ${X+8} ${Y-3} ${Z+1} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+8} ${Y-1} ${Z+3} minecraft:redstone_ore"
+        },
+        {
+          "rcon": "setblock ${X+8} ${Y-3} ${Z+3} minecraft:lapis_ore"
+        },
+        {
+          "rcon": "xp set ${BOT} 0 levels"
+        },
+        {
+          "rcon": "xp set ${BOT} 0 points"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_pickaxe 2"
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "xp 2 ores"
+        },
+        {
+          "await_log": "FARMBOT_EVENT XP_STARTED",
+          "timeout": 30,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT XP_ORES",
+          "timeout": 60,
+          "from": "m"
+        },
+        {
+          "rcon": "data get entity ${BOT} XpLevel",
+          "count": "entity data: (?P<n>\\d+)",
+          "min": 2,
+          "until": 240,
+          "interval": 5
+        },
+        {
+          "await_log": "FARMBOT_EVENT XP_REACHED",
+          "timeout": 60,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TASK_DONE",
+          "timeout": 60,
+          "from": "m"
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT XP_REFUSED",
+          "from": "m"
+        }
+      ]
+    },
+    {
+      "id": "S20b",
+      "name": "xp mobfarm",
+      "shard": "xp",
+      "requires": [
+        "farmbot",
+        "baritone",
+        "farmbot-has:XP_SPOT_SET",
+        "farmbot-has:XP_REACHED"
+      ],
+      "difficulty": "easy",
+      "timeout": 240,
+      "_doc": "!fb setxpspot at the origin, !fb xp 1 mobfarm; only once XP_STARTED is logged are 5 NoAI fire-resistant zombies summoned next to the spot (summoned earlier, the Defend module kills them before the XP task starts). Expected: XP_SPOT_SET, XP_STARTED, XP_AT_SPOT, XpLevel >= 1 (server side), XP_REACHED, TASK_DONE, no DIED/XP_REFUSED/XP_LEFT_SPOT. Hits are not checked for xp=true: XpGuard deliberately leaves hittable mobs to Defend.",
+      "steps": [
+        {
+          "rcon": "xp set ${BOT} 0 levels"
+        },
+        {
+          "rcon": "xp set ${BOT} 0 points"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_sword 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_chestplate 1"
+        },
+        {
+          "rcon": "tp ${BOT} ${X} ${Y} ${Z}"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "mark": "spot"
+        },
+        {
+          "chat": "setxpspot"
+        },
+        {
+          "await_log": "FARMBOT_EVENT XP_SPOT_SET",
+          "timeout": 15,
+          "from": "spot"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "xp 1 mobfarm"
+        },
+        {
+          "await_log": "FARMBOT_EVENT XP_STARTED",
+          "timeout": 30,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT XP_AT_SPOT",
+          "timeout": 60,
+          "from": "m"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+2} ${Y} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+2} ${Y} ${Z+1} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+2} ${Y} ${Z-1} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+1} ${Y} ${Z+2} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+1} ${Y} ${Z-2} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "effect give @e[type=minecraft:zombie,tag=e2e] minecraft:fire_resistance infinite 0 true"
+        },
+        {
+          "rcon": "data get entity ${BOT} XpLevel",
+          "count": "entity data: (?P<n>\\d+)",
+          "min": 1,
+          "until": 150,
+          "interval": 5
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT DIED",
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT XP_REACHED",
+          "timeout": 60,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TASK_DONE",
+          "timeout": 60,
+          "from": "m"
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT XP_REFUSED",
+          "from": "m"
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT XP_LEFT_SPOT",
+          "from": "m"
+        }
+      ]
+    },
+    {
+      "id": "S21",
+      "name": "breeze",
+      "shard": "xp",
+      "requires": [
+        "farmbot",
+        "baritone",
+        "farmbot-has:BREEZE_DONE",
+        "farmbot-has:setbreeze"
+      ],
+      "difficulty": "easy",
+      "timeout": 330,
+      "retries": 1,
+      "_doc": "ALLOWED-FLAKY (1 retry): breeze AI (jumps, wind charges) is not deterministic. A closed 15x8x15 glass box, iron armor + diamond sword + shield + food, 3 summoned persistent breezes plus a best-effort breeze trial_spawner (inline normal_config) so the run cannot end on 'spawners inactive': !fb setbreeze, !fb breeze 2: BREEZE_SPOT_SET, BREEZE_STARTED, BREEZE_KILLED, BREEZE_DONE ok=true rods>=2, TASK_DONE, >= 2 breeze rods, no DIED/BREEZE_DEATH. A BREEZE_DONE ok=false line fails at once and shows its reason.",
+      "steps": [
+        {
+          "rcon": "fill ${X-7} ${Y-1} ${Z-7} ${X+7} ${Y+6} ${Z+7} minecraft:glass hollow"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_helmet 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_chestplate 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_leggings 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_boots 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:diamond_sword 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:shield 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:bread 16"
+        },
+        {
+          "rcon": "tp ${BOT} ${X} ${Y} ${Z}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "mark": "spot"
+        },
+        {
+          "chat": "setbreeze"
+        },
+        {
+          "await_log": "FARMBOT_EVENT BREEZE_SPOT_SET",
+          "timeout": 15,
+          "from": "spot"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "rcon": "summon minecraft:breeze ${X+4} ${Y} ${Z+0} {PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:breeze ${X-4} ${Y} ${Z+3} {PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:breeze ${X+0} ${Y} ${Z-4} {PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "setblock ${X} ${Y} ${Z+5} minecraft:trial_spawner{normal_config:{spawn_potentials:[{weight:1,data:{entity:{id:\"minecraft:breeze\"}}}],total_mobs:2.0f,simultaneous_mobs:1.0f,spawn_range:3}}",
+          "optional": true,
+          "_doc": "best effort: a breeze trial spawner so 'spawners inactive' cannot end the run"
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "breeze 2"
+        },
+        {
+          "await_log": "FARMBOT_EVENT BREEZE_STARTED",
+          "timeout": 30,
+          "from": "m",
+          "fail_on": [
+            "FARMBOT_EVENT (DIED|BREEZE_DEATH|BREEZE_REFUSED)"
+          ]
+        },
+        {
+          "await_log": "FARMBOT_EVENT BREEZE_KILLED",
+          "timeout": 180,
+          "from": "m",
+          "fail_on": [
+            "FARMBOT_EVENT (DIED|BREEZE_DEATH|BREEZE_REFUSED)"
+          ]
+        },
+        {
+          "await_log": "FARMBOT_EVENT BREEZE_DONE ok=true rods=(?P<rods>\\d+)",
+          "timeout": 240,
+          "from": "m",
+          "capture": "rods",
+          "min": 2,
+          "fail_on": [
+            "FARMBOT_EVENT (DIED|BREEZE_DEATH|BREEZE_REFUSED|BREEZE_DONE ok=false)"
+          ]
+        },
+        {
+          "await_log": "FARMBOT_EVENT TASK_DONE",
+          "timeout": 60,
+          "from": "m"
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:breeze_rod 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 2,
+          "until": 10
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT DIED",
+          "from": "m"
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT BREEZE_DEATH",
+          "from": "m"
+        }
+      ],
+      "cleanup": [
+        {
+          "rcon": "fill ${X-7} ${Y-1} ${Z-7} ${X+7} ${Y+6} ${Z+7} minecraft:air"
+        },
+        {
+          "rcon": "fill ${X-7} ${Y-1} ${Z-7} ${X+7} ${Y-1} ${Z+7} minecraft:grass_block"
+        }
+      ]
     }
   ]
 }

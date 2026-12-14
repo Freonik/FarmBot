@@ -29,11 +29,16 @@ Shard layout (`"shard"` field of each scenario in scenarios.json; new scenarios 
 | owner | S7, S8, S15, S17 (owner client) | ~3.5 min |
 | farm | S9, S10, S11 | ~2 min |
 | mine | S1, S13, S16 | ~1.7 min |
+| craft | S18, S18b, S19 | phase 3 |
+| xp | S20, S20b, S21 | phase 3 |
 | tools | S12, S14, S14b | ~1-5 min (S12 explores for up to 240 s when it finds no webs) |
 | basic | S2, S3, S4, S5, S6 | ~1.3 min |
 | baseline | S0 without FarmBot (+ graphics diagnostics) | ~0.5 min |
 
-Plus about 30 s of S0 in every shard. Wall time: single job ~30 min for the phase 2 suite, sharded
+Plus about 30 s of S0 in every shard. Robustness: the apt install is bounded (150/240 s per
+attempt, 3 attempts, after an apt mirror hung one shard for 30+ min), and each scenario has a watchdog
+(timeout + 120 s) that dumps Python stacks to `watchdog-stacks.txt` and kills the game processes, so
+a hung JVM can never keep a shard from writing its results. Wall time: single job ~30 min for the phase 2 suite, sharded
 ~7 min (prepare ~1 min, the slowest shard `owner` ~6 min, aggregate ~10 s) with warm caches. `scenarios=S3,S7` runs only the shards holding those
 scenarios (here `basic` and `owner`), plus `baseline`. Whole-run checks live in
 `defaults.final_checks` and run in each shard's LOG step: no public chat by the bot, replies only to
@@ -76,7 +81,7 @@ so push-triggered runs can be configured without editing the workflow.
 
 | input | variable | default | meaning |
 |---|---|---|---|
-| `farmbot` | `E2E_FARMBOT` | `feature/core` | `<git ref>` (default `feature/core`; `main` later). `auto`: build the checked-out branch if it is a Fabric project, else build `feature/core`; a failing build in auto mode only SKIPs FarmBot scenarios. `self`: build the checked-out branch. `<git ref>` (e.g. `feature/core`, `main`, a sha): build that ref of this repo. `<https url>`: download. `<path>.jar`: a jar in the checkout. `none`. Explicit sources that fail make the run FAIL. |
+| `farmbot` | `E2E_FARMBOT` | empty = the branch default, set in one place: `env.E2E_FARMBOT` in e2e.yml (`self` on main) | `<git ref>` (default `feature/core`; `main` later). `auto`: build the checked-out branch if it is a Fabric project, else build `feature/core`; a failing build in auto mode only SKIPs FarmBot scenarios. `self`: build the checked-out branch. `<git ref>` (e.g. `feature/core`, `main`, a sha): build that ref of this repo. `<https url>`: download. `<path>.jar`: a jar in the checkout. `none`. Explicit sources that fail make the run FAIL. |
 | `baritone` | `E2E_BARITONE` | `auto` | `auto`: `ci/e2e/jars/baritone*.jar` if committed, else `libs/baritone-api-fabric.jar` if it is the full mod (it is on main since 8627b66: id `baritone-meteor`, unobfuscated API), else `libs/runtime/baritone*.jar`, else the newest `jars/baritone-api-fabric-<mc>*.jar` (then `-unoptimized-`, plain) from branch `ci-logs-port-26.4` of `Freonik/baritone-26.4` (published by the port's CI). `git:<ref>`: build that ref of the port. `<https url>`, `<path>.jar`, `none`. |
 | `scenarios` | `E2E_SCENARIOS` | `all` | comma separated ids, e.g. `S1,S3`. S0 always runs. |
 | `render` | `E2E_RENDER` | `auto` | `auto` = try `xvfb-egl`, `offscreen`, `xvfb`, `headless` in this order until the client joins; or a comma list of those. |
@@ -119,13 +124,19 @@ Jar safety rules (in `e2e.py stage_mods`):
 | S14b tool guard + spare | same | the worn diamond pickaxe + a fresh iron pickaxe, `!fb mine coal_ore 3` | TASK_DONE, >= 3 coal, diamond pickaxe still damage 1549, iron pickaxe used (damage > 0) |
 | S16 cave mining | farmbot, baritone, `farmbot-has:CAVE_REGION` | 9x9 stone block from y -63 to 34 with a closed 5x4x5 air cave at y 12..15 (iron band = best Y 16 +- 16, no sky access); 3 iron ores exposed to the cave air, 3 fully enclosed elsewhere in the stone; bot starts on top of the block; `!fb mine iron 3 caves` | CAVE_REGION, `ORE_FOUND ... exposed=true` (never `exposed=false`), TASK_DONE, >= 3 raw_iron, the 3 enclosed ores still there (`execute if block`) - no x-ray in caves mode |
 | S17 owner offline | farmbot, `farmbot-has:DROP_OWNER_OFFLINE` | owner client stopped; Freonik's TPA and trade offers | `MSG_IGNORED from=Freonik reason=owner_not_in_tab_list` (or `OUTGOING_BLOCKED ... reason=owner_offline`) for each, no TPA_/TRADE_ACCEPTED, no command echo, no `No player was found` |
+| S18 craft | farmbot, `farmbot-has:CRAFT_DONE` | only 4 oak logs (away from home), `!fb craft wooden_pickaxe 1` | `CRAFT_DONE item=wooden_pickaxe`, TASK_DONE, no CRAFT_FAILED, wooden pickaxe and the picked-up crafting table in the inventory |
+| S18b craft auto-replace | farmbot, baritone, `farmbot-has:CRAFT_AUTO_REPLACE`, `farmbot-has:TOOL_RETIRED` | home chest with 3 iron ingots + 2 sticks, 4 oak logs, worn diamond pickaxe as the only pickaxe, 7 diamond ores 13-16 blocks from home (diamond needs iron, so the replacement must be iron, not wood), `!fb mine diamond_ore 3` | TOOL_RETIRED, `CRAFT_AUTO_REPLACE tool=pickaxe minTier=iron`, `CRAFT_DONE item=iron_pickaxe ... auto=true`, `TASK_DONE mine diamond_ore` (an intermediate TASK_FAILED is allowed), >= 3 diamonds, an iron pickaxe, worn pickaxe untouched |
+| S19 smelt | farmbot, baritone, `farmbot-has:SMELT_DONE` | furnace, blast furnace, smoker and an empty chest at home; 8 raw iron, 4 raw beef, 16 coal; `!fb smelt all` | SMELT_LOADED, SMELT_COLLECTED, SMELT_DONE, `DEPOSITED ... smelt=true`, TASK_DONE, no SMELT_STUCK/ABORTED/NO_FURNACE, iron ingots in the chest, cooked beef in the chest or the bot's inventory, all three furnaces `block data: []` |
+| S20 xp ores | farmbot, baritone, `farmbot-has:XP_REACHED`, `farmbot-has:XP_ORES` | 48 placed coal/lapis/redstone ores (16 each, >= 48 XP at minimum drops), iron pickaxes, XP reset; `!fb xp 2 ores` | XP_STARTED, XP_ORES, `XpLevel` >= 2, XP_REACHED, TASK_DONE, no XP_REFUSED |
+| S20b xp mobfarm | farmbot, baritone, `farmbot-has:XP_SPOT_SET`, `farmbot-has:XP_REACHED` | difficulty easy, `!fb setxpspot` (XP_SPOT_SET), sword, `!fb xp 1 mobfarm`, and only after XP_STARTED 5 NoAI fire-resistant zombies next to the spot (summoned earlier, Defend kills them first) | XP_STARTED, XP_AT_SPOT, `XpLevel` >= 1 (server side), XP_REACHED, TASK_DONE, no DIED/XP_REFUSED/XP_LEFT_SPOT (hits are not required to carry `xp=true`: XpGuard leaves hittable mobs to Defend) |
+| S21 breeze (**allowed flaky, 1 retry**) | farmbot, baritone, `farmbot-has:BREEZE_DONE`, `farmbot-has:setbreeze` | closed 15x8x15 glass box (floor at ground level), full iron armor + diamond sword + shield + bread, 3 summoned persistent breezes plus a best-effort breeze `trial_spawner` (inline `normal_config`), `!fb setbreeze` (BREEZE_SPOT_SET), `!fb breeze 2` | BREEZE_STARTED, BREEZE_KILLED, `BREEZE_DONE ok=true rods=N` with N >= 2, TASK_DONE, >= 2 breeze rods, no DIED/BREEZE_DEATH; `BREEZE_DONE ok=false` fails at once with its reason |
 | S6 privacy | farmbot, baritone, `farmbot-has:MSG_IGNORED` | **runs last**: console `say !fb mine coal_ore 1`, fake lines `<Hacker> ...`, `<Freonik> ...` (public), `Hacker whispers to you: ...`, `[Hacker -> me] ...` | no TASK_* event for 20 s, at least one MSG_IGNORED; over the **whole run** the server log has no `<FarmBotTest> ` chat line and every `FarmBot reply [target]` went to `console` or `Freonik` |
 | LOG | - | after all scenarios | the whole client log has no mixin/crash lines |
 
 `farmbot-has:<string>` is true when the FarmBot jar contains that exact class-file string constant
 (an event name such as `TPA_ACCEPTED`, or a command word such as `webs`). Scenarios for features a
 build does not have are SKIPPED with the reason ("this FarmBot build has no 'X'"), so the phase 2
-scenarios are harmless against phase 1 builds. `farmbot-has-class:<regex>` matches class file names
+scenarios are harmless against phase 1 builds. `farmbot-has-prefix:<P>` is true when any string constant starts with `P` . `farmbot-has-class:<regex>` matches class file names
 in the jar (the `webs` command word alone appeared in a build before the task was implemented, so S12
 also needs the `webExploreSeconds` config key).
 
@@ -183,7 +194,9 @@ bot's feet), offsets like `${X+3}` / `${Y-2}`, `${DIFFICULTY}`.
 
 Scenario keys: `id`, `name`, `requires` (subset of `farmbot`, `baritone`, `fabric-api`), `difficulty`,
 `origin`, `timeout` (whole scenario, seconds), `setup`/`teardown` (false to skip the defaults),
-`continue_on_failure` (run all steps and report every failure, used by S0), `cleanup` (steps run after
+`continue_on_failure` (run all steps and report every failure, used by S0), `retries` (allowed-flaky:
+re-run the whole scenario after a FAIL up to n times; a pass after a retry is reported as
+`PASS -- FLAKY: attempt 2; earlier: <reason>`), `cleanup` (steps run after
 the teardown, e.g. removing S9's channel). Log steps take `"from"`: `scenario` (default), `begin`, or a
 mark name.
 
@@ -202,6 +215,7 @@ Steps (any step may carry `"requires": [roles]`; it is skipped when a role is no
 | `{"count_log": regex, "min": n, "max": m}` | number of matching client lines |
 | `{"count_blocks": [x1,y1,z1,x2,y2,z2], "block": pred, "min"/"max", "until"}` | cells of the box matching a block predicate (`execute if block` per cell) |
 | `await_log` with `"capture": "y", "min"/"max"` | integer bound on a named group of the matched line |
+| `{"any_of": [steps]}` | passes when one of the alternative steps passes |
 | `{"wait": s}` | sleep (fails if the client process dies) |
 | `{"check": name}` | built-ins: `username`, `loader_version`, `mods_loaded`, `connected`, `mixin_clean`, `no_crash` |
 | `{"screenshot": name}` | PNG of the Xvfb display into `screenshots/` (xvfb mode only) |

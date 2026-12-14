@@ -11,8 +11,8 @@ on:
   workflow_dispatch:
     inputs:
       farmbot:
-        description: 'FarmBot jar: <git ref of this repo, e.g. feature/core or main> | self | auto | none | <https url> | <repo path .jar>'
-        default: 'self'
+        description: 'FarmBot jar (empty = the branch default in env E2E_FARMBOT below): <git ref of this repo> | self | auto | none | <https url> | <repo path .jar>'
+        default: ''
       baritone:
         description: 'Baritone jar: auto | none | git:<ref of Freonik/baritone-26.4> | <https url> | <repo path .jar>'
         default: 'auto'
@@ -47,7 +47,8 @@ env:
   E2E_LOADER: ${{ inputs.fabric_loader || vars.E2E_FABRIC_LOADER || '0.20.1' }}
   E2E_FABRIC_API: ${{ inputs.fabric_api || vars.E2E_FABRIC_API || '0.169.4+26.4' }}
   E2E_HMC: ${{ inputs.hmc_version || vars.E2E_HMC || '3.0.0-RC9' }}
-  E2E_FARMBOT: ${{ inputs.farmbot || vars.E2E_FARMBOT || 'self' }}
+  # branch default FarmBot source: the only place to change it (main uses 'self')
+  E2E_FARMBOT: ${{ inputs.farmbot || vars.E2E_FARMBOT || 'phase3-integration' }}
   E2E_BARITONE: ${{ inputs.baritone || vars.E2E_BARITONE || 'auto' }}
   E2E_SCENARIOS: ${{ inputs.scenarios || vars.E2E_SCENARIOS || 'all' }}
   E2E_RENDER: ${{ inputs.render || vars.E2E_RENDER || 'auto' }}
@@ -130,12 +131,20 @@ jobs:
         distribution: 'temurin'
 
     - name: Install Xvfb and Mesa (llvmpipe OpenGL, lavapipe Vulkan)
-      continue-on-error: true
+      timeout-minutes: 10
       run: |
-        sudo DEBIAN_FRONTEND=noninteractive apt-get update -y -q
-        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
-          xvfb x11-xserver-utils libgl1-mesa-dri libgl1 libegl1 libglx-mesa0 mesa-vulkan-drivers \
-          libvulkan1 vulkan-tools mesa-utils ffmpeg
+        # an apt mirror once hung a shard for 30+ minutes: bound every attempt and retry
+        for i in 1 2 3; do
+          if sudo timeout 150 env DEBIAN_FRONTEND=noninteractive apt-get update -y -q -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
+             && sudo timeout 240 env DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
+                  -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
+                  xvfb x11-xserver-utils libgl1-mesa-dri libgl1 libegl1 libglx-mesa0 mesa-vulkan-drivers \
+                  libvulkan1 vulkan-tools mesa-utils ffmpeg; then
+            exit 0
+          fi
+          echo "::warning::apt attempt $i failed or timed out"; sleep 10
+        done
+        exit 1
 
     - name: Cache Minecraft files
       uses: actions/cache@v4
