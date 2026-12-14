@@ -104,8 +104,4 @@ public final class CraftFeature {
 			return false;
 		}
 	}
-
-	public static void reset() {
-		autoTicks.clear();
-	}
 }

@@ -21,7 +21,13 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.NoteBlock;
+import net.minecraft.world.level.block.RespawnAnchorBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -640,7 +646,7 @@ public final class CraftTask extends WorkTask {
 	private static boolean freeSpot(BotContext ctx, BlockPos q) {
 		var level = ctx.level();
 		var p = ctx.player();
-		if (!level.getBlockState(q).isAir() || !level.getBlockState(q.below()).isFaceSturdy(level, q.below(), Direction.UP)) {
+		if (!level.getBlockState(q).isAir() || !plainSupport(ctx, q.below())) {
 			return false;
 		}
 		if (inArea(ctx.cfg().field, ctx, q) || inArea(ctx.cfg().pen, ctx, q)) {
@@ -651,6 +657,20 @@ public final class CraftTask extends WorkTask {
 			return false;
 		}
 		return p.isWithinBlockInteractionRange(q, -0.5) && p.isWithinBlockInteractionRange(q.below(), -0.5);
+	}
+
+	/**
+	 * A full, sturdy block without a use action, so a click on its top face places the table (clicking a
+	 * chest, furnace, door, note block... would use that block instead).
+	 */
+	private static boolean plainSupport(BotContext ctx, BlockPos q) {
+		var level = ctx.level();
+		var st = level.getBlockState(q);
+		var b = st.getBlock();
+		return st.isFaceSturdy(level, q, Direction.UP) && st.isCollisionShapeFullBlock(level, q)
+				&& !(b instanceof BaseEntityBlock) && st.getMenuProvider(level, q) == null && b != Blocks.CRAFTING_TABLE
+				&& !(b instanceof NoteBlock) && !(b instanceof TrapDoorBlock) && !(b instanceof DoorBlock)
+				&& !(b instanceof RespawnAnchorBlock) && !(b instanceof FarmBlock);
 	}
 
 	private static boolean inArea(dev.farmbot.logic.Box b, BotContext ctx, BlockPos q) {

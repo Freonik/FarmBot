@@ -1,5 +1,0 @@
-net.minecraft.world.inventory.InventoryMenu
-net.minecraft.world.inventory.AbstractContainerMenu
-net.minecraft.world.inventory.Slot
-net.minecraft.client.player.LocalPlayer
-net.minecraft.world.level.block.FletchingTableBlock
