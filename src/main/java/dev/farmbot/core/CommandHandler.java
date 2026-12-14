@@ -37,6 +37,7 @@ public final class CommandHandler {
 
 	/** Parses and executes a command line (text after the prefix, or after "/farmbot"). */
 	public void handle(BotContext ctx, String line, ReplyTarget reply, String sender) {
+		if (dev.farmbot.xp.XpCommands.handle(bot, ctx, line, reply)) return; // xp <levels> [mode], setxpspot [clear]
 		CommandParser.Result r = CommandParser.parse(line);
 		if (!r.ok()) {
 			ctx.chat().reply(reply, r.error());

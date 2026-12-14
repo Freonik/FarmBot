@@ -152,6 +152,43 @@ Key bindings (Options → Controls → FarmBot): **Stop everything** (default `E
 pressing it again works like `resume`; with its default binding it also works while a screen such as a
 chest, chat or the pause menu is open), **Toggle HUD** (default `F8`). Closing a chest FarmBot is filling (Esc) interrupts the deposit.
 
+### XP farming
+
+`xp <levels> [ores|mobfarm|auto]` farms experience until the bot's experience level reaches `<levels>`
+(1-1000; already there = done at once), or until `stop`. `setxpspot` saves the bot's current block +
+dimension as the standing spot at your mob farm (config `xp.spot`); `setxpspot clear` removes it.
+`status` shows the level, the progress to the next level and the mode.
+
+- `auto` (default): `mobfarm` if `xp.spot` is set and in the current dimension, else `ores`.
+- `ores`: one mining task (same caves/strip modes, deposits, durability rules as `mine`) over every XP
+  ore the best usable pickaxe **without Silk Touch** can harvest here: overworld diamond, emerald, lapis,
+  redstone, coal (wooden: coal; stone: coal + lapis; iron or better: all), nether quartz + nether gold. The
+  search/strip-mining Y is the ore layer where these ores together give the most XP per mined layer
+  (overworld iron+: diamonds' Y -53, which also has redstone and lapis; stone/wood: coal's Y 48; nether:
+  Y 77); emerald is mined when found but never chosen as the layer (biome-limited). Silk Touch: if the only
+  usable pickaxe has it, the task is refused (ores would drop as blocks, no XP); if another pickaxe exists,
+  Baritone's tool switching (`autoTool`) is turned off for the task and the bot holds the non-Silk-Touch
+  pickaxe itself (restored on pause/stop like every FarmBot Baritone setting). XP orbs that do not fly to the
+  bot within 2 s are walked over (within 6 blocks, at most 5 s per orb). The ore plan is redone when the usable
+  pickaxe tier changes.
+- `mobfarm`: walks to the spot (near it - 6 blocks - Baritone may neither break nor place blocks, so the farm
+  stays intact), stands still and hits hostile mobs in reach with DefendModule's rules (best usable weapon,
+  no sword while its sweep would hit bystanders, attack at ≥ 90 % cooldown, turn one tick before hitting).
+  Only `Enemy` mobs (neutral ones only while aggressive or after they hurt the bot) - never players, named,
+  tamed or leashed mobs. It leaves the spot (≤ 2 blocks) only to fetch orbs lying within 4 blocks of it.
+  While it holds the spot, a guard just above the defence module keeps the bot from walking toward mobs it
+  cannot hit from there (behind glass, in the drop chute); a swelling creeper and low health (flee) still
+  win. It needs a usable sword or axe; when none is left it stops (and walks home like other tasks without
+  a tool).
+
+Events: `XP_STARTED level=<n> target=<t> mode=<ores|mobfarm> requested=<mode> reason=...`,
+`XP_ORES anchor=<ore> y=<Y> ores=<list> tier=<n> manualTool=<bool>`, `XP_LEVEL level=<n> target=<t>`,
+`XP_REACHED level=<n> target=<t>`, `XP_REFUSED reason=<silk_touch_only|no_pickaxe|no_weapon|...>`,
+`XP_ORB_FETCH id=<id> value=<xp> at=<x,y,z>`, `XP_AT_SPOT at=<x,y,z> dim=<dim>`,
+`XP_LEFT_SPOT reason=<no_weapon|unreachable>`, `XP_SPOT_SET at=<x,y,z> dim=<dim>`, `XP_SPOT_CLEARED`; hits
+are logged as `ATTACKED ... xp=true`. Config: `"xp": {"spot": {"x": 10, "y": 64, "z": -3, "dimension":
+"minecraft:overworld"}}` (written by `setxpspot`).
+
 ### Ore heights
 
 FarmBot knows where each ore generates. The table (`dev.farmbot.logic.OreTable`) is generated from the

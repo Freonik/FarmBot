@@ -1,8 +1,0 @@
-net.minecraft.world.entity.player.Player
-net.minecraft.world.entity.ExperienceOrb
-net.minecraft.world.entity.OwnableEntity
-net.minecraft.world.entity.Leashable
-net.minecraft.world.item.enchantment.ItemEnchantments
-net.minecraft.world.item.enchantment.Enchantments
-net.minecraft.world.entity.TamableAnimal
-net.minecraft.client.player.LocalPlayer
