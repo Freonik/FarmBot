@@ -340,11 +340,15 @@
       "name": "tpa",
       "requires": [
         "farmbot",
-        "farmbot-has:TPA_ACCEPTED"
+        "farmbot-has:TPA_ACCEPTED",
+        "owner-client"
       ],
-      "timeout": 180,
-      "_doc": "TPA offers (plugin system message with a [✔] run_command button). Refused: from Hacker, the spoof 'Mallory » Freonik ti poslal ...', and a name split into coloured components (Freon+ik). Accepted: from Freonik. Vanilla has no /tpaccept; the server answers the clicked command with 'Unknown or incomplete command' and echoes it as '<command><--[HERE]', which proves the exact command reached the server. Freonik is not online, so the bot must not /msg him and logs that the owner is offline.",
+      "timeout": 480,
+      "_doc": "TPA offers (plugin system message with a [✔] run_command button). Refused: from Hacker, the spoof 'Mallory » Freonik ti poslal ...', and a name split into coloured components (Freon+ik). Accepted: from Freonik. Vanilla has no /tpaccept; the server answers the clicked command with 'Unknown or incomplete command' and echoes it as '<command><--[HERE]', which proves the exact command reached the server. A second plain client named Freonik is online (owner in the tab list).",
       "steps": [
+        {
+          "owner": "online"
+        },
         {
           "mark": "imp"
         },
@@ -398,11 +402,6 @@
           "from": "ok"
         },
         {
-          "await_log": "(?i)((owner|Freonik).*offline|offline.*(owner|Freonik))",
-          "timeout": 15,
-          "from": "ok"
-        },
-        {
           "forbid_log": "tpaccept (Hacker|Mallory)|tpaccept\\sHacker<--\\[HERE\\]",
           "from": "imp"
         },
@@ -418,11 +417,15 @@
       "name": "trade",
       "requires": [
         "farmbot",
-        "farmbot-has:TRADE_ACCEPTED"
+        "farmbot-has:TRADE_ACCEPTED",
+        "owner-client"
       ],
-      "timeout": 150,
-      "_doc": "Trade requests 'Obchodování » Hráč <name> chce s vámi obchodovat.' + '[Přijmout | Odmítnout]'. Refused: Hacker, and a 'Mallory » ' prefixed spoof naming Freonik. Accepted: Freonik, the exact '/trade accept Freonik' echoed by the server.",
+      "timeout": 450,
+      "_doc": "Trade requests 'Obchodování » Hráč <name> chce s vámi obchodovat.' + '[Přijmout | Odmítnout]'. Refused: Hacker, and a 'Mallory » ' prefixed spoof naming Freonik. Accepted: Freonik, the exact '/trade accept Freonik' echoed by the server. A second plain client named Freonik is online (owner in the tab list).",
       "steps": [
+        {
+          "owner": "online"
+        },
         {
           "mark": "imp"
         },
@@ -490,11 +493,15 @@
       "requires": [
         "farmbot",
         "farmbot-has:TPA_ACCEPTED",
-        "farmbot-has:TRADE_ACCEPTED"
+        "farmbot-has:TRADE_ACCEPTED",
+        "owner-client"
       ],
-      "timeout": 150,
-      "_doc": "Race: Freonik's TPA offer immediately followed (same tick batch, < 0.5 s) by the same offer from Hacker: nothing is accepted, OUTGOING_BLOCKED reason=race. Named accept: buttons with a bare '/tpaccept' and '/trade accept' make the bot run '/tpaccept Freonik' and '/trade accept Freonik' (exact command echoed by the server).",
+      "timeout": 450,
+      "_doc": "Race: Freonik's TPA offer immediately followed (same tick batch, < 0.5 s) by the same offer from Hacker: nothing is accepted, OUTGOING_BLOCKED reason=race. Named accept: buttons with a bare '/tpaccept' and '/trade accept' make the bot run '/tpaccept Freonik' and '/trade accept Freonik' (exact command echoed by the server). A second plain client named Freonik is online (owner in the tab list).",
       "steps": [
+        {
+          "owner": "online"
+        },
         {
           "mark": "race"
         },
@@ -562,6 +569,63 @@
         }
       ],
       "continue_on_failure": true
+    },
+    {
+      "id": "S17",
+      "name": "owner offline",
+      "requires": [
+        "farmbot",
+        "farmbot-has:owner_offline"
+      ],
+      "timeout": 120,
+      "continue_on_failure": true,
+      "_doc": "Freonik is not in the tab list (owner client stopped): his TPA and trade offers are not accepted (OUTGOING_BLOCKED reason=owner_offline), no command and no /msg is sent.",
+      "steps": [
+        {
+          "owner": "offline"
+        },
+        {
+          "mark": "t"
+        },
+        {
+          "console": "tellraw ${BOT} [{text:\"Freonik\"},{text:\" ti poslal žádost o teleport! \"},{text:\"[✔]\",click_event:{action:\"run_command\",command:\"/tpaccept Freonik\"}}]"
+        },
+        {
+          "await_log": "FARMBOT_EVENT OUTGOING_BLOCKED.*reason=owner_offline",
+          "timeout": 15,
+          "from": "t",
+          "fail_on": []
+        },
+        {
+          "no_log": "FARMBOT_EVENT TPA_ACCEPTED|Unknown or incomplete command",
+          "for": 10,
+          "from": "t"
+        },
+        {
+          "mark": "r"
+        },
+        {
+          "console": "tellraw ${BOT} {text:\"Obchodování » Hráč Freonik chce s vámi obchodovat.\"}"
+        },
+        {
+          "console": "tellraw ${BOT} [{text:\"[\"},{text:\"Přijmout\",click_event:{action:\"run_command\",command:\"/trade accept Freonik\"}},{text:\" | \"},{text:\"Odmítnout\",click_event:{action:\"run_command\",command:\"/trade deny Freonik\"}},{text:\"]\"}]"
+        },
+        {
+          "await_log": "FARMBOT_EVENT OUTGOING_BLOCKED.*reason=owner_offline",
+          "timeout": 15,
+          "from": "r",
+          "fail_on": []
+        },
+        {
+          "no_log": "FARMBOT_EVENT TRADE_ACCEPTED|Unknown or incomplete command",
+          "for": 10,
+          "from": "r"
+        },
+        {
+          "forbid_log": "No player was found",
+          "from": "t"
+        }
+      ]
     },
     {
       "id": "S9",

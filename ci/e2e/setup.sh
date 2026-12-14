@@ -39,7 +39,28 @@ HMC=("$JAVA_HOME/bin/java" -Dhmc.jline.enabled=false "-Dhmc.files.location=$HMC_
 "${HMC[@]}" debug || true
 echo "::endgroup::"
 
-echo "::group::Offline account $E2E_USERNAME"
+echo "::group::Owner client (second offline account ${E2E_OWNER:-Freonik}, plain Fabric without mods)"
+# A second client named like FarmBot's owner, so that the owner is in the tab list for the offer tests.
+# Own HeadlessMc location (config + game dir), shared ~/.minecraft. Best effort: without it the
+# scenarios that need it are SKIPPED.
+OWNER="${E2E_OWNER:-Freonik}"
+OWNER_HMC="${E2E_OWNER_HMC:-$E2E_WORK/HeadlessMC-owner}"
+OWNER_GAME="${E2E_OWNER_GAME:-$E2E_WORK/game-owner}"
+mkdir -p "$OWNER_HMC" "$OWNER_GAME/mods"
+sed "s#^hmc.files.game=.*#hmc.files.game=$OWNER_GAME#" "$HMC_FILES_LOCATION/config.properties" > "$OWNER_HMC/config.properties"
+sed -e 's/^maxFps:.*/maxFps:10/' -e 's/^renderDistance:.*/renderDistance:2/' "$(dirname "$0")/options.txt" > "$OWNER_GAME/options.txt"
+HMC_OWNER=("$JAVA_HOME/bin/java" -Dhmc.jline.enabled=false "-Dhmc.files.location=$OWNER_HMC" -jar "$HMC_JAR")
+{ sleep 4; echo "$OWNER"; sleep 2; echo ""; sleep 2; echo ""; sleep 2; echo ""; sleep 2; } \
+  | HMC_FILES_LOCATION="$OWNER_HMC" timeout 120 "${HMC_OWNER[@]}" login -p offline || echo "owner login returned $?"
+HMC_FILES_LOCATION="$OWNER_HMC" "${HMC_OWNER[@]}" account list | tee "$E2E_OUT/accounts-owner.txt"
+if grep -q "$OWNER" "$E2E_OUT/accounts-owner.txt"; then
+  echo "$OWNER" > "$OWNER_HMC/owner-ready.txt"
+else
+  echo "::warning::owner account $OWNER was not created; owner-client scenarios will be SKIPPED"
+fi
+echo "::endgroup::"
+
+echo "::group::Offline account $E2E_USERNAME (logged in last, so it is the last-used account)"
 # 'login -p offline' asks: name, uuid (optional), token (optional), type (default msa).
 # Feed the answers one at a time: HeadlessMc reads each answer with a fresh reader.
 { sleep 4; echo "$E2E_USERNAME"; sleep 2; echo ""; sleep 2; echo ""; sleep 2; echo ""; sleep 2; } \

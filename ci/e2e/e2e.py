@@ -480,6 +480,8 @@ class Session:
         self.farmbot_classes: list[str] = []
         self.marks: dict[str, tuple[int, int]] = {}
         self.scenario_server_start = 0
+        self.owner: Proc | None = None
+        self.owner_runs = 0
 
     # ---------------------------------------------------------------- helpers
     def slog(self, msg: str) -> None:
@@ -666,8 +668,10 @@ class Session:
         log("Xvfb did not come up")
         return False
 
-    def client_cmd(self, mode: str) -> tuple[list[str], dict]:
+    def client_cmd(self, mode: str, hmc_dir: str | None = None) -> tuple[list[str], dict]:
         env = dict(os.environ)
+        if hmc_dir:
+            env["HMC_FILES_LOCATION"] = hmc_dir
         for k in ("DISPLAY", "WAYLAND_DISPLAY", "SDL_VIDEO_DRIVER", "SDL_VIDEO_FORCE_EGL", "EGL_PLATFORM"):
             env.pop(k, None)
         env["E2E_RENDER_MODE"] = mode
@@ -675,8 +679,8 @@ class Session:
             return list(self.args.client_cmd), env
         jvm = self.args.client_jvm + " -Djava.awt.headless=true"
         cmd = [self.args.java, "-Dhmc.jline.enabled=false"]
-        if os.environ.get("HMC_FILES_LOCATION"):
-            cmd.append(f"-Dhmc.files.location={os.environ['HMC_FILES_LOCATION']}")
+        if env.get("HMC_FILES_LOCATION"):
+            cmd.append(f"-Dhmc.files.location={env['HMC_FILES_LOCATION']}")
         if mode != "headless":
             # Mesa software rendering: llvmpipe (OpenGL), lavapipe (Vulkan)
             cmd.append("-Dhmc.xvfb.check=true")
@@ -779,12 +783,16 @@ class Session:
         constant (e.g. an event name), used to skip scenarios of features a build does not have yet."""
         if req.startswith("farmbot-has:"):
             return "farmbot" in self.capabilities and req.split(":", 1)[1] in self.farmbot_strings
+        if req == "owner-client":
+            return self.owner_available()[0]
         if req.startswith("farmbot-has-class:"):
             rx = re.compile(req.split(":", 1)[1])
             return "farmbot" in self.capabilities and any(rx.search(n) for n in self.farmbot_classes)
         return req in self.capabilities
 
     def why_missing(self, req: str) -> str:
+        if req == "owner-client":
+            return self.owner_available()[1]
         if req.startswith("farmbot-has"):
             if "farmbot" not in self.capabilities:
                 return self.unavailable.get("farmbot", "farmbot not available")
@@ -951,6 +959,15 @@ class Session:
             hit = self.server_log().find(rx, self.log_index(step, start, "server"))
             if hit:
                 raise StepFailure(f"forbidden line in server log: {hit[1].string.strip()[:300]}")
+        elif "owner" in step:
+            want = step["owner"]
+            self.slog(f"  owner client -> {want}")
+            if want == "online":
+                self.owner_online()
+            elif want == "offline":
+                self.owner_offline()
+            else:
+                raise StepFailure(f"owner must be online or offline, not {want!r}")
         elif "mark" in step:
             self.marks[step["mark"]] = (clog.size(), self.server_log().size())
             self.slog(f"  mark {step['mark']}")
@@ -1176,7 +1193,70 @@ class Session:
             self.shutdown()
         return self.write_summary()
 
+    # ---------------------------------------------------------------- owner client
+    def owner_available(self) -> tuple[bool, str]:
+        d = self.args.owner_hmc_dir
+        if not d:
+            return False, "no owner client configured (--owner-hmc-dir)"
+        marker = Path(d) / "owner-ready.txt"
+        if not marker.exists():
+            return False, f"owner client setup did not finish ({marker} missing, see setup.log)"
+        return True, "ok"
+
+    def owner_online(self) -> None:
+        if self.owner and self.owner.alive():
+            return
+        ok, why = self.owner_available()
+        if not ok:
+            raise StepFailure(why)
+        name = self.args.owner_name
+        hmc = [self.args.java, "-Dhmc.jline.enabled=false", f"-Dhmc.files.location={self.args.owner_hmc_dir}",
+               "-jar", str(Path(self.args.hmc_jar).resolve())]
+        # the offline account store may be shared between HeadlessMc locations: select the owner right now
+        sel = subprocess.run(hmc + ["account", "select", name], capture_output=True, text=True, timeout=120,
+                             env=dict(os.environ, HMC_FILES_LOCATION=self.args.owner_hmc_dir))
+        self.slog(f"  owner: account select {name}: rc={sel.returncode} {sel.stdout.strip()[-200:]}")
+        mode = self.render_used or "xvfb-egl"
+        cmd, env = self.client_cmd(mode, self.args.owner_hmc_dir)
+        cmd = [c.replace(self.args.client_jvm, "-Xmx1500M -Xms512M") for c in cmd]
+        srv_start = self.server_log().size()
+        self.owner_runs += 1
+        self.owner = Proc("owner", cmd, Path(self.args.owner_game_dir), self.out / f"owner-client-{self.owner_runs}.log",
+                          env=env, echo=self.args.echo)
+        t0 = now()
+        rx = re.compile(rf"\]: (?:System chat: )?{re.escape(name)} joined the game")
+        while now() - t0 < self.args.join_timeout:
+            if self.server_log().find(rx, srv_start):
+                self.slog(f"  owner {name} joined after {now() - t0:.0f}s")
+                time.sleep(3)
+                return
+            other = self.server_log().find(r"\]: (?:System chat: )?(\S+) joined the game", srv_start)
+            if other and other[1].group(1) != name:
+                raise StepFailure(f"owner client joined as {other[1].group(1)!r}, not {name!r}")
+            if not self.owner.alive():
+                raise StepFailure(f"owner client exited with {self.owner.p.returncode} before joining")
+            time.sleep(0.5)
+        raise StepFailure(f"owner client {name} did not join within {self.args.join_timeout:.0f}s")
+
+    def owner_offline(self) -> None:
+        if not self.owner:
+            return
+        srv_start = self.server_log().size()
+        self.owner.write("quit")
+        self.owner.kill(grace=10)
+        name = re.escape(self.args.owner_name)
+        t0 = now()
+        while now() - t0 < 30:
+            if self.server_log().find(rf"\b{name}(?: \(.*?\))? (?:lost connection|left the game)", srv_start):
+                break
+            time.sleep(0.5)
+        self.slog(f"  owner {self.args.owner_name} offline")
+        self.owner = None
+        time.sleep(2)
+
     def shutdown(self) -> None:
+        if self.owner:
+            self.owner.kill(grace=5)
         if self.client:
             self.client.write("quit")
             self.client.kill(grace=15)
@@ -1194,6 +1274,11 @@ class Session:
             self.xvfb.kill(grace=2)
         self.collect_client_files()
         self.collect_server_files()
+        og = Path(self.args.owner_game_dir) if self.args.owner_game_dir else None
+        if og and og.exists():
+            for rel in ("logs", "crash-reports"):
+                if (og / rel).exists():
+                    shutil.copytree(og / rel, self.out / "owner-client" / rel, dirs_exist_ok=True)
 
     def write_summary(self) -> int:
         allres = self.pre + self.results
@@ -1267,6 +1352,9 @@ def main(argv: list[str]) -> int:
     r.add_argument("--server-timeout", type=float, default=300)
     r.add_argument("--join-timeout", type=float, default=420)
     r.add_argument("--display", default=":99")
+    r.add_argument("--owner-hmc-dir", default="", help="HeadlessMc location of the second ('owner') client")
+    r.add_argument("--owner-game-dir", default="")
+    r.add_argument("--owner-name", default="Freonik")
     r.add_argument("--label", default="FarmBot E2E")
     r.add_argument("--echo", action="store_true", help="echo server/client output to stdout")
     r.add_argument("--server-cmd", type=json.loads, default=None, help="JSON argv override (tests)")

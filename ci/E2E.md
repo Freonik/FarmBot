@@ -73,9 +73,9 @@ Jar safety rules (in `e2e.py stage_mods`):
 | S3 eat | farmbot | difficulty easy, 8 bread, Hunger 255 for 30 s | `FARMBOT_EVENT ATE`, <= 7 bread left |
 | S4 combat | farmbot, baritone | difficulty easy, iron sword + chestplate, persistent fire-resistant zombie 5 blocks away | `FARMBOT_EVENT ATTACKED`, zombie gone (`execute if entity` -> `Test failed`), no `DIED` |
 | S5 deposit | farmbot, baritone | `!fb sethome`, chest 3 blocks from home, logs/wheat/cobblestone, bot moved away, `!fb deposit` | `FARMBOT_EVENT DEPOSITED`, `data get block <chest> Items` lists an item |
-| S7 tpa | farmbot, `farmbot-has:TPA_ACCEPTED` | `tellraw` TPA offers `<name> ti poslal žádost o teleport! [✔] [✘]` (✔ = run_command): from Hacker, the spoof `Mallory » Freonik ti poslal ...`, a name split into coloured components `Freon`+`ik`, then the real one from Freonik | refused ones: no TPA_ACCEPTED and no command for 10 s each; Freonik: `FARMBOT_EVENT TPA_ACCEPTED`, the server's echo `tpaccept Freonik<--[HERE]` (vanilla has no /tpaccept, so it answers `Unknown or incomplete command` and echoes the exact command it received), an "owner offline" log line, and no `No player was found` (no /msg to the absent owner) |
-| S8 trade | farmbot, `farmbot-has:TRADE_ACCEPTED` | `Obchodování » Hráč <name> chce s vámi obchodovat.` + `[Přijmout \| Odmítnout]` (Přijmout = `/trade accept <name>`): Hacker, a `Mallory » ` prefixed spoof naming Freonik, then Freonik | same as S7 with TRADE_ACCEPTED and the echo `trade accept Freonik<--[HERE]` |
-| S15 offer race + named accept | farmbot, `farmbot-has:TPA_ACCEPTED`, `farmbot-has:TRADE_ACCEPTED` | Freonik's TPA offer immediately followed by Hacker's (two console lines, a few ms apart); then offers whose buttons carry a bare `/tpaccept` and `/trade accept` | race: `OUTGOING_BLOCKED ... reason=race` and nothing accepted; named accept: TPA_ACCEPTED / TRADE_ACCEPTED with the server echo `tpaccept Freonik<--[HERE]` / `trade accept Freonik<--[HERE]` |
+| S7 tpa | farmbot, `farmbot-has:TPA_ACCEPTED`, `owner-client` (Freonik online) | `tellraw` TPA offers `<name> ti poslal žádost o teleport! [✔] [✘]` (✔ = run_command): from Hacker, the spoof `Mallory » Freonik ti poslal ...`, a name split into coloured components `Freon`+`ik`, then the real one from Freonik | refused ones: no TPA_ACCEPTED and no command for 10 s each; Freonik: `FARMBOT_EVENT TPA_ACCEPTED`, the server's echo `tpaccept Freonik<--[HERE]` (vanilla has no /tpaccept, so it answers `Unknown or incomplete command` and echoes the exact command it received), and no `No player was found` |
+| S8 trade | farmbot, `farmbot-has:TRADE_ACCEPTED`, `owner-client` (Freonik online) | `Obchodování » Hráč <name> chce s vámi obchodovat.` + `[Přijmout \| Odmítnout]` (Přijmout = `/trade accept <name>`): Hacker, a `Mallory » ` prefixed spoof naming Freonik, then Freonik | same as S7 with TRADE_ACCEPTED and the echo `trade accept Freonik<--[HERE]` |
+| S15 offer race + named accept | farmbot, `farmbot-has:TPA_ACCEPTED`, `farmbot-has:TRADE_ACCEPTED`, `owner-client` (Freonik online) | Freonik's TPA offer immediately followed by Hacker's (two console lines, a few ms apart); then offers whose buttons carry a bare `/tpaccept` and `/trade accept` | race: `OUTGOING_BLOCKED ... reason=race` and nothing accepted; named accept: TPA_ACCEPTED / TRADE_ACCEPTED with the server echo `tpaccept Freonik<--[HERE]` / `trade accept Freonik<--[HERE]` |
 | S9 swim | farmbot, baritone | home on the far side of a 12 wide, 2 deep water channel that spans 61 blocks (no way around), `!fb sethome`, bot moved back, `!fb home` | bot sampled inside the channel's water volume (swimming), then inside the home area |
 | S10 farm | farmbot, baritone, `farmbot-has:FARMED` | 5x5 hydrated farmland with wheat age 7, seeds, `!fb setfield 3` at its centre, `!fb farm 1` | FARMED, TASK_DONE, wheat in inventory, 25/25 cells still farmland (nothing trampled), 25/25 cells wheat again (replanted) |
 | S11 animals | farmbot, baritone, `farmbot-has:BRED`, `farmbot-has:KILLED` | fenced 9x9 pen, `!fb setpen 4` at its centre, wheat + sword; 4 adult cows, `!fb animals cow`; then 6 adults + 2 babies, `!fb animals cow` | part 1: BRED, no KILLED, 4 adults; part 2: exactly 2 KILLED, 4 adults and both babies alive |
@@ -84,6 +84,7 @@ Jar safety rules (in `e2e.py stage_mods`):
 | S14 tool guard | farmbot, baritone, `farmbot-has:TOOL_RETIRED` | only pickaxe = diamond pickaxe `[minecraft:damage=1549]` (12 uses left, threshold max(10, 5 %) = 78), stone with 5 coal ore, `!fb mine coal_ore 20` | TOOL_RETIRED, then TASK_FAILED or TASK_DONE (no DIED, no exception), the pickaxe is still in the inventory with damage still 1549 (never used) |
 | S14b tool guard + spare | same | the worn diamond pickaxe + a fresh iron pickaxe, `!fb mine coal_ore 3` | TASK_DONE, >= 3 coal, diamond pickaxe still damage 1549, iron pickaxe used (damage > 0) |
 | S16 cave mining | farmbot, baritone, `farmbot-has:CAVE_REGION` | 9x9x20 stone block (y -63..-44, the flat world's lowest region) beside the bot with a closed 5x4x5 air cave at y -56..-53 (no sky access); 3 iron ores exposed to the cave air, 3 fully enclosed elsewhere; `!fb mine iron 3 caves` | CAVE_REGION, `ORE_FOUND ... exposed=true` (never `exposed=false`), TASK_DONE, >= 3 raw_iron, the 3 enclosed ores still there (`execute if block`) - no x-ray in caves mode |
+| S17 owner offline | farmbot, `farmbot-has:owner_offline` | owner client stopped; Freonik's TPA and trade offers | `OUTGOING_BLOCKED ... reason=owner_offline` for each, no TPA_/TRADE_ACCEPTED, no command echo, no `No player was found` |
 | S6 privacy | farmbot, baritone, `farmbot-has:MSG_IGNORED` | **runs last**: console `say !fb mine coal_ore 1`, fake lines `<Hacker> ...`, `<Freonik> ...` (public), `Hacker whispers to you: ...`, `[Hacker -> me] ...` | no TASK_* event for 20 s, at least one MSG_IGNORED; over the **whole run** the server log has no `<FarmBotTest> ` chat line and every `FarmBot reply [target]` went to `console` or `Freonik` |
 | LOG | - | after all scenarios | the whole client log has no mixin/crash lines |
 
@@ -96,12 +97,16 @@ also needs the `webExploreSeconds` config key).
 
 Owner identity in phase 2: FarmBot is hard-locked to the owner `Freonik` and takes commands only by
 whisper. The harness sends every command as a console whisper (`tell FarmBotTest !fb ...`, received as
-`Server whispers to you: ...`, accepted through `allowConsole: true`). A second client named Freonik was not added. In
-offline mode no client has a Mojang profile key, so its chat and `/msg` would be unsigned anyway (a
-"real signed /msg" test needs an online-mode server and real accounts). It would only put Freonik
-in the tab list, at a cost of about 1-1.5 min of extra start-up plus a second software-rendered client
-on the 4 runner cores. Instead the tests assert the owner-offline path: the server answers a `/msg`
-to an absent player with `No player was found`, and that line must never show up in the client log. Plugin messages (tpa, trade) and impostor lines are simulated with `tellraw` from the
+`Server whispers to you: ...`, accepted through `allowConsole: true`). A second headless client named **Freonik** (the "owner client") is used for the offer tests: FarmBot
+accepts offers only while the owner is in the tab list. It is plain Fabric without mods, has its own
+HeadlessMc location (`$E2E_WORK/HeadlessMC-owner`, game dir `$E2E_WORK/game-owner`, offline account
+Freonik, `maxFps:10`, render distance 2), is started by the step `{"owner": "online"}` and stopped by
+`{"owner": "offline"}`. Scenarios that need it require `owner-client` (SKIPPED if its setup failed).
+Starting it costs about 30-60 s once per run (S7 starts it, S8/S15 reuse it, S17 stops it). Its logs
+are in `owner-client-<n>.log` and `owner-client/`. In offline mode no client has a Mojang profile key, so
+chat and `/msg` stay unsigned whatever the clients do; a signed-chat test would need an online-mode
+server and real accounts. The server answers a `/msg` to an absent player with `No player was found`,
+and that line must never show up in the bot's log while the owner is away. Plugin messages (tpa, trade) and impostor lines are simulated with `tellraw` from the
 server console (UTF-8 safe, RCON is not used for them). `farmbot-config.json` sets
 `owners: ["Freonik"]` (a list without Freonik disables the owner: `reason=owner_disabled_in_config`) and
 `trustUnsignedChat: true`, the worst case for the impostor checks. A vanilla server never logs a

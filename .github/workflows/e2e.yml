@@ -145,7 +145,8 @@ jobs:
           --out "$E2E_OUT" --work "$E2E_WORK" --game-dir "$GAME_DIR" --candidates "$E2E_CANDIDATES" \
           --server-jar "$E2E_WORK/server.jar" --hmc-jar "$E2E_WORK/headlessmc.jar" --java "$JAVA_HOME/bin/java" \
           --mc "$E2E_MC" --loader "$E2E_LOADER" --username "$E2E_USERNAME" \
-          --render "$E2E_RENDER" --only "$E2E_SCENARIOS"
+          --render "$E2E_RENDER" --only "$E2E_SCENARIOS" \
+          --owner-hmc-dir "$E2E_WORK/HeadlessMC-owner" --owner-game-dir "$E2E_WORK/game-owner"
 
     - name: Publish logs to e2e-logs branch
       if: always()
