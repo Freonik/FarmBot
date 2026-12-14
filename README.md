@@ -10,7 +10,8 @@ bot's own account) into an autonomous survival farming bot. Pathfinding and mini
 ## Česky (stručně)
 
 FarmBot je klientský mód (Fabric, MC 26.4), který z běžného klienta udělá samostatného farmicího bota.
-Potřebuje mód Baritone (26.4). Bot poslouchá **jen hráče uvedené v `owners`** v souboru
+Potřebuje Baritone pro 26.4 - soubor `baritone-api-fabric-26.4-SNAPSHOT.jar` (ne „standalone“ jar,
+ten má zamaskované API). Bot poslouchá **jen hráče uvedené v `owners`** v souboru
 `config/farmbot.json`, a to ve veřejném chatu i v soukromé zprávě (`/msg Bot !fb ...`); standardně jen
 podepsaný chat (`trustUnsignedChat` povolí i nepodepsaný - pozor, na offline-mode serverech jména nic
 nezaručují). V okolí domova (`depositRadius`) bot nic nerozbíjí. U počítače
@@ -39,7 +40,11 @@ odnese věci domů (je-li nastaven domov) a po smrti to ohlásí (volitelně se 
 ### Installation
 
 1. Install Fabric Loader 0.20.1+ and Fabric API for Minecraft 26.4.
-2. Put the Baritone 26.4 mod jar and `farmbot-<version>.jar` into `mods/`.
+2. Put **`baritone-api-fabric-26.4-SNAPSHOT.jar`** (Baritone for 26.4 with the readable API, mod id
+   `baritone-meteor`; this repo ships it as `libs/runtime/baritone-api-fabric-26.4.jar`) and
+   `farmbot-<version>.jar` into `mods/`. Do **not** use the `baritone-standalone` jar: its API is
+   obfuscated and FarmBot cannot call it (FarmBot then logs "Baritone is missing or the wrong jar is
+   installed" and disables movement/mining).
 3. Start the game once; `config/farmbot.json` is created. Add your player name to `owners`.
 4. Log the bot account into a server that allows bots.
 
@@ -67,8 +72,8 @@ commands appear only in the bot's own chat.
 | `help` | List commands. |
 
 Key bindings (Options → Controls → FarmBot): **Stop everything** (default `End`; works like `pause`,
-pressing it again works like `resume`; also works while a screen such as a chest, chat or the pause
-menu is open), **Toggle HUD** (unbound). Closing a chest FarmBot is filling (Esc) interrupts the deposit.
+pressing it again works like `resume`; with its default binding it also works while a screen such as a
+chest, chat or the pause menu is open), **Toggle HUD** (default `F8`). Closing a chest FarmBot is filling (Esc) interrupts the deposit.
 
 ### Automatic behaviour
 

@@ -41,13 +41,19 @@ public final class BaritoneBridge {
 	private BaritoneBridge() {
 	}
 
-	/** True if the Baritone API is on the classpath and initialises. */
+	static final String WRONG_JAR = "Baritone is missing or the wrong jar is installed: FarmBot needs the readable-API build"
+			+ " baritone-api-fabric-26.4-SNAPSHOT.jar (the 'standalone' jar has an obfuscated API)";
+
+	/** True if the Baritone API is on the classpath, has the expected (non-obfuscated) API and initialises. */
 	public static boolean available() {
 		if (available == null) {
 			try {
 				Class.forName("baritone.api.BaritoneAPI");
-				BaritoneAPI.getProvider();
+				BaritoneAPI.getProvider().getPrimaryBaritone();
+				BaritoneAPI.getSettings();
 				available = true;
+			} catch (LinkageError e) {
+				disable(e);
 			} catch (Throwable t) {
 				Log.error("Baritone API not available - movement/mining disabled", t);
 				available = false;
@@ -56,11 +62,33 @@ public final class BaritoneBridge {
 		return available;
 	}
 
+	/** Called for an API mismatch (NoSuchMethodError, ...): Baritone is unusable for this session. */
+	private static void disable(LinkageError e) {
+		boolean first = available == null || available;
+		available = false;
+		if (first) {
+			Log.error(WRONG_JAR + " - movement/mining disabled", e);
+			try {
+				net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+				if (mc.player != null) {
+					mc.gui.chatListener().handleSystemMessage(
+							net.minecraft.network.chat.Component.literal("[FarmBot] " + WRONG_JAR), false);
+				}
+			} catch (RuntimeException ignored) {
+				// the log line above is the important part
+			}
+		}
+	}
+
 	private static IBaritone baritone() {
 		return BaritoneAPI.getProvider().getPrimaryBaritone();
 	}
 
 	private static boolean fail(String what, Throwable t) {
+		if (t instanceof LinkageError le) {
+			disable(le);
+			return false;
+		}
 		Log.error("Baritone call failed: " + what, t);
 		return false;
 	}
