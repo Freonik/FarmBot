@@ -364,6 +364,27 @@ public final class BaritoneBridge {
 	}
 
 	/**
+	 * XP ore mining while a Silk Touch pickaxe is in the inventory: {@code false} stops Baritone from
+	 * switching tools itself (it would take the fastest pickaxe, possibly the Silk Touch one), FarmBot then
+	 * holds the pickaxe; {@code true} restores the previous value (also restored by {@link #restoreSettings}).
+	 */
+	public static void setAutoTool(boolean auto) {
+		try {
+			if (!available()) {
+				return;
+			}
+			Settings s = BaritoneAPI.getSettings();
+			if (auto) {
+				restore(s.autoTool);
+			} else if (!saved.containsKey(s.autoTool) || s.autoTool.value) {
+				set(s.autoTool, false);
+			}
+		} catch (Throwable t) {
+			fail("setAutoTool", t);
+		}
+	}
+
+	/**
 	 * Field/pen mode: no block breaking or placing by Baritone at all and no jumping where avoidable
 	 * (jumping or falling onto farmland tramples it). {@code false} restores the previous values.
 	 */

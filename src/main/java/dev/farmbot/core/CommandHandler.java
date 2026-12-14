@@ -43,6 +43,7 @@ public final class CommandHandler {
 		if (dev.farmbot.smelt.SmeltCommands.handle(bot, ctx, line, reply)) {
 			return;
 		}
+		if (dev.farmbot.xp.XpCommands.handle(bot, ctx, line, reply)) return; // xp <levels> [mode], setxpspot [clear]
 		CommandParser.Result r = CommandParser.parse(line);
 		if (!r.ok()) {
 			ctx.chat().reply(reply, r.error());
