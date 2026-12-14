@@ -44,6 +44,7 @@ public final class CommandHandler {
 			return;
 		}
 		if (dev.farmbot.xp.XpCommands.handle(bot, ctx, line, reply)) return; // xp <levels> [mode], setxpspot [clear]
+		if (dev.farmbot.breeze.BreezeCommands.handle(ctx, line, reply, sender)) return; // breeze, setbreeze
 		CommandParser.Result r = CommandParser.parse(line);
 		if (!r.ok()) {
 			ctx.chat().reply(reply, r.error());
