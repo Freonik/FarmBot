@@ -825,6 +825,149 @@
       ]
     },
     {
+      "id": "S14",
+      "name": "tool guard",
+      "requires": [
+        "farmbot",
+        "baritone",
+        "farmbot-has:TOOL_RETIRED"
+      ],
+      "timeout": 200,
+      "_doc": "Only pickaxe: a diamond pickaxe with 12 uses left (damage 1549 of 1561, below max(10, 5%)=78). !fb mine coal_ore 20: TOOL_RETIRED, the task ends cleanly, the pickaxe is still there and was never used (damage still 1549).",
+      "steps": [
+        {
+          "rcon": "fill ${X+2} ${Y-3} ${Z-2} ${X+4} ${Y-1} ${Z+2} minecraft:stone"
+        },
+        {
+          "rcon": "setblock ${X+2} ${Y-1} ${Z-2} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+3} ${Y-1} ${Z} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+4} ${Y-1} ${Z+2} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+3} ${Y-2} ${Z+1} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+2} ${Y-2} ${Z-1} minecraft:coal_ore"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:diamond_pickaxe[minecraft:damage=1549] 1"
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "mine coal_ore 20"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TOOL_RETIRED",
+          "timeout": 60,
+          "from": "m",
+          "fail_on": [
+            "FARMBOT_EVENT DIED"
+          ]
+        },
+        {
+          "await_log": "FARMBOT_EVENT TASK_(FAILED|DONE)",
+          "timeout": 90,
+          "from": "m",
+          "fail_on": [
+            "FARMBOT_EVENT DIED"
+          ]
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:diamond_pickaxe 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:diamond_pickaxe[minecraft:damage=1549] 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "forbid_log": "Exception|Unreported exception",
+          "from": "m"
+        }
+      ]
+    },
+    {
+      "id": "S14b",
+      "name": "tool guard + spare",
+      "requires": [
+        "farmbot",
+        "baritone",
+        "farmbot-has:TOOL_RETIRED"
+      ],
+      "timeout": 240,
+      "_doc": "The worn diamond pickaxe plus a fresh iron pickaxe: the bot leaves the worn one alone, mines with the iron one and finishes (TASK_DONE, >= 3 coal); the diamond pickaxe still has damage 1549, the iron one was used.",
+      "steps": [
+        {
+          "rcon": "fill ${X+2} ${Y-3} ${Z-2} ${X+4} ${Y-1} ${Z+2} minecraft:stone"
+        },
+        {
+          "rcon": "setblock ${X+2} ${Y-1} ${Z-2} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+3} ${Y-1} ${Z} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+4} ${Y-1} ${Z+2} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+3} ${Y-2} ${Z+1} minecraft:coal_ore"
+        },
+        {
+          "rcon": "setblock ${X+2} ${Y-2} ${Z-1} minecraft:coal_ore"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:diamond_pickaxe[minecraft:damage=1549] 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_pickaxe 1"
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "mine coal_ore 3"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TASK_DONE",
+          "timeout": 180,
+          "from": "m"
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:coal 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 3,
+          "until": 10
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:diamond_pickaxe[minecraft:damage=1549] 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:iron_pickaxe[minecraft:damage=0] 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "count_default": 0,
+          "max": 0
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:iron_pickaxe 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 1
+        }
+      ]
+    },
+    {
       "id": "S6",
       "name": "privacy",
       "requires": [

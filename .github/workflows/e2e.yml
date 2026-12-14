@@ -10,7 +10,7 @@ on:
     inputs:
       farmbot:
         description: 'FarmBot jar: <git ref of this repo, e.g. feature/core or main> | self | auto | none | <https url> | <repo path .jar>'
-        default: 'self'
+        default: 'phase2'
       baritone:
         description: 'Baritone jar: auto | none | git:<ref of Freonik/baritone-26.4> | <https url> | <repo path .jar>'
         default: 'auto'
@@ -49,7 +49,7 @@ jobs:
       E2E_LOADER: ${{ inputs.fabric_loader || vars.E2E_FABRIC_LOADER || '0.20.1' }}
       E2E_FABRIC_API: ${{ inputs.fabric_api || vars.E2E_FABRIC_API || '0.169.4+26.4' }}
       E2E_HMC: ${{ inputs.hmc_version || vars.E2E_HMC || '3.0.0-RC9' }}
-      E2E_FARMBOT: ${{ inputs.farmbot || vars.E2E_FARMBOT || 'self' }}
+      E2E_FARMBOT: ${{ inputs.farmbot || vars.E2E_FARMBOT || 'phase2' }}
       E2E_BARITONE: ${{ inputs.baritone || vars.E2E_BARITONE || 'auto' }}
       E2E_SCENARIOS: ${{ inputs.scenarios || vars.E2E_SCENARIOS || 'all' }}
       E2E_RENDER: ${{ inputs.render || vars.E2E_RENDER || 'auto' }}
