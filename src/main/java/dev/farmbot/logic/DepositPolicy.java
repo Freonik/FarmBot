@@ -11,6 +11,31 @@ public final class DepositPolicy {
 	private DepositPolicy() {
 	}
 
+	/**
+	 * Slots holding one kept stack per group: the largest stack of any id in each group (ties: lowest
+	 * slot). Used to keep one stack of throwaway blocks and one stack of each replanting seed.
+	 */
+	public static java.util.Set<Integer> keepOneStackPerGroup(java.util.List<Stack> stacks,
+			java.util.List<? extends Collection<String>> groups) {
+		java.util.Set<Integer> out = new java.util.TreeSet<>();
+		if (groups == null) {
+			return out;
+		}
+		for (Collection<String> g : groups) {
+			int slot = throwawayToKeep(stacks, g);
+			if (slot >= 0) {
+				out.add(slot);
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * Food that is also farm produce: not kept automatically (beyond the one seed stack), otherwise a
+	 * farm would never empty the inventory.
+	 */
+	static final Set<String> PRODUCE_FOOD = Set.of("carrot", "potato", "beetroot");
+
 	/** An inventory stack, for {@link #throwawayToKeep}. */
 	public record Stack(int slot, String itemId, int count) {
 	}
@@ -55,6 +80,9 @@ public final class DepositPolicy {
 		}
 		if (p.isEmpty()) {
 			return false; // modded item: deposit unless configured
+		}
+		if (isFood && PRODUCE_FOOD.contains(p)) {
+			return false;
 		}
 		if (isFood) {
 			return FoodChooser.category(itemId) != FoodChooser.Category.BAD

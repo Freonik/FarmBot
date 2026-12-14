@@ -11,7 +11,8 @@ import java.util.Objects;
  */
 public record BotCommand(Type type, String target, int count) {
 	public enum Type {
-		MINE, WOOD, STOP, PAUSE, RESUME, STATUS, SETHOME, HOME, DEPOSIT, FOLLOW, COME, HELP, HUD
+		MINE, WOOD, STOP, PAUSE, RESUME, STATUS, SETHOME, HOME, DEPOSIT, FOLLOW, COME, HELP, HUD,
+		SETFIELD, FARM, SETPEN, ANIMALS, WEBS, GIVE
 	}
 
 	public BotCommand {
@@ -26,7 +27,7 @@ public record BotCommand(Type type, String target, int count) {
 	/** True for commands that start a long-running work task. */
 	public boolean isWork() {
 		return switch (type) {
-			case MINE, WOOD, HOME, DEPOSIT, FOLLOW, COME -> true;
+			case MINE, WOOD, HOME, DEPOSIT, FOLLOW, COME, FARM, ANIMALS, WEBS -> true;
 			default -> false;
 		};
 	}
@@ -37,6 +38,12 @@ public record BotCommand(Type type, String target, int count) {
 			case MINE -> "mine " + target + " " + count;
 			case WOOD -> "wood " + count;
 			case FOLLOW -> "follow " + target;
+			case FARM -> "farm " + count;
+			case WEBS -> "webs " + count;
+			case ANIMALS -> "animals " + target;
+			case SETFIELD -> count > 0 ? "setfield " + count : "setfield";
+			case SETPEN -> count > 0 ? "setpen " + count : "setpen";
+			case GIVE -> "give " + target + (count > 0 ? " " + count : "");
 			default -> type.name().toLowerCase(java.util.Locale.ROOT);
 		};
 	}
