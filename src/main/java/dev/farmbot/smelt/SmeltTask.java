@@ -53,7 +53,7 @@ import java.util.TreeMap;
  * current step restarts from walking to its block and re-reads the real contents.
  */
 public final class SmeltTask extends WorkTask {
-	private enum Phase { PRE_DEPOSIT, GO_HOME, SCAN, PLACE, FETCH, PLAN, LOAD, WAIT, COLLECT, MID_DEPOSIT, FINAL_DEPOSIT, FINISHED }
+	private enum Phase { PRE_DEPOSIT, GO_HOME, SCAN, PLACE, FETCH, PLAN, LOAD, WAIT, COLLECT, MID_DEPOSIT, FINAL_DEPOSIT, STORE_FOOD, FINISHED }
 
 	private enum Step { WALK, AIM, OPEN, WORK }
 
@@ -83,6 +83,8 @@ public final class SmeltTask extends WorkTask {
 	private boolean started;
 	private DepositProcess deposit;
 	private int deposited;
+	/** Items deposited after smelting (results and leftovers). */
+	private int laterDeposited;
 	private int depositContainers;
 	private boolean hadSmeltables;
 	private String depositNote = "";
@@ -236,6 +238,7 @@ public final class SmeltTask extends WorkTask {
 		}
 		if (phase == Phase.PLACE) {
 			placeAt = null;
+			placeTick = -1;
 		}
 	}
 
@@ -293,6 +296,7 @@ public final class SmeltTask extends WorkTask {
 			return TaskStatus.failed("not in the home dimension");
 		}
 		if (phase != Phase.WAIT && phase != Phase.PRE_DEPOSIT && phase != Phase.MID_DEPOSIT && phase != Phase.FINAL_DEPOSIT
+				&& phase != Phase.FINISHED
 				&& ctx.tick() - lastProgress > ctx.cfg().taskStallSeconds * 20L) {
 			return abort(ctx, "no progress for " + ctx.cfg().taskStallSeconds + "s in " + phase.name().toLowerCase(Locale.ROOT));
 		}
@@ -309,6 +313,7 @@ public final class SmeltTask extends WorkTask {
 			case COLLECT -> collect(ctx);
 			case MID_DEPOSIT -> midDeposit(ctx);
 			case FINAL_DEPOSIT -> finalDeposit(ctx);
+			case STORE_FOOD -> storeFood(ctx);
 			case FINISHED -> TaskStatus.done(summary());
 		};
 	}
@@ -369,6 +374,12 @@ public final class SmeltTask extends WorkTask {
 				outputs.forEach((k, v) -> parts.add(v + " " + Ids.shortId(k)));
 				sb.append(String.join(", ", parts));
 			}
+		}
+		if (laterDeposited > 0) {
+			sb.append(sb.length() > 0 ? "; " : "").append("deposited ").append(laterDeposited).append(" item(s) afterwards");
+		}
+		if (stored > 0) {
+			sb.append(sb.length() > 0 ? "; " : "").append("stored ").append(stored).append(" cooked food (kept one stack of each)");
 		}
 		if (!depositNote.isEmpty()) {
 			sb.append(sb.length() > 0 ? "; " : "").append(depositNote);
@@ -1040,7 +1051,16 @@ public final class SmeltTask extends WorkTask {
 		}
 		Log.event(Events.Type.DEPOSITED, "items=" + p.deposited() + " containers=" + p.chestsUsed() + " smelt=true");
 		ctx.bot().stats().deposits++;
+		laterDeposited += p.deposited();
 		progressed(ctx);
+		storeThenCollect = true; // cooked food is kept by the deposit: store the surplus too, then collect again
+		return startStoreFood(ctx);
+	}
+
+	private boolean storeThenCollect;
+
+	private TaskStatus backToCollect(BotContext ctx) {
+		storeThenCollect = false;
 		if (InventoryUtil.freeSlots(ctx.player()) == 0) {
 			return abort(ctx, "inventory still full after depositing");
 		}
@@ -1053,7 +1073,7 @@ public final class SmeltTask extends WorkTask {
 	private TaskStatus finalDeposit(BotContext ctx) {
 		if (deposit == null) {
 			if (!DepositProcess.hasDepositable(ctx)) {
-				return finish(ctx);
+				return startStoreFood(ctx);
 			}
 			deposit = new DepositProcess();
 		}
@@ -1067,11 +1087,113 @@ public final class SmeltTask extends WorkTask {
 		if (st.state() == TaskStatus.State.DONE) {
 			Log.event(Events.Type.DEPOSITED, "items=" + p.deposited() + " containers=" + p.chestsUsed() + " smelt=true");
 			ctx.bot().stats().deposits++;
-			deposited += p.deposited();
+			laterDeposited += p.deposited();
 		} else {
 			depositNote = "could not deposit the results: " + st.message();
 		}
-		return finish(ctx);
+		return startStoreFood(ctx);
+	}
+
+	// ------------------------------------------------------------------ cooked food beyond one stack
+
+	/**
+	 * The normal deposit keeps all good food, so cooked food would pile up in the inventory: one stack of
+	 * each cooked food stays with the bot, the rest goes into the home chests.
+	 */
+	private TaskStatus startStoreFood(BotContext ctx) {
+		queue.clear();
+		if (!foodToStore(ctx).isEmpty()) {
+			queue.addAll(nearestFirst(ctx, chests));
+		}
+		phase(ctx, Phase.STORE_FOOD);
+		return TaskStatus.RUNNING;
+	}
+
+	private static final Set<String> FOOD_OUTPUTS = foodOutputs();
+
+	private static Set<String> foodOutputs() {
+		Set<String> out = new HashSet<>();
+		for (String in : SmeltRules.defaultItems()) {
+			SmeltRules.Entry e = SmeltRules.entry(in);
+			if (e != null && e.category() == SmeltRules.Category.FOOD) {
+				out.add("minecraft:" + e.output());
+			}
+		}
+		return out;
+	}
+
+	/** Inventory indices (0-35) of cooked food stacks beyond the largest stack of each kind. */
+	private static List<Integer> foodToStore(BotContext ctx) {
+		Set<Integer> keep = SmeltWorld.reservedSlots(ctx, FOOD_OUTPUTS);
+		List<Integer> out = new ArrayList<>();
+		Inventory inv = ctx.player().getInventory();
+		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
+			ItemStack s = inv.getItem(i);
+			if (!s.isEmpty() && !keep.contains(i) && FOOD_OUTPUTS.contains(Ids.of(s))) {
+				out.add(i);
+			}
+		}
+		return out;
+	}
+
+	private int stored;
+	private int storedLogged;
+
+	private TaskStatus storeFood(BotContext ctx) {
+		if (visit == null) {
+			if (queue.isEmpty() || foodToStore(ctx).isEmpty()) {
+				if (stored > storedLogged) {
+					SmeltEvents.log(SmeltEvents.Type.SMELT_STORED, "items=" + (stored - storedLogged));
+					storedLogged = stored;
+				}
+				return storeThenCollect ? backToCollect(ctx) : finish(ctx);
+			}
+			beginVisit(ctx, queue.remove(0));
+		}
+		return visitTick(ctx, false, this::storeWork);
+	}
+
+	private TaskStatus storeWork(BotContext ctx) {
+		if (ctx.tick() < settleUntil) {
+			return TaskStatus.RUNNING;
+		}
+		AbstractContainerMenu menu = openMenu;
+		if (!menu.getCarried().isEmpty()) {
+			return abort(ctx, "cursor not empty while storing food in the chest at " + visit.toShortString());
+		}
+		long sum = 0;
+		for (String id : FOOD_OUTPUTS) {
+			sum += SmeltWorld.count(ctx, id);
+		}
+		if (lastCountSum >= 0) {
+			if (sum >= lastCountSum) {
+				futile++;
+			} else {
+				stored += (int) (lastCountSum - sum);
+				futile = 0;
+				progressed(ctx);
+			}
+		}
+		List<Integer> todo = foodToStore(ctx);
+		if (todo.isEmpty() || futile >= 2) {
+			return finishVisit(ctx); // done, or this container is full
+		}
+		int clicks = 0;
+		for (Slot s : menu.slots) {
+			if (clicks >= 3) {
+				break;
+			}
+			if (s.container instanceof Inventory && todo.contains(s.getContainerSlot()) && s.hasItem()) {
+				ctx.mc().gameMode.handleContainerInput(menu.containerId, s.index, 0, ContainerInput.QUICK_MOVE, ctx.player());
+				clicks++;
+			}
+		}
+		if (clicks == 0) {
+			return finishVisit(ctx);
+		}
+		lastCountSum = sum;
+		settleUntil = ctx.tick() + SETTLE;
+		return TaskStatus.RUNNING;
 	}
 
 	private TaskStatus finish(BotContext ctx) {
@@ -1190,7 +1312,11 @@ public final class SmeltTask extends WorkTask {
 		BlockPos below = p.below();
 		var bs = level.getBlockState(below);
 		var b = bs.getBlock();
-		if (!bs.isFaceSturdy(level, below, Direction.UP) || b instanceof net.minecraft.world.level.block.EntityBlock
+		// a full, sturdy block without a use action: clicking its top face places the furnace on it
+		if (!bs.isFaceSturdy(level, below, Direction.UP) || !bs.isCollisionShapeFullBlock(level, below)
+				|| b instanceof net.minecraft.world.level.block.EntityBlock || b instanceof net.minecraft.world.level.block.RespawnAnchorBlock
+				|| b instanceof net.minecraft.world.level.block.TrapDoorBlock || b instanceof net.minecraft.world.level.block.FenceGateBlock
+				|| b instanceof net.minecraft.world.level.block.DoorBlock
 				|| b instanceof net.minecraft.world.level.block.CraftingTableBlock || b instanceof net.minecraft.world.level.block.CartographyTableBlock
 				|| b instanceof net.minecraft.world.level.block.LoomBlock || b instanceof net.minecraft.world.level.block.NoteBlock) {
 			return false;

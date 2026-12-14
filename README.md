@@ -174,7 +174,8 @@ chest, chat or the pause menu is open), **Toggle HUD** (default `F8`). Closing a
 - **Then:** it waits the estimated time without doing anything else (status shows the seconds left), takes the
   outputs (this also collects the furnace XP), waits again for furnaces that are still busy, takes the input back
   from a furnace that stopped (e.g. out of fuel), repeats while material is left, and finally runs the normal
-  deposit (results go into the home chests; food stays with the bot as usual).
+  deposit (results go into the home chests). The normal deposit keeps good food, so afterwards cooked food beyond
+  one stack of each kind is put into the home chests as well (`SMELT_STORED`).
 - **After `deposit`:** with `smelt.autoAfterDeposit` (default true) the `deposit` command first deposits as usual,
   then smelts the default items if the inventory held any before the deposit and a furnace exists near home. The
   inventory-full auto-deposit during mining does not smelt.
@@ -199,7 +200,7 @@ Events: `SMELT_FETCHED item=<id> count=<n> from=<x,y,z> [fuel=true]`, `SMELT_LOA
 item=<id> count=<added> input=<now> fuel=<id>x<n>|none`, `SMELT_WAIT seconds=<s> furnaces=<n>`,
 `SMELT_COLLECTED pos=<x,y,z> item=<id> count=<n>`, `SMELT_STUCK pos=... item=... count=...`,
 `SMELT_DONE loaded=<n> collected=<n> rounds=<n>`, `SMELT_NO_FURNACE radius=<r>`, `SMELT_FURNACE_PLACED pos=... type=...`,
-`SMELT_ABORTED reason=<why> loaded=<n>`; deposits made by smelting log `DEPOSITED ... smelt=true`. A smelt task runs
+`SMELT_STORED items=<n>`, `SMELT_ABORTED reason=<why> loaded=<n>`; deposits made by smelting log `DEPOSITED ... smelt=true`. A smelt task runs
 under the `deposit` command type, so `resumeAfterDeath` resumes it as a deposit (which smelts again with
 `autoAfterDeposit`).
 

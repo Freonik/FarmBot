@@ -8,7 +8,7 @@ import dev.farmbot.core.Log;
  */
 public final class SmeltEvents {
 	public enum Type { SMELT_FETCHED, SMELT_LOADED, SMELT_WAIT, SMELT_COLLECTED, SMELT_STUCK, SMELT_DONE, SMELT_NO_FURNACE,
-		SMELT_FURNACE_PLACED, SMELT_ABORTED }
+		SMELT_FURNACE_PLACED, SMELT_STORED, SMELT_ABORTED }
 
 	private SmeltEvents() {
 	}
