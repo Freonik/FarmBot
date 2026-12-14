@@ -962,6 +962,16 @@ class Session:
             hit = self.server_log().find(rx, self.log_index(step, start, "server"))
             if hit:
                 raise StepFailure(f"forbidden line in server log: {hit[1].string.strip()[:300]}")
+        elif "any_of" in step:
+            # passes if at least one of the alternative steps passes (each tried once, in order)
+            errors = []
+            for alt in step["any_of"]:
+                try:
+                    self.run_step(alt, env, start, deadline)
+                    return
+                except StepFailure as e:
+                    errors.append(str(e))
+            raise StepFailure("none of the alternatives passed: " + " / ".join(errors))
         elif "owner" in step:
             want = step["owner"]
             self.slog(f"  owner client -> {want}")
