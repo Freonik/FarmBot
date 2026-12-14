@@ -42,10 +42,10 @@ so push-triggered runs can be configured without editing the workflow.
 
 | input | variable | default | meaning |
 |---|---|---|---|
-| `farmbot` | `E2E_FARMBOT` | `auto` | `auto`: build the checked-out branch if it is a Fabric project, else build `feature/core`; a failing build in auto mode only SKIPs FarmBot scenarios. `self`: build the checked-out branch. `<git ref>` (e.g. `feature/core`, `main`, a sha): build that ref of this repo. `<https url>`: download. `<path>.jar`: a jar in the checkout. `none`. Explicit sources that fail make the run FAIL. |
-| `baritone` | `E2E_BARITONE` | `auto` | `auto`: `ci/e2e/jars/baritone*.jar` if committed, else the newest `jars/baritone-api-fabric-<mc>*.jar` (then `-unoptimized-`, plain) from branch `ci-logs-port-26.4` of `Freonik/baritone-26.4` (published by the port's CI). `git:<ref>`: build that ref of the port. `<https url>`, `<path>.jar`, `none`. |
+| `farmbot` | `E2E_FARMBOT` | `feature/core` | `<git ref>` (default `feature/core`; `main` later). `auto`: build the checked-out branch if it is a Fabric project, else build `feature/core`; a failing build in auto mode only SKIPs FarmBot scenarios. `self`: build the checked-out branch. `<git ref>` (e.g. `feature/core`, `main`, a sha): build that ref of this repo. `<https url>`: download. `<path>.jar`: a jar in the checkout. `none`. Explicit sources that fail make the run FAIL. |
+| `baritone` | `E2E_BARITONE` | `auto` | `auto`: `ci/e2e/jars/baritone*.jar` if committed, else `libs/baritone-api-fabric.jar` if it is the full mod (it is on main since 8627b66: id `baritone-meteor`, unobfuscated API), else `libs/runtime/baritone*.jar`, else the newest `jars/baritone-api-fabric-<mc>*.jar` (then `-unoptimized-`, plain) from branch `ci-logs-port-26.4` of `Freonik/baritone-26.4` (published by the port's CI). `git:<ref>`: build that ref of the port. `<https url>`, `<path>.jar`, `none`. |
 | `scenarios` | `E2E_SCENARIOS` | `all` | comma separated ids, e.g. `S1,S3`. S0 always runs. |
-| `render` | `E2E_RENDER` | `auto` | `headless`, `xvfb`, or `auto` = headless first, xvfb if the client does not join. |
+| `render` | `E2E_RENDER` | `auto` | `auto` = try `xvfb-egl`, `offscreen`, `xvfb`, `headless` in this order until the client joins; or a comma list of those. |
 | `mc_version`, `fabric_loader`, `fabric_api`, `hmc_version` | `E2E_MC`, `E2E_FABRIC_LOADER`, `E2E_FABRIC_API`, `E2E_HMC` | 26.4, 0.20.1, 0.169.4+26.4, 3.0.0-RC9 | versions |
 
 Secret **`BARITONE_TOKEN`** (optional): `Freonik/baritone-26.4` is private, and the workflow's
@@ -140,6 +140,39 @@ python3 -I ci/e2e/e2e.py run --out /tmp/e2e-out --work /tmp/e2e-work --game-dir 
 `--server-cmd` / `--client-cmd` take a JSON argv to replace the real processes (used to test the
 harness itself with fakes). `e2e.py inspect <jar>` prints a jar's fabric.mod.json facts.
 
-## How the client is launched (26.4)
+Before the main run, the workflow runs a **baseline smoke** (S0 + log scan with Fabric API + Baritone,
+FarmBot excluded, output in `baseline/`). It does not decide the job result, but tells at a glance
+whether a failure comes from FarmBot or from the environment / Baritone.
 
-See the "Headless client notes" section below; it records what worked on the CI runners.
+## Headless client notes (Minecraft 26.4)
+
+What was observed on `ubuntu-latest` (Mesa 26.2, llvmpipe/lavapipe) with HeadlessMc 3.0.0-RC9:
+
+| mode | how | result on 26.4 |
+|---|---|---|
+| `headless` | `launch --headless` (HeadlessMc LWJGL no-render patch) | **fails**: renderpearl reports `No supported graphics backend was found` (Vulkan and OpenGL "not supported"); RC9 does not cover the 26.4 backend probe |
+| `xvfb` | Xvfb `:99` + SDL x11 + GLX | **fails**: `Failed to create window for OpenGL context: Couldn't find matching GLX visual` |
+| `xvfb-egl` | Xvfb + `SDL_VIDEO_DRIVER=x11 SDL_VIDEO_FORCE_EGL=1` + `LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe` | **works**: `Using graphics backend OpenGL ... 4.6 (Core Profile) Mesa`, `Created window using SDL video driver: x11` |
+| `offscreen` | `SDL_VIDEO_DRIVER=offscreen EGL_PLATFORM=surfaceless` (Xvfb still runs) | **works** (OpenGL via EGL pbuffer, no window system) |
+
+Vulkan is never usable on the runner: renderpearl logs `Skipping CPU device: llvmpipe` and rejects
+lavapipe (`No Vulkan capable devices`), then falls back to OpenGL by itself, so no options.txt
+change (`preferredGraphicsBackend`) is needed. Xvfb is also needed in `offscreen` mode because
+HeadlessMc forces its no-render patch onto offline accounts unless it sees an Xvfb process
+(`-Dhmc.xvfb.check=true`). Launch command (built by `e2e.py client_cmd`):
+
+```
+java -Dhmc.jline.enabled=false -Dhmc.files.location=$HMC_FILES_LOCATION -Dhmc.xvfb.check=true \
+  -jar headlessmc.jar launch --offline --resolution 1280x720 --server 127.0.0.1:25565 \
+  --jvm "-Xmx3G -Xms1G -Djava.awt.headless=true" fabric 26.4 0.20.1
+```
+
+with `config.properties` from `setup.sh` (game dir `/tmp/e2e-work/game`, `hmc.assets.dummy=true`,
+Java from `JAVA_HOME`). The offline account `FarmBotTest` is created by `login -p offline` with the
+answers fed one line at a time. A launch attempt is abandoned at once (next mode) on
+`No supported graphics backend`, `Failed to create window`, a crash report, or when the server logs
+`<name> lost connection: ...` during the join wait.
+
+26.4 server log formats: `System chat: FarmBotTest joined the game`, `FarmBotTest lost connection: ...`.
+Game rules only accept the new ids (`minecraft:advance_time`, `minecraft:spawn_mobs`, ...).
+The dedicated server needs `white-list=false` (otherwise `You are not white-listed on this server!`).
