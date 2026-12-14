@@ -1452,7 +1452,7 @@
         "farmbot-has:TOOL_RETIRED"
       ],
       "timeout": 360,
-      "_doc": "Home chest with 3 iron ingots + 2 sticks, oak logs for a crafting table, only pickaxe = worn diamond (12 uses), 7 coal ores 13-16 blocks from home (outside the home zone): !fb mine coal_ore 5 retires the worn pickaxe, crafts an iron pickaxe from the chest and finishes. Expected: TOOL_RETIRED, CRAFT_AUTO_REPLACE tool=...pickaxe, CRAFT_DONE item=iron_pickaxe auto=true, TASK_DONE mine coal_ore (a TASK_FAILED for the missing pickaxe in between is allowed).",
+      "_doc": "Home chest with 3 iron ingots + 2 sticks, 4 oak logs, only pickaxe = worn diamond (12 uses), 7 diamond ores 13-16 blocks from home (outside the home zone; diamond needs an iron pickaxe, so auto-replace has to craft iron, not wood): !fb mine diamond_ore 3: TOOL_RETIRED, CRAFT_AUTO_REPLACE tool=pickaxe minTier=iron, CRAFT_DONE item=iron_pickaxe auto=true, TASK_DONE mine diamond_ore (an intermediate TASK_FAILED for the missing pickaxe is allowed), >= 3 diamonds, an iron pickaxe, the worn pickaxe untouched.",
       "steps": [
         {
           "rcon": "tp ${BOT} ${X} ${Y} ${Z}"
@@ -1473,25 +1473,25 @@
           "rcon": "fill ${X+13} ${Y-3} ${Z-2} ${X+16} ${Y-1} ${Z+2} minecraft:stone"
         },
         {
-          "rcon": "setblock ${X+13} ${Y-1} ${Z-2} minecraft:coal_ore"
+          "rcon": "setblock ${X+13} ${Y-1} ${Z-2} minecraft:diamond_ore"
         },
         {
-          "rcon": "setblock ${X+14} ${Y-1} ${Z+0} minecraft:coal_ore"
+          "rcon": "setblock ${X+14} ${Y-1} ${Z+0} minecraft:diamond_ore"
         },
         {
-          "rcon": "setblock ${X+15} ${Y-1} ${Z+2} minecraft:coal_ore"
+          "rcon": "setblock ${X+15} ${Y-1} ${Z+2} minecraft:diamond_ore"
         },
         {
-          "rcon": "setblock ${X+16} ${Y-2} ${Z-1} minecraft:coal_ore"
+          "rcon": "setblock ${X+16} ${Y-2} ${Z-1} minecraft:diamond_ore"
         },
         {
-          "rcon": "setblock ${X+14} ${Y-2} ${Z+1} minecraft:coal_ore"
+          "rcon": "setblock ${X+14} ${Y-2} ${Z+1} minecraft:diamond_ore"
         },
         {
-          "rcon": "setblock ${X+15} ${Y-3} ${Z+0} minecraft:coal_ore"
+          "rcon": "setblock ${X+15} ${Y-3} ${Z+0} minecraft:diamond_ore"
         },
         {
-          "rcon": "setblock ${X+13} ${Y-2} ${Z+2} minecraft:coal_ore"
+          "rcon": "setblock ${X+13} ${Y-2} ${Z+2} minecraft:diamond_ore"
         },
         {
           "mark": "m"
@@ -1503,7 +1503,7 @@
           "rcon": "give ${BOT} minecraft:oak_log 4"
         },
         {
-          "chat": "mine coal_ore 5"
+          "chat": "mine diamond_ore 3"
         },
         {
           "await_log": "FARMBOT_EVENT TOOL_RETIRED",
@@ -1514,7 +1514,7 @@
           ]
         },
         {
-          "await_log": "FARMBOT_EVENT CRAFT_AUTO_REPLACE tool=\\S*pickaxe",
+          "await_log": "FARMBOT_EVENT CRAFT_AUTO_REPLACE tool=\\S*pickaxe minTier=iron",
           "timeout": 120,
           "from": "m",
           "fail_on": [
@@ -1530,7 +1530,7 @@
           ]
         },
         {
-          "await_log": "FARMBOT_EVENT TASK_DONE mine coal_ore",
+          "await_log": "FARMBOT_EVENT TASK_DONE mine diamond_ore",
           "timeout": 240,
           "from": "m",
           "fail_on": [
@@ -1542,9 +1542,9 @@
           "from": "m"
         },
         {
-          "rcon": "clear ${BOT} minecraft:coal 0",
+          "rcon": "clear ${BOT} minecraft:diamond 0",
           "count": "Found (?P<n>\\d+) matching",
-          "min": 5,
+          "min": 3,
           "until": 10
         },
         {
@@ -1903,7 +1903,7 @@
       ],
       "difficulty": "easy",
       "timeout": 240,
-      "_doc": "!fb setxpspot at the origin, 5 NoAI fire-resistant zombies next to the spot (5 XP each), iron sword, XP reset: !fb xp 1 mobfarm: XP_ events, the zombies die and XpLevel >= 1. Events: XP_SPOT_SET, XP_STARTED, ATTACKED ... xp=true, XP_REACHED, TASK_DONE.",
+      "_doc": "!fb setxpspot at the origin, !fb xp 1 mobfarm; only once XP_STARTED is logged are 5 NoAI fire-resistant zombies summoned next to the spot (summoned earlier, the Defend module kills them before the XP task starts). Expected: XP_SPOT_SET, XP_STARTED, ATTACKED ... xp=true, XpLevel >= 1, XP_REACHED, TASK_DONE, no DIED/XP_REFUSED.",
       "steps": [
         {
           "rcon": "xp set ${BOT} 0 levels"
@@ -1938,6 +1938,20 @@
           "wait": 2
         },
         {
+          "mark": "m"
+        },
+        {
+          "chat": "xp 1 mobfarm"
+        },
+        {
+          "await_log": "FARMBOT_EVENT XP_STARTED",
+          "timeout": 30,
+          "from": "m"
+        },
+        {
+          "wait": 3
+        },
+        {
           "rcon": "summon minecraft:zombie ${X+2} ${Y} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
         },
         {
@@ -1954,17 +1968,6 @@
         },
         {
           "rcon": "effect give @e[type=minecraft:zombie,tag=e2e] minecraft:fire_resistance infinite 0 true"
-        },
-        {
-          "mark": "m"
-        },
-        {
-          "chat": "xp 1 mobfarm"
-        },
-        {
-          "await_log": "FARMBOT_EVENT XP_STARTED",
-          "timeout": 30,
-          "from": "m"
         },
         {
           "await_log": "FARMBOT_EVENT ATTACKED.*xp=true",
