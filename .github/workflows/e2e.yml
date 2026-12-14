@@ -91,6 +91,15 @@ jobs:
         path: ~/.minecraft
         key: e2e-mc-${{ env.E2E_MC }}-fabric-${{ env.E2E_LOADER }}-hmc-${{ env.E2E_HMC }}
 
+    - name: Cache Gradle (fewer Maven Central requests, which rate-limit with HTTP 429)
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: e2e-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle.properties') }}
+        restore-keys: e2e-gradle-
+
     - name: Set up HeadlessMc, client files and server
       id: setup
       continue-on-error: true

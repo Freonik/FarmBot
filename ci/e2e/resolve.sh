@@ -41,13 +41,14 @@ download() { # url dest
 gradle_build() { # dir -> builds, prints log to $E2E_OUT/<role>-build.log
   local dir="$1"
   local attempt
-  for attempt in 1 2; do  # one retry: Maven Central answers 429 now and then
+  for attempt in 1 2 3; do  # Maven Central answers 429 (Too Many Requests) now and then
     if ( cd "$dir" && chmod +x ./gradlew && timeout 25m ./gradlew assemble --no-daemon --stacktrace --console=plain ) \
          >> "$E2E_OUT/$ROLE-build.log" 2>&1; then
       return 0
     fi
     echo "gradle build attempt $attempt failed" | tee -a "$E2E_OUT/$ROLE-build.log"
-    sleep 30
+    grep -q "status code 429" "$E2E_OUT/$ROLE-build.log" && echo "::warning::Maven repository rate limit (HTTP 429) during the $ROLE build"
+    [ "$attempt" -lt 3 ] && sleep $((attempt * 60))
   done
   return 1
 }
