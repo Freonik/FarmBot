@@ -83,7 +83,8 @@ public final class DeathHandler {
 		BlockPos pos = ctx.player().blockPosition();
 		deathDimension = ctx.dimension();
 		String cause = ctx.tick() - lastDeathMessageAt <= 40 ? lastDeathMessage : "";
-		resumeCommand = ctx.cfg().resumeAfterDeath ? cmd : null;
+		// a breeze run restarts itself after death (breeze.maxDeaths, gear checks): never a second restart here
+		resumeCommand = ctx.cfg().resumeAfterDeath && cmd != null && cmd.type() != BotCommand.Type.BREEZE ? cmd : null;
 		resumeOwner = owner;
 		Log.event(Events.Type.DIED, "pos=" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + " dim=" + deathDimension
 				+ " task=" + (cmd == null ? "none" : cmd.describe().replace(' ', '_'))

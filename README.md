@@ -152,6 +152,97 @@ Key bindings (Options → Controls → FarmBot): **Stop everything** (default `E
 pressing it again works like `resume`; with its default binding it also works while a screen such as a
 chest, chat or the pause menu is open), **Toggle HUD** (default `F8`). Closing a chest FarmBot is filling (Esc) interrupts the deposit.
 
+### Smelting
+
+`smelt [item|all] [count]` (e.g. `!fb smelt`, `!fb smelt raw_iron 20`, `!fb smelt sand`) smelts at home:
+
+- **What:** `all` (default) = `smelt.items`: raw iron/gold/copper, iron/gold/copper ore blocks and raw food (beef,
+  porkchop, chicken, mutton, rabbit, cod, salmon, potato, kelp). Also `ores`, `food`, `iron`, `gold`, `copper`,
+  `meat`, `fish`, any input id (`raw_gold`, `ancient_debris`) or output name (`iron_ingot`, `cooked_beef`). Sand
+  (`sand`/`glass`), cobblestone (`cobblestone` -> stone), `stone` (-> smooth stone), `clay_ball`, `cactus` only when
+  named. `count` = input items in total (default: everything available).
+- **From where:** the bot's inventory first, then the chests/barrels within `depositRadius` of home. It never uses
+  the last (largest) stack of a `keepItems` item, of a replanting seed (potato) or of Baritone's throwaway blocks.
+- **Furnaces:** every furnace, blast furnace and smoker within `depositRadius` of home (at most `smelt.maxFurnaces`
+  in parallel). Ores prefer blast furnaces, food prefers smokers, anything else needs a furnace; items are split so
+  that all furnaces finish at about the same time (26.4: 10 s per item in a furnace, 5 s in a blast furnace/smoker).
+  Furnaces holding someone else's input are left alone; outputs already inside are taken first.
+- **Fuel:** `smelt.fuel` in order of preference (default coal and charcoal only; add e.g. `"*_planks"`, `"*_log"`,
+  `"*_wood"` to also burn wood - stored wood is never burnt otherwise). One fuel item smelts
+  burn time / 200 items in every furnace kind (coal 8, planks/logs 1.5): the bot adds just enough (rounded up) for
+  what is in the furnace. Tools, weapons, armor, chests, barrels, shulker boxes, buckets and saplings are never
+  burnt, nor the last stack of a `keepItems` item.
+- **Then:** it waits the estimated time without doing anything else (status shows the seconds left), takes the
+  outputs (this also collects the furnace XP), waits again for furnaces that are still busy, takes the input back
+  from a furnace that stopped (e.g. out of fuel), repeats while material is left, and finally runs the normal
+  deposit (results go into the home chests). The normal deposit keeps good food, so afterwards cooked food beyond
+  one stack of each kind is put into the home chests as well (`SMELT_STORED`).
+- **After `deposit`:** with `smelt.autoAfterDeposit` (default true) the `deposit` command deposits as usual but keeps
+  the default-set items it carries, then smelts exactly those if a furnace exists near home - it never takes items to
+  smelt from the chests (only fuel); the results and leftovers are deposited afterwards. Only the explicit `smelt`
+  command takes materials from the chests. The
+  inventory-full auto-deposit during mining does not smelt.
+- **No furnace:** the owner is told (for the deposit hook once per session). With `smelt.placeFurnace` (default
+  false) and a furnace, blast furnace or smoker in the inventory it places one next to a home chest (inside the home
+  zone, never in the field or pen) and uses it.
+- Container clicks: one batch at a time with an empty cursor, then the furnace slots are compared with what was
+  expected; on any mismatch (or if someone else closes the furnace) the bot closes it and stops the task. Survival
+  actions pause smelting; it then re-opens the furnace and continues from its real contents.
+
+Config (`smelt` object in `config/farmbot.json`):
+
+| Key | Default | Meaning |
+|---|---|---|
+| `smelt.autoAfterDeposit` | `true` | Smelt after the `deposit` command (see above). |
+| `smelt.placeFurnace` | `false` | Place a furnace from the inventory next to the home chests when none exists. |
+| `smelt.fuel` | `["minecraft:coal", "minecraft:charcoal"]` | Fuels, best first: item ids, `*_suffix` or `prefix_*` (vanilla items). |
+| `smelt.items` | raw ores, ore blocks, raw food | What `smelt` / `smelt all` / the deposit hook smelt. |
+| `smelt.maxFurnaces` | `8` | Furnaces used at the same time (1-16). |
+
+Events: `SMELT_FETCHED item=<id> count=<n> from=<x,y,z> [fuel=true]`, `SMELT_LOADED pos=<x,y,z> type=<furnace|blast_furnace|smoker>
+item=<id> count=<added> input=<now> fuel=<id>x<n>|none`, `SMELT_WAIT seconds=<s> furnaces=<n>`,
+`SMELT_COLLECTED pos=<x,y,z> item=<id> count=<n>`, `SMELT_STUCK pos=... item=... count=...`,
+`SMELT_DONE loaded=<n> collected=<n> rounds=<n>`, `SMELT_NO_FURNACE radius=<r>`, `SMELT_FURNACE_PLACED pos=... type=...`,
+`SMELT_STORED items=<n>`, `SMELT_ABORTED reason=<why> loaded=<n>`; deposits made by smelting log `DEPOSITED ... smelt=true`. A smelt task runs
+under the `deposit` command type, so `resumeAfterDeath` resumes it as a deposit (which smelts again with
+`autoAfterDeposit`).
+### XP farming
+
+`xp <levels> [ores|mobfarm|auto]` farms experience until the bot's experience level reaches `<levels>`
+(1-1000; already there = done at once), or until `stop`. `setxpspot` saves the bot's current block +
+dimension as the standing spot at your mob farm (config `xp.spot`); `setxpspot clear` removes it.
+`status` shows the level, the progress to the next level and the mode.
+
+- `auto` (default): `mobfarm` if `xp.spot` is set and in the current dimension, else `ores`.
+- `ores`: one mining task (same caves/strip modes, deposits, durability rules as `mine`) over every XP
+  ore the best usable pickaxe **without Silk Touch** can harvest here: overworld diamond, emerald, lapis,
+  redstone, coal (wooden: coal; stone: coal + lapis; iron or better: all), nether quartz + nether gold. The
+  search/strip-mining Y is the ore layer where these ores together give the most XP per mined layer
+  (overworld iron+: diamonds' Y -53, which also has redstone and lapis; stone/wood: coal's Y 48; nether:
+  Y 77); emerald is mined when found but never chosen as the layer (biome-limited). Silk Touch: if the only
+  usable pickaxe has it, the task is refused (ores would drop as blocks, no XP); if another pickaxe exists,
+  Baritone's tool switching (`autoTool`) is turned off for the task and the bot holds the non-Silk-Touch
+  pickaxe itself (restored on pause/stop like every FarmBot Baritone setting). XP orbs that do not fly to the
+  bot within 2 s are walked over (within 6 blocks, at most 5 s per orb). The ore plan is redone when the usable
+  pickaxe tier changes.
+- `mobfarm`: walks to the spot (near it - 6 blocks - Baritone may neither break nor place blocks, so the farm
+  stays intact), stands still and hits hostile mobs in reach with DefendModule's rules (best usable weapon,
+  no sword while its sweep would hit bystanders, attack at ≥ 90 % cooldown, turn one tick before hitting).
+  Only `Enemy` mobs (neutral ones only while aggressive or after they hurt the bot) - never players, named,
+  tamed or leashed mobs. It leaves the spot (≤ 2 blocks) only to fetch orbs lying within 4 blocks of it.
+  While it holds the spot, a guard just above the defence module keeps the bot from walking toward mobs it
+  cannot hit from there (behind glass, in the drop chute); a swelling creeper and low health (flee) still
+  win. It needs a usable sword or axe; when none is left it stops (and walks home like other tasks without
+  a tool).
+
+Events: `XP_STARTED level=<n> target=<t> mode=<ores|mobfarm> requested=<mode> reason=...`,
+`XP_ORES anchor=<ore> y=<Y> ores=<list> tier=<n> manualTool=<bool>`, `XP_LEVEL level=<n> target=<t>`,
+`XP_REACHED level=<n> target=<t>`, `XP_REFUSED reason=<silk_touch_only|no_pickaxe|no_weapon|...>`,
+`XP_ORB_FETCH id=<id> value=<xp> at=<x,y,z>`, `XP_AT_SPOT at=<x,y,z> dim=<dim>`,
+`XP_LEFT_SPOT reason=<no_weapon|unreachable>`, `XP_SPOT_SET at=<x,y,z> dim=<dim>`, `XP_SPOT_CLEARED`; hits
+are logged as `ATTACKED ... xp=true`. Config: `"xp": {"spot": {"x": 10, "y": 64, "z": -3, "dimension":
+"minecraft:overworld"}}` (written by `setxpspot`).
+
 ### Ore heights
 
 FarmBot knows where each ore generates. The table (`dev.farmbot.logic.OreTable`) is generated from the
@@ -235,6 +326,41 @@ Death: owners get a message with position, dimension and the death message; with
 respawns, and with `resumeAfterDeath` it restarts the previous task (only if it respawned in the same
 dimension). Disconnects and dimension changes cancel the current task.
 
+### Crafting
+
+`craft <item> [count]` (e.g. `/msg FarmBot !fb craft stone_pickaxe`, `!fb craft sticks 16`). Items:
+`wooden_`/`stone_`/`iron_`/`diamond_` + `pickaxe`/`axe`/`shovel`/`sword`, or just `pickaxe`/`axe`/`shovel`/`sword`
+for the best tier the materials allow (up to `craft.maxTier`), `shears`, `planks` (any wood) or e.g.
+`birch_planks`, `stick`/`sticks`, `crafting_table`/`table`, `torch`, `chest`, `furnace`, `bread`, `bucket`.
+`count` (1-256) is the number of items wanted. Intermediates are made as needed (logs -> planks -> sticks,
+a crafting table). If the inventory is not enough, FarmBot walks home once and takes exactly the missing
+materials from the chests/barrels within `depositRadius` (single items, not whole stacks, when less than a
+stack is needed). 2x2 recipes use the inventory grid; 3x3 recipes use a crafting table within 12 blocks, or
+one from the inventory placed next to the bot (never in a field or pen; preferably outside the home zone)
+and broken and picked up again afterwards - a table placed inside the home zone is left there, because
+FarmBot never breaks blocks at home. Crafting is done with ordinary inventory clicks (no recipe book, works
+without unlocked recipes); every grid is checked (exact items and counts, and the result slot) before the
+result is taken, and on any mismatch the items go back into the inventory. `stop` or a survival action
+(eating, defence, flee) closes the grid at once; the server returns the grid items.
+
+**Auto-replace** (`craft.autoReplace`, default on): when a task stops because no usable tool is left
+(the last pickaxe of the needed tier, or shears/sword for `webs`, was retired by the durability rules; also
+`xp` without a non-Silk-Touch pickaxe (ores) or without a weapon (mob farm), and `breeze` without a usable
+weapon - then at least a stone sword),
+FarmBot crafts the best affordable replacement (at least the needed tier, at most `craft.maxTier`,
+default `iron`, so diamonds are only spent with `"maxTier": "diamond"`) from the inventory / home chests and
+then restarts the task (a breeze run continues with its counters). Tiers whose new tool would have fewer than 10
+uses above the durability limit (e.g. a wooden pickaxe with a high `minToolDurability`) are skipped. At most 3
+replacements per 10 minutes; if it cannot craft one it goes home and
+waits as before. An explicit `craft diamond_pickaxe` is not limited by `maxTier`.
+
+Config: `"craft": {"autoReplace": true, "maxTier": "iron"}` (`wooden`, `stone`, `iron`, `diamond`).
+Events: `FARMBOT_EVENT CRAFT_DONE item=stone_pickaxe count=1 [auto=true]`,
+`FARMBOT_EVENT CRAFT_FAILED item=iron_pickaxe reason=...`,
+`FARMBOT_EVENT CRAFT_AUTO_REPLACE tool=pickaxe minTier=stone task=mine_iron_64`.
+Česky: `!fb craft <předmět> [počet]` vyrobí nástroj/věc (chybějící materiál vezme z truhel u domova);
+s `craft.autoReplace` bot sám vyrobí náhradu za opotřebovaný poslední krumpáč (nejvýš `craft.maxTier`).
+
 ### Configuration (`config/farmbot.json`)
 
 Missing or invalid fields keep their defaults (a warning is logged); a broken file never crashes the
@@ -294,10 +420,65 @@ temporarily). Inside a field or pen, and for `farm`/`animals`, Baritone may neit
 sprint-jumping is off and `maxFallHeightNoWater` is 0 (no drops of more than one block onto farmland). When
 FarmBot is idle every FarmBot Baritone tweak is restored. If any FarmBot-driven action starts breaking a block inside the zone (e.g. `mine logs`
 picking a log of the house) it is stopped at once and the task fails with a message. All chests
-(including trapped and copper chests), barrels, ender chests and shulker boxes are on Baritone's
-never-break list. Deposits keep one stack of Baritone's throwaway blocks (cobblestone, dirt, ...) so it
+(including trapped and copper chests), barrels, ender chests, shulker boxes, trial spawners and vaults
+(normal and ominous) are on Baritone's never-break list while FarmBot drives Baritone. Deposits keep one stack of Baritone's throwaway blocks (cobblestone, dirt, ...) so it
 can still pillar and bridge. FarmBot's Baritone setting changes are undone on `stop`, `pause`, the
 stop key, disconnect, and when `baritoneTweaks` is off.
+
+### Breeze rods (`breeze`, `setbreeze`)
+
+Fights breezes at a trial chamber's breeze spawners and collects breeze rods (and trial / ominous trial keys).
+
+| Command | Description |
+|---|---|
+| `setbreeze` | Save the breeze spawner area: where Freonik stands if the bot can see him, else where the bot stands (position + dimension, `breeze.spot`). Reports the trial spawners it can see within 24 blocks. |
+| `setbreeze <x> <y> <z>` | Same with coordinates (dimension = the bot's current one). |
+| `breeze [rods]` | Collect `rods` breeze rods (default 16, max 2304). |
+
+Run: refuses to start without a chestplate, with fewer than `breeze.minArmor` armor points, without a usable (non-retired)
+sword/axe/mace, below `breeze.minHealthToEngage`, with a full inventory, or when the spot is in another dimension. Walks
+there with Baritone (distance + ETA reported when far), then scans the area for *safe cells*: standable, no hazard
+(lava, fire, magma, powder snow, fluids, ...), and no drop of 4+ blocks within 2 blocks (unloaded = drop; a 3-high wall
+counts as protection). It only ever walks to safe cells. Trial spawners within 24 blocks of the spot are read from the
+client (`trial_spawner_state` + the spawner's displayed mob): spawners known to spawn other mobs are ignored and the bot
+stays more than 15 blocks from them; unknown ones are engaged, but only breezes are ever targeted (other hostiles are
+left to the normal defence). It stands 3-9 blocks from a breeze/unknown spawner to activate it, targets the nearest
+landed breeze first, walks to a safe cell next to it, and hits it only when in reach, aimed for a tick and at >= 95 %
+attack strength, with the best usable sword/axe (a mace only if nothing better). An offhand shield is raised while a
+breeze inhales/shoots a wind charge and while waiting for the cooldown in melee. Never bows/crossbows (breezes deflect
+projectiles). It does not fight while airborne, while within 2 blocks of a drop (it walks to the nearest safe cell
+first) or below `breeze.minHealthToEngage` (backs off; the normal flee takes over at `fleeHealth`). Breeze rods and keys
+lying on safe ground near the spot are picked up. All survival modules pre-empt the task as usual. While a breeze run is
+active the normal defence ignores breezes (the task fights them) and, in the breeze area, walks only to the task's safe
+cells (next to another hostile, or away from a creeper) or stays where it is. Trial spawners and vaults are never broken.
+A breeze run restarts itself after a death (`breeze.maxDeaths`); `resumeAfterDeath` never adds a second restart. The low-health
+flee (and the task's own back-off) retreats in the breeze area only to the task's safe cells, away from the threats,
+or stays put with the shield up. Breezes nearby are always fought, even with no visible, known or active trial spawner
+(summoned breezes); "no spawner", "other mobs only" and "spawners inactive" end the run only after about 30 s without a
+living breeze in range.
+
+When all breeze/unknown spawners are on cooldown (vanilla 30 min; the bot can only estimate the rest - exactly if it saw
+the cooldown start, else "up to 30 min") it waits there if `breeze.waitForCooldown` and the estimate fits into the time
+limit, otherwise it finishes. Finishing (target reached, time limit, cooldown, gear problem, no progress for
+`taskStallSeconds`) means: deposit at home (`breeze.depositAtEnd`, existing deposit) or walk home, then report rods,
+keys, kills and deaths. A death cancels the run (with the death position in the report); with `breeze.maxDeaths` > 0
+and `autoRespawn` it restarts 5 s after respawning (start checks apply again, so lost gear stops it); any command except
+`status`/`help`/`hud` cancels that restart.
+
+| Key (`breeze.*`) | Default | Meaning |
+|---|---|---|
+| `spot` | `null` | `{x, y, z, dimension}`, written by `setbreeze`. |
+| `waitForCooldown` | `false` | Wait at the spot while all spawners are on cooldown. |
+| `depositAtEnd` | `true` | Deposit at home when done. |
+| `minHealthToEngage` | `14` | No fighting below this health (1-20). |
+| `maxDeaths` | `0` | Deaths tolerated per run (0 = stop after any death). |
+| `timeLimitMinutes` | `30` | Time at the spot, from the first arrival (1-600). |
+| `minArmor` | `10` | Minimum armor points (0-30); a chestplate is always required. |
+
+Events: `BREEZE_SPOT_SET`, `BREEZE_STARTED`, `BREEZE_REFUSED`, `BREEZE_TRAVEL distance= eta_s=`, `BREEZE_ARRIVED`,
+`BREEZE_SPAWNER pos= state= mob=`, `BREEZE_ENGAGE id=`, `BREEZE_KILLED`, `BREEZE_LOOT item= count= total=`,
+`BREEZE_EDGE`, `BREEZE_RETREAT`, `BREEZE_COOLDOWN remaining= action=wait|leave`, `BREEZE_DEATH deaths= max=`,
+`BREEZE_RESTART`, `BREEZE_DONE ok= rods= keys= kills= deaths= reason=` (hits are logged as `ATTACKED minecraft:breeze`).
 
 ### Test-harness events
 

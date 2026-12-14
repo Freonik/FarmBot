@@ -111,6 +111,15 @@ public final class BaritoneBridge {
 		}
 	}
 
+	/**
+	 * Blocks FarmBot's Baritone may never break: every container ({@link #isProtectedContainer}) plus trial
+	 * spawners and vaults (one block class each; "ominous" is a block state, so it is covered too).
+	 */
+	public static boolean isProtectedBlock(Block b) {
+		return isProtectedContainer(b) || b instanceof net.minecraft.world.level.block.TrialSpawnerBlock
+				|| b instanceof net.minecraft.world.level.block.VaultBlock;
+	}
+
 	/** Every container block (all ChestBlock subclasses incl. copper chests, barrels, ender chests, shulker boxes). */
 	public static boolean isProtectedContainer(Block b) {
 		return b instanceof ChestBlock || b instanceof BarrelBlock || b instanceof EnderChestBlock || b instanceof ShulkerBoxBlock;
@@ -139,10 +148,10 @@ public final class BaritoneBridge {
 			set(s.itemSaverThreshold, cfg.minToolDurability);
 			// Let Baritone move tools/throwaway blocks from the main inventory into the hotbar.
 			set(s.allowInventory, true);
-			// Never break containers (the deposit chests at home).
+			// Never break containers (the deposit chests at home), trial spawners or vaults.
 			List<Block> protect = new ArrayList<>(s.blocksToDisallowBreaking.value);
 			for (Block b : BuiltInRegistries.BLOCK) {
-				if (isProtectedContainer(b) && !protect.contains(b)) {
+				if (isProtectedBlock(b) && !protect.contains(b)) {
 					protect.add(b);
 				}
 			}
@@ -194,7 +203,7 @@ public final class BaritoneBridge {
 			List<Block> base = saved.containsKey(s.blocksToDisallowBreaking)
 					? new ArrayList<>((List<Block>) saved.get(s.blocksToDisallowBreaking)) : new ArrayList<>(s.blocksToDisallowBreaking.value);
 			for (Block b : BuiltInRegistries.BLOCK) {
-				if (isProtectedContainer(b) && !base.contains(b)) {
+				if (isProtectedBlock(b) && !base.contains(b)) {
 					base.add(b);
 				}
 			}
@@ -360,6 +369,27 @@ public final class BaritoneBridge {
 			}
 		} catch (Throwable t) {
 			fail("restoreUseSwordToMine", t);
+		}
+	}
+
+	/**
+	 * XP ore mining while a Silk Touch pickaxe is in the inventory: {@code false} stops Baritone from
+	 * switching tools itself (it would take the fastest pickaxe, possibly the Silk Touch one), FarmBot then
+	 * holds the pickaxe; {@code true} restores the previous value (also restored by {@link #restoreSettings}).
+	 */
+	public static void setAutoTool(boolean auto) {
+		try {
+			if (!available()) {
+				return;
+			}
+			Settings s = BaritoneAPI.getSettings();
+			if (auto) {
+				restore(s.autoTool);
+			} else if (!saved.containsKey(s.autoTool) || s.autoTool.value) {
+				set(s.autoTool, false);
+			}
+		} catch (Throwable t) {
+			fail("setAutoTool", t);
 		}
 	}
 

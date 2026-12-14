@@ -65,6 +65,10 @@ public final class FarmBotConfig {
 	public int minEnchantedToolDurability = 30;
 	public dev.farmbot.logic.Box field = null;
 	public dev.farmbot.logic.Box pen = null;
+	public dev.farmbot.craft.CraftConfig craft = new dev.farmbot.craft.CraftConfig();
+	public dev.farmbot.smelt.SmeltConfig smelt = new dev.farmbot.smelt.SmeltConfig();
+	public dev.farmbot.xp.XpConfig xp = new dev.farmbot.xp.XpConfig();
+	public dev.farmbot.breeze.BreezeConfig breeze = new dev.farmbot.breeze.BreezeConfig();
 
 	public static final int MIN_CHAT_INTERVAL_MS = 1500;
 
@@ -148,6 +152,10 @@ public final class FarmBotConfig {
 		c.minEnchantedToolDurability = r.integer("minEnchantedToolDurability", c.minEnchantedToolDurability, 1, 500);
 		c.field = r.box("field");
 		c.pen = r.box("pen");
+		c.craft = dev.farmbot.craft.CraftConfig.fromJson(o.get("craft"), warn);
+		c.smelt = dev.farmbot.smelt.SmeltConfig.fromJson(o.get("smelt"), warn);
+		c.xp = dev.farmbot.xp.XpConfig.fromJson(o.get("xp"), warn);
+		c.breeze = dev.farmbot.breeze.BreezeConfig.fromJson(o.get("breeze"), warn);
 		if (c.owners.stream().noneMatch(dev.farmbot.logic.OwnerPolicy::isOwnerName)) {
 			warn.accept("'owners' does not contain " + dev.farmbot.logic.OwnerPolicy.OWNER
 					+ ": nobody can command the bot by chat (other names are never accepted)");
@@ -197,12 +205,16 @@ public final class FarmBotConfig {
 		o.addProperty("caveExploreSeconds", caveExploreSeconds);
 		o.addProperty("minToolDurabilityPercent", minToolDurabilityPercent);
 		o.addProperty("minEnchantedToolDurability", minEnchantedToolDurability);
+		o.add("craft", craft.toJson());
+		o.add("smelt", smelt.toJson());
+		o.add("xp", xp.toJson());
 		if (field != null) {
 			o.add("field", boxJson(field));
 		}
 		if (pen != null) {
 			o.add("pen", boxJson(pen));
 		}
+		o.add("breeze", breeze.toJson());
 		if (home != null) {
 			JsonObject h = new JsonObject();
 			h.addProperty("x", home.x());

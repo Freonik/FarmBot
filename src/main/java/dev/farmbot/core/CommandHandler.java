@@ -37,6 +37,15 @@ public final class CommandHandler {
 
 	/** Parses and executes a command line (text after the prefix, or after "/farmbot"). */
 	public void handle(BotContext ctx, String line, ReplyTarget reply, String sender) {
+		// breeze first: any other non-status command (craft, smelt, xp too) cancels a pending breeze restart
+		if (dev.farmbot.breeze.BreezeCommands.handle(ctx, line, reply, sender)) return; // breeze, setbreeze
+		if (dev.farmbot.craft.CraftFeature.handle(ctx, line, reply)) {
+			return;
+		}
+		if (dev.farmbot.smelt.SmeltCommands.handle(bot, ctx, line, reply)) {
+			return;
+		}
+		if (dev.farmbot.xp.XpCommands.handle(bot, ctx, line, reply)) return; // xp <levels> [mode], setxpspot [clear]
 		CommandParser.Result r = CommandParser.parse(line);
 		if (!r.ok()) {
 			ctx.chat().reply(reply, r.error());
@@ -90,7 +99,7 @@ public final class CommandHandler {
 					ctx.chat().reply(reply, "No home set. Use sethome first (chests must be within "
 							+ ctx.cfg().depositRadius + " blocks of home).");
 				} else {
-					start(ctx, new DepositTask(cmd), reply);
+					start(ctx, dev.farmbot.smelt.SmeltCommands.depositTask(ctx, cmd), reply);
 				}
 			}
 			case FOLLOW -> start(ctx, new FollowTask(cmd), reply);
@@ -123,6 +132,9 @@ public final class CommandHandler {
 						+ (cmd.count() > 0 ? cmd.count() + " " : "") + cmd.target() + ".");
 			}
 			case COME -> ctx.chat().reply(reply, "'come' only works from chat (I need to see you).");
+			case CRAFT -> dev.farmbot.craft.CraftFeature.execute(ctx, cmd, reply);
+			// re-dispatched through the feature's own parser (resume after death, restart after auto-replace)
+			case SMELT, XP, BREEZE -> handle(ctx, cmd.describe(), reply, null);
 		}
 	}
 

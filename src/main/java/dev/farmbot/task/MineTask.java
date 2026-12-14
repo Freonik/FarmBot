@@ -80,8 +80,16 @@ public final class MineTask extends WorkTask {
 	private boolean webDirect;
 	private long lastWebScan;
 
+	private boolean excludeSilk;
+
+	/** The cave miner never picks a Silk Touch pickaxe (xp ore mining: Silk Touch drops no XP). */
+	public void excludeSilkTouch() {
+		excludeSilk = true;
+	}
+
 	private void startCaves() {
 		caves = new CaveMiner(new java.util.HashSet<>(blocks), layer, layerY, target.requiredPickTier());
+		caves.excludeSilkTouch = excludeSilk;
 		caveActive = true;
 	}
 	private String mode = "";
@@ -158,7 +166,8 @@ public final class MineTask extends WorkTask {
 			BaritoneBridge.setUseSwordToMine(!shears);
 			BaritoneBridge.setExploreForBlocks(false);
 			if (WebBreaker.toolSlot(ctx) < 0) {
-				return TaskStatus.failedNoTool("cobwebs need shears or a sword above their durability limit (by hand they drop nothing)");
+				return TaskStatus.failedNoTool("cobwebs need shears or a sword above their durability limit (by hand they drop nothing)",
+						"shears", 0);
 			}
 			// first a direct scan of the loaded world nearby (spread over ticks); Baritone/explore only if none
 			webBreaker = new WebBreaker();
@@ -270,7 +279,7 @@ public final class MineTask extends WorkTask {
 		if (have < need) {
 			return TaskStatus.failedNoTool(have == 0
 					? "no usable pickaxe left (need " + tierName(need) + " or better)"
-					: "need a " + tierName(need) + " pickaxe or better (best usable: " + tierName(have) + ")");
+					: "need a " + tierName(need) + " pickaxe or better (best usable: " + tierName(have) + ")", "pickaxe", need);
 		}
 		return null;
 	}
@@ -413,7 +422,7 @@ public final class MineTask extends WorkTask {
 	private TaskStatus webTick(BotContext ctx) {
 		WebBreaker.Result r = webBreaker.tick(ctx);
 		if (r == WebBreaker.Result.NO_TOOL) {
-			return TaskStatus.failedNoTool("no shears or sword above its durability limit left, collected=" + collected);
+			return TaskStatus.failedNoTool("no shears or sword above its durability limit left, collected=" + collected, "shears", 0);
 		}
 		if (r == WebBreaker.Result.NONE_LEFT) {
 			if (webBreaker.found()) {
