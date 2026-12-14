@@ -238,7 +238,7 @@ final class CaveMiner {
 			int y = band[0] + (int) (i / ((long) side * side)) * STEP;
 			m.set(x, y, z);
 			reads++;
-			if (!ctx.level().hasChunkAt(m)) {
+			if (!ctx.level().hasChunkAt(x, z)) {
 				continue; // unloaded chunks read as air on the client
 			}
 			if (y >= ctx.level().getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1) {
