@@ -11,7 +11,9 @@ bot's own account) into an autonomous survival farming bot. Pathfinding and mini
 
 FarmBot je klientský mód (Fabric, MC 26.4), který z běžného klienta udělá samostatného farmicího bota.
 Potřebuje mód Baritone (26.4). Bot poslouchá **jen hráče uvedené v `owners`** v souboru
-`config/farmbot.json`, a to ve veřejném chatu i v soukromé zprávě (`/msg Bot !fb ...`). U počítače
+`config/farmbot.json`, a to ve veřejném chatu i v soukromé zprávě (`/msg Bot !fb ...`); standardně jen
+podepsaný chat (`trustUnsignedChat` povolí i nepodepsaný - pozor, na offline-mode serverech jména nic
+nezaručují). V okolí domova (`depositRadius`) bot nic nerozbíjí. U počítače
 s botem lze použít i lokální příkaz `/farmbot ...`. Klávesa **End** okamžitě zastaví vše a vypne
 automatiku (další stisk ji zase zapne).
 
@@ -52,7 +54,7 @@ commands appear only in the bot's own chat.
 |---|---|
 | `mine <block_id\|alias> [count]` | Mine until `count` drop items were collected (default 64). Aliases: `diamonds`/`diamond` (both diamond ores), `iron`, `gold`, `coal`, `copper`, `lapis`, `redstone`, `emerald(s)`, `quartz`, `debris`/`netherite`/`ancient_debris`, `logs`. Any block id works (`deepslate_diamond_ore`, `minecraft:obsidian`, `othermod:ruby_ore`). |
 | `wood [count]` | Chop any overworld logs (default 32); replants matching saplings if it carries some. |
-| `stop` | Immediately cancel everything: task, current survival action, Baritone, held keys. Survival automation (eating, defence) stays on. |
+| `stop` | Immediately cancel everything: task, current survival action, a pending resume-after-death, Baritone (hard `forceCancel`), held keys. Survival automation (eating, defence) stays on. |
 | `pause` | Like `stop`, and additionally switches off all automation (eating, defence, flee, armor, auto-deposit) until `resume` or a new task. |
 | `resume` | Re-enable automation after `pause`. |
 | `status` | Task and progress, survival state, health, food, position, inventory summary, home. |
@@ -65,7 +67,8 @@ commands appear only in the bot's own chat.
 | `help` | List commands. |
 
 Key bindings (Options → Controls → FarmBot): **Stop everything** (default `End`; works like `pause`,
-pressing it again works like `resume`), **Toggle HUD** (unbound).
+pressing it again works like `resume`; also works while a screen such as a chest, chat or the pause
+menu is open), **Toggle HUD** (unbound). Closing a chest FarmBot is filling (Esc) interrupts the deposit.
 
 ### Automatic behaviour
 
@@ -76,8 +79,11 @@ Survival modules run every tick while connected and always pre-empt (pause) the 
 2. **Defend**: nearest hostile within `defendRadius` (8 right after taking damage) - equips the best
    weapon (sword > axe of the same material), faces it, attacks only when the attack cooldown is ≥ 90 %,
    raises an offhand shield while waiting. Creepers that are swelling (or if no stone sword or better is
-   available) are avoided instead of meleed. Neutral mobs are only fought when aggressive. A target
-   that cannot be hit for 10 s is ignored for 30 s.
+   available) are evaded, but a creeper in reach is always hit (that interrupts its fuse); after 4
+   approach/evade cycles the creeper is ignored for 30 s and the owners are told. Neutral mobs,
+   piglins and spiders are only fought when aggressive or after they hurt the bot. A target that
+   cannot be hit for 10 s is ignored for 30 s. The bot turns to a target one tick before it hits or
+   uses a block, so the server has the new rotation.
 3. **Eat**: at food ≤ `eatAtFood`, or when hurt below half health with food < 18. Picks the best food;
    never pufferfish or chorus fruit; rotten flesh / spider eye / poisonous potato / raw chicken /
    suspicious stew only when starving with nothing else; golden apples only in emergencies.
@@ -102,6 +108,7 @@ game (the first save after a bad load keeps a `farmbot.json.bak`).
 |---|---|---|
 | `owners` | `[]` | Player names allowed to command the bot. |
 | `commandPrefix` | `"!fb"` | Chat command prefix. |
+| `trustUnsignedChat` | `false` | Accept owner commands from chat whose sender is not verified (unsigned player chat, plugin-formatted system messages such as `<Name> ...` or `[Name -> me] ...`). See *Security* below. |
 | `allowConsole` | `false` | Also accept commands from the server console (`/say !fb ...` → `[Server] !fb ...`, `[Rcon] ...`, console `/tell`, or system messages starting with the prefix). For automated tests. |
 | `whisperCommand` | `"msg"` | Command used for replies (`msg`, `tell`, `w`...). |
 | `chatIntervalMs` | `1500` | Minimum time between outgoing chat lines (never below 1500). |
@@ -120,6 +127,30 @@ game (the first save after a bad load keeps a `farmbot.json.bak`).
 | `baritoneTweaks` | `true` | Apply FarmBot's Baritone settings (itemSaver, allowInventory, protect chests/barrels from breaking, no parkour). |
 | `keepItems` | `[]` | Extra item ids never deposited. |
 | `home` | `null` | `{x, y, z, dimension}`; written by `sethome`. |
+
+### Security: who counts as an owner
+
+By default only **signed player chat** is trusted: the server names the sender in a player-chat packet
+and the message carries a chat signature (public chat or a vanilla `/msg`/`/tell` whisper). Plain text
+that merely looks like `<Owner> !fb ...` - system messages from chat plugins, `/nick`, Discord bridges,
+unsigned chat - is ignored (and logged) unless `trustUnsignedChat` is `true`. Console lines
+(`[Server] ...`, `[Rcon] ...`, bare `!fb ...` system messages) need `allowConsole`; any plugin that can
+send system messages can imitate them, so keep `allowConsole` off outside test servers.
+
+On **offline-mode** servers names are not authenticated at all: anyone can join under an owner's name,
+and there are no chat signatures (so commands only work with `trustUnsignedChat`). Only run FarmBot
+there if you trust everyone who can connect.
+
+### Home protection
+
+Inside the *home zone* (`depositRadius` blocks around home, at least 3 vertically) Baritone may not
+break blocks while FarmBot is defending, fleeing, walking or depositing (`allowBreak` is switched off
+temporarily). If any FarmBot-driven action starts breaking a block inside the zone (e.g. `mine logs`
+picking a log of the house) it is stopped at once and the task fails with a message. All chests
+(including trapped and copper chests), barrels, ender chests and shulker boxes are on Baritone's
+never-break list. Deposits keep one stack of Baritone's throwaway blocks (cobblestone, dirt, ...) so it
+can still pillar and bridge. FarmBot's Baritone setting changes are undone on `stop`, `pause`, the
+stop key, disconnect, and when `baritoneTweaks` is off.
 
 ### Test-harness events
 

@@ -21,6 +21,7 @@ public final class EatModule implements SurvivalModule {
 
 	private static final int EAT_TIMEOUT = 100;
 	private static final int FAIL_COOLDOWN = 200;
+	private static final int SELECT_TIMEOUT = 20;
 
 	private final FleeModule flee;
 	private Phase phase = Phase.SELECT;
@@ -66,6 +67,9 @@ public final class EatModule implements SurvivalModule {
 		if (phase != Phase.SELECT) {
 			return true; // finish what we started
 		}
+		if (ctx.tick() < cooldownUntil) {
+			return false;
+		}
 		if (ctx.tick() < cooldownUntil || !hungry(ctx)) {
 			return false;
 		}
@@ -78,7 +82,8 @@ public final class EatModule implements SurvivalModule {
 			return false;
 		}
 		noFoodReported = false;
-		return ctx.player().containerMenu == ctx.player().inventoryMenu;
+		// needs our own inventory, with nothing on the cursor (moving food to the hotbar is a click)
+		return InventoryUtil.canClick(ctx.player());
 	}
 
 	private record Choice(int invIndex, ItemStack stack) {
@@ -127,7 +132,11 @@ public final class EatModule implements SurvivalModule {
 					hand = InteractionHand.MAIN_HAND;
 					int hb = InventoryUtil.select(ctx.mc(), p, c.invIndex());
 					if (hb < 0 || p.getMainHandItem().get(DataComponents.FOOD) == null) {
-						return; // retry next tick
+						if (ctx.tick() - phaseStart > SELECT_TIMEOUT) {
+							Log.info("could not get food into the hand; retrying later");
+							cooldownUntil = ctx.tick() + FAIL_COOLDOWN;
+						}
+						return; // retry next tick (until the timeout)
 					}
 				}
 				eating = Ids.shortId(Ids.of(p.getItemInHand(hand)));

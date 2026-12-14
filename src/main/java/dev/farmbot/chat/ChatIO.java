@@ -5,6 +5,7 @@ import dev.farmbot.config.FarmBotConfig;
 import dev.farmbot.core.Log;
 import dev.farmbot.logic.ChatLineParser;
 import dev.farmbot.logic.ChatSanitizer;
+import dev.farmbot.logic.ChatTrust;
 import dev.farmbot.logic.InboundMessage;
 import dev.farmbot.logic.RateLimiter;
 import net.minecraft.client.Minecraft;
@@ -43,7 +44,12 @@ public final class ChatIO {
 
 	// ------------------------------------------------------------------ inbound
 
-	/** Fabric CHAT event: player chat (signed), whispers and "disguised" chat such as console /say. */
+	/**
+	 * Fabric CHAT event. Trusted identity only comes from player chat packets: the server names the
+	 * sender ({@code sender != null}) and, by default, the message must carry a chat signature.
+	 * Messages without a verified sender (disguised chat: console {@code /say}, {@code /tell} from the
+	 * console) are only accepted as console input when {@code allowConsole} is on.
+	 */
 	public void onChat(Component message, PlayerChatMessage signed, GameProfile sender, ChatType.Bound params) {
 		FarmBotConfig cfg = config.get();
 		String self = selfName();
@@ -52,23 +58,38 @@ public final class ChatIO {
 			if (name == null || name.equalsIgnoreCase(self)) {
 				return;
 			}
-			String body = signed != null ? signed.signedContent() : null;
-			if (body == null) {
-				InboundMessage parsed = ChatLineParser.parse(message.getString());
-				body = parsed != null ? parsed.body() : null;
+			ChatTrust.Source src = signed != null && signed.signature() != null
+					? ChatTrust.Source.SIGNED_PLAYER_CHAT : ChatTrust.Source.UNSIGNED_PLAYER_CHAT;
+			boolean whisperType = params != null && params.chatType().is(ChatType.MSG_COMMAND_INCOMING);
+			InboundMessage.Kind k = whisperType ? InboundMessage.Kind.WHISPER : InboundMessage.Kind.PUBLIC;
+			if (signed == null || !ChatTrust.accept(src, k, cfg.trustUnsignedChat, cfg.allowConsole)) {
+				if (looksLikeCommand(message.getString(), cfg)) {
+					Log.info("Ignoring unsigned chat from " + name + " (set trustUnsignedChat=true to accept)");
+				}
+				return;
 			}
-			boolean whisper = params != null && params.chatType().is(ChatType.MSG_COMMAND_INCOMING);
-			accept(name, body, whisper ? InboundMessage.Kind.WHISPER : InboundMessage.Kind.PUBLIC, cfg);
+			accept(name, signed.signedContent(), k, cfg);
 			return;
 		}
-		// No verified sender: console /say, /tell from console, or a server plugin. Parse the text.
 		InboundMessage parsed = ChatLineParser.parse(message.getString());
-		if (parsed != null && !parsed.sender().equalsIgnoreCase(self)) {
+		if (parsed == null || parsed.sender().equalsIgnoreCase(self)) {
+			return;
+		}
+		if (parsed.kind() == InboundMessage.Kind.CONSOLE || ChatTrust.accept(ChatTrust.Source.UNVERIFIED_TEXT,
+				parsed.kind(), cfg.trustUnsignedChat, cfg.allowConsole)) {
+			// console lines are checked against allowConsole in accept()
 			accept(parsed.sender(), parsed.body(), parsed.kind(), cfg);
+		} else if (looksLikeCommand(parsed.body(), cfg)) {
+			Log.info("Ignoring unverified chat line claiming to be from " + parsed.sender()
+					+ " (set trustUnsignedChat=true to accept)");
 		}
 	}
 
-	/** Fabric GAME event: system messages (tellraw, plugin chat formats). */
+	/**
+	 * Fabric GAME event: system messages. Player identities in system text can be faked by plugins,
+	 * nicknames or chat bridges, so they are only trusted with {@code trustUnsignedChat}; console-style
+	 * lines need {@code allowConsole}.
+	 */
 	public void onGame(Component message, boolean overlay) {
 		if (overlay) {
 			return;
@@ -77,8 +98,15 @@ public final class ChatIO {
 		String text = message.getString();
 		InboundMessage parsed = ChatLineParser.parse(text);
 		if (parsed != null) {
-			if (!parsed.sender().equalsIgnoreCase(selfName())) {
+			if (parsed.sender().equalsIgnoreCase(selfName())) {
+				return;
+			}
+			if (parsed.kind() == InboundMessage.Kind.CONSOLE || ChatTrust.accept(ChatTrust.Source.UNVERIFIED_TEXT,
+					parsed.kind(), cfg.trustUnsignedChat, cfg.allowConsole)) {
 				accept(parsed.sender(), parsed.body(), parsed.kind(), cfg);
+			} else if (looksLikeCommand(parsed.body(), cfg)) {
+				Log.info("Ignoring system message claiming to be from " + parsed.sender()
+						+ " (set trustUnsignedChat=true to accept)");
 			}
 			return;
 		}
@@ -86,6 +114,10 @@ public final class ChatIO {
 		if (ChatLineParser.stripPrefix(text, cfg.commandPrefix) != null) {
 			accept("Server", text, InboundMessage.Kind.CONSOLE, cfg);
 		}
+	}
+
+	private static boolean looksLikeCommand(String text, FarmBotConfig cfg) {
+		return text != null && text.toLowerCase(java.util.Locale.ROOT).contains(cfg.commandPrefix.toLowerCase(java.util.Locale.ROOT));
 	}
 
 	private void accept(String sender, String body, InboundMessage.Kind kind, FarmBotConfig cfg) {
@@ -208,6 +240,11 @@ public final class ChatIO {
 	public void clear() {
 		outbox.clear();
 		inbound.clear();
+	}
+
+	/** Drops pending outgoing lines only (keeps commands that are waiting to be executed). */
+	public void clearOutbound() {
+		outbox.clear();
 	}
 
 	public int queued() {

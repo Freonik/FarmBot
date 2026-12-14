@@ -32,6 +32,7 @@ public final class FarmBotConfig {
 	public List<String> owners = new ArrayList<>();
 	public String commandPrefix = "!fb";
 	public boolean allowConsole = false;
+	public boolean trustUnsignedChat = false;
 	public String whisperCommand = "msg";
 	public int chatIntervalMs = 1500;
 	public boolean autoRespawn = true;
@@ -103,6 +104,7 @@ public final class FarmBotConfig {
 		c.owners = r.names("owners", c.owners);
 		c.commandPrefix = r.string("commandPrefix", c.commandPrefix, s -> !s.isBlank() && s.length() <= 16 && !s.contains(" "));
 		c.allowConsole = r.bool("allowConsole", c.allowConsole);
+		c.trustUnsignedChat = r.bool("trustUnsignedChat", c.trustUnsignedChat);
 		c.whisperCommand = r.string("whisperCommand", c.whisperCommand, s -> s.matches("[A-Za-z0-9_:.-]{1,32}"));
 		c.chatIntervalMs = r.integer("chatIntervalMs", c.chatIntervalMs, MIN_CHAT_INTERVAL_MS, 60_000);
 		c.autoRespawn = r.bool("autoRespawn", c.autoRespawn);
@@ -137,6 +139,7 @@ public final class FarmBotConfig {
 		o.add("owners", ow);
 		o.addProperty("commandPrefix", commandPrefix);
 		o.addProperty("allowConsole", allowConsole);
+		o.addProperty("trustUnsignedChat", trustUnsignedChat);
 		o.addProperty("whisperCommand", whisperCommand);
 		o.addProperty("chatIntervalMs", chatIntervalMs);
 		o.addProperty("autoRespawn", autoRespawn);

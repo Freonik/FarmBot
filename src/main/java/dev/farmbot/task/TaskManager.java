@@ -39,7 +39,7 @@ public final class TaskManager {
 		TaskStatus st;
 		try {
 			st = task.start(ctx);
-		} catch (RuntimeException e) {
+		} catch (RuntimeException | LinkageError e) {
 			Log.error("task start failed: " + task.name(), e);
 			st = TaskStatus.failed("internal error: " + e);
 		}
@@ -65,6 +65,23 @@ public final class TaskManager {
 		}
 		current = null;
 		owner = ReplyTarget.LOCAL;
+	}
+
+	/** Suspends the running task right now (called before survival modules act in the same tick). */
+	public void suspendNow(BotContext ctx) {
+		WorkTask t = current;
+		if (t == null) {
+			return;
+		}
+		calmSince = -1;
+		try {
+			t.suspend(ctx);
+		} catch (RuntimeException | LinkageError e) {
+			Log.error("task '" + t.name() + "' failed to suspend", e);
+			if (current == t) {
+				end(ctx, TaskStatus.failed("internal error: " + e));
+			}
+		}
 	}
 
 	/**
@@ -94,10 +111,11 @@ public final class TaskManager {
 			if (st.state() != TaskStatus.State.RUNNING && current == t) {
 				end(ctx, st);
 			}
-		} catch (RuntimeException e) {
+		} catch (RuntimeException | LinkageError e) {
 			Log.error("task '" + t.name() + "' crashed", e);
 			if (current == t) {
-				end(ctx, TaskStatus.failed("internal error: " + e));
+				end(ctx, TaskStatus.failed(e instanceof LinkageError
+						? "incompatible Baritone/Minecraft version: " + e : "internal error: " + e));
 			}
 		}
 	}
@@ -112,13 +130,13 @@ public final class TaskManager {
 		}
 		try {
 			t.stop(ctx);
-		} catch (RuntimeException e) {
+		} catch (RuntimeException | LinkageError e) {
 			Log.error("task stop failed: " + t.name(), e);
 		}
 		String progress;
 		try {
 			progress = t.progress();
-		} catch (RuntimeException e) {
+		} catch (RuntimeException | LinkageError e) {
 			progress = "";
 		}
 		if (st.state() == TaskStatus.State.DONE) {

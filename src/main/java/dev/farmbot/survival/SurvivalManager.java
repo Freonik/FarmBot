@@ -36,37 +36,57 @@ public final class SurvivalManager {
 		this.enabled = enabled;
 	}
 
+	private SurvivalModule pending;
+	private boolean pendingBlock;
+
 	/**
-	 * Runs one tick. Returns true if the work task must be suspended.
+	 * Phase 1 of a tick: decides which module gets control, without touching the game.
+	 * The caller must suspend the work task (stopping its Baritone activity) when this returns true,
+	 * and only then call {@link #act}, so a module's first Baritone goal is not cancelled by the
+	 * task suspension in the same tick.
+	 *
+	 * @return true if the work task must be (or stay) suspended
 	 */
-	public boolean tick(BotContext ctx) {
+	public boolean decide(BotContext ctx) {
+		pending = null;
+		pendingBlock = false;
 		if (!enabled) {
 			return false;
 		}
-		SurvivalModule chosen = null;
-		boolean block = false;
 		for (SurvivalModule m : modules) {
 			if (isDisabled(m, ctx)) {
 				continue;
 			}
 			try {
-				if (chosen == null && m.wantsControl(ctx)) {
-					chosen = m;
+				if (pending == null && m.wantsControl(ctx)) {
+					pending = m;
 				}
 				if (m.blocksWork(ctx)) {
-					block = true;
+					pendingBlock = true;
 				}
-			} catch (RuntimeException e) {
+			} catch (RuntimeException | LinkageError e) {
 				crash(m, ctx, e);
+				if (pending == m) {
+					pending = null;
+				}
 			}
 		}
+		return pending != null || pendingBlock || active != null;
+	}
+
+	/** Phase 2: hands over control (lose/gain callbacks) and runs the controlling or idle modules. */
+	public void act(BotContext ctx) {
+		if (!enabled) {
+			return;
+		}
+		SurvivalModule chosen = pending;
 		if (chosen != active) {
 			if (active != null) {
 				SurvivalModule old = active;
 				active = null;
 				try {
 					old.onLoseControl(ctx);
-				} catch (RuntimeException e) {
+				} catch (RuntimeException | LinkageError e) {
 					crash(old, ctx, e);
 				}
 			}
@@ -74,7 +94,7 @@ public final class SurvivalManager {
 				try {
 					chosen.onGainControl(ctx);
 					active = chosen;
-				} catch (RuntimeException e) {
+				} catch (RuntimeException | LinkageError e) {
 					crash(chosen, ctx, e);
 				}
 			}
@@ -83,7 +103,7 @@ public final class SurvivalManager {
 			SurvivalModule m = active;
 			try {
 				m.tickControl(ctx);
-			} catch (RuntimeException e) {
+			} catch (RuntimeException | LinkageError e) {
 				crash(m, ctx, e);
 			}
 		} else {
@@ -93,12 +113,16 @@ public final class SurvivalManager {
 				}
 				try {
 					m.tickIdle(ctx);
-				} catch (RuntimeException e) {
+				} catch (RuntimeException | LinkageError e) {
 					crash(m, ctx, e);
 				}
 			}
 		}
-		return active != null || block;
+	}
+
+	/** True while a module has control or work is blocked (after {@link #act}). */
+	public boolean busy() {
+		return active != null || pendingBlock;
 	}
 
 	private boolean isDisabled(SurvivalModule m, BotContext ctx) {
@@ -106,20 +130,28 @@ public final class SurvivalManager {
 		return until != null && ctx.tick() < until;
 	}
 
-	private void crash(SurvivalModule m, BotContext ctx, RuntimeException e) {
-		Log.error("survival module '" + m.name() + "' failed; disabled for " + DISABLE_TICKS / 20 + "s", e);
-		disabledUntil.put(m, ctx.tick() + DISABLE_TICKS);
+	private void crash(SurvivalModule m, BotContext ctx, Throwable e) {
+		if (e instanceof LinkageError) {
+			// API mismatch (e.g. a Baritone or Minecraft build FarmBot was not compiled for): retrying is useless
+			Log.error("survival module '" + m.name() + "' is incompatible with the installed Minecraft/Baritone"
+					+ " version and was disabled for this session", e);
+			ctx.chat().local("Module '" + m.name() + "' disabled: incompatible Baritone/Minecraft version (see log).");
+			disabledUntil.put(m, Long.MAX_VALUE);
+		} else {
+			Log.error("survival module '" + m.name() + "' failed; disabled for " + DISABLE_TICKS / 20 + "s", e);
+			disabledUntil.put(m, ctx.tick() + DISABLE_TICKS);
+		}
 		if (active == m) {
 			active = null;
 			try {
 				m.onLoseControl(ctx);
-			} catch (RuntimeException e2) {
+			} catch (RuntimeException | LinkageError e2) {
 				Log.error("survival module '" + m.name() + "' failed while releasing control", e2);
 			}
 		}
 		try {
 			m.reset();
-		} catch (RuntimeException ignored) {
+		} catch (RuntimeException | LinkageError ignored) {
 			// reset must not throw; ignore if it does
 		}
 	}
@@ -134,6 +166,7 @@ public final class SurvivalManager {
 			}
 		}
 		active = null;
+		pending = null;
 		resetAll();
 	}
 

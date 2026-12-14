@@ -34,4 +34,18 @@ class DepositPolicyTest {
 		assertTrue(DepositPolicy.keep("minecraft:cobblestone", false, List.of("cobblestone")));
 		assertTrue(DepositPolicy.keep("othermod:ruby", false, List.of("othermod:ruby")));
 	}
+
+	@Test
+	void keepsLargestThrowawayStack() {
+		var throwaway = List.of("minecraft:cobblestone", "minecraft:dirt", "minecraft:netherrack");
+		var stacks = List.of(
+				new DepositPolicy.Stack(3, "minecraft:dirt", 20),
+				new DepositPolicy.Stack(5, "minecraft:diamond", 64),
+				new DepositPolicy.Stack(7, "minecraft:cobblestone", 64),
+				new DepositPolicy.Stack(9, "minecraft:cobblestone", 64));
+		assertEquals(7, DepositPolicy.throwawayToKeep(stacks, throwaway));
+		assertEquals(-1, DepositPolicy.throwawayToKeep(List.of(new DepositPolicy.Stack(1, "minecraft:diamond", 3)), throwaway));
+		assertEquals(-1, DepositPolicy.throwawayToKeep(null, throwaway));
+		assertEquals(3, DepositPolicy.throwawayToKeep(List.of(new DepositPolicy.Stack(3, "minecraft:dirt", 1)), throwaway));
+	}
 }

@@ -3,6 +3,14 @@ package dev.farmbot.core;
 import dev.farmbot.chat.ChatIO;
 import dev.farmbot.chat.ReplyTarget;
 import dev.farmbot.config.FarmBotConfig;
+import dev.farmbot.config.Home;
+import dev.farmbot.logic.HomeZone;
+import dev.farmbot.task.MineTask;
+import dev.farmbot.task.WorkTask;
+import dev.farmbot.util.Ids;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import dev.farmbot.survival.ArmorModule;
 import dev.farmbot.survival.AutoDepositModule;
 import dev.farmbot.survival.DefendModule;
@@ -130,7 +138,8 @@ public final class FarmBot {
 	/** System chat: vanilla death messages are remembered for the death report. */
 	public void onGameMessage(Component message, boolean overlay) {
 		try {
-			if (!overlay && message.getContents() instanceof TranslatableContents tc && tc.getKey().startsWith("death.")) {
+			if (!overlay && message.getContents() instanceof TranslatableContents tc && tc.getKey().startsWith("death.")
+					&& namesBot(tc, message)) {
 				deaths.onDeathMessage(message.getString(), tick);
 			}
 		} catch (RuntimeException e) {
@@ -143,6 +152,21 @@ public final class FarmBot {
 	private volatile boolean pendingDisconnect;
 
 	/** Fabric JOIN event; handled on the next client tick. */
+	/** True if a vanilla death message is about the bot (its first argument is the victim). */
+	private static boolean namesBot(TranslatableContents tc, Component message) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) {
+			return false;
+		}
+		String self = mc.player.getGameProfile().name();
+		Object[] args = tc.getArgs();
+		if (args.length > 0) {
+			String victim = args[0] instanceof Component c ? c.getString() : String.valueOf(args[0]);
+			return victim.equals(self) || victim.equals(mc.player.getName().getString());
+		}
+		return false;
+	}
+
 	public void onJoin() {
 		pendingJoin = true;
 	}
@@ -152,14 +176,23 @@ public final class FarmBot {
 		pendingDisconnect = true;
 	}
 
-	private void resetState(String reason) {
+	/**
+	 * Forgets all session state. {@code keepInbound}: commands that arrived between the JOIN event and
+	 * this tick are kept (they belong to the new session).
+	 */
+	private void resetState(String reason, boolean keepInbound) {
 		try {
 			tasks.reset(reason);
 			survival.resetAll();
 			deaths.reset();
-			chat.clear();
+			if (keepInbound) {
+				chat.clearOutbound();
+			} else {
+				chat.clear();
+			}
 			UseKey.release(Minecraft.getInstance());
-		} catch (RuntimeException e) {
+			BaritoneBridge.restoreSettings();
+		} catch (RuntimeException | LinkageError e) {
 			Log.error("reset failed", e);
 		}
 		lastLevel = null;
@@ -175,8 +208,14 @@ public final class FarmBot {
 		}
 	}
 
+	/** While {@code tick < skipUntil} FarmBot does nothing after repeated failures (backoff). */
+	private long skipUntil;
+
 	public void onEndTick(Minecraft mc) {
 		tick++;
+		if (tick < skipUntil) {
+			return;
+		}
 		try {
 			endTick(mc);
 			consecutiveFailures = 0;
@@ -184,8 +223,21 @@ public final class FarmBot {
 			throw e;
 		} catch (Throwable t) {
 			consecutiveFailures++;
-			Log.error("FarmBot tick failed (" + consecutiveFailures + ")", t);
-			emergencyStop(mc, "internal error: " + t);
+			// Backoff: 1, 2, 4 ... ticks, at most 30 s; full stack traces only for the first few.
+			long pause = Math.min(600L, 1L << Math.min(consecutiveFailures - 1, 10));
+			skipUntil = tick + pause;
+			if (consecutiveFailures <= 3) {
+				Log.error("FarmBot tick failed (" + consecutiveFailures + " in a row)", t);
+			} else {
+				Log.warn("FarmBot tick failed again (" + consecutiveFailures + " in a row, pausing " + pause
+						+ " ticks): " + t);
+			}
+			if (consecutiveFailures == 1 || consecutiveFailures % 10 == 0) {
+				emergencyStop(mc, "internal error: " + t);
+			}
+			if (consecutiveFailures == 5) {
+				chat.local("FarmBot keeps failing (" + t + "); it backs off and retries. See the log.");
+			}
 		}
 	}
 
@@ -200,14 +252,18 @@ public final class FarmBot {
 				tasks.reset(reason);
 				survival.resetAll();
 			}
+		} catch (VirtualMachineError e) {
+			throw e;
 		} catch (Throwable t2) {
 			Log.error("emergency stop failed", t2);
 			tasks.reset(reason);
 			survival.resetAll();
 		}
 		try {
+			deaths.cancelResume();
 			UseKey.release(mc);
-			BaritoneBridge.cancelAll();
+			BaritoneBridge.forceStop();
+			BaritoneBridge.restoreSettings();
 		} catch (Throwable ignored) {
 			// already logged by the bridge
 		}
@@ -216,23 +272,20 @@ public final class FarmBot {
 	private void endTick(Minecraft mc) {
 		if (pendingDisconnect) {
 			pendingDisconnect = false;
-			resetState("disconnected");
+			resetState("disconnected", false);
 		}
 		if (pendingJoin) {
 			pendingJoin = false;
-			resetState("joined a server");
+			resetState("joined a server", true);
 		}
 		Keys.handle(this, mc);
 		if (mc.player == null || mc.level == null || mc.gameMode == null || mc.getConnection() == null) {
 			if (inWorld) {
-				resetState("left the world");
+				resetState("left the world", false);
 			}
 			return;
 		}
-		if (!inWorld) {
-			inWorld = true;
-			BaritoneBridge.applySettings(config);
-		}
+		inWorld = true;
 		BotContext ctx = new BotContext(this, mc, mc.player, mc.level, config, chat, tick);
 
 		String dim = ctx.dimension();
@@ -266,8 +319,54 @@ public final class FarmBot {
 		if (deaths.isDead()) {
 			return;
 		}
-		boolean busy = survival.tick(ctx);
+		// decide -> suspend work -> let modules act, so a module's first Baritone goal survives
+		boolean busy = survival.decide(ctx);
+		if (busy) {
+			tasks.suspendNow(ctx);
+		}
+		survival.act(ctx);
 		tasks.tick(ctx, busy);
+		homeGuard(ctx);
+	}
+
+	/**
+	 * Applies FarmBot's Baritone settings while FarmBot is driving Baritone, and protects the home
+	 * zone: no block breaking for movement (defence, flee, walking home, deposit) inside it, and any
+	 * block FarmBot's Baritone starts to break inside it stops the action immediately.
+	 */
+	private void homeGuard(BotContext ctx) {
+		WorkTask t = tasks.current();
+		boolean botActive = t != null || survival.active() != null;
+		if (!botActive) {
+			BaritoneBridge.setBreakingAllowed(true);
+			return;
+		}
+		BaritoneBridge.applySettings(config);
+		Home h = config.home;
+		if (h == null || !ctx.inHomeDimension()) {
+			BaritoneBridge.setBreakingAllowed(true);
+			return;
+		}
+		int r = config.depositRadius;
+		BlockPos me = ctx.player().blockPosition();
+		boolean inZone = HomeZone.contains(h.x(), h.y(), h.z(), r, me.getX(), me.getY(), me.getZ());
+		boolean mining = t instanceof MineTask && !t.isSuspended() && survival.active() == null;
+		BaritoneBridge.setBreakingAllowed(!(inZone && !mining));
+
+		if (ctx.mc().gameMode.isDestroying() && ctx.mc().hitResult instanceof BlockHitResult hit
+				&& hit.getType() == HitResult.Type.BLOCK) {
+			BlockPos p = hit.getBlockPos();
+			if (HomeZone.contains(h.x(), h.y(), h.z(), r, p.getX(), p.getY(), p.getZ())) {
+				String what = Ids.shortId(Ids.of(ctx.level().getBlockState(p).getBlock()));
+				BaritoneBridge.forceStop();
+				ctx.mc().gameMode.stopDestroyBlock();
+				Log.warn("home protection: stopped breaking " + what + " at " + p.toShortString());
+				if (t != null) {
+					tasks.cancel(ctx, "refusing to break " + what + " at " + p.toShortString()
+							+ " inside the home zone (" + r + " blocks around home)");
+				}
+			}
+		}
 	}
 
 	private void runCommand(BotContext ctx, String line, ReplyTarget reply, String sender) {
@@ -290,9 +389,12 @@ public final class FarmBot {
 			commands.execute(ctx, dev.farmbot.logic.BotCommand.of(wasRunning
 					? dev.farmbot.logic.BotCommand.Type.PAUSE : dev.farmbot.logic.BotCommand.Type.RESUME), ReplyTarget.LOCAL);
 		} else {
+			deaths.cancelResume();
 			tasks.reset("stop key");
 			survival.resetAll();
 			UseKey.release(mc);
+			BaritoneBridge.forceStop();
+			BaritoneBridge.restoreSettings();
 		}
 	}
 

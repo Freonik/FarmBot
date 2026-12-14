@@ -6,6 +6,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
+import net.minecraft.world.entity.monster.spider.Spider;
 
 import java.util.Comparator;
 import java.util.List;
@@ -15,13 +17,21 @@ public final class Threats {
 	private Threats() {
 	}
 
-	public static boolean isHostile(Entity e) {
+	/**
+	 * Mobs that leave players alone until provoked: neutral mobs (endermen, zombified piglins),
+	 * piglins (attacking one angers the whole group) and spiders (neutral in daylight).
+	 */
+	public static boolean neutralUntilProvoked(Entity e) {
+		return e instanceof NeutralMob || e instanceof AbstractPiglin || e instanceof Spider;
+	}
+
+	public static boolean isHostile(Entity e, LivingEntity self) {
 		if (!(e instanceof Enemy) || !(e instanceof LivingEntity le) || !le.isAlive() || e.isRemoved()) {
 			return false;
 		}
-		// Neutral mobs (endermen, zombified piglins, ...) only count when they are aggressive.
-		if (e instanceof NeutralMob) {
-			return e instanceof Mob m && m.isAggressive();
+		if (neutralUntilProvoked(e)) {
+			boolean aggressive = e instanceof Mob m && m.isAggressive();
+			return aggressive || (self != null && self.getLastHurtByMob() == e);
 		}
 		return true;
 	}
@@ -29,7 +39,7 @@ public final class Threats {
 	/** Hostiles within {@code radius} blocks, nearest first. */
 	public static List<LivingEntity> near(BotContext ctx, double radius) {
 		var player = ctx.player();
-		List<Entity> found = ctx.level().getEntities(player, player.getBoundingBox().inflate(radius), Threats::isHostile);
+		List<Entity> found = ctx.level().getEntities(player, player.getBoundingBox().inflate(radius), e -> isHostile(e, player));
 		double r2 = radius * radius;
 		return found.stream()
 				.filter(e -> e.distanceToSqr(player) <= r2)

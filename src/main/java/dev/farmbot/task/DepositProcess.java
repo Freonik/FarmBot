@@ -2,9 +2,11 @@ package dev.farmbot.task;
 
 import dev.farmbot.config.Home;
 import dev.farmbot.core.BotContext;
+import dev.farmbot.core.Log;
 import dev.farmbot.logic.DepositPolicy;
 import dev.farmbot.util.BaritoneBridge;
 import dev.farmbot.util.Ids;
+import dev.farmbot.util.InventoryUtil;
 import dev.farmbot.util.Look;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,6 +17,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
@@ -30,25 +33,40 @@ import java.util.Set;
 
 /**
  * Walks home, finds chests/barrels within {@code depositRadius} of home and shift-clicks every item
- * that {@link DepositPolicy} does not keep. A small state machine; one instance per deposit run.
+ * that {@link DepositPolicy} does not keep (plus one stack of Baritone throwaway blocks). One instance
+ * per deposit run.
+ *
+ * <p>Progress is measured from the real inventory after the server had time to answer, so rejected
+ * clicks are not counted. A container closed by anyone but FarmBot (a human pressing Esc, the server)
+ * interrupts the whole deposit.
  */
 public final class DepositProcess {
-	private enum Phase { GO_HOME, SCAN, WALK, OPEN, TRANSFER, CLOSE, FINISHED }
+	private enum Phase { GO_HOME, SCAN, WALK, AIM, OPEN, TRANSFER, SETTLE, FINISHED }
 
 	private static final int WALK_TIMEOUT = 20 * 60;
 	private static final int OPEN_TIMEOUT = 40;
-	private static final int CLICKS_PER_TICK = 3;
+	/** Max ticks spent with one container open. */
+	private static final int TRANSFER_TIMEOUT = 200;
+	/** Ticks to wait after clicks so the server's slot updates arrive before we look again. */
+	private static final int CLICK_SETTLE = 4;
+	private static final int CLICKS_PER_BATCH = 3;
 	private static final int MAX_CHESTS = 32;
+	/** Give up on a container after this many batches that moved nothing. */
+	private static final int MAX_FUTILE_BATCHES = 3;
 
 	private Phase phase = Phase.GO_HOME;
+	private boolean started;
 	private final List<BlockPos> chests = new ArrayList<>();
 	private final Set<BlockPos> done = new HashSet<>();
 	private BlockPos chest;
 	private long phaseStart;
+	private long lastClick;
 	private int deposited;
 	private int chestsUsed;
-	private String failure;
-	private boolean goalIssued;
+	private boolean actionDone;
+	private int countAtOpen;
+	private int futileBatches;
+	private int keepSlot = -1;
 
 	public int deposited() {
 		return deposited;
@@ -65,15 +83,16 @@ public final class DepositProcess {
 	private void phase(BotContext ctx, Phase p) {
 		phase = p;
 		phaseStart = ctx.tick();
-		goalIssued = false;
+		actionDone = false;
 	}
 
-	/** Must be called when the process is interrupted (e.g. a mob appears); it restarts cleanly later. */
+	/** Interrupted by a higher priority action; restarts from "go home" when control returns. */
 	public void interrupt(BotContext ctx) {
 		BaritoneBridge.cancelAll();
 		closeIfOpen(ctx);
 		if (phase != Phase.FINISHED) {
-			phase(ctx, Phase.GO_HOME);
+			started = false;
+			chest = null;
 		}
 	}
 
@@ -98,15 +117,19 @@ public final class DepositProcess {
 		if (!ctx.inHomeDimension()) {
 			return TaskStatus.failed("home is in " + home.dimension() + ", I am in " + ctx.dimension());
 		}
+		if (!started) {
+			started = true;
+			phase(ctx, Phase.GO_HOME);
+		}
 		BlockPos homePos = new BlockPos(home.x(), home.y(), home.z());
 		switch (phase) {
 			case GO_HOME -> {
 				if (ctx.player().blockPosition().closerThan(homePos, Math.max(4, ctx.cfg().depositRadius - 2))) {
 					BaritoneBridge.cancelAll();
 					phase(ctx, Phase.SCAN);
-				} else if (!goalIssued) {
-					goalIssued = BaritoneBridge.goNear(homePos, 2);
-					if (!goalIssued) {
+				} else if (!actionDone) {
+					actionDone = BaritoneBridge.goNear(homePos, 2);
+					if (!actionDone) {
 						return TaskStatus.failed("Baritone unavailable");
 					}
 				} else if (ctx.tick() - phaseStart > 40 && !BaritoneBridge.isGoalActive()) {
@@ -133,30 +156,42 @@ public final class DepositProcess {
 				}
 				if (ctx.player().isWithinBlockInteractionRange(chest, -0.5)) {
 					BaritoneBridge.cancelAll();
-					phase(ctx, Phase.OPEN);
+					phase(ctx, Phase.AIM);
 					return TaskStatus.RUNNING;
 				}
-				if (!goalIssued) {
-					goalIssued = BaritoneBridge.goAdjacent(chest);
+				if (!actionDone) {
+					actionDone = BaritoneBridge.goAdjacent(chest);
 				} else if (ctx.tick() - phaseStart > WALK_TIMEOUT
 						|| ctx.tick() - phaseStart > 40 && !BaritoneBridge.isGoalActive()) {
 					if (ctx.player().isWithinBlockInteractionRange(chest, 0.0)) {
-						phase(ctx, Phase.OPEN);
+						phase(ctx, Phase.AIM);
 						return TaskStatus.RUNNING;
 					}
 					return next(ctx);
 				}
 				return TaskStatus.RUNNING;
 			}
+			case AIM -> {
+				// Turn first; the click is sent next tick, after the new rotation reached the server.
+				Look.at(ctx.player(), Vec3.atCenterOf(chest));
+				if (ctx.tick() > phaseStart) {
+					phase(ctx, Phase.OPEN);
+				}
+				return TaskStatus.RUNNING;
+			}
 			case OPEN -> {
 				if (isChestMenu(ctx)) {
+					keepSlot = chooseThrowawayKeep(ctx);
+					countAtOpen = depositableCount(ctx);
+					countAtOpenLastBatch = -1;
+					futileBatches = 0;
+					lastClick = ctx.tick();
 					phase(ctx, Phase.TRANSFER);
 					return TaskStatus.RUNNING;
 				}
-				if (!goalIssued) {
-					goalIssued = true; // here: "use" has been sent
+				if (!actionDone) {
+					actionDone = true;
 					Vec3 center = Vec3.atCenterOf(chest);
-					Look.at(ctx.player(), center);
 					Direction face = Direction.getApproximateNearest(ctx.player().getEyePosition().subtract(center));
 					Vec3 hit = center.add(face.getStepX() * 0.5, face.getStepY() * 0.5, face.getStepZ() * 0.5);
 					ctx.mc().gameMode.useItemOn(ctx.player(), InteractionHand.MAIN_HAND, new BlockHitResult(hit, face, chest, false));
@@ -167,55 +202,94 @@ public final class DepositProcess {
 			}
 			case TRANSFER -> {
 				if (!isChestMenu(ctx)) {
-					// closed by someone else (or the server); try the chest again later
-					return next(ctx);
+					phase = Phase.FINISHED;
+					return TaskStatus.failed("the container was closed by someone else - deposit interrupted");
 				}
-				AbstractContainerMenu menu = ctx.player().containerMenu;
-				int clicks = 0;
-				boolean chestFull = false;
-				for (Slot slot : menu.slots) {
-					if (clicks >= CLICKS_PER_TICK) {
-						return TaskStatus.RUNNING;
-					}
-					if (!(slot.container instanceof Inventory) || !slot.hasItem()) {
-						continue;
-					}
-					ItemStack stack = slot.getItem();
-					if (keep(ctx, stack)) {
-						continue;
-					}
-					int before = stack.getCount();
-					ctx.mc().gameMode.handleContainerInput(menu.containerId, slot.index, 0, ContainerInput.QUICK_MOVE, ctx.player());
-					clicks++;
-					ItemStack after = slot.getItem();
-					int moved = before - (after.isEmpty() ? 0 : after.getCount());
-					deposited += Math.max(0, moved);
-					if (!after.isEmpty() && moved <= 0) {
-						chestFull = true;
-						break;
-					}
+				if (ctx.tick() - phaseStart > TRANSFER_TIMEOUT) {
+					Log.warn("deposit: giving up on container at " + chest.toShortString() + " (timeout)");
+					return finishChest(ctx);
 				}
-				if (clicks > 0 && !chestFull) {
-					return TaskStatus.RUNNING; // check again next tick
+				if (ctx.tick() - lastClick < CLICK_SETTLE) {
+					return TaskStatus.RUNNING;
 				}
-				chestsUsed++;
-				phase(ctx, Phase.CLOSE);
+				int before = depositableCount(ctx);
+				int clicks = clickBatch(ctx);
+				if (clicks == 0) {
+					return finishChest(ctx); // nothing left to move, or the container is full
+				}
+				lastClick = ctx.tick();
+				// a batch whose effect the server undid shows up as no change after the settle delay
+				if (before == countAtOpenLastBatch) {
+					futileBatches++;
+				} else {
+					futileBatches = 0;
+				}
+				countAtOpenLastBatch = before;
+				if (futileBatches >= MAX_FUTILE_BATCHES) {
+					Log.warn("deposit: server rejected item moves into " + chest.toShortString());
+					return finishChest(ctx);
+				}
 				return TaskStatus.RUNNING;
 			}
-			case CLOSE -> {
-				closeIfOpen(ctx);
-				done.add(chest);
-				if (!hasDepositable(ctx)) {
-					phase = Phase.FINISHED;
-					return TaskStatus.done("deposited " + deposited + " items into " + chestsUsed + " container(s)");
+			case SETTLE -> {
+				if (ctx.tick() - phaseStart >= CLICK_SETTLE) {
+					closeIfOpen(ctx);
+					done.add(chest);
+					int moved = Math.max(0, countAtOpen - depositableCount(ctx));
+					deposited += moved;
+					if (moved > 0) {
+						chestsUsed++;
+					}
+					if (depositableCount(ctx) == 0) {
+						phase = Phase.FINISHED;
+						return TaskStatus.done("deposited " + deposited + " items into " + chestsUsed + " container(s)");
+					}
+					return next(ctx);
 				}
-				return next(ctx);
+				return TaskStatus.RUNNING;
 			}
 			case FINISHED -> {
 				return TaskStatus.done("deposited " + deposited + " items");
 			}
 		}
 		return TaskStatus.RUNNING;
+	}
+
+	private int countAtOpenLastBatch = -1;
+
+	private TaskStatus finishChest(BotContext ctx) {
+		countAtOpenLastBatch = -1;
+		phase(ctx, Phase.SETTLE);
+		return TaskStatus.RUNNING;
+	}
+
+	/** Shift-clicks up to {@link #CLICKS_PER_BATCH} depositable stacks; returns the number of clicks. */
+	private int clickBatch(BotContext ctx) {
+		AbstractContainerMenu menu = ctx.player().containerMenu;
+		if (!menu.getCarried().isEmpty()) {
+			return 0;
+		}
+		int clicks = 0;
+		for (Slot slot : menu.slots) {
+			if (clicks >= CLICKS_PER_BATCH) {
+				break;
+			}
+			if (!(slot.container instanceof Inventory) || !slot.hasItem() || slot.getContainerSlot() == keepSlot) {
+				continue;
+			}
+			ItemStack stack = slot.getItem();
+			if (keep(ctx, stack)) {
+				continue;
+			}
+			int before = stack.getCount();
+			ctx.mc().gameMode.handleContainerInput(menu.containerId, slot.index, 0, ContainerInput.QUICK_MOVE, ctx.player());
+			clicks++;
+			ItemStack after = slot.getItem();
+			if (!after.isEmpty() && after.getCount() >= before) {
+				return 0; // nothing moved: the container is full
+			}
+		}
+		return clicks;
 	}
 
 	private TaskStatus next(BotContext ctx) {
@@ -251,6 +325,7 @@ public final class DepositProcess {
 		chests.sort(Comparator.comparingDouble(p -> p.distSqr(me)));
 	}
 
+	/** Chests (incl. trapped and copper chests - all ChestBlock subclasses) and barrels. */
 	private static boolean isContainer(BotContext ctx, BlockPos p) {
 		Block b = ctx.level().getBlockState(p).getBlock();
 		return b instanceof ChestBlock || b instanceof BarrelBlock;
@@ -264,9 +339,41 @@ public final class DepositProcess {
 		return DepositPolicy.keep(Ids.of(stack), stack.has(DataComponents.FOOD), ctx.cfg().keepItems);
 	}
 
-	private static boolean hasDepositable(BotContext ctx) {
+	/** Inventory slot (0-35) of the throwaway stack to keep, or -1. */
+	private static int chooseThrowawayKeep(BotContext ctx) {
+		Set<Item> throwaway = BaritoneBridge.throwawayItems();
+		if (throwaway.isEmpty()) {
+			return -1;
+		}
+		Set<String> ids = new HashSet<>();
+		throwaway.forEach(i -> ids.add(Ids.of(i)));
+		List<DepositPolicy.Stack> stacks = new ArrayList<>();
+		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
+			ItemStack s = InventoryUtil.get(ctx.player(), i);
+			if (!s.isEmpty()) {
+				stacks.add(new DepositPolicy.Stack(i, Ids.of(s), s.getCount()));
+			}
+		}
+		return DepositPolicy.throwawayToKeep(stacks, ids);
+	}
+
+	/** Items that would be deposited, counted from the (server-synced) player inventory. */
+	private int depositableCount(BotContext ctx) {
 		Inventory inv = ctx.player().getInventory();
-		for (int i = 0; i < 36; i++) {
+		int n = 0;
+		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
+			ItemStack s = inv.getItem(i);
+			if (!s.isEmpty() && i != keepSlot && !keep(ctx, s)) {
+				n += s.getCount();
+			}
+		}
+		return n;
+	}
+
+	/** True if there is anything left that a deposit would move (used before starting one). */
+	public static boolean hasDepositable(BotContext ctx) {
+		Inventory inv = ctx.player().getInventory();
+		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
 			ItemStack s = inv.getItem(i);
 			if (!s.isEmpty() && !keep(ctx, s)) {
 				return true;

@@ -11,6 +11,34 @@ public final class DepositPolicy {
 	private DepositPolicy() {
 	}
 
+	/** An inventory stack, for {@link #throwawayToKeep}. */
+	public record Stack(int slot, String itemId, int count) {
+	}
+
+	/**
+	 * Picks the one stack of building/throwaway blocks to keep so Baritone can still pillar and bridge
+	 * after a deposit: the largest stack whose item is in {@code throwawayIds} (ties: lowest slot).
+	 *
+	 * @return the slot to keep, or -1 if there is none
+	 */
+	public static int throwawayToKeep(java.util.List<Stack> stacks, Collection<String> throwawayIds) {
+		int best = -1;
+		int bestCount = 0;
+		if (stacks == null || throwawayIds == null) {
+			return -1;
+		}
+		for (Stack s : stacks) {
+			if (s == null || s.count() <= 0 || !throwawayIds.contains(s.itemId())) {
+				continue;
+			}
+			if (s.count() > bestCount || s.count() == bestCount && s.slot() < best) {
+				best = s.slot();
+				bestCount = s.count();
+			}
+		}
+		return best;
+	}
+
 	/**
 	 * @param itemId     namespaced item id
 	 * @param isFood     the item is edible

@@ -12,12 +12,21 @@ import dev.farmbot.config.FarmBotConfig;
 import dev.farmbot.core.Log;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.EnderChestBlock;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * The only class that talks to Baritone. Every call is made on the client thread and is wrapped so a
@@ -27,6 +36,7 @@ import java.util.Locale;
 public final class BaritoneBridge {
 	private static Boolean available;
 	private static boolean settingsApplied;
+	private static int appliedThreshold = -1;
 
 	private BaritoneBridge() {
 	}
@@ -55,35 +65,139 @@ public final class BaritoneBridge {
 		return false;
 	}
 
-	/** Applies FarmBot's Baritone settings once per session (only if {@code baritoneTweaks}). */
+	/** Original values of every Baritone setting FarmBot changed (restored by {@link #restoreSettings}). */
+	private static final Map<Settings.Setting<?>, Object> saved = new LinkedHashMap<>();
+
+	private static <T> void set(Settings.Setting<T> setting, T value) {
+		if (!saved.containsKey(setting)) {
+			saved.put(setting, setting.value);
+		}
+		setting.value = value;
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <T> void restore(Settings.Setting<T> setting) {
+		if (saved.containsKey(setting)) {
+			setting.value = (T) saved.remove(setting);
+		}
+	}
+
+	/** Every container block (all ChestBlock subclasses incl. copper chests, barrels, ender chests, shulker boxes). */
+	public static boolean isProtectedContainer(Block b) {
+		return b instanceof ChestBlock || b instanceof BarrelBlock || b instanceof EnderChestBlock || b instanceof ShulkerBoxBlock;
+	}
+
+	/**
+	 * Applies FarmBot's Baritone settings (only if {@code baritoneTweaks}); turning the option off
+	 * restores Baritone's original values. Safe to call repeatedly.
+	 */
 	public static void applySettings(FarmBotConfig cfg) {
-		if (!available() || !cfg.baritoneTweaks) {
+		if (!available()) {
 			return;
+		}
+		if (!cfg.baritoneTweaks) {
+			restoreSettings();
+			return;
+		}
+		if (settingsApplied && appliedThreshold == cfg.minToolDurability) {
+			return; // already active
 		}
 		try {
 			Settings s = BaritoneAPI.getSettings();
+			appliedThreshold = cfg.minToolDurability;
 			// Never use a tool down to its last uses; Baritone then switches to another tool.
-			s.itemSaver.value = true;
-			s.itemSaverThreshold.value = cfg.minToolDurability;
+			set(s.itemSaver, true);
+			set(s.itemSaverThreshold, cfg.minToolDurability);
 			// Let Baritone move tools/throwaway blocks from the main inventory into the hotbar.
-			s.allowInventory.value = true;
-			// Protect the deposit containers at home.
+			set(s.allowInventory, true);
+			// Never break containers (the deposit chests at home).
 			List<Block> protect = new ArrayList<>(s.blocksToDisallowBreaking.value);
-			for (Block b : List.of(Blocks.CHEST, Blocks.TRAPPED_CHEST, Blocks.BARREL, Blocks.ENDER_CHEST)) {
-				if (!protect.contains(b)) {
+			for (Block b : BuiltInRegistries.BLOCK) {
+				if (isProtectedContainer(b) && !protect.contains(b)) {
 					protect.add(b);
 				}
 			}
-			s.blocksToDisallowBreaking.value = protect;
-			// Risky movement stays off (these are Baritone's defaults, set explicitly to be sure).
-			s.allowParkour.value = false;
-			s.allowParkourPlace.value = false;
+			set(s.blocksToDisallowBreaking, protect);
+			// Risky movement stays off (Baritone's defaults, set explicitly to be sure).
+			set(s.allowParkour, false);
+			set(s.allowParkourPlace, false);
 			if (!settingsApplied) {
-				Log.info("Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers)");
+				Log.info("Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)");
 			}
 			settingsApplied = true;
 		} catch (Throwable t) {
 			fail("applySettings", t);
+		}
+	}
+
+	/** Puts every Baritone setting FarmBot changed back to its original value. */
+	public static void restoreSettings() {
+		if (saved.isEmpty() || !available()) {
+			return;
+		}
+		try {
+			for (Settings.Setting<?> setting : new ArrayList<>(saved.keySet())) {
+				restore(setting);
+			}
+			if (settingsApplied) {
+				Log.info("Restored original Baritone settings");
+			}
+			settingsApplied = false;
+		} catch (Throwable t) {
+			fail("restoreSettings", t);
+		}
+	}
+
+	/**
+	 * Home protection: while {@code allow} is false Baritone may not break blocks (movement only).
+	 * {@code true} restores the previous value.
+	 */
+	public static void setBreakingAllowed(boolean allow) {
+		if (!available()) {
+			return;
+		}
+		try {
+			Settings s = BaritoneAPI.getSettings();
+			if (allow) {
+				restore(s.allowBreak);
+			} else if (!saved.containsKey(s.allowBreak) || s.allowBreak.value) {
+				set(s.allowBreak, false);
+			}
+		} catch (Throwable t) {
+			fail("setBreakingAllowed", t);
+		}
+	}
+
+	public static boolean breakingAllowed() {
+		try {
+			return !available() || BaritoneAPI.getSettings().allowBreak.value;
+		} catch (Throwable t) {
+			return true;
+		}
+	}
+
+	/** Items Baritone uses to pillar/bridge (cobblestone, dirt, netherrack, ...). */
+	public static Set<Item> throwawayItems() {
+		try {
+			if (available()) {
+				return new HashSet<>(BaritoneAPI.getSettings().acceptableThrowawayItems.value);
+			}
+		} catch (Throwable t) {
+			fail("throwawayItems", t);
+		}
+		return Set.of();
+	}
+
+	/** Hard stop: cancels all processes and the path currently being executed or calculated. */
+	public static boolean forceStop() {
+		if (!available()) {
+			return false;
+		}
+		try {
+			baritone().getPathingBehavior().forceCancel();
+			return true;
+		} catch (Throwable t) {
+			return fail("forceCancel", t);
 		}
 	}
 

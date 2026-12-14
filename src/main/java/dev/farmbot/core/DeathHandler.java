@@ -121,6 +121,15 @@ public final class DeathHandler {
 		}
 	}
 
+	/** Forgets a pending resume-after-death (stop / pause / emergency stop). */
+	public void cancelResume() {
+		if (resumeCommand != null || resumeAt >= 0) {
+			Log.info("Pending resume after death cancelled");
+		}
+		resumeCommand = null;
+		resumeAt = -1;
+	}
+
 	public void reset() {
 		dead = false;
 		resumeCommand = null;

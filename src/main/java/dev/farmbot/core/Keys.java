@@ -1,5 +1,6 @@
 package dev.farmbot.core;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -24,11 +25,30 @@ public final class Keys {
 		hud = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.farmbot.hud", UNBOUND, cat));
 	}
 
+	private static boolean stopWasDown;
+
+	/**
+	 * Key clicks are only delivered while no screen is open, so with a screen (chest, chat, death screen,
+	 * pause menu) the bound key is polled directly and edge-detected.
+	 */
+	private static boolean polledStopPress(Minecraft mc) {
+		boolean down = false;
+		if (mc.gui.screen() != null) {
+			InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(stop);
+			if (key != null && key.getType() == InputConstants.Type.KEYSYM && key.getValue() != UNBOUND) {
+				down = InputConstants.isKeyDown(mc.getWindow(), key.getValue());
+			}
+		}
+		boolean pressed = down && !stopWasDown;
+		stopWasDown = down;
+		return pressed;
+	}
+
 	static void handle(FarmBot bot, Minecraft mc) {
 		if (stop == null) {
 			return;
 		}
-		boolean stopPressed = false;
+		boolean stopPressed = polledStopPress(mc);
 		while (stop.consumeClick()) {
 			stopPressed = true;
 		}

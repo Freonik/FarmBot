@@ -39,6 +39,12 @@ public final class DefendModule implements SurvivalModule {
 	private long engagedSince;
 	private long lastHit;
 	private static final int GIVE_UP_TICKS = 200;
+	private static final int MAX_CREEPER_CYCLES = 4;
+	private int aimedId = -1;
+	private long aimedSince;
+	private int creeperId = -1;
+	private int creeperCycles;
+	private boolean creeperEvading;
 	private static final int IGNORE_TICKS = 600;
 
 	@Override
@@ -89,7 +95,7 @@ public final class DefendModule implements SurvivalModule {
 			return;
 		}
 		var p = ctx.player();
-		if (ctx.tick() - Math.max(engagedSince, lastHit) > GIVE_UP_TICKS && !(t instanceof Creeper)) {
+		if (ctx.tick() - Math.max(engagedSince, lastHit) > GIVE_UP_TICKS) {
 			// could not land a hit for 10 s: probably unreachable (behind a wall, flying...)
 			ignored.put(t.getId(), ctx.tick() + IGNORE_TICKS);
 			Log.info("giving up on unreachable " + typeId(t) + " id=" + t.getId());
@@ -99,23 +105,51 @@ public final class DefendModule implements SurvivalModule {
 		String weaponId = weaponSlot >= 0 ? Ids.of(InventoryUtil.get(p, weaponSlot)) : "";
 		boolean goodWeapon = ItemRanks.isGoodWeapon(weaponId);
 
-		if (t instanceof Creeper c && (c.getSwelling(1.0f) > 0.0f || c.getSwellDir() > 0 || !goodWeapon)) {
-			lowerShield(ctx);
-			mode = "evading creeper";
-			if (ctx.tick() - lastPath >= APPROACH_REPATH) {
-				lastPath = ctx.tick();
-				BaritoneBridge.runAway(8, c.blockPosition());
-			}
-			return;
-		}
-
 		if (weaponSlot >= 0 && p.getInventory().getSelectedSlot() != weaponSlot) {
 			InventoryUtil.select(ctx.mc(), p, weaponSlot);
 		}
 		Vec3 aim = new Vec3(t.getX(), t.getY() + t.getBbHeight() * 0.5, t.getZ());
 		Look.at(p, aim);
-
+		if (aimedId != t.getId()) {
+			aimedId = t.getId();
+			aimedSince = ctx.tick();
+		}
+		// The rotation is sent to the server during the next player tick: never hit in the tick we turned.
+		boolean aimed = ctx.tick() > aimedSince;
 		boolean inReach = p.isWithinEntityInteractionRange(t, 0.0) && p.hasLineOfSight(t);
+		boolean ready = p.getAttackStrengthScale(0.5f) >= MIN_ATTACK_STRENGTH;
+
+		if (t instanceof Creeper c) {
+			if (creeperId != c.getId()) {
+				creeperId = c.getId();
+				creeperCycles = 0;
+				creeperEvading = false;
+			}
+			// A hit knocks the creeper back and interrupts its fuse, so hit whenever possible.
+			if (inReach && aimed && ready) {
+				attack(ctx, t, weaponId);
+				return;
+			}
+			boolean evade = c.getSwelling(1.0f) > 0.0f || c.getSwellDir() > 0 || !goodWeapon;
+			if (evade && !creeperEvading && ++creeperCycles > MAX_CREEPER_CYCLES) {
+				ignored.put(c.getId(), ctx.tick() + IGNORE_TICKS);
+				Log.warn("creeper id=" + c.getId() + ": gave up after " + MAX_CREEPER_CYCLES
+						+ " approach/evade cycles; ignoring it for " + IGNORE_TICKS / 20 + "s");
+				ctx.chat().notifyOwners("A creeper keeps chasing me and I cannot kill it safely; ignoring it for a while.");
+				return;
+			}
+			creeperEvading = evade;
+			if (evade) {
+				lowerShield(ctx);
+				mode = "evading creeper (" + creeperCycles + "/" + MAX_CREEPER_CYCLES + ")";
+				if (ctx.tick() - lastPath >= APPROACH_REPATH) {
+					lastPath = ctx.tick();
+					BaritoneBridge.runAway(8, c.blockPosition());
+				}
+				return;
+			}
+		}
+
 		if (!inReach) {
 			lowerShield(ctx);
 			mode = "approaching " + Ids.shortId(typeId(t));
@@ -128,19 +162,24 @@ public final class DefendModule implements SurvivalModule {
 		if (BaritoneBridge.isPathing()) {
 			BaritoneBridge.cancelAll();
 		}
-		if (p.getAttackStrengthScale(0.5f) >= MIN_ATTACK_STRENGTH) {
-			lowerShield(ctx);
-			mode = "fighting " + Ids.shortId(typeId(t));
-			ItemStack weapon = p.getMainHandItem();
-			ctx.mc().gameMode.attack(p, t);
-			swing(p, weapon);
-			ctx.bot().stats().attacks++;
-			lastHit = ctx.tick();
-			Log.event(Events.Type.ATTACKED, typeId(t) + " id=" + t.getId() + " hp=" + Math.round(t.getHealth())
-					+ " weapon=" + (weaponId.isEmpty() ? "hand" : Ids.shortId(weaponId)));
+		if (ready && aimed) {
+			attack(ctx, t, weaponId);
 		} else {
 			raiseShield(ctx);
 		}
+	}
+
+	private void attack(BotContext ctx, LivingEntity t, String weaponId) {
+		var p = ctx.player();
+		lowerShield(ctx);
+		mode = "fighting " + Ids.shortId(typeId(t));
+		ItemStack weapon = p.getMainHandItem();
+		ctx.mc().gameMode.attack(p, t);
+		swing(p, weapon);
+		ctx.bot().stats().attacks++;
+		lastHit = ctx.tick();
+		Log.event(Events.Type.ATTACKED, typeId(t) + " id=" + t.getId() + " hp=" + Math.round(t.getHealth())
+				+ " weapon=" + (weaponId.isEmpty() ? "hand" : Ids.shortId(weaponId)));
 	}
 
 	private static String typeId(LivingEntity t) {
@@ -210,6 +249,9 @@ public final class DefendModule implements SurvivalModule {
 		target = null;
 		ignored.clear();
 		engagedId = -1;
+		aimedId = -1;
+		creeperId = -1;
+		creeperCycles = 0;
 		shieldUp = false;
 		mode = "";
 	}

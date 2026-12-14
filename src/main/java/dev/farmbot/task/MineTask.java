@@ -180,7 +180,18 @@ public final class MineTask extends WorkTask {
 
 	// ------------------------------------------------------------------ replanting
 
+	private BlockPos pendingSoil;
+	private long pendingSince;
+
 	private void replant(BotContext ctx) {
+		if (pendingSoil != null) {
+			if (ctx.tick() > pendingSince) {
+				finishPlant(ctx);
+			} else {
+				Look.at(ctx.player(), plantHit(pendingSoil));
+			}
+			return;
+		}
 		if (InventoryUtil.find(ctx.player(), s -> s.is(ItemTags.SAPLINGS)) < 0) {
 			stumps.clear();
 			return;
@@ -229,6 +240,7 @@ public final class MineTask extends WorkTask {
 		}
 	}
 
+	/** Prepares planting: stop Baritone, put the sapling in hand and turn; the click follows next tick. */
 	private void plant(BotContext ctx, BlockPos soil, String logId) {
 		String wanted = logId.endsWith("mangrove_log") ? "minecraft:mangrove_propagule" : logId.replace("_log", "_sapling");
 		int slot = InventoryUtil.find(ctx.player(), s -> Ids.of(s).equals(wanted));
@@ -241,15 +253,28 @@ public final class MineTask extends WorkTask {
 		BaritoneBridge.cancelAll();
 		needReissue = true;
 		plantCooldownUntil = ctx.tick() + 10;
-		int hotbar = InventoryUtil.select(ctx.mc(), ctx.player(), slot);
-		if (hotbar < 0) {
+		if (InventoryUtil.select(ctx.mc(), ctx.player(), slot) < 0) {
 			return;
 		}
+		Look.at(ctx.player(), plantHit(soil));
+		pendingSoil = soil;
+		pendingSince = ctx.tick();
+	}
+
+	private static Vec3 plantHit(BlockPos soil) {
+		return new Vec3(soil.getX() + 0.5, soil.getY() + 1.0, soil.getZ() + 0.5);
+	}
+
+	/** Second half of planting, one tick after turning (the rotation has reached the server). */
+	private void finishPlant(BotContext ctx) {
+		BlockPos soil = pendingSoil;
+		pendingSoil = null;
 		ItemStack held = ctx.player().getMainHandItem();
-		if (!held.is(ItemTags.SAPLINGS)) {
-			return; // swap not applied yet; the stump is dropped, the next one will be tried
+		if (!held.is(ItemTags.SAPLINGS) || !ctx.level().getBlockState(soil.above()).isAir()
+				|| !ctx.player().isWithinBlockInteractionRange(soil, 0.0)) {
+			return;
 		}
-		Vec3 hit = new Vec3(soil.getX() + 0.5, soil.getY() + 1.0, soil.getZ() + 0.5);
+		Vec3 hit = plantHit(soil);
 		Look.at(ctx.player(), hit);
 		var result = ctx.mc().gameMode.useItemOn(ctx.player(), InteractionHand.MAIN_HAND,
 				new BlockHitResult(hit, Direction.UP, soil, false));
@@ -260,6 +285,7 @@ public final class MineTask extends WorkTask {
 
 	@Override
 	protected void onSuspend(BotContext ctx) {
+		pendingSoil = null;
 		BaritoneBridge.cancelAll();
 	}
 

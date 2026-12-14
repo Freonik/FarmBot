@@ -142,13 +142,15 @@ public final class CommandHandler {
 
 	/** Immediate stop of everything: task, survival actions, Baritone, held keys. */
 	public void stop(BotContext ctx, ReplyTarget reply) {
+		bot.deaths().cancelResume();
 		bot.tasks().cancel(ctx, "stop command");
 		bot.survival().stopAll(ctx);
 		UseKey.release(ctx.mc());
 		if (ctx.player().isUsingItem() && ctx.mc().gameMode != null) {
 			ctx.mc().gameMode.releaseUsingItem(ctx.player());
 		}
-		BaritoneBridge.cancelAll();
+		BaritoneBridge.forceStop();
+		BaritoneBridge.restoreSettings();
 		if (reply != null) {
 			ctx.chat().reply(reply, "Stopped everything.");
 		}
