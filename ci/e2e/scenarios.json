@@ -1903,7 +1903,7 @@
       ],
       "difficulty": "easy",
       "timeout": 240,
-      "_doc": "!fb setxpspot at the origin, !fb xp 1 mobfarm; only once XP_STARTED is logged are 5 NoAI fire-resistant zombies summoned next to the spot (summoned earlier, the Defend module kills them before the XP task starts). Expected: XP_SPOT_SET, XP_STARTED, ATTACKED ... xp=true, XpLevel >= 1, XP_REACHED, TASK_DONE, no DIED/XP_REFUSED.",
+      "_doc": "!fb setxpspot at the origin, !fb xp 1 mobfarm; only once XP_STARTED is logged are 5 NoAI fire-resistant zombies summoned next to the spot (summoned earlier, the Defend module kills them before the XP task starts). Expected: XP_SPOT_SET, XP_STARTED, XP_AT_SPOT, XpLevel >= 1 (server side), XP_REACHED, TASK_DONE, no DIED/XP_REFUSED/XP_LEFT_SPOT. Hits are not checked for xp=true: XpGuard deliberately leaves hittable mobs to Defend.",
       "steps": [
         {
           "rcon": "xp set ${BOT} 0 levels"
@@ -1949,6 +1949,11 @@
           "from": "m"
         },
         {
+          "await_log": "FARMBOT_EVENT XP_AT_SPOT",
+          "timeout": 60,
+          "from": "m"
+        },
+        {
           "wait": 3
         },
         {
@@ -1968,11 +1973,6 @@
         },
         {
           "rcon": "effect give @e[type=minecraft:zombie,tag=e2e] minecraft:fire_resistance infinite 0 true"
-        },
-        {
-          "await_log": "FARMBOT_EVENT ATTACKED.*xp=true",
-          "timeout": 90,
-          "from": "m"
         },
         {
           "rcon": "data get entity ${BOT} XpLevel",
@@ -1997,6 +1997,10 @@
         },
         {
           "forbid_log": "FARMBOT_EVENT XP_REFUSED",
+          "from": "m"
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT XP_LEFT_SPOT",
           "from": "m"
         }
       ]
