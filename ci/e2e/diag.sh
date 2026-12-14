@@ -8,7 +8,9 @@ D="$E2E_OUT/diag"; mkdir -p "$D"
 MCDIR="$HOME/.minecraft"
 X="$(mktemp -d)"
 
-CLIENT_JAR="$(ls "$MCDIR/versions/$E2E_MC/$E2E_MC.jar" 2>/dev/null)"
+CLIENT_JAR="$(find "$MCDIR/versions" -name "$E2E_MC.jar" 2>/dev/null | head -n1)"
+[ -z "$CLIENT_JAR" ] && CLIENT_JAR="$(find "$MCDIR" -path '*versions*' -name "*$E2E_MC*.jar" 2>/dev/null | head -n1)"
+find "$MCDIR/versions" -maxdepth 2 > "$D/versions-tree.txt" 2>&1
 echo "client jar: $CLIENT_JAR" > "$D/info.txt"
 find "$MCDIR/libraries" -iname '*renderpearl*.jar' -o -iname '*blaze3d*.jar' -o -iname 'lwjgl-sdl*.jar' \
   -o -iname 'lwjgl-vulkan*.jar' -o -iname 'lwjgl-opengl*.jar' | sort >> "$D/info.txt"
@@ -26,7 +28,10 @@ dump_matching() { # jar pattern outfile-prefix
       done
 }
 
-[ -n "$CLIENT_JAR" ] && dump_matching "$CLIENT_JAR" 'preferredGraphicsBackend|Skipping CPU device|No supported graphics backend|GraphicsBackend' client
+[ -n "$CLIENT_JAR" ] && dump_matching "$CLIENT_JAR" 'preferredGraphicsBackend|Skipping CPU device|No supported graphics backend' client
+for c in com.mojang.blaze3d.platform.InputConstants net.minecraft.client.KeyMapping; do
+  javap -cp "$CP" -p -c -constants "$c" > "$D/class-$c.javap.txt" 2>&1
+done
 for j in $(find "$MCDIR/libraries" -iname '*renderpearl*.jar' -o -iname '*blaze3d*.jar' | grep -v natives); do
   dump_matching "$j" 'Skipping CPU device|Couldn.t find|BackendCreationException|PHYSICAL_DEVICE_TYPE|getProperty|getenv' "lib-$(basename "$j" .jar)"
 done

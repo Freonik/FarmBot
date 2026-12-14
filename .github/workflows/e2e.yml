@@ -115,6 +115,17 @@ jobs:
         bash ci/e2e/resolve.sh farmbot "$E2E_FARMBOT"
         cat "$E2E_CANDIDATES"/*.status
 
+    - name: Baseline smoke without FarmBot (Fabric API + Baritone only)
+      id: baseline
+      if: steps.setup.outcome == 'success'
+      continue-on-error: true
+      timeout-minutes: 20
+      run: |
+        python3 -I ci/e2e/e2e.py run --label "Baseline smoke (no FarmBot)" --exclude farmbot --only S0 \
+          --out "$E2E_OUT/baseline" --work "$E2E_WORK/baseline" --game-dir "$GAME_DIR" --candidates "$E2E_CANDIDATES" \
+          --server-jar "$E2E_WORK/server.jar" --hmc-jar "$E2E_WORK/headlessmc.jar" --java "$JAVA_HOME/bin/java" \
+          --mc "$E2E_MC" --loader "$E2E_LOADER" --username "$E2E_USERNAME" --render "$E2E_RENDER"
+
     - name: Run E2E scenarios
       id: e2e
       if: steps.setup.outcome == 'success'
@@ -135,7 +146,7 @@ jobs:
           { echo "FarmBot E2E summary"; echo "setup: ${{ steps.setup.outcome }}  e2e: ${{ steps.e2e.outcome }}";
             echo "the harness did not run, see setup.log"; echo; echo "RESULT: FAIL"; } > summary.txt
         fi
-        echo "setup=${{ steps.setup.outcome }} e2e=${{ steps.e2e.outcome }}" > result.txt
+        echo "setup=${{ steps.setup.outcome }} baseline=${{ steps.baseline.outcome }} e2e=${{ steps.e2e.outcome }}" > result.txt
         cp -r "$HMC_FILES_LOCATION/logs" hmc-logs 2>/dev/null || true
         find "$HOME/.local/state/headlessmc" -name '*.log' -exec cp {} hmc-logs/ \; 2>/dev/null || true
         # never publish jars or anything larger than 20 MB

@@ -138,6 +138,15 @@ def jar_facts(jar: Path) -> dict:
     }
 
 
+def baritone_api_usable(jar: Path) -> bool:
+    try:
+        with zipfile.ZipFile(jar) as z:
+            data = z.read("baritone/api/BaritoneAPI.class")
+    except (KeyError, zipfile.BadZipFile, OSError):
+        return False
+    return b"getProvider" in data
+
+
 def mc_compatible(spec: str | None, mc: str) -> bool:
     """Loose check whether a fabric.mod.json minecraft dependency mentions the target version."""
     if spec is None:
@@ -460,10 +469,14 @@ class Session:
             shutil.rmtree(mods_dir)
         mods_dir.mkdir(parents=True)
         staged: dict[str, dict] = {}
+        excluded = {r.strip() for r in self.args.exclude.split(",") if r.strip()}
         for role in ("fabric-api", "baritone", "farmbot"):
             status_file = cand_dir / f"{role}.status"
             jar = cand_dir / f"{role}.jar"
             status, kind, desc = "UNAVAILABLE", "auto", "no status file (not resolved)"
+            if role in excluded:
+                status_file = cand_dir / "-excluded-"
+                desc = "excluded for this run (--exclude)"
             if status_file.exists():
                 parts = status_file.read_text(encoding="utf-8").strip().split("|", 2)
                 parts += [""] * (3 - len(parts))
@@ -483,6 +496,13 @@ class Session:
                 elif facts.get("environment") == "server":
                     status = "FATAL"
                     entry["desc"] = f"{desc} -- jar is server-only"
+                elif role == "baritone" and not baritone_api_usable(jar):
+                    # the 'standalone' Baritone build obfuscates its API (BaritoneAPI.getProvider() -> a()),
+                    # so FarmBot fails with NoSuchMethodError; the 'api' build keeps the API names
+                    msg = (f"{desc} -- obfuscated Baritone API (standalone build): BaritoneAPI.getProvider() "
+                           "missing, FarmBot cannot use it; use the baritone-api-fabric jar")
+                    status = "UNAVAILABLE" if kind == "auto" else "FATAL"
+                    entry["desc"] = msg
             entry["status"] = status
             if status == "OK":
                 staged[role] = entry
@@ -671,7 +691,7 @@ class Session:
 
     def wait_join(self, srv_start: int) -> tuple[bool, str]:
         t0 = now()
-        join_rx = re.compile(r"\]: (\S+) joined the game")
+        join_rx = re.compile(r"\]: (?:System chat: )?(\S+) joined the game")
         fatal = re.compile("|".join(LAUNCH_FATAL))
         while now() - t0 < self.args.join_timeout:
             hit = self.server_log().find(join_rx, srv_start)
@@ -682,7 +702,7 @@ class Session:
                     log(f"WARNING: client joined as {self.joined_name!r}, expected {self.bot!r}")
                     self.bot = self.joined_name
                 return True, "joined"
-            refused = self.server_log().find(r"\]: (\S+) \(.*\) lost connection: (.*)$", srv_start)
+            refused = self.server_log().find(r"\]: (\S+)(?: \(.*?\))? lost connection: (.*)$", srv_start)
             if refused:
                 return False, f"server refused the client: {refused[1].string.split(']: ', 1)[-1].strip()[:300]}"
             assert self.client is not None
@@ -731,7 +751,7 @@ class Session:
             ok, why = self.bot_connected()
             if not ok:
                 raise StepFailure(why)
-            left = self.server_log().find(rf"\b{re.escape(self.bot)} (?:lost connection|left the game)",
+            left = self.server_log().find(rf"\b{re.escape(self.bot)}(?: \(.*?\))? (?:lost connection|left the game)",
                                           max(self.join_line, 0))
             if left:
                 raise StepFailure(f"server log: {left[1].string.strip()}")
@@ -1033,7 +1053,7 @@ class Session:
         failed = [r for r in allres if r["status"] == FAIL]
         overall = FAIL if failed or not self.results else PASS
         lines = [
-            f"FarmBot E2E summary  ({_dt.datetime.now(_dt.timezone.utc).isoformat(timespec='seconds')})",
+            f"{self.args.label} summary  ({_dt.datetime.now(_dt.timezone.utc).isoformat(timespec='seconds')})",
             f"commit: {os.environ.get('GITHUB_SHA', 'local')}  ref: {os.environ.get('GITHUB_REF_NAME', '-')}",
             f"minecraft {self.args.mc}  fabric-loader {self.args.loader}  username {self.args.username}"
             f" (joined as {self.joined_name})",
@@ -1060,7 +1080,7 @@ class Session:
         gh_summary = os.environ.get("GITHUB_STEP_SUMMARY")
         if gh_summary:
             with open(gh_summary, "a", encoding="utf-8") as fh:
-                fh.write("## FarmBot E2E\n\n```\n" + text + "```\n")
+                fh.write(f"## {self.args.label}\n\n```\n" + text + "```\n")
         return 0 if overall == PASS else 1
 
 
@@ -1087,6 +1107,7 @@ def main(argv: list[str]) -> int:
     r.add_argument("--render", default="auto",
                    help="auto, or a comma separated list of: " + ", ".join(RENDER_MODES))
     r.add_argument("--only", default="all")
+    r.add_argument("--exclude", default="", help="comma separated roles not to stage (e.g. farmbot)")
     r.add_argument("--scenarios", default=str(here / "scenarios.json"))
     r.add_argument("--options", default=str(here / "options.txt"))
     r.add_argument("--server-properties", default=str(here / "server.properties"))
@@ -1099,6 +1120,7 @@ def main(argv: list[str]) -> int:
     r.add_argument("--server-timeout", type=float, default=300)
     r.add_argument("--join-timeout", type=float, default=420)
     r.add_argument("--display", default=":99")
+    r.add_argument("--label", default="FarmBot E2E")
     r.add_argument("--echo", action="store_true", help="echo server/client output to stdout")
     r.add_argument("--server-cmd", type=json.loads, default=None, help="JSON argv override (tests)")
     r.add_argument("--client-cmd", type=json.loads, default=None, help="JSON argv override (tests)")

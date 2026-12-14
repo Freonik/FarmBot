@@ -164,7 +164,14 @@ case "$ROLE" in
         fi ;;
       auto)
         # 1) a jar committed for the E2E run
-        j="$(ls "$GITHUB_WORKSPACE"/ci/e2e/jars/baritone*.jar "$GITHUB_WORKSPACE"/libs/runtime/baritone*.jar 2>/dev/null | head -n1)"
+        # 1) a jar committed for the E2E run, 2) the full-mod 'api' build in libs/ (unobfuscated API, what
+        # FarmBot links against), 3) libs/runtime (the 'standalone' build obfuscates the API!)
+        j="$(ls "$GITHUB_WORKSPACE"/ci/e2e/jars/baritone*.jar 2>/dev/null | head -n1)"
+        if [ -z "$j" ] && unzip -l "$GITHUB_WORKSPACE/libs/baritone-api-fabric.jar" 2>/dev/null | grep -q ' baritone/Baritone.class$' \
+           && unzip -l "$GITHUB_WORKSPACE/libs/baritone-api-fabric.jar" | grep -q ' fabric.mod.json$'; then
+          j="$GITHUB_WORKSPACE/libs/baritone-api-fabric.jar"
+        fi
+        [ -z "$j" ] && j="$(ls "$GITHUB_WORKSPACE"/libs/runtime/baritone*.jar 2>/dev/null | head -n1)"
         if [ -n "$j" ]; then
           cp "$j" "$JAR"; status OK auto "repo file ${j#$GITHUB_WORKSPACE/}"
         else
