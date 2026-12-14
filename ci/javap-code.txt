@@ -1,0 +1,5 @@
+net.minecraft.world.inventory.AbstractFurnaceMenu
+net.minecraft.world.level.block.entity.FuelValues
+net.minecraft.world.level.block.entity.BlastFurnaceBlockEntity
+net.minecraft.world.inventory.FurnaceResultSlot
+net.minecraft.world.inventory.FurnaceFuelSlot
