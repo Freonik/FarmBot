@@ -212,6 +212,7 @@ public final class XpTask extends WorkTask {
 				+ " tier=" + pc.tier() + " manualTool=" + pc.manualTool());
 		inner = new MineTask(new BotCommand(BotCommand.Type.MINE, "xp_ores", CommandParser.MAX_COUNT, ""),
 				new MiningTarget("XP ores", p.blockIds(), p.dropIds(), p.requiredTier()), false);
+		inner.excludeSilkTouch(); // the cave miner's own pickaxe choice must skip Silk Touch too
 		applyToolMode(ctx);
 		TaskStatus st = inner.start(ctx);
 		if (st.state() != TaskStatus.State.RUNNING) {
@@ -349,6 +350,14 @@ public final class XpTask extends WorkTask {
 		}
 		applyToolMode(ctx);
 		if (picks.manualTool()) {
+			if (bestPlainPickaxe(ctx) < 0) {
+				// only Silk Touch (or retired) pickaxes left: stop at once, never mine with a retired one
+				if (ctx.mc().gameMode.isDestroying()) {
+					ctx.mc().gameMode.stopDestroyBlock();
+				}
+				XpEvents.event(XpEvents.Type.XP_REFUSED, "reason=no_plain_pickaxe");
+				return TaskStatus.failedNoTool("no usable pickaxe without Silk Touch left", "pickaxe", ItemRanks.TIER_WOOD);
+			}
 			holdPickaxe(ctx);
 		}
 		if (collecting) {
@@ -398,6 +407,19 @@ public final class XpTask extends WorkTask {
 
 	private double spotDy(BotContext ctx) {
 		return Math.abs(ctx.player().getY() - spot.y());
+	}
+
+	/** Radius (horizontal, and 4 vertically) around the xp spot that is protected in every phase. */
+	static final double PROTECT_RADIUS = 6.0;
+
+	/**
+	 * True while the bot is within {@link #PROTECT_RADIUS} of the spot of this mob-farm task, in any phase
+	 * (also after knockback, while walking there or fetching): Defend then ignores mobs it cannot hit and
+	 * Baritone may not break blocks, also during survival actions (the farm must never be dug through).
+	 */
+	boolean protectsSpot(BotContext ctx) {
+		return mode == XpPlanner.Mode.MOBFARM && spot != null && spot.dimension().equals(ctx.dimension())
+				&& spotDistance(ctx) <= PROTECT_RADIUS && spotDy(ctx) <= 4;
 	}
 
 	/**

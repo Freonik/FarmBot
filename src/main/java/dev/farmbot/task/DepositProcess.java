@@ -67,6 +67,16 @@ public final class DepositProcess {
 	private int countAtOpen;
 	private int futileBatches;
 	private Set<Integer> keepSlots = Set.of();
+	/** Items this run must not deposit in addition to the normal policy (the smelt deposit hook keeps its inputs). */
+	private final java.util.function.Predicate<ItemStack> alsoKeep;
+
+	public DepositProcess() {
+		this(s -> false);
+	}
+
+	public DepositProcess(java.util.function.Predicate<ItemStack> alsoKeep) {
+		this.alsoKeep = alsoKeep;
+	}
 
 	public int deposited() {
 		return deposited;
@@ -278,7 +288,7 @@ public final class DepositProcess {
 				continue;
 			}
 			ItemStack stack = slot.getItem();
-			if (keep(ctx, stack)) {
+			if (keep(ctx, stack) || alsoKeep.test(stack)) {
 				continue;
 			}
 			int before = stack.getCount();
@@ -371,7 +381,7 @@ public final class DepositProcess {
 		int n = 0;
 		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
 			ItemStack s = inv.getItem(i);
-			if (!s.isEmpty() && !keepSlots.contains(i) && !keep(ctx, s)) {
+			if (!s.isEmpty() && !keepSlots.contains(i) && !keep(ctx, s) && !alsoKeep.test(s)) {
 				n += s.getCount();
 			}
 		}

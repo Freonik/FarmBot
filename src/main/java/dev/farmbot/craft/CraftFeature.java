@@ -70,7 +70,12 @@ public final class CraftFeature {
 			if (task instanceof CraftTask ct && ct.isAuto()) {
 				if (st.state() == TaskStatus.State.DONE && ctx.bot().tasks().current() == null) {
 					ctx.chat().reply(to, "Replacement crafted - continuing: " + task.command().describe());
-					ctx.bot().commands().execute(ctx, task.command(), to);
+					if (task.command().type() == BotCommand.Type.BREEZE) {
+						// continue the same breeze session (rods, kills, deaths)
+						dev.farmbot.breeze.BreezeCommands.rerunAfterReplacement(ctx, to, task.command().count());
+					} else {
+						ctx.bot().commands().execute(ctx, task.command(), to);
+					}
 					return true;
 				}
 				return false; // failed: normal no-tool handling (go home and wait)

@@ -103,7 +103,16 @@ public final class CraftPlanner {
 
 	/** Highest tier (index in {@link Recipes#TIERS}) of {@code tool} ("pickaxe") craftable within [minTier, maxTier]. */
 	public static Plan bestTool(Map<String, Integer> inventory, String tool, int minTier, int maxTier, boolean tableNearby) {
+		return bestTool(inventory, tool, minTier, maxTier, tableNearby, t -> true);
+	}
+
+	/** Like {@link #bestTool(Map, String, int, int, boolean)}, only tiers accepted by {@code tierOk}. */
+	public static Plan bestTool(Map<String, Integer> inventory, String tool, int minTier, int maxTier, boolean tableNearby,
+			java.util.function.IntPredicate tierOk) {
 		for (int tier = Math.min(maxTier, Recipes.TIERS.size() - 1); tier >= Math.max(0, minTier); tier--) {
+			if (!tierOk.test(tier)) {
+				continue;
+			}
 			Plan p = plan(inventory, "minecraft:" + Recipes.TIERS.get(tier) + "_" + tool, 1, tableNearby);
 			if (p.ok()) {
 				return p;

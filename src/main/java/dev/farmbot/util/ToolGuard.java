@@ -45,6 +45,19 @@ public final class ToolGuard {
 		return false;
 	}
 
+	public static boolean hasSilkTouch(ItemStack s) {
+		ItemEnchantments e = s.get(DataComponents.ENCHANTMENTS);
+		if (e == null) {
+			return false;
+		}
+		for (var holder : e.keySet()) {
+			if (holder.is(Enchantments.SILK_TOUCH)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public static int remaining(ItemStack s) {
 		return InventoryUtil.remainingDurability(s);
 	}

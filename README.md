@@ -167,7 +167,8 @@ chest, chat or the pause menu is open), **Toggle HUD** (default `F8`). Closing a
   in parallel). Ores prefer blast furnaces, food prefers smokers, anything else needs a furnace; items are split so
   that all furnaces finish at about the same time (26.4: 10 s per item in a furnace, 5 s in a blast furnace/smoker).
   Furnaces holding someone else's input are left alone; outputs already inside are taken first.
-- **Fuel:** `smelt.fuel` in order of preference (default coal, charcoal, planks, logs, wood). One fuel item smelts
+- **Fuel:** `smelt.fuel` in order of preference (default coal and charcoal only; add e.g. `"*_planks"`, `"*_log"`,
+  `"*_wood"` to also burn wood - stored wood is never burnt otherwise). One fuel item smelts
   burn time / 200 items in every furnace kind (coal 8, planks/logs 1.5): the bot adds just enough (rounded up) for
   what is in the furnace. Tools, weapons, armor, chests, barrels, shulker boxes, buckets and saplings are never
   burnt, nor the last stack of a `keepItems` item.
@@ -176,8 +177,10 @@ chest, chat or the pause menu is open), **Toggle HUD** (default `F8`). Closing a
   from a furnace that stopped (e.g. out of fuel), repeats while material is left, and finally runs the normal
   deposit (results go into the home chests). The normal deposit keeps good food, so afterwards cooked food beyond
   one stack of each kind is put into the home chests as well (`SMELT_STORED`).
-- **After `deposit`:** with `smelt.autoAfterDeposit` (default true) the `deposit` command first deposits as usual,
-  then smelts the default items if the inventory held any before the deposit and a furnace exists near home. The
+- **After `deposit`:** with `smelt.autoAfterDeposit` (default true) the `deposit` command deposits as usual but keeps
+  the default-set items it carries, then smelts exactly those if a furnace exists near home - it never takes items to
+  smelt from the chests (only fuel); the results and leftovers are deposited afterwards. Only the explicit `smelt`
+  command takes materials from the chests. The
   inventory-full auto-deposit during mining does not smelt.
 - **No furnace:** the owner is told (for the deposit hook once per session). With `smelt.placeFurnace` (default
   false) and a furnace, blast furnace or smoker in the inventory it places one next to a home chest (inside the home
@@ -192,7 +195,7 @@ Config (`smelt` object in `config/farmbot.json`):
 |---|---|---|
 | `smelt.autoAfterDeposit` | `true` | Smelt after the `deposit` command (see above). |
 | `smelt.placeFurnace` | `false` | Place a furnace from the inventory next to the home chests when none exists. |
-| `smelt.fuel` | `["minecraft:coal", "minecraft:charcoal", "*_planks", "*_log", "*_wood"]` | Fuels, best first: item ids, `*_suffix` or `prefix_*` (vanilla items). |
+| `smelt.fuel` | `["minecraft:coal", "minecraft:charcoal"]` | Fuels, best first: item ids, `*_suffix` or `prefix_*` (vanilla items). |
 | `smelt.items` | raw ores, ore blocks, raw food | What `smelt` / `smelt all` / the deposit hook smelt. |
 | `smelt.maxFurnaces` | `8` | Furnaces used at the same time (1-16). |
 
@@ -346,7 +349,9 @@ result is taken, and on any mismatch the items go back into the inventory. `stop
 weapon - then at least a stone sword),
 FarmBot crafts the best affordable replacement (at least the needed tier, at most `craft.maxTier`,
 default `iron`, so diamonds are only spent with `"maxTier": "diamond"`) from the inventory / home chests and
-then restarts the task. At most 3 replacements per 10 minutes; if it cannot craft one it goes home and
+then restarts the task (a breeze run continues with its counters). Tiers whose new tool would have fewer than 10
+uses above the durability limit (e.g. a wooden pickaxe with a high `minToolDurability`) are skipped. At most 3
+replacements per 10 minutes; if it cannot craft one it goes home and
 waits as before. An explicit `craft diamond_pickaxe` is not limited by `maxTier`.
 
 Config: `"craft": {"autoReplace": true, "maxTier": "iron"}` (`wooden`, `stone`, `iron`, `diamond`).

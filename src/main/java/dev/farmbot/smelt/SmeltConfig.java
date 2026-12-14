@@ -29,7 +29,8 @@ public final class SmeltConfig {
 	public int maxFurnaces = 8;
 
 	public static List<String> defaultFuel() {
-		return List.of("minecraft:coal", "minecraft:charcoal", "*_planks", "*_log", "*_wood");
+		// coal and charcoal only: stored wood is never burnt unless the owner adds e.g. "*_planks" / "*_log"
+		return List.of("minecraft:coal", "minecraft:charcoal");
 	}
 
 	public static SmeltConfig fromJson(JsonElement e, Consumer<String> warn) {

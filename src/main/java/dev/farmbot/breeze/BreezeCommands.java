@@ -113,13 +113,43 @@ public final class BreezeCommands {
 		ctx.bot().tasks().start(ctx, new BreezeTask(session), reply);
 	}
 
-	/** Called by {@link BreezeTask#stop} when the run ended because the bot died. */
-	static void onDied(BotContext ctx, BreezeSession session, BlockPos where) {
+	/** Session of a run that ended for lack of a weapon: craft auto-replace continues it (same counters). */
+	private static BreezeSession replacementSession;
+	private static final long REPLACEMENT_TTL = 20L * 60 * 10;
+	private static long replacementSince;
+
+	static void rememberForReplacement(BreezeSession s) {
+		replacementSession = s;
+		replacementSince = System.nanoTime();
+	}
+
+	/**
+	 * Re-runs breeze farming after craft auto-replace made a weapon, continuing the remembered session
+	 * (rods, kills, deaths); a plain new run if there is none (or it is older than 10 minutes).
+	 */
+	public static void rerunAfterReplacement(BotContext ctx, ReplyTarget reply, int rods) {
+		BreezeSession s = replacementSession;
+		replacementSession = null;
+		boolean fresh = s != null && (System.nanoTime() - replacementSince) / 50_000_000L <= REPLACEMENT_TTL;
+		cancelRestart(ctx, null);
+		start(ctx, fresh ? s : new BreezeSession(Math.max(1, rods), reply), reply);
+	}
+
+	/**
+	 * Called by {@link BreezeTask#stop} when the run ended because the bot died.
+	 *
+	 * @param restart false when the run was already finishing: report the death, never restart
+	 */
+	static void onDied(BotContext ctx, BreezeSession session, BlockPos where, boolean restart) {
 		session.deaths++;
 		int max = ctx.cfg().breeze.maxDeaths;
 		BreezeEvents.log(BreezeEvents.Type.BREEZE_DEATH, "deaths=" + session.deaths + " max=" + max
 				+ " pos=" + where.getX() + "," + where.getY() + "," + where.getZ());
 		String at = " My items are probably at " + where.getX() + " " + where.getY() + " " + where.getZ() + ".";
+		if (!restart) {
+			ctx.chat().notifyOwners("Died while finishing breeze farming (not restarting). " + session.summary() + "." + at);
+			return;
+		}
 		if (session.deaths > max) {
 			ctx.chat().notifyOwners("Breeze farming stopped: I died (" + session.deaths + " death(s), maxDeaths " + max + "). "
 					+ session.summary() + "." + at);

@@ -37,6 +37,8 @@ public final class CommandHandler {
 
 	/** Parses and executes a command line (text after the prefix, or after "/farmbot"). */
 	public void handle(BotContext ctx, String line, ReplyTarget reply, String sender) {
+		// breeze first: any other non-status command (craft, smelt, xp too) cancels a pending breeze restart
+		if (dev.farmbot.breeze.BreezeCommands.handle(ctx, line, reply, sender)) return; // breeze, setbreeze
 		if (dev.farmbot.craft.CraftFeature.handle(ctx, line, reply)) {
 			return;
 		}
@@ -44,7 +46,6 @@ public final class CommandHandler {
 			return;
 		}
 		if (dev.farmbot.xp.XpCommands.handle(bot, ctx, line, reply)) return; // xp <levels> [mode], setxpspot [clear]
-		if (dev.farmbot.breeze.BreezeCommands.handle(ctx, line, reply, sender)) return; // breeze, setbreeze
 		CommandParser.Result r = CommandParser.parse(line);
 		if (!r.ok()) {
 			ctx.chat().reply(reply, r.error());

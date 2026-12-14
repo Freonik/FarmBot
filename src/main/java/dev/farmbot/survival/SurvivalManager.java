@@ -23,6 +23,16 @@ public final class SurvivalManager {
 		modules.sort(Comparator.comparingInt(SurvivalModule::priority).reversed());
 	}
 
+	/** The registered module of that type, or null. */
+	public <T extends SurvivalModule> T find(Class<T> type) {
+		for (SurvivalModule m : modules) {
+			if (type.isInstance(m)) {
+				return type.cast(m);
+			}
+		}
+		return null;
+	}
+
 	public SurvivalModule active() {
 		return active;
 	}

@@ -45,7 +45,8 @@ import java.util.TreeMap;
  * (which also collects the furnace XP) and deposits the results with the normal deposit logic.
  *
  * <p>With {@code depositFirst} (the {@code deposit} command with {@code smelt.autoAfterDeposit}) the task
- * first runs a normal deposit and only smelts if the inventory held default-set items before it.
+ * first runs a normal deposit that keeps the carried default-set inputs, then smelts only those (inputs are
+ * never fetched from the chests; fuel may be).
  *
  * <p>Container work is one click batch at a time followed by a settle delay, after which the furnace
  * slots are compared with what was expected; any mismatch closes the container and aborts the task.
@@ -215,7 +216,9 @@ public final class SmeltTask extends WorkTask {
 		if (depositFirst) {
 			Set<Integer> reserved = SmeltWorld.reservedSlots(ctx, SmeltWorld.reservedIds(ctx));
 			hadSmeltables = SmeltWorld.usableInputs(ctx, request.items(), reserved).values().stream().anyMatch(n -> n > 0);
-			deposit = new DepositProcess();
+			// the hook smelts only what the bot carries: its smeltable inputs stay out of this deposit and no
+			// input is ever fetched from the chests (needsInput); the explicit smelt command may use the chests
+			deposit = new DepositProcess(st -> request.items().contains(Ids.of(st)) && SmeltWorld.plain(st));
 			phase(ctx, Phase.PRE_DEPOSIT);
 		} else {
 			phase(ctx, Phase.GO_HOME);
@@ -542,7 +545,7 @@ public final class SmeltTask extends WorkTask {
 	}
 
 	private boolean needsInput(BotContext ctx) {
-		return usableInputTotal(ctx) < fetchTarget;
+		return !depositFirst && usableInputTotal(ctx) < fetchTarget;
 	}
 
 	private boolean needsFuel(BotContext ctx) {

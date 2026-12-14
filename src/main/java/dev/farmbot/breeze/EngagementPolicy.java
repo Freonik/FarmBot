@@ -63,14 +63,15 @@ public final class EngagementPolicy {
 		if (g != Verdict.ENGAGE) {
 			return g;
 		}
-		if (!(in.health() >= in.minHealth())) { // NaN-safe
-			return Verdict.LOW_HEALTH;
-		}
+		// airborne / ledge handling comes before low health: backing off must never start mid-air or at an edge
 		if (!in.onGround()) {
 			return Verdict.NOT_ON_GROUND;
 		}
 		if (in.nearDrop()) {
 			return Verdict.NEAR_EDGE;
+		}
+		if (!(in.health() >= in.minHealth())) { // NaN-safe
+			return Verdict.LOW_HEALTH;
 		}
 		return Verdict.ENGAGE;
 	}

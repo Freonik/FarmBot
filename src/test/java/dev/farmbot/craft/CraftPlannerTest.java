@@ -142,4 +142,26 @@ class CraftPlannerTest {
 		assertEquals(Map.of("#logs", 1), short1.missing(), "only the base material is reported");
 		assertEquals("1 logs", short1.describeMissing());
 	}
+
+	@Test
+	void autoReplaceSkipsTiersThatWouldRetireAtOnce() {
+		var defaults = new dev.farmbot.logic.ToolPolicy.Limits(10, 5, 30);
+		assertTrue(Recipes.worthCrafting("minecraft:wooden_pickaxe", defaults), "59 - 10 = 49 uses");
+		var strict = new dev.farmbot.logic.ToolPolicy.Limits(58, 5, 30);
+		assertFalse(Recipes.worthCrafting("minecraft:wooden_pickaxe", strict), "59 - 58 = 1 use");
+		assertTrue(Recipes.worthCrafting("minecraft:stone_pickaxe", strict), "131 - 58 = 73 uses");
+		var border = new dev.farmbot.logic.ToolPolicy.Limits(49, 0, 30);
+		assertTrue(Recipes.worthCrafting("minecraft:wooden_sword", border), "exactly 10 uses");
+		assertFalse(Recipes.worthCrafting("minecraft:wooden_sword", new dev.farmbot.logic.ToolPolicy.Limits(50, 0, 30)));
+		assertTrue(Recipes.worthCrafting("minecraft:stick", strict), "not a tool");
+		assertEquals(238, Recipes.maxDurability("minecraft:shears"));
+		assertEquals(1561, Recipes.maxDurability("minecraft:diamond_axe"));
+
+		Map<String, Integer> inv = Map.of("minecraft:oak_log", 8, "minecraft:cobblestone", 3);
+		assertEquals("minecraft:stone_pickaxe", CraftPlanner.bestTool(inv, "pickaxe", 0, 2, true).target());
+		var woodOnly = Map.of("minecraft:oak_log", 8);
+		assertEquals("minecraft:wooden_pickaxe", CraftPlanner.bestTool(woodOnly, "pickaxe", 0, 2, true).target());
+		assertNull(CraftPlanner.bestTool(woodOnly, "pickaxe", 0, 2, true,
+				t -> Recipes.worthCrafting("minecraft:" + Recipes.TIERS.get(t) + "_pickaxe", strict)), "wooden skipped");
+	}
 }

@@ -371,7 +371,9 @@ public final class BreezeTask extends WorkTask {
 			beginFinish(ctx, false, "no progress for " + ctx.cfg().taskStallSeconds + " s");
 			return TaskStatus.RUNNING;
 		}
-		if (v != EngagementPolicy.Verdict.LOW_HEALTH) {
+		// the "not regenerating" timer follows health itself (an edge/airborne verdict may come first)
+		boolean lowHp = !(p.getHealth() >= cfg.minHealthToEngage);
+		if (!lowHp) {
 			lowReported = false;
 			lowSince = -1;
 		} else if (lowSince < 0) {
@@ -922,7 +924,9 @@ public final class BreezeTask extends WorkTask {
 	 * {@link #safeCellNear} / {@link #safeCellAwayFrom} cells, or stay where they are.
 	 */
 	public boolean constrainsMovement(BotContext ctx) {
-		return spot != null && phase != Phase.END && distToSpot(ctx) <= DEFEND_CONSTRAINT_RADIUS;
+		// only once the area is scanned and the bot farms it: while travelling, scanning or finishing the
+		// safe-cell list is empty or partial and other modules must move normally (creepers, zombies)
+		return phase == Phase.FARM && !safeCells.isEmpty() && spot != null && distToSpot(ctx) <= DEFEND_CONSTRAINT_RADIUS;
 	}
 
 	/** A safe cell (re-checked now) within {@code maxDist} of {@code near}; null if none is known. */
@@ -1174,7 +1178,11 @@ public final class BreezeTask extends WorkTask {
 		}
 		LocalPlayer p = ctx.player();
 		if (p.isDeadOrDying() || p.getHealth() <= 0) {
-			BreezeCommands.onDied(ctx, session, p.blockPosition());
+			// a run that was already finishing (going home / depositing / ended) is not restarted
+			boolean finishing = phase.ordinal() >= Phase.FINISH_DEPOSIT.ordinal();
+			BreezeCommands.onDied(ctx, session, p.blockPosition(), !finishing);
+		} else if (endStatus != null && endStatus.noTool()) {
+			BreezeCommands.rememberForReplacement(session); // auto-replace re-runs with the same counters
 		}
 	}
 

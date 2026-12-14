@@ -72,12 +72,27 @@ public final class XpGuard implements SurvivalModule {
 				defendWouldWalk = true; // Defend would approach it (or evade a creeper without a good weapon)
 			}
 		}
-		if (defendWouldWalk && ctx.player().getFoodData().getFoodLevel() <= ctx.cfg().eatAtFood && ctx.player().hurtTime == 0) {
+		if (defendWouldWalk && mustYield(ctx)) {
 			// let EatModule (70) eat: Defend ignores the mobs this guard is about (defendShouldIgnore), so
 			// it will not walk off the spot meanwhile
 			return false;
 		}
 		return defendWouldWalk;
+	}
+
+	/** Protected xp spot (see {@link XpTask#protectsSpot}): no Baritone block breaking there, even in survival actions. */
+	public static boolean protectsSpot(BotContext ctx) {
+		return ctx.bot().tasks().current() instanceof XpTask x && x.protectsSpot(ctx);
+	}
+
+	/** Eating (incl. regeneration eating) and the low-health flee always come first. */
+	private static boolean mustYield(BotContext ctx) {
+		var p = ctx.player();
+		if (dev.farmbot.logic.FoodChooser.shouldEat(p.getFoodData().getFoodLevel(), ctx.cfg().eatAtFood, p.getHealth(), p.getMaxHealth())) {
+			return true;
+		}
+		dev.farmbot.survival.FleeModule flee = ctx.bot().survival().find(dev.farmbot.survival.FleeModule.class);
+		return flee != null && flee.lowHealth();
 	}
 
 	/**
@@ -86,7 +101,7 @@ public final class XpGuard implements SurvivalModule {
 	 * about to explode is never ignored (Defend hits or evades it).
 	 */
 	public static boolean defendShouldIgnore(BotContext ctx, LivingEntity e) {
-		if (!(ctx.bot().tasks().current() instanceof XpTask x) || !x.holdsSpot(ctx)) {
+		if (!(ctx.bot().tasks().current() instanceof XpTask x) || !x.protectsSpot(ctx)) {
 			return false;
 		}
 		if (e instanceof Creeper c && (c.getSwelling(1.0f) > 0.0f || c.getSwellDir() > 0)) {

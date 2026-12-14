@@ -67,6 +67,31 @@ public final class Recipes {
 		return s;
 	}
 
+	/** Vanilla max durability of a craftable tool ("minecraft:stone_pickaxe", shears), 0 if not damageable. */
+	public static int maxDurability(String outputId) {
+		if (outputId.equals("minecraft:shears")) {
+			return 238;
+		}
+		for (int i = 0; i < TIERS.size(); i++) {
+			if (outputId.startsWith("minecraft:" + TIERS.get(i) + "_")) {
+				return TIER_DURABILITY.get(i);
+			}
+		}
+		return 0;
+	}
+
+	/** Durability per tier (wooden, stone, iron, diamond); the same for every tool of a tier. */
+	static final List<Integer> TIER_DURABILITY = List.of(59, 131, 250, 1561);
+
+	/** Minimum uses a freshly crafted tool must have before the durability rule retires it. */
+	public static final int MIN_USABLE_USES = 10;
+
+	/** True if a new {@code outputId} has at least {@link #MIN_USABLE_USES} uses above its retirement threshold. */
+	public static boolean worthCrafting(String outputId, dev.farmbot.logic.ToolPolicy.Limits limits) {
+		int max = maxDurability(outputId);
+		return max <= 0 || max - dev.farmbot.logic.ToolPolicy.threshold(max, false, limits) >= MIN_USABLE_USES;
+	}
+
 	/** Tool tiers in order (index = tier rank for maxTier). */
 	public static final List<String> TIERS = List.of("wooden", "stone", "iron", "diamond");
 }

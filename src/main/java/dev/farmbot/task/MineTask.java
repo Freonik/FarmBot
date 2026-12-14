@@ -80,8 +80,16 @@ public final class MineTask extends WorkTask {
 	private boolean webDirect;
 	private long lastWebScan;
 
+	private boolean excludeSilk;
+
+	/** The cave miner never picks a Silk Touch pickaxe (xp ore mining: Silk Touch drops no XP). */
+	public void excludeSilkTouch() {
+		excludeSilk = true;
+	}
+
 	private void startCaves() {
 		caves = new CaveMiner(new java.util.HashSet<>(blocks), layer, layerY, target.requiredPickTier());
+		caves.excludeSilkTouch = excludeSilk;
 		caveActive = true;
 	}
 	private String mode = "";

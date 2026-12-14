@@ -295,6 +295,9 @@ final class CaveMiner {
 		ores.sort(Comparator.comparingDouble(o -> o.distSqr(me)));
 	}
 
+	/** Skip Silk Touch pickaxes (set by xp ore mining). */
+	boolean excludeSilkTouch;
+
 	/** Best usable pickaxe of the required tier into the hand (per-tool durability rule). */
 	private boolean selectPickaxe(BotContext ctx) {
 		int best = -1;
@@ -302,7 +305,7 @@ final class CaveMiner {
 		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
 			ItemStack s = InventoryUtil.get(ctx.player(), i);
 			int tier = s.isEmpty() ? 0 : ItemRanks.pickaxeTier(Ids.of(s));
-			if (tier > bestTier && ToolGuard.usable(s, ctx.cfg().toolLimits())) {
+			if (tier > bestTier && ToolGuard.usable(s, ctx.cfg().toolLimits()) && !(excludeSilkTouch && ToolGuard.hasSilkTouch(s))) {
 				best = i;
 				bestTier = tier;
 			}

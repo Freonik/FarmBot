@@ -94,7 +94,9 @@ class SmeltLogicTest {
 
 	@Test
 	void fuelPatternsAndPreference() {
-		List<String> pref = SmeltConfig.defaultFuel();
+		assertEquals(List.of("minecraft:coal", "minecraft:charcoal"), SmeltConfig.defaultFuel(), "wood fuel is opt-in");
+		assertEquals(-1, FuelRules.preference(SmeltConfig.defaultFuel(), "minecraft:oak_planks"));
+		List<String> pref = List.of("minecraft:coal", "minecraft:charcoal", "*_planks", "*_log", "*_wood");
 		assertEquals(0, FuelRules.preference(pref, "minecraft:coal"));
 		assertEquals(1, FuelRules.preference(pref, "minecraft:charcoal"));
 		assertEquals(2, FuelRules.preference(pref, "minecraft:spruce_planks"));

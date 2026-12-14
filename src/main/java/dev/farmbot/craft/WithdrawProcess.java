@@ -90,6 +90,7 @@ final class WithdrawProcess {
 	/** Survival took over: close the container (the server returns a cursor stack) and walk again later. */
 	void interrupt(BotContext ctx) {
 		BaritoneBridge.cancelAll();
+		returnCursor(ctx);
 		closeIfOpen(ctx);
 		cursorFrom = -1;
 		if (phase != Phase.FINISHED) {
@@ -99,8 +100,33 @@ final class WithdrawProcess {
 
 	void abort(BotContext ctx) {
 		BaritoneBridge.cancelAll();
+		returnCursor(ctx);
 		closeIfOpen(ctx);
 		phase = Phase.FINISHED;
+	}
+
+	/**
+	 * During an exact take the rest of the chest stack is on the cursor: put it back into its (still empty)
+	 * chest slot before closing, or closing would move all of it (e.g. 60 diamonds) into the inventory or
+	 * drop it at home when the inventory is full.
+	 */
+	private void returnCursor(BotContext ctx) {
+		var menu = ctx.player().containerMenu;
+		if (cursorFrom < 0 || !(menu instanceof ChestMenu) || menu.getCarried().isEmpty() || ctx.mc().gameMode == null) {
+			return;
+		}
+		if (cursorFrom < menu.slots.size() && !menu.getSlot(cursorFrom).hasItem()) {
+			ctx.mc().gameMode.handleContainerInput(menu.containerId, cursorFrom, 0, ContainerInput.PICKUP, ctx.player());
+		} else {
+			// the slot got filled meanwhile: any empty chest slot
+			for (Slot sl : menu.slots) {
+				if (sl.container != ctx.player().getInventory() && !sl.hasItem()) {
+					ctx.mc().gameMode.handleContainerInput(menu.containerId, sl.index, 0, ContainerInput.PICKUP, ctx.player());
+					break;
+				}
+			}
+		}
+		cursorFrom = -1;
 	}
 
 	private static void closeIfOpen(BotContext ctx) {

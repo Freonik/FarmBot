@@ -76,6 +76,7 @@ public final class CraftTask extends WorkTask {
 	private List<CraftPlanner.Step> steps = List.of();
 	private int stepIdx;
 	private int plans;
+	private boolean replanAfterResume;
 	private WithdrawProcess withdraw;
 	private boolean withdrawn;
 	private GridCrafter crafter;
@@ -164,6 +165,7 @@ public final class CraftTask extends WorkTask {
 		} else if (finalMessage != null) {
 			phase(ctx, Phase.FINISH); // outcome known: only the table pick-up is left
 		} else {
+			replanAfterResume = true;
 			phase(ctx, Phase.PLAN);
 		}
 	}
@@ -348,7 +350,7 @@ public final class CraftTask extends WorkTask {
 			}
 			case PLACE_USE -> {
 				if (ctx.level().getBlockState(placeSpot).getBlock() == Blocks.CRAFTING_TABLE) {
-					placedTable = placeSpot;
+					placedTable = placeSpot; // confirmed by the block state
 					table = placeSpot;
 					Log.info("craft: placed a crafting table at " + placeSpot.toShortString());
 					phase(ctx, Phase.AIM_TABLE);
@@ -358,6 +360,9 @@ public final class CraftTask extends WorkTask {
 						return TaskStatus.RUNNING;
 					}
 					actionDone = true;
+					// remembered as soon as the click is sent (an interruption right after must not lose it); every
+					// later use checks the block state, so a failed placement never breaks anything
+					placedTable = placeSpot;
 					ctx.mc().gameMode.useItemOn(p, InteractionHand.MAIN_HAND,
 							new BlockHitResult(Vec3.atBottomCenterOf(placeSpot), Direction.UP, placeSpot.below(), false));
 				} else if (ctx.tick() - phaseStart > PLACE_TIMEOUT) {
@@ -377,10 +382,21 @@ public final class CraftTask extends WorkTask {
 					return end(ctx);
 				}
 				if (!p.isWithinBlockInteractionRange(placedTable, -0.5)) {
-					note("left the crafting table at " + placedTable.toShortString());
-					placedTable = null;
-					return end(ctx);
+					// e.g. a survival action moved the bot away: walk back to pick the table up
+					if (!actionDone) {
+						actionDone = BaritoneBridge.goAdjacent(placedTable);
+					}
+					if (!actionDone || ctx.tick() - phaseStart > WALK_TIMEOUT
+							|| ctx.tick() - phaseStart > 40 && !BaritoneBridge.isGoalActive()) {
+						BaritoneBridge.cancelAll();
+						note("left the crafting table at " + placedTable.toShortString());
+						placedTable = null;
+						return end(ctx);
+					}
+					status = "walking back to the crafting table";
+					return TaskStatus.RUNNING;
 				}
+				BaritoneBridge.cancelAll();
 				status = "picking the crafting table up";
 				phase(ctx, Phase.BREAK_AIM);
 				return TaskStatus.RUNNING;
@@ -454,7 +470,9 @@ public final class CraftTask extends WorkTask {
 		if (goal >= 0 && countTarget(ctx) >= goal) {
 			return finish(ctx, true, "crafted " + request.count() + " " + Ids.shortId(targetId));
 		}
-		if (++plans > MAX_PLANS) {
+		if (replanAfterResume) {
+			replanAfterResume = false; // a re-plan caused by a survival interruption does not count
+		} else if (++plans > MAX_PLANS) {
 			return finish(ctx, false, "crafting did not reach the goal (" + (targetId == null ? request.item() : Ids.shortId(targetId)) + ")");
 		}
 		Map<String, Integer> inv = inventory(ctx);
@@ -470,6 +488,11 @@ public final class CraftTask extends WorkTask {
 			Log.info("craft plan: " + describe(plan));
 			phase(ctx, Phase.EXEC);
 			return TaskStatus.RUNNING;
+		}
+		if (plan == null) {
+			return finish(ctx, false, "no tool tier up to craft.maxTier " + ctx.cfg().craft.maxTier + " would have "
+					+ Recipes.MIN_USABLE_USES + "+ uses above the durability limit (minToolDurability "
+					+ ctx.cfg().minToolDurability + ")");
 		}
 		if (!withdrawn && ctx.cfg().home != null && ctx.inHomeDimension()) {
 			status = "taking materials from the chests at home";
@@ -501,7 +524,7 @@ public final class CraftTask extends WorkTask {
 			phase(ctx, Phase.WITHDRAW);
 			return TaskStatus.RUNNING;
 		}
-		String missing = plan == null ? "materials" : plan.describeMissing();
+		String missing = plan.describeMissing();
 		return finish(ctx, false, "not enough materials" + (withdrawn ? " (also checked the chests at home)" : "")
 				+ ": missing " + missing);
 	}
@@ -516,19 +539,29 @@ public final class CraftTask extends WorkTask {
 		}
 		int max = ctx.cfg().craft.maxTierIndex();
 		int min = Math.max(0, minTier);
+		var limits = ctx.cfg().toolLimits();
 		if (shearsOrSword) {
-			CraftPlanner.Plan shears = CraftPlanner.plan(inv, "minecraft:shears", 1, tableNear);
-			if (shears.ok()) {
+			CraftPlanner.Plan shears = Recipes.worthCrafting("minecraft:shears", limits)
+					? CraftPlanner.plan(inv, "minecraft:shears", 1, tableNear) : null;
+			if (shears != null && shears.ok()) {
 				return shears;
 			}
-			CraftPlanner.Plan sword = CraftPlanner.bestTool(inv, "sword", 0, max, tableNear);
+			CraftPlanner.Plan sword = CraftPlanner.bestTool(inv, "sword", 0, max, tableNear,
+					t -> Recipes.worthCrafting("minecraft:" + Recipes.TIERS.get(t) + "_sword", limits));
 			return sword != null ? sword : shears;
 		}
-		if (min > max) {
+		String tool = request.item();
+		// skip tiers a new tool of which would be retired almost at once (high minToolDurability)
+		java.util.function.IntPredicate worth = t -> Recipes.worthCrafting("minecraft:" + Recipes.TIERS.get(t) + "_" + tool, limits);
+		int lowest = min;
+		while (lowest <= max && !worth.test(lowest)) {
+			lowest++;
+		}
+		if (lowest > max) {
 			return null;
 		}
-		CraftPlanner.Plan best = CraftPlanner.bestTool(inv, request.item(), min, max, tableNear);
-		return best != null ? best : CraftPlanner.plan(inv, "minecraft:" + Recipes.TIERS.get(min) + "_" + request.item(), 1, tableNear);
+		CraftPlanner.Plan best = CraftPlanner.bestTool(inv, tool, lowest, max, tableNear, worth);
+		return best != null ? best : CraftPlanner.plan(inv, "minecraft:" + Recipes.TIERS.get(lowest) + "_" + tool, 1, tableNear);
 	}
 
 	private static String describe(CraftPlanner.Plan plan) {

@@ -180,12 +180,12 @@ public final class DefendModule implements SurvivalModule {
 					if (area == null) {
 						BaritoneBridge.runAway(8, c.blockPosition());
 					} else {
-						// breeze area: only to safe ground (knockback near a ledge can kill), else stay
+						// breeze area: preferably to safe ground (knockback near a ledge can kill)
 						BlockPos away = area.safeCellAwayFrom(ctx, c.blockPosition(), 6);
 						if (away != null) {
 							BaritoneBridge.goTo(away);
 						} else {
-							BaritoneBridge.cancelAll();
+							BaritoneBridge.runAway(8, c.blockPosition()); // an explosion is worse than a ledge
 						}
 					}
 				}

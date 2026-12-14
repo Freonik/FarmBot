@@ -60,4 +60,15 @@ class SpawnerEndAndRetreatTest {
 		// the higher cell is farther from both threats (and still within 16 blocks of the bot)
 		assertEquals(0, SafeRetreat.choose(closer, me, threats, 16, 2));
 	}
+
+	@Test
+	void edgeAndAirborneComeBeforeLowHealth() {
+		// low health at a ledge: first away from the drop, never a back-off right there
+		var lowAtEdge = new EngagementPolicy.Input(5f, 14, 15, 10, true, true, true, true, 0, 0, false);
+		assertEquals(EngagementPolicy.Verdict.NEAR_EDGE, EngagementPolicy.decide(lowAtEdge));
+		var lowInAir = new EngagementPolicy.Input(5f, 14, 15, 10, true, true, false, false, 0, 0, false);
+		assertEquals(EngagementPolicy.Verdict.NOT_ON_GROUND, EngagementPolicy.decide(lowInAir));
+		var lowSafe = new EngagementPolicy.Input(5f, 14, 15, 10, true, true, false, true, 0, 0, false);
+		assertEquals(EngagementPolicy.Verdict.LOW_HEALTH, EngagementPolicy.decide(lowSafe));
+	}
 }
