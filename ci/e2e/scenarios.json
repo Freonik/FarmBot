@@ -574,7 +574,7 @@
         "farmbot-has:KILLED"
       ],
       "timeout": 360,
-      "_doc": "Fenced pen. 4 adult cows + wheat (keepAnimals 4): BRED, nothing KILLED. Then 6 adults + 2 babies: exactly 2 KILLED, 4 adults and both babies alive. The command name 'animals' is an assumption - adjust when phase 2 names it.",
+      "_doc": "Fenced pen. 4 adult cows + wheat (keepAnimals 4): BRED, nothing KILLED. Then 6 adults + 2 babies: exactly 2 KILLED, 4 adults and both babies alive. Pen registered with !fb setpen 4 at its centre; command !fb animals cow.",
       "steps": [
         {
           "rcon": "fill ${X-5} ${Y} ${Z-5} ${X+5} ${Y} ${Z-5} minecraft:oak_fence"
@@ -607,10 +607,22 @@
           "rcon": "summon minecraft:cow ${X-2} ${Y} ${Z-2} {Tags:[\"e2e_adult\"],PersistenceRequired:1b}"
         },
         {
+          "rcon": "tp ${BOT} ${X} ${Y} ${Z}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "chat": "setpen 4"
+        },
+        {
+          "wait": 2
+        },
+        {
           "mark": "p1"
         },
         {
-          "chat": "animals"
+          "chat": "animals cow"
         },
         {
           "await_log": "FARMBOT_EVENT BRED",
@@ -668,7 +680,7 @@
           "mark": "p2"
         },
         {
-          "chat": "animals"
+          "chat": "animals cow"
         },
         {
           "await_log": "FARMBOT_EVENT KILLED",
