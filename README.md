@@ -122,7 +122,7 @@ own chat.
 
 | Command | Description |
 |---|---|
-| `mine <block_id\|alias> [count]` | Mine until `count` drop items were collected (default 64). Aliases: `diamonds`/`diamond` (both diamond ores), `iron`, `gold`, `coal`, `copper`, `lapis`, `redstone`, `emerald(s)`, `quartz`, `debris`/`netherite`/`ancient_debris`, `logs`. Any block id works (`deepslate_diamond_ore`, `minecraft:obsidian`, `othermod:ruby_ore`). |
+| `mine <block_id\|alias> [count] [caves\|strip\|auto]` | Mine until `count` drop items were collected (default 64). Aliases: `diamonds`/`diamond` (both diamond ores), `iron`, `gold`, `coal`, `copper`, `lapis`, `redstone`, `emerald(s)`, `quartz`, `debris`/`netherite`/`ancient_debris`, `logs`. Any block id works (`deepslate_diamond_ore`, `minecraft:obsidian`, `othermod:ruby_ore`). |
 | `wood [count]` | Chop any overworld logs (default 32); replants matching saplings if it carries some. |
 | `stop` | Immediately cancel everything: task, current survival action, a pending resume-after-death, Baritone (hard `forceCancel`), held keys. Survival automation (eating, defence) stays on. |
 | `pause` | Like `stop`, and additionally switches off all automation (eating, defence, flee, armor, auto-deposit) until `resume` or a new task. |
@@ -165,7 +165,17 @@ FarmBot knows where each ore generates. The table (`dev.farmbot.logic.OreTable`)
 | quartz / nether gold | nether | 10..117 | flat | 77 |
 | ancient debris | nether | 8..119 | 16 | 16 |
 
-`mine <ore>` keeps Baritone's normal search while it knows target blocks; when none are known, Baritone
+**Mining modes** (`mineMode`, default `auto`, or per command):
+- `caves`: finds underground air (no sky above, loaded chunks only, sampled within `caveSearchRadius`
+  blocks and the ore's best Y ± 16, spread over ticks), clusters it into cave regions, walks to the nearest
+  unvisited one and mines ores there that are *exposed* (a face touches air or water; never next to lava,
+  never in the home zone). Ends when the count is reached, after `caveExploreSeconds`, or when no regions
+  are left ("no more caves"). Events `CAVE_REGION y=<y> size=<n>` and `ORE_FOUND <ore> exposed=true at <pos>`.
+- `strip`: Baritone's normal search, then strip mining at the ore's Y (below).
+- `auto`: caves first if any cave region exists in the band, then strip mining.
+`status` shows the mode and the regions visited.
+
+In `strip` mode `mine <ore>` keeps Baritone's normal search while it knows target blocks; when none are known, Baritone
 strip-mines at that Y (`exploreForBlocks` + `legitMineYLevel`, restored afterwards), clamped to the
 world's real build height, and FarmBot logs `ORE_LAYER <ore> y=<Y>`. Overworld strip-mining stays at most
 Y 48 and at least 6 above the bottom (bedrock), and below the cave-lava level (-54) only when the data says
@@ -236,6 +246,9 @@ game (the first save after a bad load keeps a `farmbot.json.bak`).
 | `minToolDurabilityPercent` | `5` | Percentage part of the tool threshold. |
 | `minEnchantedToolDurability` | `30` | Absolute threshold for enchanted tools. |
 | `field`, `pen` | `null` | Areas written by `setfield` / `setpen`. |
+| `mineMode` | `"auto"` | Default ore mining mode: `auto`, `caves` or `strip`. |
+| `caveSearchRadius` | `96` | Radius for the cave search (16-160). |
+| `caveExploreSeconds` | `600` | Time limit for cave mining before giving up / switching to strip mining. |
 | `allowConsole` | `false` | Also accept commands from the server console (`/say !fb ...` → `[Server] !fb ...`, `[Rcon] ...`, console `/tell`, or system messages starting with the prefix). For automated tests. |
 | `chatIntervalMs` | `1500` | Minimum time between outgoing chat lines (never below 1500). |
 | `autoRespawn` | `true` | Respawn automatically after death. |
@@ -299,7 +312,9 @@ FARMBOT_EVENT TPA_ACCEPTED from=Freonik command=tpaccept
 FARMBOT_EVENT TRADE_ACCEPTED from=Freonik command=trade_accept_Freonik
 FARMBOT_EVENT MSG_IGNORED from=Mallory reason=public_chat
 FARMBOT_EVENT OUTGOING_BLOCKED command=tpaccept_Mallory reason=argument_'Mallory'_is_not_the_owner_or_a_token
-FARMBOT_EVENT ORE_LAYER diamond y=-57
+FARMBOT_EVENT ORE_LAYER diamond y=-53
+FARMBOT_EVENT CAVE_REGION y=-40 size=37 at=120,-40,-35
+FARMBOT_EVENT ORE_FOUND diamond exposed=true at 118,-41,-33
 FARMBOT_EVENT TOOL_LOW minecraft:diamond_pickaxe 380/1561
 FARMBOT_EVENT TOOL_RETIRED minecraft:diamond_pickaxe 79/1561 armor=false
 ```

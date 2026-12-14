@@ -9,7 +9,11 @@ import java.util.Objects;
  * @param target block/alias for {@link Type#MINE}, player name for {@link Type#FOLLOW}, otherwise empty
  * @param count  requested amount for MINE/WOOD (always >= 1), otherwise 0
  */
-public record BotCommand(Type type, String target, int count) {
+public record BotCommand(Type type, String target, int count, String mode) {
+	public BotCommand(Type type, String target, int count) {
+		this(type, target, count, "");
+	}
+
 	public enum Type {
 		MINE, WOOD, STOP, PAUSE, RESUME, STATUS, SETHOME, HOME, DEPOSIT, FOLLOW, COME, HELP, HUD,
 		SETFIELD, FARM, SETPEN, ANIMALS, WEBS, GIVE
@@ -18,6 +22,7 @@ public record BotCommand(Type type, String target, int count) {
 	public BotCommand {
 		Objects.requireNonNull(type, "type");
 		target = target == null ? "" : target;
+		mode = mode == null ? "" : mode;
 	}
 
 	public static BotCommand of(Type type) {
@@ -35,7 +40,7 @@ public record BotCommand(Type type, String target, int count) {
 	/** Canonical text form, e.g. "mine diamonds 5" (used for logs and resume-after-death). */
 	public String describe() {
 		return switch (type) {
-			case MINE -> "mine " + target + " " + count;
+			case MINE -> "mine " + target + " " + count + (mode.isEmpty() ? "" : " " + mode);
 			case WOOD -> "wood " + count;
 			case FOLLOW -> "follow " + target;
 			case FARM -> "farm " + count;

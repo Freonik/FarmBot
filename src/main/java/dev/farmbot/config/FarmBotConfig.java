@@ -58,6 +58,9 @@ public final class FarmBotConfig {
 	public boolean namedAccept = true;
 	public int keepAnimals = 4;
 	public int webExploreSeconds = 300;
+	public String mineMode = "auto";
+	public int caveSearchRadius = 96;
+	public int caveExploreSeconds = 600;
 	public int minToolDurabilityPercent = 5;
 	public int minEnchantedToolDurability = 30;
 	public dev.farmbot.logic.Box field = null;
@@ -138,6 +141,9 @@ public final class FarmBotConfig {
 		c.namedAccept = r.bool("namedAccept", c.namedAccept);
 		c.keepAnimals = r.integer("keepAnimals", c.keepAnimals, 2, 64);
 		c.webExploreSeconds = r.integer("webExploreSeconds", c.webExploreSeconds, 0, 3600);
+		c.mineMode = r.string("mineMode", c.mineMode, m -> dev.farmbot.logic.CommandParser.MINE_MODES.contains(m));
+		c.caveSearchRadius = r.integer("caveSearchRadius", c.caveSearchRadius, 16, 160);
+		c.caveExploreSeconds = r.integer("caveExploreSeconds", c.caveExploreSeconds, 30, 7200);
 		c.minToolDurabilityPercent = r.integer("minToolDurabilityPercent", c.minToolDurabilityPercent, 0, 50);
 		c.minEnchantedToolDurability = r.integer("minEnchantedToolDurability", c.minEnchantedToolDurability, 1, 500);
 		c.field = r.box("field");
@@ -186,6 +192,9 @@ public final class FarmBotConfig {
 		o.addProperty("namedAccept", namedAccept);
 		o.addProperty("keepAnimals", keepAnimals);
 		o.addProperty("webExploreSeconds", webExploreSeconds);
+		o.addProperty("mineMode", mineMode);
+		o.addProperty("caveSearchRadius", caveSearchRadius);
+		o.addProperty("caveExploreSeconds", caveExploreSeconds);
 		o.addProperty("minToolDurabilityPercent", minToolDurabilityPercent);
 		o.addProperty("minEnchantedToolDurability", minEnchantedToolDurability);
 		if (field != null) {

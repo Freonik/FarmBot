@@ -33,7 +33,7 @@ public final class CommandParser {
 		}
 	}
 
-	public static final String USAGE = "Commands: mine <block|alias> [count], wood [count], farm [loops], setfield [radius], "
+	public static final String USAGE = "Commands: mine <block|alias> [count] [caves|strip|auto], wood [count], farm [loops], setfield [radius], "
 			+ "animals [type], setpen [radius], webs [count], give <item|all> [count], stop, pause, resume, status, "
 			+ "sethome, home, deposit, follow <player>, come, hud, help";
 
@@ -53,22 +53,30 @@ public final class CommandParser {
 				if (rest.isEmpty()) {
 					return Result.fail("usage: mine <block_id|alias> [count]");
 				}
-				if (rest.size() > 2) {
-					return Result.fail("too many arguments. usage: mine <block_id|alias> [count]");
+				if (rest.size() > 3) {
+					return Result.fail("too many arguments. usage: " + MINE_USAGE);
 				}
 				String block = rest.get(0).toLowerCase(Locale.ROOT);
 				if (!BLOCK_ID.matcher(block).matches()) {
 					return Result.fail("invalid block id '" + rest.get(0) + "'");
 				}
 				int count = DEFAULT_MINE_COUNT;
-				if (rest.size() == 2) {
-					Integer c = parseCount(rest.get(1));
+				String mode = "";
+				boolean haveCount = false;
+				for (String arg : rest.subList(1, rest.size())) {
+					String a = arg.toLowerCase(Locale.ROOT);
+					if (MINE_MODES.contains(a) && mode.isEmpty()) {
+						mode = a;
+						continue;
+					}
+					Integer c = haveCount ? null : parseCount(arg);
 					if (c == null) {
-						return Result.fail("count must be a number 1-" + MAX_COUNT + ", got '" + rest.get(1) + "'");
+						return Result.fail("bad argument '" + arg + "'. usage: " + MINE_USAGE);
 					}
 					count = c;
+					haveCount = true;
 				}
-				return Result.ok(new BotCommand(BotCommand.Type.MINE, block, count));
+				return Result.ok(new BotCommand(BotCommand.Type.MINE, block, count, mode));
 			}
 			case "wood":
 			case "logs":
@@ -172,6 +180,8 @@ public final class CommandParser {
 	}
 
 	public static final int MAX_AREA_RADIUS = 64;
+	public static final java.util.Set<String> MINE_MODES = java.util.Set.of("caves", "strip", "auto");
+	static final String MINE_USAGE = "mine <block_id|alias> [count] [caves|strip|auto]";
 	public static final int MAX_LOOPS = 1000;
 	public static final int DEFAULT_WEB_COUNT = 16;
 	public static final java.util.Set<String> ANIMAL_TYPES = java.util.Set.of("cow", "sheep", "pig", "chicken", "all");

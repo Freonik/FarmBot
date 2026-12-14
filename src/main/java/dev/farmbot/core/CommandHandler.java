@@ -182,8 +182,10 @@ public final class CommandHandler {
 		}
 		bot.tasks().start(ctx, task, reply);
 		if (bot.tasks().current() == task && task instanceof MineTask mt && mt.layerY() != null) {
-			ctx.chat().reply(reply, "mining " + task.command().target() + ", searching at Y " + mt.layerY()
-					+ " if none are known nearby");
+			String m = mt.mode().isEmpty() ? "strip" : mt.mode();
+			ctx.chat().reply(reply, "mining " + task.command().target() + " (mode " + m
+					+ (m.equals("strip") ? "" : m.equals("caves") ? ": exposed ores in caves" : ": caves first, then strip mining")
+					+ "), searching at Y " + mt.layerY());
 		}
 	}
 

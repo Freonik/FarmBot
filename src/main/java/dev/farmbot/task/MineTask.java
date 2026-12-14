@@ -71,6 +71,9 @@ public final class MineTask extends WorkTask {
 	}
 
 	private final boolean webs;
+	private CaveMiner caves;
+	private boolean caveActive;
+	private String mode = "";
 	/** Ore layer used for strip mining when no ore is known (null = none). */
 	private OreTable.Layer layer;
 	private int layerY = Integer.MIN_VALUE;
@@ -84,6 +87,10 @@ public final class MineTask extends WorkTask {
 	/** Strip-mining Y (for status), or null. */
 	public Integer layerY() {
 		return layer == null ? null : layerY;
+	}
+
+	public String mode() {
+		return mode;
 	}
 
 	@Override
@@ -138,6 +145,17 @@ public final class MineTask extends WorkTask {
 		}
 		lastCount = InventoryUtil.count(ctx.player(), drops);
 		lastProgressTick = ctx.tick();
+		if (layer != null) {
+			mode = command.mode().isEmpty() ? ctx.cfg().mineMode : command.mode();
+			if (!mode.equals("strip")) {
+				if (!BaritoneBridge.available()) {
+					return TaskStatus.failed("Baritone is not available");
+				}
+				caves = new CaveMiner(new java.util.HashSet<>(blocks), layer, layerY, target.requiredPickTier());
+				caveActive = true;
+				return TaskStatus.RUNNING;
+			}
+		}
 		return issue(ctx) ? TaskStatus.RUNNING : TaskStatus.failed("Baritone is not available");
 	}
 
@@ -274,6 +292,9 @@ public final class MineTask extends WorkTask {
 			}
 			// AutoDepositModule takes over on this tick; keep waiting.
 		}
+		if (caveActive) {
+			return caveTick(ctx);
+		}
 		if (wood) {
 			replant(ctx);
 		}
@@ -300,6 +321,29 @@ public final class MineTask extends WorkTask {
 			return TaskStatus.failed("no progress for " + ctx.cfg().taskStallSeconds + "s, collected=" + collected);
 		}
 		return TaskStatus.RUNNING;
+	}
+
+	// ------------------------------------------------------------------ caves
+
+	private TaskStatus caveTick(BotContext ctx) {
+		CaveMiner.Result r = caves.tick(ctx);
+		boolean noCaves = caves.scanned() && !caves.anyRegion();
+		if (r == CaveMiner.Result.RUNNING && !(mode.equals("auto") && noCaves)) {
+			if (ctx.tick() - lastProgressTick > ctx.cfg().taskStallSeconds * 20L) {
+				return TaskStatus.failed("no progress for " + ctx.cfg().taskStallSeconds + "s in caves, collected=" + collected);
+			}
+			return TaskStatus.RUNNING;
+		}
+		caves.stop(ctx);
+		if (mode.equals("caves")) {
+			return TaskStatus.failed((r == CaveMiner.Result.TIMEOUT ? "cave time limit reached" : "no more caves") + ", collected="
+					+ collected);
+		}
+		caveActive = false;
+		ctx.chat().reply(ctx.bot().tasks().owner(), (noCaves ? "No caves in the ore band" : r == CaveMiner.Result.TIMEOUT
+				? "Cave time limit reached" : "No more caves") + " - strip mining at Y " + layerY);
+		lastProgressTick = ctx.tick();
+		return issue(ctx) ? TaskStatus.RUNNING : TaskStatus.failed("Baritone is not available");
 	}
 
 	// ------------------------------------------------------------------ cobwebs
@@ -460,17 +504,27 @@ public final class MineTask extends WorkTask {
 	@Override
 	protected void onSuspend(BotContext ctx) {
 		pendingSoil = null;
+		if (caves != null) {
+			caves.stop(ctx);
+		}
 		BaritoneBridge.cancelAll();
 	}
 
 	@Override
 	protected void onResume(BotContext ctx) {
 		lastProgressTick = ctx.tick();
+		if (caveActive) {
+			caves.resume(ctx);
+			return;
+		}
 		issue(ctx);
 	}
 
 	@Override
 	public void stop(BotContext ctx) {
+		if (caves != null) {
+			caves.stop(ctx);
+		}
 		BaritoneBridge.cancelAll();
 		if (layer != null) {
 			BaritoneBridge.clearMiningLayer();
@@ -489,6 +543,7 @@ public final class MineTask extends WorkTask {
 		}
 		String what = drops.isEmpty() ? target.displayName() : Ids.shortId(Ids.of(drops.iterator().next()));
 		return collected + "/" + command.count() + " " + what + (planted > 0 ? ", replanted " + planted : "")
-				+ (layer != null ? ", searching at Y " + layerY : "");
+				+ (layer != null ? (caveActive ? ", mode " + mode + ", " + caves.describe() : ", mode " + (mode.isEmpty() ? "strip" : mode)
+						+ ", searching at Y " + layerY) : "");
 	}
 }

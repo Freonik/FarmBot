@@ -44,6 +44,24 @@ class Phase2ParsingTest {
 	}
 
 	@Test
+	void mineModes() {
+		BotCommand c = ok("mine diamonds 5 caves");
+		assertEquals(5, c.count());
+		assertEquals("caves", c.mode());
+		BotCommand d = ok("mine iron strip");
+		assertEquals("strip", d.mode());
+		assertEquals(CommandParser.DEFAULT_MINE_COUNT, d.count());
+		assertEquals("auto", ok("mine coal AUTO 3").mode());
+		assertEquals(3, ok("mine coal AUTO 3").count());
+		assertEquals("", ok("mine coal 3").mode());
+		err("mine iron caves caves");
+		err("mine iron 3 4");
+		err("mine iron 3 caves x");
+		assertEquals("mine diamonds 5 caves", c.describe());
+		assertEquals(c, ok(c.describe()));
+	}
+
+	@Test
 	void pluginWhispers() {
 		for (String line : new String[] {"[Freonik -> ja] !fb status", "[Freonik -> me] !fb status", "Freonik -> ty: !fb status",
 				"Freonik -> me: !fb status"}) {
