@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "farmbot",
+  "version": "${version}",
+  "name": "FarmBot",
+  "description": "Autonomous survival farming bot client (for servers that allow bots). Uses Baritone for pathfinding.",
+  "authors": ["FarmBot team"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.farmbot.FarmBotClient"]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": ">=26.4 <26.5",
+    "java": ">=25",
+    "fabric-api": "*",
+    "baritone-meteor": "*"
+  }
+}
