@@ -1,0 +1,15 @@
+onboardAccessibility:false
+pauseOnLostFocus:false
+narrator:0
+tutorialStep:none
+skipMultiplayerWarning:true
+joinedFirstServer:true
+renderDistance:4
+simulationDistance:5
+maxFps:30
+enableVsync:false
+fullscreen:false
+autoJump:false
+chatVisibility:0
+soundCategory_master:0.0
+soundCategory_music:0.0
