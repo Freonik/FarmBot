@@ -2730,7 +2730,7 @@
       ],
       "timeout": 180,
       "continue_on_failure": true,
-      "_doc": "Proves the block-protection guard (an optional mixin) really works, using FarmBot's test-only commands (-Dfarmbot.e2e=true). !fb setraidspot + !fb debug zone (radius 6) at the origin; inside the zone `debug break` and `debug place` must be refused (DEBUG_BREAK/DEBUG_PLACE result=blocked, RAID_PROTECT_BLOCKED) and the blocks stay unchanged (execute if block + snapshot); outside the zone (control, 10 blocks away) the same commands really break and place.",
+      "_doc": "Proves the block-protection guard (an optional mixin) really works, using FarmBot's test-only commands (-Dfarmbot.e2e=true). Only `!fb debug zone` (radius 6, owner raid) at the origin - no setraidspot, whose persistent 32-block zone would also cover the control blocks (S24b tests setraidspot); inside the zone `debug break` and `debug place` must be refused (DEBUG_BREAK/DEBUG_PLACE result=blocked, RAID_PROTECT_BLOCKED) and the blocks stay unchanged (execute if block + snapshot); outside the zone (control, 10 blocks away) the same commands really break and place.",
       "steps": [
         {
           "rcon": "setblock ${X+2} ${Y} ${Z} minecraft:stone"
@@ -2755,14 +2755,6 @@
         },
         {
           "mark": "m"
-        },
-        {
-          "chat": "setraidspot"
-        },
-        {
-          "await_log": "FARMBOT_EVENT RAID_SPOT_SET",
-          "timeout": 15,
-          "from": "m"
         },
         {
           "chat": "debug zone ${X} ${Y} ${Z} 6 raid"
