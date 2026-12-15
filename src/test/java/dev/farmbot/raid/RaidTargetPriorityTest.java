@@ -68,7 +68,7 @@ class RaidTargetPriorityTest {
 		var retiredAxe = new RaidCombatLogic.Weapon(3, "minecraft:netherite_axe", 0, false, false);
 		assertEquals(1, RaidCombatLogic.bestWeapon(List.of(sword, axe), true), "axe 9 > sword 7");
 		assertEquals(2, RaidCombatLogic.bestWeapon(List.of(sword, axe, sharpSword), true), "sharpness V sword 10");
-		assertEquals(1, RaidCombatLogic.bestWeapon(List.of(sword, axe, sharpSword, retiredAxe), true), "never retired");
+		assertEquals(1, RaidCombatLogic.bestWeapon(List.of(sword, axe, retiredAxe), true), "never a retired tool");
 		assertEquals(1, RaidCombatLogic.bestWeapon(List.of(sharpSword, axe), false), "no swords while sweeping hits bystanders");
 		assertEquals(-1, RaidCombatLogic.bestWeapon(List.of(retiredAxe), true));
 	}
