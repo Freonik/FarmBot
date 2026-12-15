@@ -32,6 +32,13 @@ dump_matching() { # jar pattern outfile-prefix
 for c in com.mojang.blaze3d.platform.InputConstants net.minecraft.client.KeyMapping; do
   javap -cp "$CP" -p -c -constants "$c" > "$D/class-$c.javap.txt" 2>&1
 done
+# what makes a position a "village" for raids (S22): ServerLevel.isVillage / PoiManager.sectionsToVillage
+{ javap -cp "$CP" -p -c -constants net.minecraft.server.level.ServerLevel | awk '/isVillage|sectionsToVillage/{p=1} p{print} /^$/{p=0}'
+  echo "== PoiManager"; javap -cp "$CP" -p -c -constants net.minecraft.world.entity.ai.village.poi.PoiManager | awk '/sectionsToVillage|isVillage|VILLAGE/{p=1} p{print} /^$/{p=0}'
+  echo "== PoiTypeTags"; javap -cp "$CP" -p -c -constants net.minecraft.tags.PoiTypeTags
+  echo "== Raids"; javap -cp "$CP" -p -c -constants net.minecraft.world.entity.raid.Raids | awk '/createOrExtendRaid|isVillage/{p=1} p{print} /^$/{p=0}'
+  echo "== poi_type tags in the client jar"; unzip -p "$CLIENT_JAR" 'data/minecraft/tags/point_of_interest_type/*.json' 2>/dev/null
+} > "$D/village-raid.javap.txt" 2>&1
 for j in $(find "$MCDIR/libraries" -iname '*renderpearl*.jar' -o -iname '*blaze3d*.jar' | grep -v natives); do
   dump_matching "$j" 'Skipping CPU device|Couldn.t find|BackendCreationException|PHYSICAL_DEVICE_TYPE|getProperty|getenv' "lib-$(basename "$j" .jar)"
 done

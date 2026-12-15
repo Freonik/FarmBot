@@ -50,6 +50,11 @@ MIXIN_PATTERNS = [
     r"Mixin apply failed",
     r"@Mixin target \S+ was not found",
     r"Error loading class: \S+ \(java\.lang\.ClassNotFoundException",
+    # optional ("required": false) mixin configs and injectors fail with warnings only - match those too
+    r"failed injection check",
+    r"Injection validation failed",
+    r"Mixin \S+ (?:could not be applied|failed to apply)",
+    r"(?:WARN|ERROR)\]: .*farmbot\.mixins\.json",
 ]
 CRASH_PATTERNS = [
     r"---- Minecraft Crash Report ----",
@@ -428,7 +433,7 @@ class Proc:
 # substitution
 
 
-VAR_RX = re.compile(r"\$\{([A-Z_]+)([+-]\d+)?\}")
+VAR_RX = re.compile(r"\$\{([A-Z_]+)([+-]\d+(?:\.\d+)?)?\}")
 
 
 def subst(text: str, env: dict) -> str:
@@ -438,6 +443,8 @@ def subst(text: str, env: dict) -> str:
             raise KeyError(f"unknown variable ${{{key}}} in {text!r}")
         val = env[key]
         if off:
+            if "." in off:
+                return f"{float(val) + float(off):g}"
             return str(int(val) + int(off))
         return str(val)
 
@@ -484,6 +491,9 @@ class Session:
         self.owner: Proc | None = None
         self.owner_runs = 0
         self.watchdog_fired: str | None = None
+        self.tick_timer = False
+        self.snapshots: dict[str, tuple] = {}
+        self.step_notes: list[str] = []
 
     # ---------------------------------------------------------------- helpers
     def slog(self, msg: str) -> None:
@@ -615,6 +625,14 @@ class Session:
                   f"rcon.password={self.args.rcon_password}\n")
         (sd / "server.properties").write_text(props, encoding="utf-8")
         (sd / "eula.txt").write_text("eula=true\n", encoding="utf-8")
+        # tick-exact timers for drop_wave (ci/e2e/datapack/e2e): copied into the world before the first start
+        dp = Path(self.args.datapack)
+        if dp.is_dir():
+            level = re.search(r"(?m)^level-name=(.*)$", props)
+            dest = sd / (level.group(1).strip() if level else "world") / "datapacks" / dp.name
+            if dest.exists():
+                shutil.rmtree(dest)
+            shutil.copytree(dp, dest)
         cmd = self.args.server_cmd or [self.args.java, f"-Xmx{self.args.server_mem}", f"-Xms{self.args.server_mem}",
                                        "-jar", str(Path(self.args.server_jar).resolve()), "nogui"]
         self.server = Proc("server", cmd, sd, self.out / "server-console.log", echo=self.args.echo)
@@ -644,6 +662,15 @@ class Session:
                                      "reason": f"rcon connect failed: {e}"})
                     return False
                 time.sleep(1)
+        self.tick_timer = False
+        if Path(self.args.datapack).is_dir():
+            name = f"file/{Path(self.args.datapack).name}"
+            out = self.rcon_cmd("datapack list enabled")
+            if name not in out:
+                self.rcon_cmd(f'datapack enable "{name}"')
+                out = self.rcon_cmd("datapack list enabled")
+            self.tick_timer = name in out and "has" in self.rcon_cmd("scoreboard players get #t e2e_t")
+            self.slog(f"tick timer datapack {'active' if self.tick_timer else 'NOT active (drop_wave falls back to polling)'}")
         self.slog("world init")
         for c in self.defaults.get("world_init", []):
             self.rcon_cmd(subst(c, self.base_env()))
@@ -912,6 +939,16 @@ class Session:
                 try:
                     out = self.rcon_cmd(cmd)
                     last_err = self.evaluate(step, out)
+                    if not last_err and step.get("capture_regex"):
+                        # remember named groups of the output as scenario variables (upper-case names)
+                        m = re.search(step["capture_regex"], out)
+                        if m:
+                            for k, v in m.groupdict().items():
+                                if v is not None:
+                                    env[k.upper()] = v
+                            self.slog(f"    captured {m.groupdict()}")
+                        else:
+                            last_err = f"output {out.strip()[:200]!r} does not match /{step['capture_regex']}/"
                 except RconError as e:
                     last_err = str(e)
                 if not last_err or step.get("optional"):
@@ -964,6 +1001,64 @@ class Session:
             hit = self.server_log().find(rx, self.log_index(step, start, "server"))
             if hit:
                 raise StepFailure(f"forbidden line in server log: {hit[1].string.strip()[:300]}")
+        elif "drop_wave" in step:
+            self.drop_wave(step, env, deadline)
+        elif "repeat" in step:
+            # run sub-steps every `every` s until a client log line appears (or the time is up)
+            rx = re.compile(subst(step["until_log"], env)) if step.get("until_log") else None
+            t_end = min(now() + float(step.get("timeout", 60)), deadline)
+            begin = clog.size()
+            n = 0
+            while now() < t_end:
+                if rx and clog.find(rx, begin):
+                    self.slog(f"  repeat: /{rx.pattern}/ seen after {n} round(s)")
+                    return
+                for sub in step["repeat"]:
+                    try:
+                        self.run_step(sub, env, start, deadline)
+                    except StepFailure as e:
+                        self.slog(f"  repeat sub-step failed (ignored): {e}")
+                n += 1
+                time.sleep(float(step.get("every", 2)))
+            if rx and not step.get("optional"):
+                raise StepFailure(f"repeat: /{rx.pattern}/ not seen within {step.get('timeout', 60)}s")
+            if rx:
+                raise StepFailure(f"repeat: /{rx.pattern}/ not seen within {step.get('timeout', 60)}s")
+        elif "snapshot" in step:
+            # copy a box block-for-block (states + block entity data) to a force-loaded reference area
+            box = [int(subst(str(v), env)) for v in step["snapshot"]]
+            off = [int(v) for v in step.get("offset", [96, 0, 0])]
+            x1, y1, z1 = min(box[0], box[3]), min(box[1], box[4]), min(box[2], box[5])
+            x2, y2, z2 = max(box[0], box[3]), max(box[1], box[4]), max(box[2], box[5])
+            ref = (x1 + off[0], y1 + off[1], z1 + off[2])
+            self.snapshots[step["name"]] = ((x1, y1, z1, x2, y2, z2), ref)
+            self.rcon_cmd(f"forceload add {ref[0]} {ref[2]} {ref[0] + x2 - x1} {ref[2] + z2 - z1}")
+            time.sleep(1)
+            out = self.rcon_cmd(f"clone {x1} {y1} {z1} {x2} {y2} {z2} {ref[0]} {ref[1]} {ref[2]}")
+            if "cloned" not in out.lower():
+                raise StepFailure(f"snapshot {step['name']}: clone failed: {out.strip()[:200]}")
+        elif "same_as_snapshot" in step:
+            name = step["same_as_snapshot"]
+            if name not in self.snapshots:
+                raise StepFailure(f"no snapshot named {name!r}")
+            (x1, y1, z1, x2, y2, z2), ref = self.snapshots[name]
+            out = self.rcon_cmd(f"execute if blocks {x1} {y1} {z1} {x2} {y2} {z2} {ref[0]} {ref[1]} {ref[2]} all")
+            if "Test passed" in out:
+                return
+            # locate the differences (bounded): compare cell by cell
+            diffs, t_end = [], now() + float(step.get("diff_seconds", 60))
+            assert self.rcon is not None
+            for y in range(y1, y2 + 1):
+                for x in range(x1, x2 + 1):
+                    for z in range(z1, z2 + 1):
+                        if now() > t_end or len(diffs) >= 20:
+                            break
+                        rx, ry, rz = ref[0] + x - x1, ref[1] + y - y1, ref[2] + z - z1
+                        o = self.rcon.command(f"execute if blocks {x} {y} {z} {x} {y} {z} {rx} {ry} {rz} all")
+                        if "Test passed" not in o:
+                            diffs.append(f"{x} {y} {z}")
+            raise StepFailure(f"structure {name!r} changed (blocks broken/placed/altered): {out.strip()[:120]}; "
+                              f"differing cells: {', '.join(diffs) or 'not located in time'}")
         elif "any_of" in step:
             # passes if at least one of the alternative steps passes (each tried once, in order)
             errors = []
@@ -1090,22 +1185,34 @@ class Session:
         steps += sc.get("steps", [])
         soft = bool(sc.get("continue_on_failure", False))
         failures: list[str] = []
+        notes: list[str] = []
+        self.step_notes = notes
         try:
             for step in steps:
                 if now() > deadline:
                     raise StepFailure(f"scenario timeout ({timeout:.0f}s) exceeded")
                 try:
                     self.run_step(step, env, start, deadline)
+                    if step.get("expect_fail"):
+                        raise StepFailure(f"step was expected to fail but passed: {json.dumps(step)[:160]}")
                 except StepFailure as e:
+                    if step.get("expect_fail") and not str(e).startswith("step was expected to fail"):
+                        self.slog(f"  failed as expected: {e}")
+                        continue
+                    if step.get("optional"):
+                        # nice-to-have outcome (e.g. a raid actually won): reported, never failing
+                        self.slog(f"  optional step not met: {e}")
+                        notes.append(f"optional not met: {e}")
+                        continue
                     if not soft:
                         raise
                     self.slog(f"  step failed (continuing): {e}")
                     failures.append(str(e))
             if failures:
                 raise StepFailure(" | ".join(failures))
-            res.update(status=PASS)
+            res.update(status=PASS, reason=" | ".join(notes))
         except StepFailure as e:
-            res.update(status=FAIL, reason=str(e))
+            res.update(status=FAIL, reason=str(e) + ("" if not notes else " | " + " | ".join(notes)))
         except Exception as e:  # harness bug: still report, never crash the session
             res.update(status=FAIL, reason=f"harness error: {type(e).__name__}: {e}")
         finally:
@@ -1202,6 +1309,10 @@ class Session:
                     tries -= 1
                     self.slog(f"=== {sc['id']} failed, allowed-flaky retry ({tries} left)")
                     r = self.run_scenario(sc)
+                if sc.get("informational"):
+                    # reported, never gating (e.g. a layout a real farm never uses)
+                    r["reason"] = f"informational {r['status']}" + (f": {r['reason']}" if r["reason"] else "")
+                    r["status"] = "INFO"
                 if earlier:
                     r["flaky_attempts"] = len(earlier) + 1
                     prefix = f"FLAKY: attempt {len(earlier) + 1}; earlier: " + " || ".join(earlier)
@@ -1253,6 +1364,150 @@ class Session:
                     os.killpg(p.p.pid, signal.SIGKILL)
                 except (ProcessLookupError, PermissionError):
                     pass
+
+    def drop_wave(self, step: dict, env: dict, deadline: float) -> None:
+        """Summon mobs one by one (spread over `spread` s) at `at`, then measure when each one dies.
+
+        Gating: all dead within `max_after_last` s after the last arrival, and (if given) each dead within
+        `max_each` s of its own arrival. Reported (INFO): the death order of `early_types` and the most
+        deaths seen in one ~50 ms sample (a hint for sweeping hits)."""
+        assert self.rcon is not None
+        x, y, z = (int(subst(str(v), env)) for v in step["at"])
+        mobs: list[str] = []
+        for spec in step["drop_wave"]:
+            mobs += [spec["type"]] * int(spec.get("n", 1))
+        # interleave so that the special mobs are not simply first
+        if step.get("order", "interleave") == "interleave":
+            buckets: dict[str, list[str]] = {}
+            for m in mobs:
+                buckets.setdefault(m, []).append(m)
+            keys = sorted(buckets, key=lambda k: -len(buckets[k]))
+            mixed: list[str] = []
+            while any(buckets.values()):
+                for k in keys:
+                    if buckets[k]:
+                        mixed.append(buckets[k].pop())
+            mobs = mixed
+        spread = float(step.get("spread", 2.0))
+        gap = spread / max(1, len(mobs) - 1) if len(mobs) > 1 else 0.0
+        tagp = f"e2e_{step.get('name', 'wave')}"
+        hp = step.get("health", "1f")
+        extra = subst(step.get("nbt", ""), env) if all(
+            k in env for k in re.findall(r"\$\{([A-Z_]+)", step.get("nbt", ""))) else step.get("nbt_fallback", "")
+        extra = ("," + extra) if extra else ""
+        timer = self.tick_timer
+        if timer:
+            self.rcon.command("function e2e:reset")
+        track = ',"e2e_track"' if timer else ""
+        spawned: dict[int, float] = {}
+        died: dict[int, float] = {}
+        order: list[int] = []
+        max_batch = 0
+        t0 = now()
+        i_next = 0
+        last_spawn = None
+        limit = float(step.get("timeout", 30))
+        if timer and step.get("same_tick"):
+            # all mobs in ONE server tick: one macro function call summons them together
+            kinds = sorted(set(mobs))
+            if len(kinds) != 1 or len(mobs) > 5:
+                raise StepFailure("same_tick supports 1-5 mobs of one type")
+            self.rcon.command(f"scoreboard players set #n_left e2e_t {len(mobs)}")
+            ex = extra.replace('"', '\\"')
+            out = self.rcon.command(f'execute positioned {x} {y} {z} run function e2e:drop_same_tick '
+                                    f'{{type:"{kinds[0]}",tag:"{tagp}",extra:"{ex}"}}')
+            for k in range(len(mobs)):
+                spawned[k] = now()
+            i_next = len(mobs)
+            last_spawn = now()
+            self.rcon.command("scoreboard players set #armed e2e_t 1")
+            self.slog(f"  same-tick summon: {out.strip()[:200]}")
+        while now() < min(deadline, t0 + limit):
+            # spawn what is due
+            while i_next < len(mobs) and now() - t0 >= i_next * gap:
+                out = self.rcon.command(f'summon {mobs[i_next]} {x} {y} {z} {{Health:{hp},PersistenceRequired:1b,'
+                                        f'Tags:["{tagp}","{tagp}_{i_next}"{track}]{extra}}}')
+                spawned[i_next] = now()
+                last_spawn = spawned[i_next]
+                if "Summoned" not in out:
+                    raise StepFailure(f"summon {mobs[i_next]} failed: {out.strip()[:200]}")
+                i_next += 1
+                if timer and i_next == len(mobs):
+                    self.rcon.command("scoreboard players set #armed e2e_t 1")
+            batch = 0
+            if timer and i_next < len(mobs):
+                time.sleep(0.01)  # no queries while spawning: each RCON command costs a server tick
+                continue
+            if timer:
+                # one query per pass; the exact times come from the server's tick timers afterwards
+                o = self.rcon.command(f"execute if entity @e[tag={tagp}]")
+                if i_next >= len(mobs) and "Test passed" not in o:
+                    for i in spawned:
+                        died.setdefault(i, now())
+                    break
+                time.sleep(0.05)
+                continue
+            for i in list(spawned):
+                if i in died:
+                    continue
+                if "Test passed" not in self.rcon.command(f"execute if entity @e[tag={tagp}_{i}]"):
+                    died[i] = now()
+                    order.append(i)
+                    batch += 1
+            max_batch = max(max_batch, batch)
+            if i_next >= len(mobs) and len(died) == len(mobs):
+                break
+            time.sleep(0.05)
+        alive = [mobs[i] for i in range(len(mobs)) if i not in died]
+        if timer:
+            def score(n: str) -> int:
+                m = re.search(r"has (-?\d+) \[", self.rcon.command(f"scoreboard players get {n} e2e_t"))
+                return int(m.group(1)) if m else -1
+            zero, first, last, evo0, witch0, maxd = (score(n) for n in
+                                                     ("#zero", "#firstborn", "#lastborn", "#evo0", "#witch0", "#maxd"))
+            info = [f"{tagp} (server ticks): {len(mobs) - len(alive)}/{len(mobs)} dead",
+                    f"arrivals spread {(last - first) / 20:.2f}s"]
+            if zero >= 0 and last >= 0:
+                info.append(f"all dead {(zero - last) / 20:.2f}s after the last arrival, {(zero - first) / 20:.2f}s after the first")
+            if evo0 >= 0:
+                info.append(f"all evokers dead {(evo0 - first) / 20:.2f}s after the first arrival")
+            if witch0 >= 0:
+                info.append(f"all witches dead {(witch0 - first) / 20:.2f}s after the first arrival")
+            info.append(f"max {maxd} deaths in one tick")
+            self.step_notes.append("INFO " + "; ".join(info))
+            self.slog("  " + self.step_notes[-1])
+            if alive or zero < 0:
+                raise StepFailure(f"{tagp}: still alive after {limit:.0f}s: {alive}")
+            if "max_after_last" in step and (zero - last) / 20 > float(step["max_after_last"]):
+                raise StepFailure(f"{tagp}: last death {(zero - last) / 20:.2f}s (server ticks) after the last arrival "
+                                  f"> {step['max_after_last']}s")
+            return
+        life = {i: died[i] - spawned[i] for i in died}
+        lines = [f"{mobs[i].split(':')[-1]}#{i} lived {life[i]:.2f}s" for i in order]
+        self.slog(f"  drop_wave {tagp}: {len(mobs)} mobs over {spread:.1f}s, death order: " + ", ".join(lines))
+        info = [f"{tagp}: {len(died)}/{len(mobs)} dead"]
+        if died and last_spawn is not None:
+            info.append(f"all dead {max(died.values()) - last_spawn:.2f}s after the last arrival"
+                        if not alive else "not all dead")
+        if life:
+            info.append(f"longest life {max(life.values()):.2f}s")
+        early = step.get("early_types", [])
+        if early and order:
+            ranks = {t.split(':')[-1]: [k + 1 for k, i in enumerate(order) if mobs[i] == t] for t in early}
+            info.append("death ranks " + ", ".join(f"{t} {r}" for t, r in ranks.items()) + f" of {len(order)}")
+        info.append(f"max {max_batch} deaths in one ~50 ms sample")
+        self.step_notes.append("INFO " + "; ".join(info))
+        self.slog("  " + self.step_notes[-1])
+        if alive:
+            raise StepFailure(f"{tagp}: still alive after {limit:.0f}s: {alive}")
+        if "max_after_last" in step and last_spawn is not None:
+            after = max(died.values()) - last_spawn
+            if after > float(step["max_after_last"]):
+                raise StepFailure(f"{tagp}: last death {after:.2f}s after the last arrival > {step['max_after_last']}s")
+        if "max_each" in step:
+            slow = [f"{mobs[i].split(':')[-1]}#{i} {life[i]:.2f}s" for i in life if life[i] > float(step["max_each"])]
+            if slow:
+                raise StepFailure(f"{tagp}: lived longer than {step['max_each']}s after arriving: {', '.join(slow)}")
 
     # ---------------------------------------------------------------- owner client
     def owner_available(self) -> tuple[bool, str]:
@@ -1499,11 +1754,13 @@ def main(argv: list[str]) -> int:
     r.add_argument("--options", default=str(here / "options.txt"))
     r.add_argument("--server-properties", default=str(here / "server.properties"))
     r.add_argument("--farmbot-config", default=str(here / "farmbot-config.json"))
+    r.add_argument("--datapack", default=str(here / "datapack" / "e2e"))
     r.add_argument("--port", type=int, default=25565)
     r.add_argument("--rcon-port", type=int, default=25575)
     r.add_argument("--rcon-password", default="farmbot-e2e")
     r.add_argument("--server-mem", default="2G")
-    r.add_argument("--client-jvm", default="-Xmx3G -Xms1G")
+    # -Dfarmbot.e2e=true enables FarmBot's test-only commands (debug break/place/zone), used by S24
+    r.add_argument("--client-jvm", default="-Xmx3G -Xms1G -Dfarmbot.e2e=true")
     r.add_argument("--server-timeout", type=float, default=300)
     r.add_argument("--join-timeout", type=float, default=420)
     r.add_argument("--display", default=":99")

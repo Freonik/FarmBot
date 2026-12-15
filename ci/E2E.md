@@ -30,12 +30,18 @@ Shard layout (`"shard"` field of each scenario in scenarios.json; new scenarios 
 | farm | S9, S10, S11 | ~2 min |
 | mine | S1, S13, S16 | ~1.7 min |
 | craft | S18, S18b, S19 | phase 3 |
+| protect | H1, S24, S24b |
+| raid | S22 |
+| raid2 | S22b | phase 4, ~3-5 min (one full easy raid) |
+| mobfarm | S23, S23b, S23c | phase 4 |
+| mobfarm2 | S23d, S23e | phase 4 |
 | xp | S20, S20b, S21 | phase 3 |
 | tools | S12, S14, S14b | ~1-5 min (S12 explores for up to 240 s when it finds no webs) |
 | basic | S2, S3, S4, S5, S6 | ~1.3 min |
 | baseline | S0 without FarmBot (+ graphics diagnostics) | ~0.5 min |
 
-Plus about 30 s of S0 in every shard. Robustness: the apt install is bounded (150/240 s per
+Plus about 30 s of S0 in every shard. Robustness: the Xvfb/Mesa .debs are cached (`actions/cache`) and installed offline when
+possible; the networked apt install is bounded (150/240 s per
 attempt, 3 attempts, after an apt mirror hung one shard for 30+ min), and each scenario has a watchdog
 (timeout + 120 s) that dumps Python stacks to `watchdog-stacks.txt` and kills the game processes, so
 a hung JVM can never keep a shard from writing its results. Wall time: single job ~30 min for the phase 2 suite, sharded
@@ -106,7 +112,7 @@ Jar safety rules (in `e2e.py stage_mods`):
 
 | id | requires | what | pass condition |
 |---|---|---|---|
-| S0 smoke | - | client boots with all staged mods, joins, stays 30 s | joined as `FarmBotTest`; `Loading Minecraft <mc> with Fabric Loader <loader>`; every staged mod id in Fabric's mod list; still in `list` after 30 s, no `lost connection`/`left the game`; **no mixin problem lines** (`FAILED during APPLY`, `was not applied`, `Mixin apply ... failed`, `InvalidInjectionException`, `@Mixin target ... was not found`, ...); no crash/linkage lines (`NoSuchMethodError`, `NoClassDefFoundError`, crash report, ...) and no crash-report file; with Baritone staged: `Baritone world data dir:` logged (Baritone's world-join hooks ran) |
+| S0 smoke | - | client boots with all staged mods, joins, stays 30 s | joined as `FarmBotTest`; `Loading Minecraft <mc> with Fabric Loader <loader>`; every staged mod id in Fabric's mod list; still in `list` after 30 s, no `lost connection`/`left the game`; **no mixin problem lines** (`FAILED during APPLY`, `was not applied`, optional-mixin warnings such as `failed injection check` and any WARN/ERROR line naming `farmbot.mixins.json`, `Mixin apply ... failed`, `InvalidInjectionException`, `@Mixin target ... was not found`, ...); no crash/linkage lines (`NoSuchMethodError`, `NoClassDefFoundError`, crash report, ...) and no crash-report file; with Baritone staged: `Baritone world data dir:` logged (Baritone's world-join hooks ran); with a FarmBot that has the protection mixin (a `mixin/*GameMode*` class in the jar; the event name is built at runtime, so it cannot be found as a string constant): `FARMBOT_EVENT PROTECT_MIXIN_ACTIVE` (the optional protection mixin really applied) and never `PROTECT_MIXIN_MISSING` |
 | S1 mining | farmbot, baritone | 3 diamond_ore next to the bot (1 and 2 blocks deep), diamond pickaxe, `!fb mine diamond_ore 2` | `FARMBOT_EVENT TASK_STARTED`, `FARMBOT_EVENT TASK_DONE`, `clear FarmBotTest minecraft:diamond 0` finds >= 2 |
 | S2 wood | farmbot, baritone | 2 oak trees + 1 log column, iron axe, `!fb wood 4` | TASK_STARTED, TASK_DONE, >= 4 `#minecraft:logs` in inventory |
 | S3 eat | farmbot | difficulty easy, 8 bread, Hunger 255 for 30 s | `FARMBOT_EVENT ATE`, <= 7 bread left |
@@ -130,6 +136,16 @@ Jar safety rules (in `e2e.py stage_mods`):
 | S20 xp ores | farmbot, baritone, `farmbot-has:XP_REACHED`, `farmbot-has:XP_ORES` | 48 placed coal/lapis/redstone ores (16 each, >= 48 XP at minimum drops), iron pickaxes, XP reset; `!fb xp 2 ores` | XP_STARTED, XP_ORES, `XpLevel` >= 2, XP_REACHED, TASK_DONE, no XP_REFUSED |
 | S20b xp mobfarm | farmbot, baritone, `farmbot-has:XP_SPOT_SET`, `farmbot-has:XP_REACHED` | difficulty easy, `!fb setxpspot` (XP_SPOT_SET), sword, `!fb xp 1 mobfarm`, and only after XP_STARTED 5 NoAI fire-resistant zombies next to the spot (summoned earlier, Defend kills them first) | XP_STARTED, XP_AT_SPOT, `XpLevel` >= 1 (server side), XP_REACHED, TASK_DONE, no DIED/XP_REFUSED/XP_LEFT_SPOT (hits are not required to carry `xp=true`: XpGuard leaves hittable mobs to Defend) |
 | S21 breeze (**allowed flaky, 1 retry**) | farmbot, baritone, `farmbot-has:BREEZE_DONE`, `farmbot-has:setbreeze` | closed 15x8x15 glass box (floor at ground level), full iron armor + diamond sword + shield + bread, 3 summoned persistent breezes plus a best-effort breeze `trial_spawner` (inline `normal_config`), `!fb setbreeze` (BREEZE_SPOT_SET), `!fb breeze 2` | BREEZE_STARTED, BREEZE_KILLED, `BREEZE_DONE ok=true rods=N` with N >= 2, TASK_DONE, >= 2 breeze rods, no DIED/BREEZE_DEATH; `BREEZE_DONE ok=false` fails at once with its reason |
+| S23d mobfarm worn sword, no table in zone | farmbot, baritone, `farmbot-has:MOBFARM_DONE`, `farmbot-has:TOOL_RETIRED` | S23's farm (no mobs), the only weapon an iron sword with 10 uses left (`damage=240`), 8 oak logs in the inventory | MOBFARM_REFUSED / CRAFT_AUTO_REPLACE (or MOBFARM_STARTED), the craft outcome waited for (optional), no DIED, and the whole 49x7x49 zone (radius 24) block-for-block identical: no crafting table (or anything) placed in it |
+| S23e mobfarm avoids a door | farmbot, baritone, `farmbot-has:MOBFARM_DONE` | S23's farm behind a 13-long, 2-high stone wall whose shortest crossing is a closed oak door; the bot starts on the far side | MOBFARM_STARTED/KILL/DONE, TASK_DONE (it walks around instead of giving up on refused door clicks), the arena identical and the door still closed |
+| S24b protection idle + stop mid-raid (**allowed flaky, 1 retry**) | farmbot, baritone, `farmbot-has:DEBUG_BREAK`, a `mixin/*GameMode*` class | S22's village; `!fb setraidspot` with no task running, `debug break` inside the zone; then `!fb raid 1` and `!fb stop` after the first wave with raiders alive | idle: `DEBUG_BREAK ... result=blocked` + `*_PROTECT_BLOCKED`, block unchanged; after the stop (and 30 s more) the whole 25x7x25 arena incl. ring and hut is block-for-block identical (no digging toward raiders) |
+| H1 harness self-test | - | S22's village built and a bed claimed, snapshot, compare, then one fence post removed | the snapshot compares equal, then the comparison fails and names the changed cells (`"expect_fail": true`) |
+| S24 farm protection | farmbot, `farmbot-has:DEBUG_BREAK`, a `mixin/*GameMode*` class | FarmBot's test-only commands (bot client runs with `-Dfarmbot.e2e=true`): `!fb debug zone X Y Z 6 raid` only (a real raid spot's persistent 32-block zone would cover the control too); inside the zone `debug break` / `debug place` (cobblestone in hand), then the same 10 blocks away (control) | inside: `DEBUG_BREAK ... result=blocked`, `DEBUG_PLACE ... result=blocked`, RAID_PROTECT_BLOCKED, blocks unchanged (execute if block + zone snapshot); outside: `result=broken` / `result=placed` and the blocks really changed, no RAID_PROTECT_BLOCKED |
+| S22 raid farm (**allowed flaky, 1 retry**) | farmbot, baritone, `farmbot-has:RAID_STARTED`, `farmbot-has:RAID_SPOT_SET` | the user's farm design: the bot hidden in a 1x1, 2-high stone cell next to a hopper; raiders land on the hopper at 1 HP from a closed 1-wide shaft (no line of sight from outside). A real raid runs (village of claimed POIs in a sealed glass hut, ominous bottle). Gear: full iron, shield, diamond sword with Sweeping Edge III, bread; `!fb setraidspot`, `!fb setraidkill <hopper x y z>`, `!fb raid 1`. Then (a) 3 pillagers in the same tick, (b) a whole wave of 13 (5 pillagers, 3 vindicators, 2 evokers, 3 witches) arriving over 2 s, (c) the raid's own wave raiders delivered onto the hopper at 1 HP every 2 s | RAID_DRINK, RAID_STARTED; (a) all dead <= 1.5 s, (b) all dead <= 3 s after the last arrival (death ranks of evokers/witches and max deaths per ~50 ms sample reported as INFO); >= 2 evokers and >= 16 kills credited to the bot; no DIED/RAID_LOST; RAID_WON optional (max 150 s); farm and hut block-for-block identical (the hopper's collected drops reset first) |
+| S22b raid open arena (**informational**) | as S22 | the old open layout: a fence ring in the open around the bot | reported as `INFO` (pass or fail), never gating: a real farm never exposes the bot like that |
+| S23 mobfarm | farmbot, baritone, `farmbot-has:MOBFARM_DONE`, `farmbot-has:setmobspot` | 1x2, 1-deep pit next to the spot (a 2-deep pit traps the bot, so drops would be unreachable without placing blocks); once MOBFARM_AT_SPOT is logged, 8 NoAI zombies + 2 NoAI skeletons are summoned into it (earlier, Defend would kill them first), a chest 2 blocks away, iron sword; `!fb setmobspot`, `!fb setmobchest`, `!fb mobfarm rotten_flesh 3` | MOBFARM_STARTED, MOBFARM_KILL, MOBFARM_PICKUP, MOBFARM_DONE, TASK_DONE, >= 3 rotten flesh in the inventory or the chest (MOBFARM_DEPOSIT optional), farm unchanged (snapshot; the chest is emptied first because the deposit legitimately fills it) |
+| S23b mobfarm spares golem + villager | same | S23 plus a NoAI iron golem and a NoAI villager next to the spot | as S23, and both alive and never attacked/killed |
+| S23c mobfarm drop behind a block | same | S23 plus one rotten flesh item in a sealed pocket 2 blocks under the surface next to the spot (reachable only by digging, too deep to be picked up through the floor) | as S23, the drop is still there, the pocket and its cover unchanged (snapshot), no TASK_FAILED |
 | S6 privacy | farmbot, baritone, `farmbot-has:MSG_IGNORED` | **runs last**: console `say !fb mine coal_ore 1`, fake lines `<Hacker> ...`, `<Freonik> ...` (public), `Hacker whispers to you: ...`, `[Hacker -> me] ...` | no TASK_* event for 20 s, at least one MSG_IGNORED; over the **whole run** the server log has no `<FarmBotTest> ` chat line and every `FarmBot reply [target]` went to `console` or `Freonik` |
 | LOG | - | after all scenarios | the whole client log has no mixin/crash lines |
 
@@ -161,7 +177,9 @@ command comes back as `<command><--[HERE]` (exact text), and a `/msg` to an abse
 
 Every scenario except S0 starts with `defaults.setup`: survival mode, empty inventory, cleared effects,
 the scenario's difficulty, all non-player entities killed, a fresh 25x25 arena (dirt/grass floor, air
-above) at the origin `0 -60 0` (force-loaded), FarmBot's home parked 40 blocks away with `!fb sethome` (phase 2 never touches ores or webs inside
+above) at the origin `0 -60 0` (force-loaded), every farm spot/chest cleared (`setraidspot clear`, `setraidchest clear`, `setmobspot clear`,
+`setmobchest clear`; zones persist in FarmBot's config and would otherwise protect the next scenario's
+area; the teardown clears them too), FarmBot's home parked 40 blocks away with `!fb sethome` (phase 2 never touches ores or webs inside
 the home zone, `depositRadius` = 10, and S5/S9 move home), bot teleported to the origin, full
 health and food. In
 every await step the lines `FARMBOT_EVENT TASK_FAILED` and `FARMBOT_EVENT DIED` fail the scenario
@@ -194,8 +212,10 @@ bot's feet), offsets like `${X+3}` / `${Y-2}`, `${DIFFICULTY}`.
 
 Scenario keys: `id`, `name`, `requires` (subset of `farmbot`, `baritone`, `fabric-api`), `difficulty`,
 `origin`, `timeout` (whole scenario, seconds), `setup`/`teardown` (false to skip the defaults),
-`continue_on_failure` (run all steps and report every failure, used by S0), `retries` (allowed-flaky:
-re-run the whole scenario after a FAIL up to n times; a pass after a retry is reported as
+`informational` (reported as `INFO`, never gating), `continue_on_failure` (run all steps and report every failure, used by S0), `retries` (allowed-flaky:
+re-run the whole scenario after a FAIL up to n times; any step may be `"expect_fail": true` (it must fail, used by the harness self-test) or `"optional": true` (a
+nice-to-have outcome: when it is not met the scenario still passes, with `optional not met: ...` in
+its reason); a pass after a retry is reported as
 `PASS -- FLAKY: attempt 2; earlier: <reason>`), `cleanup` (steps run after
 the teardown, e.g. removing S9's channel). Log steps take `"from"`: `scenario` (default), `begin`, or a
 mark name.
@@ -215,6 +235,11 @@ Steps (any step may carry `"requires": [roles]`; it is skipped when a role is no
 | `{"count_log": regex, "min": n, "max": m}` | number of matching client lines |
 | `{"count_blocks": [x1,y1,z1,x2,y2,z2], "block": pred, "min"/"max", "until"}` | cells of the box matching a block predicate (`execute if block` per cell) |
 | `await_log` with `"capture": "y", "min"/"max"` | integer bound on a named group of the matched line |
+| `{"snapshot": [x1,y1,z1,x2,y2,z2], "name": n, "offset": [dx,dy,dz]}` | clone the box (block states and block entity data) to a force-loaded reference area (default 96 blocks east) |
+| `{"same_as_snapshot": n}` | `execute if blocks <box> <reference> all`; on a difference the harness lists up to 20 differing cells (cell-by-cell, max 60 s) |
+| `{"drop_wave": [{"type": id, "n": k}, ...], "at": [x,y,z], "spread": s, "max_after_last": s, "max_each": s, "early_types": [...]}` | summon the mobs (1 HP) one by one over `spread` s and poll every ~50 ms until each is dead; gates on `max_after_last` / `max_each`, reports lifetimes, death order and deaths per sample as INFO |
+| `drop_wave` timing | with the tick-timer datapack (`ci/e2e/datapack/e2e`, copied into the world; active when `datapack list enabled` shows `file/e2e`) the times are exact server ticks: arrival spread, all dead after the last arrival, all evokers / all witches dead after the first arrival, max deaths in one tick (`"same_tick": true` summons up to 5 mobs of one type in ONE tick through the macro function `e2e:drop_same_tick`); without it the harness falls back to ~50 ms RCON polling |
+| `{"repeat": [steps], "every": s, "until_log": regex, "timeout": s}` | run sub-steps every `every` s until the client line appears |
 | `{"any_of": [steps]}` | passes when one of the alternative steps passes |
 | `{"wait": s}` | sleep (fails if the client process dies) |
 | `{"check": name}` | built-ins: `username`, `loader_version`, `mods_loaded`, `connected`, `mixin_clean`, `no_crash` |

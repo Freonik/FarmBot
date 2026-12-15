@@ -1,0 +1,9 @@
+{
+  "pack": {
+    "description": "FarmBot E2E tick-exact timers (ci/e2e/E2E.md)",
+    "pack_format": 121,
+    "supported_formats": [1, 999],
+    "min_format": 1,
+    "max_format": 999
+  }
+}
