@@ -142,6 +142,16 @@
           "check": "mods_loaded"
         },
         {
+          "await_log": "FARMBOT_EVENT PROTECT_MIXIN_ACTIVE",
+          "timeout": 30,
+          "from": "begin",
+          "fail_on": [],
+          "requires": [
+            "farmbot-has:PROTECT_MIXIN_ACTIVE"
+          ],
+          "_doc": "FarmBot's protection guard is an optional mixin that could fail silently: require its own 'applied' event (logged when the client joins)"
+        },
+        {
           "await_log": "Baritone world data dir: ",
           "timeout": 60,
           "requires": [
@@ -2142,7 +2152,7 @@
     {
       "id": "H1",
       "name": "harness self-test: village + snapshot",
-      "shard": "raid",
+      "shard": "protect",
       "requires": [],
       "difficulty": "easy",
       "timeout": 180,
@@ -2258,7 +2268,7 @@
         "farmbot",
         "baritone",
         "farmbot-has:RAID_STARTED",
-        "farmbot-has:setraidspot"
+        "farmbot-has:RAID_SPOT_SET"
       ],
       "difficulty": "easy",
       "timeout": 420,
@@ -2384,7 +2394,15 @@
           "wait": 2
         },
         {
+          "mark": "spot"
+        },
+        {
           "chat": "setraidspot"
+        },
+        {
+          "await_log": "FARMBOT_EVENT RAID_SPOT_SET",
+          "timeout": 15,
+          "from": "spot"
         },
         {
           "wait": 2
@@ -2438,12 +2456,175 @@
           "optional": true
         },
         {
+          "await_log": "FARMBOT_EVENT RAID_DONE",
+          "timeout": 60,
+          "from": "m",
+          "fail_on": [],
+          "optional": true
+        },
+        {
           "same_as_snapshot": "raidfarm"
         }
       ],
       "cleanup": [
         {
           "rcon": "gamerule minecraft:random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "id": "S24",
+      "name": "farm protection",
+      "shard": "protect",
+      "requires": [
+        "farmbot",
+        "farmbot-has:RAID_PROTECT_BLOCKED",
+        "farmbot-has:DEBUG_BREAK"
+      ],
+      "timeout": 180,
+      "continue_on_failure": true,
+      "_doc": "Proves the block-protection guard (an optional mixin) really works, using FarmBot's test-only commands (-Dfarmbot.e2e=true). !fb setraidspot + !fb debug zone (radius 6) at the origin; inside the zone `debug break` and `debug place` must be refused (DEBUG_BREAK/DEBUG_PLACE result=blocked, RAID_PROTECT_BLOCKED) and the blocks stay unchanged (execute if block + snapshot); outside the zone (control, 10 blocks away) the same commands really break and place.",
+      "steps": [
+        {
+          "rcon": "setblock ${X+2} ${Y} ${Z} minecraft:stone"
+        },
+        {
+          "rcon": "setblock ${X+2} ${Y} ${Z+2} minecraft:stone"
+        },
+        {
+          "rcon": "setblock ${X+10} ${Y} ${Z} minecraft:stone"
+        },
+        {
+          "rcon": "setblock ${X+10} ${Y} ${Z+2} minecraft:stone"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:cobblestone 16"
+        },
+        {
+          "rcon": "tp ${BOT} ${X} ${Y} ${Z}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "setraidspot"
+        },
+        {
+          "await_log": "FARMBOT_EVENT RAID_SPOT_SET",
+          "timeout": 15,
+          "from": "m"
+        },
+        {
+          "chat": "debug zone ${X} ${Y} ${Z} 6"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "snapshot": [
+            "${X-6}",
+            "${Y-2}",
+            "${Z-6}",
+            "${X+6}",
+            "${Y+2}",
+            "${Z+6}"
+          ],
+          "name": "zone"
+        },
+        {
+          "mark": "in"
+        },
+        {
+          "chat": "debug break ${X+2} ${Y} ${Z}"
+        },
+        {
+          "await_log": "FARMBOT_EVENT DEBUG_BREAK .*result=blocked",
+          "timeout": 20,
+          "from": "in",
+          "fail_on": [
+            "DEBUG_BREAK .*result=broken"
+          ]
+        },
+        {
+          "await_log": "FARMBOT_EVENT RAID_PROTECT_BLOCKED",
+          "timeout": 10,
+          "from": "in",
+          "fail_on": []
+        },
+        {
+          "rcon": "execute if block ${X+2} ${Y} ${Z} minecraft:stone",
+          "expect": "Test passed"
+        },
+        {
+          "mark": "inp"
+        },
+        {
+          "chat": "debug place ${X+2} ${Y} ${Z+2}"
+        },
+        {
+          "await_log": "FARMBOT_EVENT DEBUG_PLACE .*result=blocked",
+          "timeout": 20,
+          "from": "inp",
+          "fail_on": [
+            "DEBUG_PLACE .*result=placed"
+          ]
+        },
+        {
+          "rcon": "execute if block ${X+2} ${Y+1} ${Z+2} minecraft:air",
+          "expect": "Test passed"
+        },
+        {
+          "same_as_snapshot": "zone"
+        },
+        {
+          "rcon": "tp ${BOT} ${X+9} ${Y} ${Z+1}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "mark": "out"
+        },
+        {
+          "chat": "debug break ${X+10} ${Y} ${Z}"
+        },
+        {
+          "await_log": "FARMBOT_EVENT DEBUG_BREAK .*result=broken",
+          "timeout": 30,
+          "from": "out",
+          "fail_on": []
+        },
+        {
+          "rcon": "execute if block ${X+10} ${Y} ${Z} minecraft:air",
+          "expect": "Test passed",
+          "until": 5
+        },
+        {
+          "mark": "outp"
+        },
+        {
+          "chat": "debug place ${X+10} ${Y} ${Z+2}"
+        },
+        {
+          "await_log": "FARMBOT_EVENT DEBUG_PLACE .*result=placed",
+          "timeout": 20,
+          "from": "outp",
+          "fail_on": []
+        },
+        {
+          "rcon": "execute if block ${X+10} ${Y+1} ${Z+2} minecraft:cobblestone",
+          "expect": "Test passed",
+          "until": 5
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT RAID_PROTECT_BLOCKED",
+          "from": "out"
+        },
+        {
+          "chat": "debug zone clear"
         }
       ]
     },

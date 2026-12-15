@@ -50,6 +50,11 @@ MIXIN_PATTERNS = [
     r"Mixin apply failed",
     r"@Mixin target \S+ was not found",
     r"Error loading class: \S+ \(java\.lang\.ClassNotFoundException",
+    # optional ("required": false) mixin configs and injectors fail with warnings only - match those too
+    r"failed injection check",
+    r"Injection validation failed",
+    r"Mixin \S+ (?:could not be applied|failed to apply)",
+    r"(?:WARN|ERROR)\]: .*farmbot\.mixins\.json",
 ]
 CRASH_PATTERNS = [
     r"---- Minecraft Crash Report ----",
@@ -1550,7 +1555,8 @@ def main(argv: list[str]) -> int:
     r.add_argument("--rcon-port", type=int, default=25575)
     r.add_argument("--rcon-password", default="farmbot-e2e")
     r.add_argument("--server-mem", default="2G")
-    r.add_argument("--client-jvm", default="-Xmx3G -Xms1G")
+    # -Dfarmbot.e2e=true enables FarmBot's test-only commands (debug break/place/zone), used by S24
+    r.add_argument("--client-jvm", default="-Xmx3G -Xms1G -Dfarmbot.e2e=true")
     r.add_argument("--server-timeout", type=float, default=300)
     r.add_argument("--join-timeout", type=float, default=420)
     r.add_argument("--display", default=":99")

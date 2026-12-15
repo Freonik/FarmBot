@@ -48,7 +48,7 @@ env:
   E2E_FABRIC_API: ${{ inputs.fabric_api || vars.E2E_FABRIC_API || '0.169.4+26.4' }}
   E2E_HMC: ${{ inputs.hmc_version || vars.E2E_HMC || '3.0.0-RC9' }}
   # branch default FarmBot source: the only place to change it (main uses 'self')
-  E2E_FARMBOT: ${{ inputs.farmbot || vars.E2E_FARMBOT || 'self' }}
+  E2E_FARMBOT: ${{ inputs.farmbot || vars.E2E_FARMBOT || 'p4-raid' }}
   E2E_BARITONE: ${{ inputs.baritone || vars.E2E_BARITONE || 'auto' }}
   E2E_SCENARIOS: ${{ inputs.scenarios || vars.E2E_SCENARIOS || 'all' }}
   E2E_RENDER: ${{ inputs.render || vars.E2E_RENDER || 'auto' }}
