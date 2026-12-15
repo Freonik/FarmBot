@@ -2332,7 +2332,7 @@
       "difficulty": "easy",
       "timeout": 480,
       "retries": 1,
-      "_doc": "ALLOWED-FLAKY (1 retry). Mirrors the user's raid farm: the bot hides in a 1x1, 2-high stone cell (no line of sight from outside) next to a hopper; raiders arrive down a 1-wide closed shaft and land on the hopper at 1 HP, right in front of the bot. A real raid runs (village of claimed POIs in a sealed glass hut + ominous bottle). Gear: full iron armor, shield, diamond sword with Sweeping Edge III, bread. !fb setraidspot (+ setraidkill on the hopper column when the build has it), !fb raid 1, then: (a) 3 pillagers in the same tick: all dead within 1.5 s; (b) a whole wave of 13 (5 pillagers, 3 vindicators, 2 evokers, 3 witches) arriving over 2 s: all dead within 3 s after the last one (death order of evokers/witches and the most deaths per ~50 ms sample are reported as INFO); >= 2 evokers and >= 16 kills credited to the bot; no DIED/RAID_LOST; (c) the raid's own wave raiders are delivered onto the hopper at 1 HP every 2 s until RAID_WON (optional, max 150 s); farm and hut block-for-block identical (hopper contents reset first).",
+      "_doc": "ALLOWED-FLAKY (1 retry). Mirrors the user's raid farm: the bot hides in a 1x1, 2-high stone cell (no line of sight from outside) next to a hopper at its foot level (a hopper one block higher left the raiders' heads out of the bot's line of sight under its cell ceiling); raiders arrive down a 1-wide closed shaft and land on the hopper at 1 HP, right in front of the bot. A real raid runs (village of claimed POIs in a sealed glass hut + ominous bottle). Gear: full iron armor, shield, diamond sword with Sweeping Edge III, bread. !fb setraidspot (+ setraidkill on the hopper column when the build has it), !fb raid 1, then: (a) 3 pillagers in the same tick: all dead within 1.5 s; (b) a whole wave of 13 (5 pillagers, 3 vindicators, 2 evokers, 3 witches) arriving over 2 s: all dead within 3 s after the last one (death order of evokers/witches and the most deaths per ~50 ms sample are reported as INFO); >= 2 evokers and >= 16 kills credited to the bot; no DIED/RAID_LOST; (c) the raid's own wave raiders are delivered onto the hopper at 1 HP every 2 s until RAID_WON (optional, max 150 s); farm and hut block-for-block identical (hopper contents reset first).",
       "steps": [
         {
           "rcon": "gamerule minecraft:random_tick_speed 0"
@@ -2391,11 +2391,11 @@
           "_doc": "the bot's hidden 1x1, 2-high cell"
         },
         {
-          "rcon": "setblock ${X+1} ${Y} ${Z} minecraft:hopper[facing=down]",
-          "_doc": "raiders land on this hopper, right in front of the bot at foot/eye level"
+          "rcon": "setblock ${X+1} ${Y-1} ${Z} minecraft:hopper[facing=down]",
+          "_doc": "raiders land on this hopper at the bot's foot level (mob eyes level with the bot's: clear line of sight through the opening)"
         },
         {
-          "rcon": "fill ${X+1} ${Y+1} ${Z} ${X+1} ${Y+7} ${Z} minecraft:air",
+          "rcon": "fill ${X+1} ${Y} ${Z} ${X+1} ${Y+7} ${Z} minecraft:air",
           "_doc": "1x1 kill column on the hopper + the 1-wide drop shaft above it (closed at the top)"
         },
         {
@@ -2459,7 +2459,7 @@
           "rcon": "give ${BOT} minecraft:ominous_bottle 2"
         },
         {
-          "rcon": "tp ${BOT} ${X+0.5} ${Y} ${Z+0.5} facing ${X+1.5} ${Y+0.5} ${Z+0.5}",
+          "rcon": "tp ${BOT} ${X+0.5} ${Y} ${Z+0.5} facing ${X+1.5} ${Y-0.5} ${Z+0.5}",
           "_doc": "stand in the middle of the cell, looking at the centre of the hopper (setraidkill takes the looked-at cell)"
         },
         {
@@ -2520,7 +2520,7 @@
           ],
           "at": [
             "${X+1}",
-            "${Y+1}",
+            "${Y}",
             "${Z}"
           ],
           "spread": 0,
@@ -2553,7 +2553,7 @@
           ],
           "at": [
             "${X+1}",
-            "${Y+1}",
+            "${Y}",
             "${Z}"
           ],
           "spread": 2.0,
@@ -2589,7 +2589,7 @@
               "optional": true
             },
             {
-              "rcon": "tp @e[type=#minecraft:raiders,type=!minecraft:ravager,tag=!e2e_tick3,tag=!e2e_wave13] ${X+1} ${Y+1} ${Z}",
+              "rcon": "tp @e[type=#minecraft:raiders,type=!minecraft:ravager,tag=!e2e_tick3,tag=!e2e_wave13] ${X+1} ${Y} ${Z}",
               "optional": true
             }
           ],
@@ -2607,7 +2607,7 @@
           "wait": 3
         },
         {
-          "rcon": "data merge block ${X+1} ${Y} ${Z} {Items:[],TransferCooldown:0}",
+          "rcon": "data merge block ${X+1} ${Y-1} ${Z} {Items:[],TransferCooldown:0}",
           "_doc": "the hopper legitimately collects the drops: reset its contents before the block-for-block comparison"
         },
         {
