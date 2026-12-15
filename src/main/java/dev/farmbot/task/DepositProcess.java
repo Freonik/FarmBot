@@ -75,17 +75,29 @@ public final class DepositProcess {
 	}
 
 	public DepositProcess(java.util.function.Predicate<ItemStack> alsoKeep) {
-		this(alsoKeep, null, null);
+		this(alsoKeep, null);
 	}
 
-	/** One given container (e.g. a farm's chest) instead of the containers near home; null = home. */
-	private final BlockPos fixedChest;
-	private final String fixedDimension;
+	/**
+	 * A single fixed container instead of the home chests (e.g. the mob farm's chest): the bot walks next to
+	 * it and fills only that container (both halves of a double chest).
+	 *
+	 * @param label used in messages, e.g. "the mob chest"
+	 */
+	public record Target(BlockPos pos, String dimension, String label) {
+	}
 
+	/** Null = the chests/barrels within {@code depositRadius} of home. */
+	private final Target target;
+
+	/** One given container in a dimension (raid chest); {@code null} chest = home. */
 	public DepositProcess(java.util.function.Predicate<ItemStack> alsoKeep, BlockPos fixedChest, String fixedDimension) {
+		this(alsoKeep, fixedChest == null ? null : new Target(fixedChest.immutable(), fixedDimension, "the chest"));
+	}
+
+	public DepositProcess(java.util.function.Predicate<ItemStack> alsoKeep, Target target) {
 		this.alsoKeep = alsoKeep;
-		this.fixedChest = fixedChest == null ? null : fixedChest.immutable();
-		this.fixedDimension = fixedDimension;
+		this.target = target;
 	}
 
 	public int deposited() {
@@ -131,11 +143,15 @@ public final class DepositProcess {
 	/** @return RUNNING, DONE or FAILED */
 	public TaskStatus tick(BotContext ctx) {
 		BlockPos homePos;
-		if (fixedChest != null) {
-			if (!ctx.dimension().equals(fixedDimension)) {
-				return TaskStatus.failed("the chest is in " + fixedDimension + ", I am in " + ctx.dimension());
+		double arrive;
+		double fallback;
+		if (target != null) {
+			if (!target.dimension().equals(ctx.dimension())) {
+				return TaskStatus.failed(target.label() + " is in " + target.dimension() + ", I am in " + ctx.dimension());
 			}
-			homePos = fixedChest;
+			homePos = target.pos();
+			arrive = 4;
+			fallback = 6;
 		} else {
 			Home home = ctx.cfg().home;
 			if (home == null) {
@@ -145,6 +161,8 @@ public final class DepositProcess {
 				return TaskStatus.failed("home is in " + home.dimension() + ", I am in " + ctx.dimension());
 			}
 			homePos = new BlockPos(home.x(), home.y(), home.z());
+			arrive = Math.max(4, ctx.cfg().depositRadius - 2);
+			fallback = ctx.cfg().depositRadius + 2.0;
 		}
 		if (!started) {
 			started = true;
@@ -152,7 +170,7 @@ public final class DepositProcess {
 		}
 		switch (phase) {
 			case GO_HOME -> {
-				if (ctx.player().blockPosition().closerThan(homePos, Math.max(4, ctx.cfg().depositRadius - 2))) {
+				if (ctx.player().blockPosition().closerThan(homePos, arrive)) {
 					BaritoneBridge.cancelAll();
 					phase(ctx, Phase.SCAN);
 				} else if (!actionDone) {
@@ -161,10 +179,10 @@ public final class DepositProcess {
 						return TaskStatus.failed("Baritone unavailable");
 					}
 				} else if (ctx.tick() - phaseStart > 40 && !BaritoneBridge.isGoalActive()) {
-					if (ctx.player().blockPosition().closerThan(homePos, ctx.cfg().depositRadius + 2.0)) {
+					if (ctx.player().blockPosition().closerThan(homePos, fallback)) {
 						phase(ctx, Phase.SCAN);
 					} else {
-						return TaskStatus.failed("cannot reach home");
+						return TaskStatus.failed(target != null ? "cannot reach " + target.label() : "cannot reach home");
 					}
 				}
 				return TaskStatus.RUNNING;
@@ -172,7 +190,8 @@ public final class DepositProcess {
 			case SCAN -> {
 				scan(ctx, homePos);
 				if (chests.isEmpty()) {
-					return TaskStatus.failed("no usable chest or barrel within " + ctx.cfg().depositRadius + " blocks of home");
+					return TaskStatus.failed(target != null ? "no chest or barrel at " + target.label() + " " + homePos.toShortString()
+							: "no usable chest or barrel within " + ctx.cfg().depositRadius + " blocks of home");
 				}
 				chest = chests.remove(0);
 				phase(ctx, Phase.WALK);
@@ -330,7 +349,8 @@ public final class DepositProcess {
 			if (deposited > 0) {
 				return TaskStatus.done("deposited " + deposited + " items (containers full, some items kept)");
 			}
-			return TaskStatus.failed("all containers near home are full or unreachable");
+			return TaskStatus.failed(target != null ? target.label() + " is full or unreachable"
+					: "all containers near home are full or unreachable");
 		}
 		chest = chests.remove(0);
 		phase(ctx, Phase.WALK);
@@ -339,9 +359,9 @@ public final class DepositProcess {
 
 	private void scan(BotContext ctx, BlockPos home) {
 		chests.clear();
-		if (fixedChest != null) {
-			if (isContainer(ctx, fixedChest) && !done.contains(fixedChest)) {
-				chests.add(fixedChest);
+		if (target != null) {
+			if (isContainer(ctx, home) && !done.contains(home)) {
+				chests.add(home.immutable());
 			}
 			return;
 		}

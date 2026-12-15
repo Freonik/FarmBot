@@ -243,6 +243,78 @@ Events: `XP_STARTED level=<n> target=<t> mode=<ores|mobfarm> requested=<mode> re
 are logged as `ATTACKED ... xp=true`. Config: `"xp": {"spot": {"x": 10, "y": 64, "z": -3, "dimension":
 "minecraft:overworld"}}` (written by `setxpspot`).
 
+### Item mob farm (`mobfarm`, `setmobspot`, `setmobchest`)
+
+Farms the drops of a mob farm (gunpowder, bones, string, ender pearls, gold, ...).
+
+| Command | Description |
+|---|---|
+| `setmobspot` | Save the bot's current block + dimension as the AFK spot of the mob farm (`mobfarm.spot`). |
+| `setmobspot <x> <y> <z>` | Same with whole-block coordinates (dimension = the bot's current one). `setmobspot clear` removes it. |
+| `setmobchest` | Save the nearest chest or barrel within 6 blocks of the bot as the deposit chest (`mobfarm.chest`). `setmobchest clear` = deposit into the home chests. |
+| `mobfarm` | Farm until `stop`. |
+| `mobfarm <minutes>` | Farm for 1-10080 minutes, e.g. `mobfarm 120`. |
+| `mobfarm <item> <count>` | Farm until `count` of `item` were picked up, e.g. `mobfarm gunpowder 640`. |
+
+Run: needs the spot in the current dimension and a usable sword or axe (else it stops like other tasks without a
+tool; `craft.autoReplace` may craft one and restart it). It walks to the spot and stands there (it walks back when
+pushed more than 2 blocks away) and hits mobs in reach with the XP mob farm's combat (attack at >= 90 % cooldown,
+turn one tick before hitting, never a retired tool, no sword while its sweep would hit anything it must not hit -
+then an axe or bare hands). Weapon: the best usable sword/axe, but a weapon with **Looting** is preferred when its
+damage is at least 7/8 of the best one (e.g. a Looting diamond sword over a plain netherite sword, not a Looting iron
+sword over a diamond sword). Targets:
+- hostile mobs; neutral ones (spiders, ...) only while aggressive (or after they hurt the bot);
+- never players, named, tamed or leashed mobs, iron/snow/copper golems, villagers or wandering traders;
+- **endermen** only when they are already aggressive, or any in reach with `mobfarm.attackEndermen` (enderman farms).
+  The bot never looks into the eyes of an enderman it is not attacking: when idle it looks at the ground (or, with an
+  enderman below the spot, in another safe direction), and it aims at another mob only along a line that keeps a wide
+  safety cone (4x vanilla's) away from every other enderman's eyes within 64 blocks - otherwise it waits;
+- **zombified piglins** only when aggressive, or any in reach with `mobfarm.goldFarm` (gold farms; the owner is warned
+  on every start that this angers their group); **piglins and piglin brutes** only when aggressive, never because of
+  `goldFarm`. A sword sweep that would touch a calm zombified piglin/enderman/piglin (or any other non-target) is
+  never done.
+
+While it stands on the spot, the normal defence leaves the mobs there to the farm task (it never walks toward mobs
+behind glass or in the chute); a creeper that is about to explode is still handled by the defence, and eating and
+the low-health flee work as usual. Item drops lying for 1 s within 4 blocks of the spot are picked up (the bot never
+goes more than 4.5 blocks from the spot, at most 5 s per drop, then the drop is ignored for 30 s) and it walks back.
+When only `mobfarm.depositAtFreeSlots` (default 3) or fewer slots are free it walks to the mob chest (else the home
+chests) and deposits everything except gear, good food, `keepItems`, one stack of Baritone's throwaway blocks and one
+stack per replanting seed (same rules as `deposit`), then returns. If a deposit frees too little it deposits again
+only when the inventory is full; still full after that = stop. Picked-up items are counted per item (inventory
+increases while no container is open); the run stops at the item target or time limit. `status` shows the phase, minutes elapsed/left, the item
+target, kills (mobs the bot hit that die within 10 s), the top 5 collected items and the deposits.
+
+**Farm protection (never break or place at the farm).** While a mob-farm run is the current task, Baritone may neither
+break nor place blocks anywhere (also during defence, flee, eating, the deposit walk and drop pickup), no parkour,
+no water-bucket falls, no drops higher than one block. Inside the zone - `mobfarm.protectRadius` (default 24) blocks
+horizontally and `mobfarm.protectHeight` (default 16) blocks vertically around the spot and around the mob chest -
+a hard guard (Fabric's client block/item callbacks) cancels every block break, every right-click on a block except
+opening a chest/barrel (not sneaking), and every item use except food/drinks/shield (no buckets, blocks, torches,
+spawn eggs) - whoever triggers it - and a break already in progress there is stopped. Each cancel logs
+`MOBFARM_PROTECT_BLOCKED` and stops Baritone; 5 within a minute stop the run with a report. A drop that cannot be
+reached without digging is skipped; when the spot (also after knockback) cannot be approached by 1 block for 60 s,
+or the chest cannot be reached, the run stops and reports instead of digging.
+
+| Key (`mobfarm.*`) | Default | Meaning |
+|---|---|---|
+| `spot` | `null` | `{x, y, z, dimension}`, written by `setmobspot`. |
+| `chest` | `null` | `{x, y, z, dimension}`, written by `setmobchest`; `null` = home chests. |
+| `depositAtFreeSlots` | `3` | Deposit when this many or fewer inventory slots are free (0-35; 0 = when full). |
+| `attackEndermen` | `false` | Enderman farm: attack calm endermen in reach too. |
+| `goldFarm` | `false` | Gold farm: attack calm zombified piglins in reach too (angers their group). |
+| `protectRadius` | `24` | Protected zone, blocks horizontally around the spot and the chest (4-64). |
+| `protectHeight` | `16` | Protected zone, blocks above/below (4-64). |
+
+Events: `MOBFARM_STARTED spot= dim= minutes= item= count= deposit=chest x,y,z|home|none goldFarm= attackEndermen= zone=`,
+`MOBFARM_AT_SPOT at= dim=`, `MOBFARM_KILL type= id= kills=`, `MOBFARM_PICKUP item= count= total=`,
+`MOBFARM_DEPOSIT items= containers= to=chest|home deposits=`, `MOBFARM_DONE reason=<item_target|time|cancelled|...>
+minutes= kills= collected= deposits= top=`, `MOBFARM_REFUSED reason=<no_spot|other_dimension|no_weapon|spot_unreachable|deposit_failed>`,
+`MOBFARM_SPOT_SET at= dim=`, `MOBFARM_CHEST_SET at= dim= block=`, `MOBFARM_PROTECT_BLOCKED kind=<break|use_block|use_item|break_in_progress> pos=`;
+hits are logged as `ATTACKED ... mobfarm=true`, deposits also as `DEPOSITED ... mobfarm=true`.
+Česky: `!fb setmobspot` (stůj na AFK místě farmy), `!fb setmobchest` (u truhly), `!fb mobfarm [minuty | předmět počet]`;
+bot na farmě nikdy nic nerozbije ani nepoloží.
+
 ### Ore heights
 
 FarmBot knows where each ore generates. The table (`dev.farmbot.logic.OreTable`) is generated from the

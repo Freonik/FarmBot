@@ -394,8 +394,9 @@ public final class BaritoneBridge {
 	}
 
 	/**
-	 * Field/pen mode: no block breaking or placing by Baritone at all and no jumping where avoidable
-	 * (jumping or falling onto farmland tramples it). {@code false} restores the previous values.
+	 * Field/pen/farm-spot mode: no block breaking or placing by Baritone at all and no jumping where avoidable
+	 * (jumping or falling onto farmland tramples it), no parkour and no water-bucket falls. {@code false}
+	 * restores the previous values (parkour / bucket falls only when FarmBot goes idle).
 	 */
 	public static void setGentleMovement(boolean gentle) {
 		try {
@@ -410,6 +411,17 @@ public final class BaritoneBridge {
 				set(s.jumpPenalty, Math.max(10.0, s.jumpPenalty.value));
 				// no multi-block drops onto farmland (Baritone still walks single steps down)
 				set(s.maxFallHeightNoWater, 0);
+				// no parkour and no water-bucket landings (a bucket would place water). Only switched off here;
+				// they are put back by restoreSettings when FarmBot goes idle, never in between.
+				if (s.allowParkour.value) {
+					set(s.allowParkour, false);
+				}
+				if (s.allowParkourPlace.value) {
+					set(s.allowParkourPlace, false);
+				}
+				if (s.allowWaterBucketFall.value) {
+					set(s.allowWaterBucketFall, false);
+				}
 			} else {
 				restore(s.maxFallHeightNoWater);
 				restore(s.allowPlace);
