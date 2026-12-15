@@ -40,4 +40,12 @@ class FarmProtectionTest {
 		assertEquals("FARMBOT_EVENT RAID_PROTECT_BLOCKED zone=spot what=break_stone_at_1,2,3",
 				FarmProtection.eventLine(spot, "break stone at 1,2,3"));
 	}
+
+	@Test
+	void debugCommandsDoNotExistWithoutTheE2eProperty() {
+		assertNull(System.getProperty("farmbot.e2e"));
+		assertFalse(ProtectDebug.enabled());
+		assertFalse(ProtectDebug.handle(null, "debug break 1 2 3", null), "not a command in normal play");
+		assertFalse(ProtectDebug.handle(null, "debug place 1 2 3", null));
+	}
 }

@@ -40,6 +40,11 @@ public final class FarmProtection {
 
 	private static final Map<String, Registration> REGISTRATIONS = new ConcurrentHashMap<>();
 	private static volatile long blockedCount;
+	/** Every refused action, including test-only debug ones (ProtectDebug). */
+	private static volatile long blockedEventCount;
+	/** Set by ProtectDebug around its own calls: those refusals do not count as task actions. */
+	static volatile boolean debugAction;
+	private static volatile boolean mixinReported;
 	private static volatile String lastBlocked = "";
 	private static volatile long lastLogNanos;
 
@@ -72,6 +77,18 @@ public final class FarmProtection {
 			}
 		}
 		return out;
+	}
+
+	static long blockedEventCount() {
+		return blockedEventCount;
+	}
+
+	/** Called by the mixin when MultiPlayerGameMode is created: proves the guard is installed (logged once). */
+	public static void mixinActive() {
+		if (!mixinReported) {
+			mixinReported = true;
+			Log.info("FARMBOT_EVENT PROTECT_MIXIN_ACTIVE");
+		}
 	}
 
 	/** Number of blocked actions so far (tasks compare it to notice a block). */
@@ -191,11 +208,14 @@ public final class FarmProtection {
 	}
 
 	private static void blocked(FarmZone z, String what) {
-		blockedCount++;
+		blockedEventCount++;
+		if (!debugAction) {
+			blockedCount++;
+		}
 		lastBlocked = what + " (" + z.describe() + ")";
 		BaritoneBridge.forceStop();
 		long now = System.nanoTime();
-		if (now - lastLogNanos > 1_000_000_000L) { // continueDestroyBlock repeats every tick: log once a second
+		if (debugAction || now - lastLogNanos > 1_000_000_000L) { // continueDestroyBlock repeats every tick: log once a second
 			lastLogNanos = now;
 			Log.info(eventLine(z, what));
 		}

@@ -11,6 +11,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -21,6 +22,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(MultiPlayerGameMode.class)
 public abstract class MultiPlayerGameModeMixin {
+	@Inject(method = "<init>", at = @At("RETURN"), require = 0)
+	private void farmbot$init(CallbackInfo ci) {
+		FarmProtection.mixinActive(); // FARMBOT_EVENT PROTECT_MIXIN_ACTIVE (once), proves the guard is installed
+	}
+
 	@Inject(method = "startDestroyBlock", at = @At("HEAD"), cancellable = true, require = 0)
 	private void farmbot$startDestroy(BlockPos pos, Direction face, CallbackInfoReturnable<Boolean> cir) {
 		if (FarmProtection.onBreak(pos)) {

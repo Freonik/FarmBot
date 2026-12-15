@@ -47,6 +47,7 @@ public final class CommandHandler {
 		}
 		if (dev.farmbot.xp.XpCommands.handle(bot, ctx, line, reply)) return; // xp <levels> [mode], setxpspot [clear]
 		if (dev.farmbot.raid.RaidCommands.handle(ctx, line, reply, sender)) return; // raid, setraidspot, setraidchest
+		if (dev.farmbot.protect.ProtectDebug.handle(ctx, line, reply)) return; // only with -Dfarmbot.e2e=true
 		CommandParser.Result r = CommandParser.parse(line);
 		if (!r.ok()) {
 			ctx.chat().reply(reply, r.error());

@@ -395,7 +395,11 @@ walks). Additionally every block break and every use-on-block click of the clien
 checked: on a block in a zone it is cancelled, Baritone is stopped and `RAID_PROTECT_BLOCKED` is logged (opening a
 chest/barrel or another menu block there is still allowed). If the spot cannot be reached without breaking blocks
 the run stops with "can't reach the raid spot without breaking blocks". The same zones (`FarmProtection`) are
-available to other farm features.
+available to other farm features. When the client creates its game mode (joining a world) the log shows `FARMBOT_EVENT PROTECT_MIXIN_ACTIVE`,
+proving the guard is installed. Test-only (JVM option `-Dfarmbot.e2e=true`; the commands do not exist otherwise):
+`debug break x y z` / `debug place x y z` call the real break / use-on-block code on that block
+(`FARMBOT_EVENT DEBUG_BREAK|DEBUG_PLACE pos=.. result=broken|placed|blocked|not_placed|timeout|no_block`), and
+`debug zone x y z r` / `debug zone clear` set a test protection zone.
 
 Config `"raid": {"spot": {...}, "chest": {...}, "preferredLevel": 0, "triggerSeconds": 60, "keepCrossbows": false,
 "depositAt": 80, "equipTotem": true, "cooldownSeconds": 5, "resumeAfterDeath": false, "protectRadius": 32,
