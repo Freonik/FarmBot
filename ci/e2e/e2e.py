@@ -490,6 +490,7 @@ class Session:
         self.owner_runs = 0
         self.watchdog_fired: str | None = None
         self.snapshots: dict[str, tuple] = {}
+        self.step_notes: list[str] = []
 
     # ---------------------------------------------------------------- helpers
     def slog(self, msg: str) -> None:
@@ -970,6 +971,29 @@ class Session:
             hit = self.server_log().find(rx, self.log_index(step, start, "server"))
             if hit:
                 raise StepFailure(f"forbidden line in server log: {hit[1].string.strip()[:300]}")
+        elif "drop_wave" in step:
+            self.drop_wave(step, env, deadline)
+        elif "repeat" in step:
+            # run sub-steps every `every` s until a client log line appears (or the time is up)
+            rx = re.compile(subst(step["until_log"], env)) if step.get("until_log") else None
+            t_end = min(now() + float(step.get("timeout", 60)), deadline)
+            begin = clog.size()
+            n = 0
+            while now() < t_end:
+                if rx and clog.find(rx, begin):
+                    self.slog(f"  repeat: /{rx.pattern}/ seen after {n} round(s)")
+                    return
+                for sub in step["repeat"]:
+                    try:
+                        self.run_step(sub, env, start, deadline)
+                    except StepFailure as e:
+                        self.slog(f"  repeat sub-step failed (ignored): {e}")
+                n += 1
+                time.sleep(float(step.get("every", 2)))
+            if rx and not step.get("optional"):
+                raise StepFailure(f"repeat: /{rx.pattern}/ not seen within {step.get('timeout', 60)}s")
+            if rx:
+                raise StepFailure(f"repeat: /{rx.pattern}/ not seen within {step.get('timeout', 60)}s")
         elif "snapshot" in step:
             # copy a box block-for-block (states + block entity data) to a force-loaded reference area
             box = [int(subst(str(v), env)) for v in step["snapshot"]]
@@ -1132,6 +1156,7 @@ class Session:
         soft = bool(sc.get("continue_on_failure", False))
         failures: list[str] = []
         notes: list[str] = []
+        self.step_notes = notes
         try:
             for step in steps:
                 if now() > deadline:
@@ -1157,7 +1182,7 @@ class Session:
                 raise StepFailure(" | ".join(failures))
             res.update(status=PASS, reason=" | ".join(notes))
         except StepFailure as e:
-            res.update(status=FAIL, reason=str(e))
+            res.update(status=FAIL, reason=str(e) + ("" if not notes else " | " + " | ".join(notes)))
         except Exception as e:  # harness bug: still report, never crash the session
             res.update(status=FAIL, reason=f"harness error: {type(e).__name__}: {e}")
         finally:
@@ -1309,6 +1334,91 @@ class Session:
                     os.killpg(p.p.pid, signal.SIGKILL)
                 except (ProcessLookupError, PermissionError):
                     pass
+
+    def drop_wave(self, step: dict, env: dict, deadline: float) -> None:
+        """Summon mobs one by one (spread over `spread` s) at `at`, then measure when each one dies.
+
+        Gating: all dead within `max_after_last` s after the last arrival, and (if given) each dead within
+        `max_each` s of its own arrival. Reported (INFO): the death order of `early_types` and the most
+        deaths seen in one ~50 ms sample (a hint for sweeping hits)."""
+        assert self.rcon is not None
+        x, y, z = (int(subst(str(v), env)) for v in step["at"])
+        mobs: list[str] = []
+        for spec in step["drop_wave"]:
+            mobs += [spec["type"]] * int(spec.get("n", 1))
+        # interleave so that the special mobs are not simply first
+        if step.get("order", "interleave") == "interleave":
+            buckets: dict[str, list[str]] = {}
+            for m in mobs:
+                buckets.setdefault(m, []).append(m)
+            keys = sorted(buckets, key=lambda k: -len(buckets[k]))
+            mixed: list[str] = []
+            while any(buckets.values()):
+                for k in keys:
+                    if buckets[k]:
+                        mixed.append(buckets[k].pop())
+            mobs = mixed
+        spread = float(step.get("spread", 2.0))
+        gap = spread / max(1, len(mobs) - 1) if len(mobs) > 1 else 0.0
+        tagp = f"e2e_{step.get('name', 'wave')}"
+        hp = step.get("health", "1f")
+        spawned: dict[int, float] = {}
+        died: dict[int, float] = {}
+        order: list[int] = []
+        max_batch = 0
+        t0 = now()
+        i_next = 0
+        last_spawn = None
+        limit = float(step.get("timeout", 30))
+        while now() < min(deadline, t0 + limit):
+            # spawn what is due
+            while i_next < len(mobs) and now() - t0 >= i_next * gap:
+                out = self.rcon.command(f'summon {mobs[i_next]} {x} {y} {z} {{Health:{hp},PersistenceRequired:1b,'
+                                        f'Tags:["{tagp}","{tagp}_{i_next}"]}}')
+                spawned[i_next] = now()
+                last_spawn = spawned[i_next]
+                if "Summoned" not in out:
+                    raise StepFailure(f"summon {mobs[i_next]} failed: {out.strip()[:200]}")
+                i_next += 1
+            batch = 0
+            for i in list(spawned):
+                if i in died:
+                    continue
+                if "Test passed" not in self.rcon.command(f"execute if entity @e[tag={tagp}_{i}]"):
+                    died[i] = now()
+                    order.append(i)
+                    batch += 1
+            max_batch = max(max_batch, batch)
+            if i_next >= len(mobs) and len(died) == len(mobs):
+                break
+            time.sleep(0.05)
+        alive = [mobs[i] for i in range(len(mobs)) if i not in died]
+        life = {i: died[i] - spawned[i] for i in died}
+        lines = [f"{mobs[i].split(':')[-1]}#{i} lived {life[i]:.2f}s" for i in order]
+        self.slog(f"  drop_wave {tagp}: {len(mobs)} mobs over {spread:.1f}s, death order: " + ", ".join(lines))
+        info = [f"{tagp}: {len(died)}/{len(mobs)} dead"]
+        if died and last_spawn is not None:
+            info.append(f"all dead {max(died.values()) - last_spawn:.2f}s after the last arrival"
+                        if not alive else "not all dead")
+        if life:
+            info.append(f"longest life {max(life.values()):.2f}s")
+        early = step.get("early_types", [])
+        if early and order:
+            ranks = {t.split(':')[-1]: [k + 1 for k, i in enumerate(order) if mobs[i] == t] for t in early}
+            info.append("death ranks " + ", ".join(f"{t} {r}" for t, r in ranks.items()) + f" of {len(order)}")
+        info.append(f"max {max_batch} deaths in one ~50 ms sample")
+        self.step_notes.append("INFO " + "; ".join(info))
+        self.slog("  " + self.step_notes[-1])
+        if alive:
+            raise StepFailure(f"{tagp}: still alive after {limit:.0f}s: {alive}")
+        if "max_after_last" in step and last_spawn is not None:
+            after = max(died.values()) - last_spawn
+            if after > float(step["max_after_last"]):
+                raise StepFailure(f"{tagp}: last death {after:.2f}s after the last arrival > {step['max_after_last']}s")
+        if "max_each" in step:
+            slow = [f"{mobs[i].split(':')[-1]}#{i} {life[i]:.2f}s" for i in life if life[i] > float(step["max_each"])]
+            if slow:
+                raise StepFailure(f"{tagp}: lived longer than {step['max_each']}s after arriving: {', '.join(slow)}")
 
     # ---------------------------------------------------------------- owner client
     def owner_available(self) -> tuple[bool, str]:
