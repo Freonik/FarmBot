@@ -90,6 +90,8 @@ public final class MobFarmTask extends WorkTask implements SpotHolder {
 	private String depositLabel = "";
 	private String endReason = "cancelled";
 	private boolean ended;
+	/** Who started the run (TaskManager forgets it before {@link #stop} runs). */
+	private dev.farmbot.chat.ReplyTarget owner = dev.farmbot.chat.ReplyTarget.LOCAL;
 
 	private MobFarmCombat rules;
 	private XpCombat combat;
@@ -295,7 +297,7 @@ public final class MobFarmTask extends WorkTask implements SpotHolder {
 				+ " minutes=" + request.minutes() + " item=" + (request.item() == null ? "none" : request.item()) + " count=" + request.count()
 				+ " deposit=" + dest + " goldFarm=" + cfg.goldFarm + " attackEndermen=" + cfg.attackEndermen
 				+ " zone=" + zone.radius() + "/" + zone.height());
-		var owner = ctx.bot().tasks().owner();
+		owner = ctx.bot().tasks().owner();
 		String goal = request.item() != null ? request.count() + " " + Ids.shortId(request.item())
 				: request.minutes() > 0 ? request.minutes() + " min" : "until stopped";
 		ctx.chat().reply(owner, "Mob farm (" + goal + "): going to the mob spot " + spot.describe() + "; deposits: "
@@ -535,7 +537,7 @@ public final class MobFarmTask extends WorkTask implements SpotHolder {
 			MobFarmEvents.event(MobFarmEvents.Type.MOBFARM_DONE, "reason=" + endReason + " minutes=" + (elapsedTicks() / 1200L) + " kills=" + kills
 					+ " collected=" + collected.values().stream().mapToInt(Integer::intValue).sum() + " deposits=" + deposits
 					+ " top=" + MobFarmRules.top(collected, 5).replace(", ", ",").replace(' ', ':'));
-			ctx.chat().reply(ctx.bot().tasks().owner(), "Mob farm summary: " + summary(ctx));
+			ctx.chat().reply(owner, "Mob farm summary: " + summary(ctx));
 		}
 	}
 

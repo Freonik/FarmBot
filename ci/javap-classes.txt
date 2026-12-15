@@ -1,1 +1,0 @@
-net.fabricmc.fabric.mixin.event.interaction.client.MultiPlayerGameModeMixin
