@@ -11,7 +11,6 @@ import dev.farmbot.util.InventoryUtil;
 import dev.farmbot.util.Look;
 import dev.farmbot.util.SweepGuard;
 import dev.farmbot.util.UseKey;
-import dev.farmbot.xp.XpGuard;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.world.InteractionHand;
@@ -72,11 +71,10 @@ public final class DefendModule implements SurvivalModule {
 		}
 		ignored.values().removeIf(until -> until < ctx.tick());
 		target = null;
-		SpotHolder holder = spotHolder(ctx);
 		for (LivingEntity e : Threats.near(ctx, radius(ctx))) {
 			// a spot-holding task fights some mobs itself (breezes, raiders); the xp mob farm guard
 			// handles mobs that cannot be hit from the xp spot (walking there would leave the spot)
-			if (holder != null && holder.defendIgnores(ctx, e) || XpGuard.defendShouldIgnore(ctx, e)) {
+			if (SpotHolder.defendShouldIgnore(ctx, e)) {
 				continue;
 			}
 			if (!ignored.containsKey(e.getId())) {

@@ -426,7 +426,7 @@ public final class XpTask extends WorkTask implements SpotHolder {
 
 	/** Near the spot, mobs that cannot be hit from where the bot stands are not walked to. */
 	@Override
-	public boolean defendShouldIgnore(BotContext ctx, net.minecraft.world.entity.LivingEntity e) {
+	public boolean defendIgnores(BotContext ctx, net.minecraft.world.entity.LivingEntity e) {
 		return protectsSpot(ctx) && (!XpCombat.attackable(e, ctx.player()) || !XpCombat.hittable(ctx.player(), e));
 	}
 

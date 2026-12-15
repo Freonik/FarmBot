@@ -23,7 +23,8 @@ import java.util.Locale;
  * <li>{@code debug break x y z}: the real {@code MultiPlayerGameMode.startDestroyBlock} on that block, then
  * {@code continueDestroyBlock} every tick until it is gone (max 10 s);</li>
  * <li>{@code debug place x y z}: the real {@code useItemOn} on the top face of that block with the held item;</li>
- * <li>{@code debug zone x y z radius} / {@code debug zone clear}: a test protection zone (owner "raid").</li>
+ * <li>{@code debug zone x y z radius [raid|mobfarm]} / {@code debug zone clear}: a test protection zone (owner raid by
+ * default).</li>
  * </ul>
  * Results: {@code FARMBOT_EVENT DEBUG_BREAK pos=x,y,z result=broken|blocked|timeout|no_block} and
  * {@code FARMBOT_EVENT DEBUG_PLACE pos=x,y,z result=placed|blocked|not_placed}. Blocks refused by the guard
@@ -69,9 +70,10 @@ public final class ProtectDebug {
 				int y = Integer.parseInt(w[3]);
 				int z = Integer.parseInt(w[4]);
 				int r = Integer.parseInt(w[5]);
-				// owner "raid": the event is RAID_PROTECT_BLOCKED like for a running raid
-				FarmProtection.register("debug", List.of(new FarmZone("raid", "debug", ctx.dimension(), x, y, z, r, r)), () -> true);
-				ctx.chat().reply(reply, "debug zone at " + x + " " + y + " " + z + " r=" + r);
+				// owner raid (default) or mobfarm: the event is RAID_/MOBFARM_PROTECT_BLOCKED like for a running farm
+				String owner = w.length >= 7 && w[6].equals("mobfarm") ? "mobfarm" : "raid";
+				FarmProtection.register("debug", List.of(new FarmZone(owner, "debug", ctx.dimension(), x, y, z, r, r)), () -> true);
+				ctx.chat().reply(reply, "debug zone (" + owner + ") at " + x + " " + y + " " + z + " r=" + r);
 				return true;
 			}
 			if (!w[1].equals("break") && !w[1].equals("place") || w.length != 5) {

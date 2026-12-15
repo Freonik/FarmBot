@@ -168,8 +168,16 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 			zones.add(new FarmZone(OWNER, "chest", cfg.chest.dimension(), cfg.chest.x(), cfg.chest.y(), cfg.chest.z(),
 					cfg.chestProtectRadius, Math.max(4, cfg.chestProtectRadius)));
 		}
-		var tasks = ctx.bot().tasks();
-		FarmProtection.register(OWNER, zones, () -> tasks.current() == this);
+		var bot = ctx.bot();
+		FarmProtection.register(OWNER, zones, () -> bot.tasks().current() == this, msg -> {
+			// MAX_BLOCKS refusals within a minute: stop the run (walking there: the spot needs digging)
+			doneOk = false;
+			doneReason = phase == RaidLogic.Phase.TRAVEL ? "can't reach the raid spot without breaking blocks" : msg;
+			var mc = net.minecraft.client.Minecraft.getInstance();
+			if (mc.player != null && mc.level != null && bot.tasks().current() == this) {
+				bot.tasks().cancel(new BotContext(bot, mc, mc.player, mc.level, bot.config(), bot.chat(), bot.tickCount()), doneReason);
+			}
+		});
 	}
 
 	@Override
@@ -225,13 +233,6 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 		}
 		if (!ctx.dimension().equals(spotDim)) {
 			return finish(false, "I left the raid spot's dimension");
-		}
-		if (FarmProtection.blockedCount() > protectBlockedAt) {
-			protectBlockedAt = FarmProtection.blockedCount();
-			BaritoneBridge.forceStop();
-			String what = FarmProtection.lastBlocked();
-			return finish(false, phase == RaidLogic.Phase.TRAVEL ? "can't reach the raid spot without breaking blocks (" + what + ")"
-					: "refused to break/place a block at the farm (" + what + ")");
 		}
 		bottlesLeft = RaidWorld.bottles(p).size();
 		RaidConfig cfg = ctx.cfg().raid;
@@ -731,6 +732,12 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 	private boolean holdsSpot(BotContext ctx) {
 		return spot != null && phase != RaidLogic.Phase.TRAVEL && phase != RaidLogic.Phase.DEPOSIT && phase != RaidLogic.Phase.DONE
 				&& ctx.dimension().equals(spotDim) && drift(ctx.player()) <= ctx.cfg().raid.protectRadius;
+	}
+
+	/** While a raid runs Baritone never breaks or places blocks (anywhere, also during survival actions). */
+	@Override
+	public boolean protectsSpot(BotContext ctx) {
+		return true;
 	}
 
 	@Override

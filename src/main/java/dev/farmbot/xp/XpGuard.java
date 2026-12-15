@@ -86,7 +86,7 @@ public final class XpGuard implements SurvivalModule {
 	 * no Baritone block breaking or placing there, even in survival actions.
 	 */
 	public static boolean protectsSpot(BotContext ctx) {
-		return ctx.bot().tasks().current() instanceof SpotHolder x && x.protectsSpot(ctx);
+		return SpotHolder.protectsSpotNow(ctx);
 	}
 
 	/** Eating (incl. regeneration eating) and the low-health flee always come first. */
@@ -105,13 +105,7 @@ public final class XpGuard implements SurvivalModule {
 	 * about to explode is never ignored (Defend hits or evades it).
 	 */
 	public static boolean defendShouldIgnore(BotContext ctx, LivingEntity e) {
-		if (!(ctx.bot().tasks().current() instanceof SpotHolder x)) {
-			return false;
-		}
-		if (e instanceof Creeper c && (c.getSwelling(1.0f) > 0.0f || c.getSwellDir() > 0)) {
-			return false;
-		}
-		return x.defendShouldIgnore(ctx, e);
+		return SpotHolder.defendShouldIgnore(ctx, e);
 	}
 
 	@Override

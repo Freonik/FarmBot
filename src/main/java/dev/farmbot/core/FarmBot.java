@@ -379,7 +379,8 @@ public final class FarmBot {
 		BaritoneBridge.setGentleMovement(gentle); // no sprint-jumping, no multi-block drops (no trampling)
 		// mining inside a field/pen may break blocks, but never farmland/crops/fences/gates unless they are targets
 		BaritoneBridge.protectAreaBlocks(inArea && miningNow ? new java.util.HashSet<>(((MineTask) t).targetBlocks()) : null);
-		if (gentle && !(inArea && miningNow) || farmZone) {
+		// a raid/mob farm (spot holder protecting its spot): no breaking or placing anywhere while it runs
+		if (gentle && !(inArea && miningNow) || farmZone || dev.farmbot.task.SpotHolder.protectsSpotNow(ctx)) {
 			BaritoneBridge.setBreakingAllowed(false); // fields and pens: never break fences or trample by digging
 			return;
 		}

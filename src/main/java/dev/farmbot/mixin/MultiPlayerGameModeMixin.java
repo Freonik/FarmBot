@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -52,7 +53,14 @@ public abstract class MultiPlayerGameModeMixin {
 	@Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true, require = 0)
 	private void farmbot$useItemOn(LocalPlayer player, InteractionHand hand, BlockHitResult hit,
 			CallbackInfoReturnable<InteractionResult> cir) {
-		if (FarmProtection.onUseItemOn(hit)) {
+		if (FarmProtection.onUseItemOn(player, hit)) {
+			cir.setReturnValue(InteractionResult.FAIL);
+		}
+	}
+
+	@Inject(method = "useItem", at = @At("HEAD"), cancellable = true, require = 0)
+	private void farmbot$useItem(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
+		if (FarmProtection.onUseItem(player, hand)) {
 			cir.setReturnValue(InteractionResult.FAIL);
 		}
 	}

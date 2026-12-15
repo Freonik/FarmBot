@@ -131,7 +131,7 @@ public final class MobFarmTask extends WorkTask implements SpotHolder {
 	 * the spot itself (farm rules, Looting, enderman-safe aiming).
 	 */
 	@Override
-	public boolean defendShouldIgnore(BotContext ctx, LivingEntity e) {
+	public boolean defendIgnores(BotContext ctx, LivingEntity e) {
 		if (zone == null || rules == null) {
 			return false;
 		}
@@ -285,6 +285,7 @@ public final class MobFarmTask extends WorkTask implements SpotHolder {
 		chest = cfg.chest != null && cfg.chest.dimension().equals(spot.dimension()) ? cfg.chest : null;
 		zone = FarmZone.of(spot.dimension(), spot.x(), spot.y(), spot.z(), chest == null ? null : new int[] {chest.x(), chest.y(), chest.z()},
 				cfg.protectRadius, cfg.protectHeight);
+		MobFarmProtection.register(ctx, this, zone); // shared farm protection (owner mobfarm)
 		rules = new MobFarmCombat(cfg.attackEndermen, cfg.goldFarm, t -> onHit(t, ctx.bot().tickCount()));
 		combat = new XpCombat(rules);
 		startNanos = System.nanoTime();
@@ -526,6 +527,7 @@ public final class MobFarmTask extends WorkTask implements SpotHolder {
 
 	@Override
 	public void stop(BotContext ctx) {
+		MobFarmProtection.clear();
 		if (deposit != null) {
 			deposit.abort(ctx);
 			deposit = null;
