@@ -140,7 +140,8 @@ jobs:
       timeout-minutes: 10
       run: |
         PKGS="xvfb x11-xserver-utils libgl1-mesa-dri libgl1 libegl1 libglx-mesa0 mesa-vulkan-drivers libvulkan1 vulkan-tools mesa-utils ffmpeg"
-        APT=(sudo env DEBIAN_FRONTEND=noninteractive apt-get -y -q -o Acquire::Retries=3 -o Acquire::http::Timeout=30)
+        APT=(sudo env DEBIAN_FRONTEND=noninteractive apt-get -y -q -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o DPkg::Lock::Timeout=120)
+        sudo systemctl stop unattended-upgrades apt-daily.service apt-daily-upgrade.service 2>/dev/null || true
         DEBS=/home/runner/apt-debs
         # 1) from the cached .debs, without touching the network (apt mirrors have hung/timed out on runners)
         if ls "$DEBS"/*.deb >/dev/null 2>&1 && sudo timeout 180 "${APT[@]}" install --no-install-recommends --no-download \
