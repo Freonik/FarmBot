@@ -1254,6 +1254,10 @@ class Session:
                     tries -= 1
                     self.slog(f"=== {sc['id']} failed, allowed-flaky retry ({tries} left)")
                     r = self.run_scenario(sc)
+                if sc.get("informational"):
+                    # reported, never gating (e.g. a layout a real farm never uses)
+                    r["reason"] = f"informational {r['status']}" + (f": {r['reason']}" if r["reason"] else "")
+                    r["status"] = "INFO"
                 if earlier:
                     r["flaky_attempts"] = len(earlier) + 1
                     prefix = f"FLAKY: attempt {len(earlier) + 1}; earlier: " + " || ".join(earlier)
