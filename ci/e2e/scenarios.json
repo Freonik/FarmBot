@@ -2459,7 +2459,7 @@
           "rcon": "give ${BOT} minecraft:ominous_bottle 2"
         },
         {
-          "rcon": "tp ${BOT} ${X}.5 ${Y} ${Z}.5 facing ${X+1}.5 ${Y}.5 ${Z}.5",
+          "rcon": "tp ${BOT} ${X+0.5} ${Y} ${Z+0.5} facing ${X+1.5} ${Y+0.5} ${Z+0.5}",
           "_doc": "stand in the middle of the cell, looking at the centre of the hopper (setraidkill takes the looked-at cell)"
         },
         {

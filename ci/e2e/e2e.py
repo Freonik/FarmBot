@@ -433,7 +433,7 @@ class Proc:
 # substitution
 
 
-VAR_RX = re.compile(r"\$\{([A-Z_]+)([+-]\d+)?\}")
+VAR_RX = re.compile(r"\$\{([A-Z_]+)([+-]\d+(?:\.\d+)?)?\}")
 
 
 def subst(text: str, env: dict) -> str:
@@ -443,6 +443,8 @@ def subst(text: str, env: dict) -> str:
             raise KeyError(f"unknown variable ${{{key}}} in {text!r}")
         val = env[key]
         if off:
+            if "." in off:
+                return f"{float(val) + float(off):g}"
             return str(int(val) + int(off))
         return str(val)
 
