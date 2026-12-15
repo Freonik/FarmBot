@@ -130,16 +130,27 @@ jobs:
         java-version: 25
         distribution: 'temurin'
 
+    - name: Cache apt packages (Xvfb, Mesa)
+      uses: actions/cache@v4
+      with:
+        path: /home/runner/apt-debs
+        key: e2e-apt-${{ runner.os }}-${{ runner.arch }}-v1
+
     - name: Install Xvfb and Mesa (llvmpipe OpenGL, lavapipe Vulkan)
       timeout-minutes: 10
       run: |
-        # an apt mirror once hung a shard for 30+ minutes: bound every attempt and retry
+        PKGS="xvfb x11-xserver-utils libgl1-mesa-dri libgl1 libegl1 libglx-mesa0 mesa-vulkan-drivers libvulkan1 vulkan-tools mesa-utils ffmpeg"
+        APT=(sudo env DEBIAN_FRONTEND=noninteractive apt-get -y -q -o Acquire::Retries=3 -o Acquire::http::Timeout=30)
+        DEBS=/home/runner/apt-debs
+        # 1) from the cached .debs, without touching the network (apt mirrors have hung/timed out on runners)
+        if ls "$DEBS"/*.deb >/dev/null 2>&1 && sudo timeout 180 "${APT[@]}" install --no-install-recommends --no-download \
+             -o Dir::Cache::archives="$DEBS" $PKGS; then
+          echo "installed from the apt cache"; exit 0
+        fi
+        # 2) from the mirrors, every attempt bounded
         for i in 1 2 3; do
-          if sudo timeout 150 env DEBIAN_FRONTEND=noninteractive apt-get update -y -q -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
-             && sudo timeout 240 env DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
-                  -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
-                  xvfb x11-xserver-utils libgl1-mesa-dri libgl1 libegl1 libglx-mesa0 mesa-vulkan-drivers \
-                  libvulkan1 vulkan-tools mesa-utils ffmpeg; then
+          if sudo timeout 150 "${APT[@]}" update && sudo timeout 240 "${APT[@]}" install --no-install-recommends $PKGS; then
+            mkdir -p "$DEBS"; cp /var/cache/apt/archives/*.deb "$DEBS"/ 2>/dev/null || true
             exit 0
           fi
           echo "::warning::apt attempt $i failed or timed out"; sleep 10

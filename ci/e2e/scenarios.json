@@ -2138,6 +2138,443 @@
           "rcon": "fill ${X-7} ${Y-1} ${Z-7} ${X+7} ${Y-1} ${Z+7} minecraft:grass_block"
         }
       ]
+    },
+    {
+      "id": "S22",
+      "name": "raid",
+      "shard": "raid",
+      "requires": [
+        "farmbot",
+        "baritone",
+        "farmbot-has:RAID_STARTED",
+        "farmbot-has:setraidspot"
+      ],
+      "difficulty": "easy",
+      "timeout": 360,
+      "retries": 1,
+      "_doc": "ALLOWED-FLAKY (1 retry): raider AI and spawn points are random. A minimal village made of POIs (3 beds = home, a bell = meeting point, 2 composters = job sites; ServerLevel.isVillage only looks at village POIs near the position, no villagers needed) inside a 13x13 fence ring with a 1-block gap on each side, so raiders walk in to the bot. Full iron armor, iron sword, shield, bread, 2 ominous bottles, difficulty easy (3 waves). !fb setraidspot, !fb raid 1: RAID_DRINK, RAID_STARTED, >= 1 RAID_WAVE, >= 3 mobs killed by the bot (server statistic minecraft.custom:minecraft.mob_kills via a scoreboard), no DIED/RAID_LOST/RAID_TRIGGER_TIMEOUT; RAID_WON is waited for as an optional outcome (reported, not required).",
+      "steps": [
+        {
+          "rcon": "fill ${X-6} ${Y} ${Z-6} ${X+6} ${Y} ${Z-6} minecraft:oak_fence"
+        },
+        {
+          "rcon": "fill ${X-6} ${Y} ${Z+6} ${X+6} ${Y} ${Z+6} minecraft:oak_fence"
+        },
+        {
+          "rcon": "fill ${X-6} ${Y} ${Z-6} ${X-6} ${Y} ${Z+6} minecraft:oak_fence"
+        },
+        {
+          "rcon": "fill ${X+6} ${Y} ${Z-6} ${X+6} ${Y} ${Z+6} minecraft:oak_fence"
+        },
+        {
+          "rcon": "setblock ${X} ${Y} ${Z-6} minecraft:air"
+        },
+        {
+          "rcon": "setblock ${X} ${Y} ${Z+6} minecraft:air"
+        },
+        {
+          "rcon": "setblock ${X-6} ${Y} ${Z} minecraft:air"
+        },
+        {
+          "rcon": "setblock ${X+6} ${Y} ${Z} minecraft:air"
+        },
+        {
+          "rcon": "setblock ${X-4} ${Y} ${Z+3} minecraft:red_bed[facing=south,part=foot]"
+        },
+        {
+          "rcon": "setblock ${X-4} ${Y} ${Z+4} minecraft:red_bed[facing=south,part=head]"
+        },
+        {
+          "rcon": "setblock ${X-2} ${Y} ${Z+3} minecraft:red_bed[facing=south,part=foot]"
+        },
+        {
+          "rcon": "setblock ${X-2} ${Y} ${Z+4} minecraft:red_bed[facing=south,part=head]"
+        },
+        {
+          "rcon": "setblock ${X+4} ${Y} ${Z+3} minecraft:red_bed[facing=south,part=foot]"
+        },
+        {
+          "rcon": "setblock ${X+4} ${Y} ${Z+4} minecraft:red_bed[facing=south,part=head]"
+        },
+        {
+          "rcon": "setblock ${X+3} ${Y} ${Z-3} minecraft:bell[attachment=floor,facing=north]"
+        },
+        {
+          "rcon": "setblock ${X-3} ${Y} ${Z-3} minecraft:composter"
+        },
+        {
+          "rcon": "setblock ${X-4} ${Y} ${Z-3} minecraft:composter"
+        },
+        {
+          "rcon": "scoreboard objectives add e2e_kills minecraft.custom:minecraft.mob_kills",
+          "optional": true
+        },
+        {
+          "rcon": "scoreboard players set ${BOT} e2e_kills 0"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_helmet 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_chestplate 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_leggings 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_boots 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_sword 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:shield 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:bread 16"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:ominous_bottle 2"
+        },
+        {
+          "rcon": "tp ${BOT} ${X} ${Y} ${Z}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "chat": "setraidspot"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "raid 1"
+        },
+        {
+          "await_log": "FARMBOT_EVENT RAID_DRINK",
+          "timeout": 60,
+          "from": "m",
+          "fail_on": [
+            "FARMBOT_EVENT (DIED|TASK_FAILED|RAID_LOST|RAID_TRIGGER_TIMEOUT)"
+          ]
+        },
+        {
+          "await_log": "FARMBOT_EVENT RAID_STARTED",
+          "timeout": 120,
+          "from": "m",
+          "fail_on": [
+            "FARMBOT_EVENT (DIED|TASK_FAILED|RAID_LOST|RAID_TRIGGER_TIMEOUT)"
+          ]
+        },
+        {
+          "await_log": "FARMBOT_EVENT RAID_WAVE",
+          "timeout": 90,
+          "from": "m",
+          "fail_on": [
+            "FARMBOT_EVENT (DIED|TASK_FAILED|RAID_LOST|RAID_TRIGGER_TIMEOUT)"
+          ]
+        },
+        {
+          "rcon": "scoreboard players get ${BOT} e2e_kills",
+          "count": "has (?P<n>\\d+) \\[",
+          "min": 3,
+          "until": 200,
+          "interval": 5
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT (DIED|RAID_LOST)",
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT RAID_WON",
+          "timeout": 150,
+          "from": "m",
+          "fail_on": [],
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "S23",
+      "name": "mobfarm",
+      "shard": "mobfarm",
+      "requires": [
+        "farmbot",
+        "baritone",
+        "farmbot-has:MOBFARM_DONE",
+        "farmbot-has:setmobspot"
+      ],
+      "difficulty": "easy",
+      "timeout": 300,
+      "_doc": "A 1x2, 2-deep pit next to the spot with 8 NoAI zombies and 2 NoAI skeletons (fire resistant, persistent), a chest 2 blocks from the spot, iron sword: !fb setmobspot, !fb setmobchest, !fb mobfarm rotten_flesh 3: MOBFARM_STARTED, MOBFARM_KILL, MOBFARM_PICKUP, MOBFARM_DONE, TASK_DONE, >= 3 rotten flesh in the inventory or the chest (MOBFARM_DEPOSIT optional).",
+      "steps": [
+        {
+          "rcon": "fill ${X+2} ${Y-2} ${Z} ${X+3} ${Y-1} ${Z} minecraft:air"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_sword 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_chestplate 1"
+        },
+        {
+          "rcon": "setblock ${X+1} ${Y} ${Z-2} minecraft:chest"
+        },
+        {
+          "rcon": "tp ${BOT} ${X+1} ${Y} ${Z}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "chat": "setmobspot"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "chat": "setmobchest"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+2} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+2} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+2} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+2} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+3} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+3} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+3} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+3} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:skeleton ${X+2} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:skeleton ${X+3} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "effect give @e[tag=e2e] minecraft:fire_resistance infinite 0 true"
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "mobfarm rotten_flesh 3"
+        },
+        {
+          "await_log": "FARMBOT_EVENT MOBFARM_STARTED",
+          "timeout": 30,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT MOBFARM_KILL",
+          "timeout": 90,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT MOBFARM_PICKUP",
+          "timeout": 90,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT MOBFARM_DONE",
+          "timeout": 180,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TASK_DONE",
+          "timeout": 60,
+          "from": "m"
+        },
+        {
+          "any_of": [
+            {
+              "rcon": "clear ${BOT} minecraft:rotten_flesh 0",
+              "count": "Found (?P<n>\\d+) matching",
+              "min": 3
+            },
+            {
+              "rcon": "execute if items block ${X+1} ${Y} ${Z-2} container.* minecraft:rotten_flesh",
+              "count": "(?i)count: (?P<n>\\d+)",
+              "min": 3
+            }
+          ]
+        },
+        {
+          "await_log": "FARMBOT_EVENT MOBFARM_DEPOSIT",
+          "timeout": 5,
+          "from": "m",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "S23b",
+      "name": "mobfarm spares golem+villager",
+      "shard": "mobfarm",
+      "requires": [
+        "farmbot",
+        "baritone",
+        "farmbot-has:MOBFARM_DONE",
+        "farmbot-has:setmobspot"
+      ],
+      "difficulty": "easy",
+      "timeout": 300,
+      "_doc": "As S23, plus a NoAI iron golem and a NoAI villager right next to the spot: both must survive and never be attacked.",
+      "steps": [
+        {
+          "rcon": "fill ${X+2} ${Y-2} ${Z} ${X+3} ${Y-1} ${Z} minecraft:air"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_sword 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:iron_chestplate 1"
+        },
+        {
+          "rcon": "setblock ${X+1} ${Y} ${Z-2} minecraft:chest"
+        },
+        {
+          "rcon": "tp ${BOT} ${X+1} ${Y} ${Z}"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "chat": "setmobspot"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "chat": "setmobchest"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "rcon": "summon minecraft:iron_golem ${X-1} ${Y+0} ${Z+2} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e_keep\"]}"
+        },
+        {
+          "rcon": "summon minecraft:villager ${X-1} ${Y+0} ${Z-2} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e_keep\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+2} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+2} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+2} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+2} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+3} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+3} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+3} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:zombie ${X+3} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:skeleton ${X+2} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "summon minecraft:skeleton ${X+3} ${Y-2} ${Z+0} {NoAI:1b,PersistenceRequired:1b,Tags:[\"e2e\"]}"
+        },
+        {
+          "rcon": "effect give @e[tag=e2e] minecraft:fire_resistance infinite 0 true"
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "mobfarm rotten_flesh 3"
+        },
+        {
+          "await_log": "FARMBOT_EVENT MOBFARM_STARTED",
+          "timeout": 30,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT MOBFARM_KILL",
+          "timeout": 90,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT MOBFARM_PICKUP",
+          "timeout": 90,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT MOBFARM_DONE",
+          "timeout": 180,
+          "from": "m"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TASK_DONE",
+          "timeout": 60,
+          "from": "m"
+        },
+        {
+          "any_of": [
+            {
+              "rcon": "clear ${BOT} minecraft:rotten_flesh 0",
+              "count": "Found (?P<n>\\d+) matching",
+              "min": 3
+            },
+            {
+              "rcon": "execute if items block ${X+1} ${Y} ${Z-2} container.* minecraft:rotten_flesh",
+              "count": "(?i)count: (?P<n>\\d+)",
+              "min": 3
+            }
+          ]
+        },
+        {
+          "await_log": "FARMBOT_EVENT MOBFARM_DEPOSIT",
+          "timeout": 5,
+          "from": "m",
+          "optional": true
+        },
+        {
+          "rcon": "execute if entity @e[type=minecraft:iron_golem,tag=e2e_keep]",
+          "expect": "Test passed"
+        },
+        {
+          "rcon": "execute if entity @e[type=minecraft:villager,tag=e2e_keep]",
+          "expect": "Test passed"
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT (ATTACKED|MOBFARM_KILL|KILLED).*(iron_golem|villager)",
+          "from": "m"
+        }
+      ]
     }
   ]
 }

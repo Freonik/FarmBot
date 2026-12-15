@@ -30,12 +30,15 @@ Shard layout (`"shard"` field of each scenario in scenarios.json; new scenarios 
 | farm | S9, S10, S11 | ~2 min |
 | mine | S1, S13, S16 | ~1.7 min |
 | craft | S18, S18b, S19 | phase 3 |
+| raid | S22 | phase 4, ~3-5 min (one full easy raid) |
+| mobfarm | S23, S23b | phase 4 |
 | xp | S20, S20b, S21 | phase 3 |
 | tools | S12, S14, S14b | ~1-5 min (S12 explores for up to 240 s when it finds no webs) |
 | basic | S2, S3, S4, S5, S6 | ~1.3 min |
 | baseline | S0 without FarmBot (+ graphics diagnostics) | ~0.5 min |
 
-Plus about 30 s of S0 in every shard. Robustness: the apt install is bounded (150/240 s per
+Plus about 30 s of S0 in every shard. Robustness: the Xvfb/Mesa .debs are cached (`actions/cache`) and installed offline when
+possible; the networked apt install is bounded (150/240 s per
 attempt, 3 attempts, after an apt mirror hung one shard for 30+ min), and each scenario has a watchdog
 (timeout + 120 s) that dumps Python stacks to `watchdog-stacks.txt` and kills the game processes, so
 a hung JVM can never keep a shard from writing its results. Wall time: single job ~30 min for the phase 2 suite, sharded
@@ -130,6 +133,9 @@ Jar safety rules (in `e2e.py stage_mods`):
 | S20 xp ores | farmbot, baritone, `farmbot-has:XP_REACHED`, `farmbot-has:XP_ORES` | 48 placed coal/lapis/redstone ores (16 each, >= 48 XP at minimum drops), iron pickaxes, XP reset; `!fb xp 2 ores` | XP_STARTED, XP_ORES, `XpLevel` >= 2, XP_REACHED, TASK_DONE, no XP_REFUSED |
 | S20b xp mobfarm | farmbot, baritone, `farmbot-has:XP_SPOT_SET`, `farmbot-has:XP_REACHED` | difficulty easy, `!fb setxpspot` (XP_SPOT_SET), sword, `!fb xp 1 mobfarm`, and only after XP_STARTED 5 NoAI fire-resistant zombies next to the spot (summoned earlier, Defend kills them first) | XP_STARTED, XP_AT_SPOT, `XpLevel` >= 1 (server side), XP_REACHED, TASK_DONE, no DIED/XP_REFUSED/XP_LEFT_SPOT (hits are not required to carry `xp=true`: XpGuard leaves hittable mobs to Defend) |
 | S21 breeze (**allowed flaky, 1 retry**) | farmbot, baritone, `farmbot-has:BREEZE_DONE`, `farmbot-has:setbreeze` | closed 15x8x15 glass box (floor at ground level), full iron armor + diamond sword + shield + bread, 3 summoned persistent breezes plus a best-effort breeze `trial_spawner` (inline `normal_config`), `!fb setbreeze` (BREEZE_SPOT_SET), `!fb breeze 2` | BREEZE_STARTED, BREEZE_KILLED, `BREEZE_DONE ok=true rods=N` with N >= 2, TASK_DONE, >= 2 breeze rods, no DIED/BREEZE_DEATH; `BREEZE_DONE ok=false` fails at once with its reason |
+| S22 raid (**allowed flaky, 1 retry**) | farmbot, baritone, `farmbot-has:RAID_STARTED`, `farmbot-has:setraidspot` | difficulty easy (3 waves); a village made only of POIs (3 beds, a bell, 2 composters: `ServerLevel.isVillage` checks village POIs around the position, villagers are not needed; see `diag/village-raid.javap.txt` of the baseline shard) inside a 13x13 fence ring with a gap on each side; full iron armor, iron sword, shield, bread, 2 ominous bottles; `!fb setraidspot`, `!fb raid 1` | RAID_DRINK, RAID_STARTED, >= 1 RAID_WAVE, >= 3 mobs killed by the bot (server statistic `minecraft.custom:minecraft.mob_kills` on a scoreboard), no DIED/RAID_LOST/RAID_TRIGGER_TIMEOUT; RAID_WON is an **optional** outcome (reported in the summary, not required) |
+| S23 mobfarm | farmbot, baritone, `farmbot-has:MOBFARM_DONE`, `farmbot-has:setmobspot` | 1x2, 2-deep pit next to the spot with 8 NoAI zombies + 2 NoAI skeletons, a chest 2 blocks away, iron sword; `!fb setmobspot`, `!fb setmobchest`, `!fb mobfarm rotten_flesh 3` | MOBFARM_STARTED, MOBFARM_KILL, MOBFARM_PICKUP, MOBFARM_DONE, TASK_DONE, >= 3 rotten flesh in the inventory or the chest (MOBFARM_DEPOSIT optional) |
+| S23b mobfarm spares golem + villager | same | S23 plus a NoAI iron golem and a NoAI villager next to the spot | as S23, and both are alive and never attacked/killed |
 | S6 privacy | farmbot, baritone, `farmbot-has:MSG_IGNORED` | **runs last**: console `say !fb mine coal_ore 1`, fake lines `<Hacker> ...`, `<Freonik> ...` (public), `Hacker whispers to you: ...`, `[Hacker -> me] ...` | no TASK_* event for 20 s, at least one MSG_IGNORED; over the **whole run** the server log has no `<FarmBotTest> ` chat line and every `FarmBot reply [target]` went to `console` or `Freonik` |
 | LOG | - | after all scenarios | the whole client log has no mixin/crash lines |
 
@@ -195,7 +201,9 @@ bot's feet), offsets like `${X+3}` / `${Y-2}`, `${DIFFICULTY}`.
 Scenario keys: `id`, `name`, `requires` (subset of `farmbot`, `baritone`, `fabric-api`), `difficulty`,
 `origin`, `timeout` (whole scenario, seconds), `setup`/`teardown` (false to skip the defaults),
 `continue_on_failure` (run all steps and report every failure, used by S0), `retries` (allowed-flaky:
-re-run the whole scenario after a FAIL up to n times; a pass after a retry is reported as
+re-run the whole scenario after a FAIL up to n times; any step may be `"optional": true` (a
+nice-to-have outcome: when it is not met the scenario still passes, with `optional not met: ...` in
+its reason); a pass after a retry is reported as
 `PASS -- FLAKY: attempt 2; earlier: <reason>`), `cleanup` (steps run after
 the teardown, e.g. removing S9's channel). Log steps take `"from"`: `scenario` (default), `begin`, or a
 mark name.

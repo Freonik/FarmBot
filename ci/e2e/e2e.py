@@ -1090,6 +1090,7 @@ class Session:
         steps += sc.get("steps", [])
         soft = bool(sc.get("continue_on_failure", False))
         failures: list[str] = []
+        notes: list[str] = []
         try:
             for step in steps:
                 if now() > deadline:
@@ -1097,13 +1098,18 @@ class Session:
                 try:
                     self.run_step(step, env, start, deadline)
                 except StepFailure as e:
+                    if step.get("optional"):
+                        # nice-to-have outcome (e.g. a raid actually won): reported, never failing
+                        self.slog(f"  optional step not met: {e}")
+                        notes.append(f"optional not met: {e}")
+                        continue
                     if not soft:
                         raise
                     self.slog(f"  step failed (continuing): {e}")
                     failures.append(str(e))
             if failures:
                 raise StepFailure(" | ".join(failures))
-            res.update(status=PASS)
+            res.update(status=PASS, reason=" | ".join(notes))
         except StepFailure as e:
             res.update(status=FAIL, reason=str(e))
         except Exception as e:  # harness bug: still report, never crash the session
