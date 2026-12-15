@@ -7,11 +7,11 @@ import java.util.Locale;
  * for any other verb. Minecraft-free.
  */
 public final class RaidCommandParser {
-	public static final String USAGE = "raid [raids | <minutes>m], setraidspot [x y z | clear], setraidchest [clear], unsetraidspot";
+	public static final String USAGE = "raid [raids | <minutes>m], setraidspot [x y z | clear], setraidchest [clear], unsetraidspot, setraidkill [clear]";
 	public static final int MAX_RAIDS = 1000;
 	public static final int MAX_MINUTES = 24 * 60;
 
-	public enum Kind { RAID, SET_SPOT, SET_SPOT_AT, SET_CHEST, CLEAR_SPOT, CLEAR_CHEST, ERROR }
+	public enum Kind { RAID, SET_SPOT, SET_SPOT_AT, SET_CHEST, CLEAR_SPOT, CLEAR_CHEST, SET_KILL, CLEAR_KILL, ERROR }
 
 	/** {@code raids}/{@code minutes}: 0 = no limit. */
 	public record Parsed(Kind kind, int raids, int minutes, int x, int y, int z, String error) {
@@ -28,6 +28,8 @@ public final class RaidCommandParser {
 				case SET_CHEST -> "setraidchest";
 				case CLEAR_SPOT -> "setraidspot clear";
 				case CLEAR_CHEST -> "setraidchest clear";
+				case SET_KILL -> "setraidkill";
+				case CLEAR_KILL -> "setraidkill clear";
 				case ERROR -> "";
 			};
 		}
@@ -68,6 +70,12 @@ public final class RaidCommandParser {
 				}
 				return n < 1 || n > MAX_RAIDS ? Parsed.error("raids must be 1-" + MAX_RAIDS)
 						: new Parsed(Kind.RAID, n, 0, 0, 0, 0, null);
+			}
+			case "setraidkill" -> {
+				if (w.length == 2 && w[1].equalsIgnoreCase("clear")) {
+					return new Parsed(Kind.CLEAR_KILL, 0, 0, 0, 0, 0, null);
+				}
+				return w.length == 1 ? new Parsed(Kind.SET_KILL, 0, 0, 0, 0, 0, null) : Parsed.error("usage: setraidkill [clear]");
 			}
 			case "unsetraidspot" -> {
 				return w.length == 1 ? new Parsed(Kind.CLEAR_SPOT, 0, 0, 0, 0, 0, null) : Parsed.error("usage: unsetraidspot");

@@ -35,6 +35,8 @@ public final class RaidConfig {
 	public int chaseRadius = 0;
 	/** Jump-and-fall critical hits (vanilla combat) when the attack is ready and the ceiling allows. */
 	public boolean critHits = true;
+	/** Where the raiders land (hopper/hole, set by setraidkill): aimed at while idle in a fight; null = last hit spot. */
+	public Pos killCell = null;
 
 	public static RaidConfig fromJson(JsonElement e, Consumer<String> warn) {
 		RaidConfig c = new RaidConfig();
@@ -48,6 +50,7 @@ public final class RaidConfig {
 		JsonObject o = e.getAsJsonObject();
 		c.spot = pos(o, "spot", warn);
 		c.chest = pos(o, "chest", warn);
+		c.killCell = pos(o, "killCell", warn);
 		c.preferredLevel = integer(o, "preferredLevel", c.preferredLevel, 0, 5, warn);
 		c.triggerSeconds = integer(o, "triggerSeconds", c.triggerSeconds, 5, 600, warn);
 		c.keepCrossbows = bool(o, "keepCrossbows", c.keepCrossbows, warn);
@@ -70,6 +73,9 @@ public final class RaidConfig {
 		}
 		if (chest != null) {
 			o.add("chest", posJson(chest));
+		}
+		if (killCell != null) {
+			o.add("killCell", posJson(killCell));
 		}
 		o.addProperty("preferredLevel", preferredLevel);
 		o.addProperty("triggerSeconds", triggerSeconds);

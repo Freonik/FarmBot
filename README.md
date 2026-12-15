@@ -463,7 +463,13 @@ full-strength hits with the chosen weapon. The weapon is the one with the most d
 axe beats a sword of the same tier), never a retired tool. An evoker or witch within reach + 2 is aimed at before it
 arrives, so the first hit lands the tick it is in reach. Only full-strength hits (95 %); with `raid.critHits` (default
 true) the bot jumps on the spot and strikes while falling (a vanilla critical hit) unless the ceiling is low or it is
-moving. **Sweeping Edge:** with a usable sword enchanted with Sweeping Edge the bot sweeps: it picks the raider in reach
+moving. **Raiders at 1 HP (fall into a hole onto a hopper next to the bot):** the expected damage at the current attack
+strength (vanilla: base x (0.2 + 0.8 s^2) + enchantment bonus x s) is compared with the target's synced health; if it
+kills, the bot strikes at once instead of waiting for full strength (a weak hit never sweeps). With a sweeping sword
+and 2+ raiders in the sweep area it waits for one full-strength sweep when that comes sooner than one weak hit per
+tick. Healthier targets (a healed evoker) still get full-strength hits by priority. Idle in a fight the bot looks at
+`raid.killCell` (`setraidkill` while looking at the hopper; `setraidkill clear`), else where it last hit a raider.
+**Sweeping Edge:** with a usable sword enchanted with Sweeping Edge the bot sweeps: it picks the raider in reach
 whose sweep area (vanilla: its box grown by 1/0.25/1, within 3 blocks of the bot) holds the most other raiders (ties
 by the kill order), prefers that sword over a stronger axe when the sweep hits 2+ raiders or the axe hits at most 2
 harder, never jumps (a crit never sweeps), stops sprinting and waits until it stands still on the ground at full
@@ -521,7 +527,7 @@ proving the guard is installed. Test-only (JVM option `-Dfarmbot.e2e=true`; the 
 
 Config `"raid": {"spot": {...}, "chest": {...}, "preferredLevel": 0, "triggerSeconds": 60, "keepCrossbows": false,
 "depositAt": 80, "equipTotem": true, "cooldownSeconds": 5, "resumeAfterDeath": false, "protectRadius": 32,
-"protectRadiusY": 16, "chestProtectRadius": 8, "chaseRadius": 0, "critHits": true}`. Events: `RAID_SPOT_SET`, `RAID_CHEST_SET`, `RAID_STARTED raid=<n>
+"protectRadiusY": 16, "chestProtectRadius": 8, "chaseRadius": 0, "critHits": true, "killCell": null}`. Events: `RAID_SPOT_SET`, `RAID_CHEST_SET`, `RAID_STARTED raid=<n>
 bar=<state> raiders=<n>`, `RAID_WAVE wave=<n> raiders=<n>`, `RAID_WON`, `RAID_LOST`, `RAID_DRINK level=<n>
 bottles_left=<n>`, `RAID_TRIGGER_TIMEOUT`, `RAID_LOOT emeralds=<n> totems=<n>`, `RAID_DEPOSIT`, `RAID_DONE won=..
 reason=..`, `RAID_PROTECT_BLOCKED zone=<spot|chest> what=..`.

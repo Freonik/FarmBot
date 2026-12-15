@@ -304,4 +304,33 @@ public final class RaidCombatLogic {
 	public static boolean preferSweepSword(int raidersHit, double sweepSwordDamage, double otherDamage) {
 		return raidersHit >= 2 || otherDamage - sweepSwordDamage <= 2.0;
 	}
+
+	// ------------------------------------------------------------------ strike now (1-HP raiders on the kill cell)
+
+	/**
+	 * Damage at attack strength {@code s} (vanilla 26.4 Player.attack): base x (0.2 + 0.8 s^2) + enchantment bonus x s
+	 * (no crit).
+	 */
+	public static double damageAt(double baseDamage, double enchantBonus, float s) {
+		float c = Math.max(0f, Math.min(1f, s));
+		return baseDamage * (0.2 + 0.8 * c * c) + enchantBonus * c;
+	}
+
+	/** A weak hit now kills: strike without waiting for full strength. */
+	public static boolean strikeNow(float targetHealth, double damageNow) {
+		return targetHealth > 0 && damageNow >= targetHealth;
+	}
+
+	/** Ticks until full strength from strength {@code s} with a cooldown of {@code delayTicks}. */
+	public static int ticksToFull(float s, float delayTicks) {
+		return Math.max(0, (int) Math.ceil((1f - Math.max(0f, Math.min(1f, s))) * delayTicks - 1.0e-6));
+	}
+
+	/**
+	 * With a sweeping sword and {@code raidersInSweep} (target included) killable raiders: wait for one full-strength
+	 * sweep when that comes sooner than killing them one by one (one weak hit per tick).
+	 */
+	public static boolean sweepBeatsSpam(int raidersInSweep, int ticksToFull) {
+		return raidersInSweep >= 2 && ticksToFull < raidersInSweep;
+	}
 }

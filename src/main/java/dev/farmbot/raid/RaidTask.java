@@ -579,7 +579,7 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 
 		LivingEntity melee = target(ctx, raiders);
 		boolean attackReady = melee != null && aimedId == melee.getId() && ctx.tick() > aimedSince
-				&& p.getAttackStrengthScale(0.5f) >= MIN_ATTACK_STRENGTH;
+				&& (p.getAttackStrengthScale(0.5f) >= MIN_ATTACK_STRENGTH || killsNow(ctx, melee, p.getAttackStrengthScale(0.5f)));
 		List<RaidCombatLogic.Threat> threats = new ArrayList<>();
 		for (LivingEntity e : raiders) {
 			boolean ranged = e instanceof Pillager || e instanceof net.minecraft.world.entity.monster.illager.Illusioner
@@ -644,6 +644,8 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 				lowerShield(ctx);
 				if (face != null) {
 					faceShooter(ctx, face);
+				} else {
+					aimAtKillCell(ctx); // the first strike needs no turn
 				}
 			}
 		}
@@ -653,6 +655,15 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 	private long chaseIssued = -1000;
 	private long critJumpTick = -1000;
 	private boolean eating;
+
+	/** Idle in a fight: look at raid.killCell (hopper/hole), else where the last raider was hit. */
+	private void aimAtKillCell(BotContext ctx) {
+		RaidConfig.Pos k = ctx.cfg().raid.killCell;
+		Vec3 at = k != null && k.dimension().equals(ctx.dimension()) ? new Vec3(k.x() + 0.5, k.y() + 1.0, k.z() + 0.5) : lastHitPos;
+		if (at != null && at.distanceToSqr(ctx.player().getEyePosition()) <= 36) {
+			Look.at(ctx.player(), at);
+		}
+	}
 
 	/** Evoker or witch within reach + 2 but not yet in reach (nearest), or null. */
 	private static LivingEntity preAimTarget(BotContext ctx, List<LivingEntity> raiders) {
@@ -860,12 +871,21 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 		}
 		float strength = p.getAttackStrengthScale(0.5f);
 		boolean ready = strength >= MIN_ATTACK_STRENGTH;
-		if (!ready) {
-			raiseShield(ctx);
-			return;
-		}
 		if (p.isUsingItem() && !shieldUp) {
 			return; // eating/drinking: not now
+		}
+		if (!ready) {
+			// a weak hit that already kills (raiders land at 1 HP): strike now - unless one full sweep is sooner
+			if (ctx.tick() > aimedSince && killsNow(ctx, t, strength)) {
+				boolean waitSweep = useSweep && RaidCombatLogic.sweepBeatsSpam(sweepRaiders(ctx, t) + 1,
+						RaidCombatLogic.ticksToFull(strength, p.getCurrentItemAttackStrengthDelay()));
+				if (!waitSweep && strength <= 0.9f) { // at <= 0.9 no sweep (vanilla), so no bystander can be hit
+					strike(ctx, t, p.getMainHandItem(), false);
+					return;
+				}
+			}
+			raiseShield(ctx);
+			return;
 		}
 		if (ctx.tick() <= aimedSince) {
 			return;
@@ -910,6 +930,20 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 				}
 			}
 		}
+		strike(ctx, t, held, useSweep);
+	}
+
+	/** Expected damage of the held weapon at the current strength kills {@code t} (its health is synced to the client). */
+	private static boolean killsNow(BotContext ctx, LivingEntity t, float strength) {
+		ItemStack held = ctx.player().getMainHandItem();
+		String id = held.isEmpty() ? "" : Ids.of(held);
+		double base = RaidCombatLogic.damage(id, 0);
+		double bonus = RaidCombatLogic.damage(id, sharpness(held)) - base;
+		return RaidCombatLogic.strikeNow(t.getHealth(), RaidCombatLogic.damageAt(base, bonus, strength));
+	}
+
+	private void strike(BotContext ctx, LivingEntity t, ItemStack held, boolean sweep) {
+		LocalPlayer p = ctx.player();
 		if (shieldUp) {
 			lowerShield(ctx); // down only for this attack (released before the attack packet), raised again next tick
 		}
@@ -920,10 +954,14 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 		p.swing(InteractionHand.MAIN_HAND, held.getAttackAnimation(), false);
 		p.connection.send(ServerboundPunchPacket.INSTANCE);
 		ctx.bot().stats().attacks++;
+		lastHitPos = t.position();
 		var key = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t.getType());
 		Log.event(Events.Type.ATTACKED, (key == null ? "unknown" : key.toString()) + " id=" + t.getId() + " hp=" + Math.round(t.getHealth())
-				+ " weapon=" + (held.isEmpty() ? "hand" : Ids.shortId(Ids.of(held))) + " raid=true" + (useSweep ? " sweep=true" : ""));
+				+ " weapon=" + (held.isEmpty() ? "hand" : Ids.shortId(Ids.of(held))) + " raid=true" + (sweep ? " sweep=true" : ""));
 	}
+
+	/** Where the last raider was hit (the kill cell when raid.killCell is not set). */
+	private Vec3 lastHitPos;
 
 	/** Best damage per hit (one-tapping: Sharpness, axe vs sword), never a retired tool; -1 = bare hands. */
 	private static int bestWeapon(BotContext ctx, boolean allowSwords) {

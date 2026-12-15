@@ -41,6 +41,22 @@ public final class RaidCommands {
 					boolean saved = ctx.bot().saveConfig();
 					ctx.chat().reply(reply, "Raid spot cleared - its farm protection zone is off" + (saved ? "" : " (WARNING: could not save config)"));
 				}
+				case SET_KILL -> {
+					if (!(ctx.mc().hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
+						ctx.chat().reply(reply, "Look at the hopper / landing block (within reach) and run setraidkill again.");
+					} else {
+						BlockPos k = hit.getBlockPos();
+						ctx.cfg().raid.killCell = new RaidConfig.Pos(k.getX(), k.getY(), k.getZ(), ctx.dimension());
+						boolean saved = ctx.bot().saveConfig();
+						ctx.chat().reply(reply, "Raid kill cell set to " + ctx.cfg().raid.killCell.describe()
+								+ (saved ? "" : " (WARNING: could not save config)"));
+					}
+				}
+				case CLEAR_KILL -> {
+					ctx.cfg().raid.killCell = null;
+					boolean saved = ctx.bot().saveConfig();
+					ctx.chat().reply(reply, "Raid kill cell cleared" + (saved ? "" : " (WARNING: could not save config)"));
+				}
 				case CLEAR_CHEST -> {
 					ctx.cfg().raid.chest = null;
 					boolean saved = ctx.bot().saveConfig();
