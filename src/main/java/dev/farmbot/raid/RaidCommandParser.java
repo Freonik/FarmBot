@@ -7,11 +7,11 @@ import java.util.Locale;
  * for any other verb. Minecraft-free.
  */
 public final class RaidCommandParser {
-	public static final String USAGE = "raid [raids | <minutes>m], setraidspot [x y z | clear], setraidchest [clear], unsetraidspot, setraidkill [clear]";
+	public static final String USAGE = "raid [raids | <minutes>m], setraidspot [x y z | clear], setraidchest [clear], unsetraidspot, setraidkill [x y z | clear]";
 	public static final int MAX_RAIDS = 1000;
 	public static final int MAX_MINUTES = 24 * 60;
 
-	public enum Kind { RAID, SET_SPOT, SET_SPOT_AT, SET_CHEST, CLEAR_SPOT, CLEAR_CHEST, SET_KILL, CLEAR_KILL, ERROR }
+	public enum Kind { RAID, SET_SPOT, SET_SPOT_AT, SET_CHEST, CLEAR_SPOT, CLEAR_CHEST, SET_KILL, SET_KILL_AT, CLEAR_KILL, ERROR }
 
 	/** {@code raids}/{@code minutes}: 0 = no limit. */
 	public record Parsed(Kind kind, int raids, int minutes, int x, int y, int z, String error) {
@@ -29,6 +29,7 @@ public final class RaidCommandParser {
 				case CLEAR_SPOT -> "setraidspot clear";
 				case CLEAR_CHEST -> "setraidchest clear";
 				case SET_KILL -> "setraidkill";
+				case SET_KILL_AT -> "setraidkill " + x + " " + y + " " + z;
 				case CLEAR_KILL -> "setraidkill clear";
 				case ERROR -> "";
 			};
@@ -75,7 +76,14 @@ public final class RaidCommandParser {
 				if (w.length == 2 && w[1].equalsIgnoreCase("clear")) {
 					return new Parsed(Kind.CLEAR_KILL, 0, 0, 0, 0, 0, null);
 				}
-				return w.length == 1 ? new Parsed(Kind.SET_KILL, 0, 0, 0, 0, 0, null) : Parsed.error("usage: setraidkill [clear]");
+				if (w.length == 4) {
+					try {
+						return new Parsed(Kind.SET_KILL_AT, 0, 0, Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3]), null);
+					} catch (NumberFormatException e) {
+						return Parsed.error("usage: setraidkill [x y z | clear]");
+					}
+				}
+				return w.length == 1 ? new Parsed(Kind.SET_KILL, 0, 0, 0, 0, 0, null) : Parsed.error("usage: setraidkill [x y z | clear]");
 			}
 			case "unsetraidspot" -> {
 				return w.length == 1 ? new Parsed(Kind.CLEAR_SPOT, 0, 0, 0, 0, 0, null) : Parsed.error("usage: unsetraidspot");

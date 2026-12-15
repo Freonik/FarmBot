@@ -468,7 +468,7 @@ strength (vanilla: base x (0.2 + 0.8 s^2) + enchantment bonus x s) is compared w
 kills, the bot strikes at once instead of waiting for full strength (a weak hit never sweeps). With a sweeping sword
 and 2+ raiders in the sweep area it waits for one full-strength sweep when that comes sooner than one weak hit per
 tick. Healthier targets (a healed evoker) still get full-strength hits by priority. Idle in a fight the bot looks at
-`raid.killCell` (`setraidkill` while looking at the hopper; `setraidkill clear`), else where it last hit a raider.
+`raid.killCell` (`setraidkill x y z`, or `setraidkill` next to the hopper - the hopper itself is taken, not the block in front of it; `setraidkill clear`), else where it last hit a raider.
 **Sweeping Edge:** with a usable sword enchanted with Sweeping Edge the bot sweeps: it picks the raider in reach
 whose sweep area (vanilla: its box grown by 1/0.25/1, within 3 blocks of the bot) holds the most other raiders (ties
 by the kill order), prefers that sword over a stronger axe when the sweep hits 2+ raiders or the axe hits at most 2

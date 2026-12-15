@@ -595,6 +595,20 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 		RaidCombatLogic.Decision dec = RaidCombatLogic.decide(threats, attackReady, p.getHealth(), canEat || eating, hasShield,
 				cfg.chaseRadius);
 		LivingEntity face = byId(raiders, dec.faceId());
+		if (ctx.tick() - lastDecisionLog >= 20 && !raiders.isEmpty()) {
+			lastDecisionLog = ctx.tick();
+			int inReach = 0;
+			for (RaidCombatLogic.Threat th : threats) {
+				if (th.attackable() && p.isWithinEntityInteractionRange(byId(raiders, th.id()), 0.0)) {
+					inReach++;
+				}
+			}
+			RaidEvents.log(RaidEvents.Type.RAID_FIGHT_DECISION, "action=" + dec.action().name().toLowerCase()
+					+ " target=" + (melee == null ? "none" : kindOf(melee).name().toLowerCase() + ":" + melee.getId() + ":hp" + melee.getHealth())
+					+ " strength=" + String.format(java.util.Locale.ROOT, "%.2f", p.getAttackStrengthScale(0.5f))
+					+ " ready=" + attackReady + " in_reach=" + inReach + " raiders=" + raiders.size()
+					+ " shield=" + shieldUp + " reason=" + (lastGate.isEmpty() ? "-" : lastGate));
+		}
 		LivingEntity preAim = melee == null ? preAimTarget(ctx, raiders) : null;
 		if (preAim != null && dec.action() != RaidCombatLogic.Action.CHASE) {
 			// an evoker or witch about to enter reach: aimed already, so the first hit lands the tick it is in reach
@@ -654,6 +668,9 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 
 	private long chaseIssued = -1000;
 	private long critJumpTick = -1000;
+	private int sweepWaited;
+	private String lastGate = "";
+	private long lastDecisionLog = -1000;
 	private boolean eating;
 
 	/** Idle in a fight: look at raid.killCell (hopper/hole), else where the last raider was hit. */
@@ -808,7 +825,7 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 	 * ravager, pillager), then fewest hits to kill with the selected weapon; raiders and vexes only (never villagers,
 	 * golems, players, named/tamed).
 	 */
-	private static LivingEntity target(BotContext ctx, List<LivingEntity> raiders) {
+	private LivingEntity target(BotContext ctx, List<LivingEntity> raiders) {
 		LocalPlayer p = ctx.player();
 		int ws = bestWeapon(ctx, true);
 		double dmg = ws < 0 ? 1 : RaidCombatLogic.damage(Ids.of(InventoryUtil.get(p, ws)), sharpness(InventoryUtil.get(p, ws)));
@@ -827,10 +844,10 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 				LivingEntity e = raiders.get(i);
 				st.add(new RaidCombatLogic.SweepTarget(cands.get(i), sweepRaiders(ctx, e), SweepGuard.wouldSweepBystanders(ctx, e)));
 			}
-			id = RaidCombatLogic.pickSweepTarget(st, sweepDmg);
+			id = RaidCombatLogic.pickSweepTarget(st, sweepDmg, aimedId);
 		}
 		if (id < 0) {
-			id = RaidCombatLogic.pickTarget(cands, dmg);
+			id = RaidCombatLogic.pickTarget(cands, dmg, aimedId);
 		}
 		for (LivingEntity e : raiders) {
 			if (e.getId() == id) {
@@ -870,40 +887,36 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 			return;
 		}
 		float strength = p.getAttackStrengthScale(0.5f);
-		boolean ready = strength >= MIN_ATTACK_STRENGTH;
 		if (p.isUsingItem() && !shieldUp) {
 			return; // eating/drinking: not now
-		}
-		if (!ready) {
-			// a weak hit that already kills (raiders land at 1 HP): strike now - unless one full sweep is sooner
-			if (ctx.tick() > aimedSince && killsNow(ctx, t, strength)) {
-				boolean waitSweep = useSweep && RaidCombatLogic.sweepBeatsSpam(sweepRaiders(ctx, t) + 1,
-						RaidCombatLogic.ticksToFull(strength, p.getCurrentItemAttackStrengthDelay()));
-				if (!waitSweep && strength <= 0.9f) { // at <= 0.9 no sweep (vanilla), so no bystander can be hit
-					strike(ctx, t, p.getMainHandItem(), false);
-					return;
-				}
-			}
-			raiseShield(ctx);
-			return;
-		}
-		if (ctx.tick() <= aimedSince) {
-			return;
 		}
 		ItemStack held = p.getMainHandItem();
 		boolean swordInHand = ItemRanks.isSword(Ids.of(held));
 		boolean critOnly = bystanders && swordInHand; // a sweep would hit a bystander: only a crit may land
 		var v = p.getDeltaMovement();
-		if (useSweep && swordInHand) {
-			// sweeping edge: never a crit, never sprinting, standing still on the ground - hold the swing until then
-			if (p.isSprinting()) {
-				p.setSprinting(false);
-				ctx.mc().options.keySprint.setDown(false);
-			}
-			if (!RaidCombatLogic.sweepConditions(true, strength, p.onGround(), p.isSprinting(), v.x * v.x + v.z * v.z, p.getSpeed(), false)) {
-				return;
-			}
-		} else {
+		boolean sweepNow = swordInHand && useSweep;
+		if (sweepNow && p.isSprinting()) {
+			p.setSprinting(false);
+			ctx.mc().options.keySprint.setDown(false);
+		}
+		// vanilla isSweepAttack uses the movement speed attribute (getSpeed() of the client player may be 0)
+		double speed = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+		boolean sweepOk = RaidCombatLogic.sweepConditions(swordInHand, strength, p.onGround(), p.isSprinting(), v.x * v.x + v.z * v.z,
+				speed, false);
+		sweepWaited = sweepNow && strength >= 0.95f && !sweepOk ? sweepWaited + 1 : 0;
+		RaidCombatLogic.Gate gate = RaidCombatLogic.strikeGate(ctx.tick() > aimedSince, strength, killsNow(ctx, t, strength),
+				swordInHand, sweepNow, sweepRaiders(ctx, t) + 1,
+				RaidCombatLogic.ticksToFull(strength, p.getCurrentItemAttackStrengthDelay()), sweepOk, sweepWaited);
+		lastGate = gate.reason();
+		if (gate.strike() == RaidCombatLogic.Strike.SHIELD) {
+			raiseShield(ctx);
+			return;
+		}
+		if (gate.strike() == RaidCombatLogic.Strike.WAIT) {
+			return;
+		}
+		boolean full = strength >= 0.95f;
+		if (critOnly && full || !sweepNow && full && !critOnly) {
 			// optional critical hit (or required: no sweep near bystanders): jump on the spot, strike while falling
 			boolean lowCeiling = !ctx.level().getBlockState(p.blockPosition().above(2)).getCollisionShape(ctx.level(),
 					p.blockPosition().above(2)).isEmpty();
@@ -916,19 +929,25 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 					ctx.mc().options.keyJump.setDown(true); // released next tick (one jump)
 					jumpDown = true;
 					critJumpTick = ctx.tick();
+					lastGate = "crit_jump";
 					return;
 				}
 				case WAIT -> {
+					lastGate = "crit_rising";
 					return; // rising: strike on the way down
 				}
 				case NORMAL -> {
 					if (critOnly) {
+						lastGate = "no_sweep_near_bystander";
 						return; // no crit possible now and a sweep would hit a bystander: no swing
 					}
 				}
 				case STRIKE -> {
 				}
 			}
+		} else if (critOnly && strength > 0.9f) {
+			lastGate = "no_sweep_near_bystander";
+			return;
 		}
 		strike(ctx, t, held, useSweep);
 	}

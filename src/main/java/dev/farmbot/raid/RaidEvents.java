@@ -4,7 +4,7 @@ package dev.farmbot.raid;
 public final class RaidEvents {
 	public enum Type {
 		RAID_SPOT_SET, RAID_CHEST_SET, RAID_STARTED, RAID_WAVE, RAID_WON, RAID_LOST, RAID_DRINK, RAID_TRIGGER_TIMEOUT,
-		RAID_LOOT, RAID_DEPOSIT, RAID_DONE
+		RAID_LOOT, RAID_DEPOSIT, RAID_DONE, RAID_FIGHT_DECISION
 	}
 
 	private RaidEvents() {

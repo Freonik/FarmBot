@@ -47,6 +47,9 @@ final class CaveMiner {
 	private static final int GOTO_TIMEOUT = 20 * 60;
 	private static final int BREAK_TIMEOUT = 20 * 20;
 	private static final int PICKUP_TICKS = 40;
+	/** Ticks to wait for the drop entity to appear after the ore broke. */
+	private static final int PICKUP_WAIT = 15;
+	private boolean pickupRetried;
 
 	private final Set<Block> targets;
 	private final OreTable.Layer layer;
@@ -212,8 +215,21 @@ final class CaveMiner {
 			case PICKUP -> {
 				AABB box = new AABB(ore).inflate(3);
 				var items = ctx.level().getEntities(p, box, e -> e instanceof ItemEntity && e.isAlive());
-				if (items.isEmpty() || ctx.tick() - phaseStart > PICKUP_TICKS * 3) {
+				long age = ctx.tick() - phaseStart;
+				if (items.isEmpty() && age < PICKUP_WAIT) {
+					// the drop entity reaches the client a few ticks after the block broke: wait for it
+				} else if (items.isEmpty()) {
+					pickupRetried = false;
 					phase(ctx, Phase.SEARCH);
+				} else if (age > PICKUP_TICKS * 3) {
+					if (!pickupRetried) {
+						pickupRetried = true; // one more try (e.g. the drop bounced away)
+						phaseStart = ctx.tick();
+						goalIssued = false;
+					} else {
+						pickupRetried = false;
+						phase(ctx, Phase.SEARCH);
+					}
 				} else if (!goalIssued || ctx.tick() % 20 == 0) {
 					goalIssued = BaritoneBridge.goNear(items.get(0).blockPosition(), 0);
 				}

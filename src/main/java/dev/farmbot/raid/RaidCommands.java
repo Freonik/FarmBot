@@ -41,11 +41,11 @@ public final class RaidCommands {
 					boolean saved = ctx.bot().saveConfig();
 					ctx.chat().reply(reply, "Raid spot cleared - its farm protection zone is off" + (saved ? "" : " (WARNING: could not save config)"));
 				}
-				case SET_KILL -> {
-					if (!(ctx.mc().hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
-						ctx.chat().reply(reply, "Look at the hopper / landing block (within reach) and run setraidkill again.");
+				case SET_KILL, SET_KILL_AT -> {
+					BlockPos k = p.kind() == RaidCommandParser.Kind.SET_KILL_AT ? new BlockPos(p.x(), p.y(), p.z()) : killCell(ctx);
+					if (k == null) {
+						ctx.chat().reply(reply, "No hopper next to me and no block under my crosshair - use setraidkill x y z.");
 					} else {
-						BlockPos k = hit.getBlockPos();
 						ctx.cfg().raid.killCell = new RaidConfig.Pos(k.getX(), k.getY(), k.getZ(), ctx.dimension());
 						boolean saved = ctx.bot().saveConfig();
 						ctx.chat().reply(reply, "Raid kill cell set to " + ctx.cfg().raid.killCell.describe()
@@ -108,6 +108,28 @@ public final class RaidCommands {
 		RaidEvents.log(RaidEvents.Type.RAID_CHEST_SET, "pos=" + chest.getX() + "," + chest.getY() + "," + chest.getZ()
 				+ " dim=" + ctx.dimension());
 		ctx.chat().reply(reply, "Raid chest set to " + ctx.cfg().raid.chest.describe() + (saved ? "" : " (WARNING: could not save config)"));
+	}
+
+	/**
+	 * The kill cell: the crosshair's block itself (BlockHitResult.getBlockPos, never the face-adjacent cell) when it is a
+	 * hopper; else the hopper within 3 blocks of the bot nearest to the crosshair (the bot's own crosshair is often not
+	 * on it); else the crosshair's block.
+	 */
+	private static BlockPos killCell(BotContext ctx) {
+		BlockPos hitPos = ctx.mc().hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos() : null;
+		if (hitPos != null && ctx.level().getBlockState(hitPos).getBlock() instanceof net.minecraft.world.level.block.HopperBlock) {
+			return hitPos.immutable();
+		}
+		BlockPos me = ctx.player().blockPosition();
+		BlockPos ref = hitPos != null ? hitPos : me;
+		BlockPos best = null;
+		for (BlockPos q : BlockPos.betweenClosed(me.offset(-3, -2, -3), me.offset(3, 2, 3))) {
+			if (ctx.level().getBlockState(q).getBlock() instanceof net.minecraft.world.level.block.HopperBlock
+					&& (best == null || q.distSqr(ref) < best.distSqr(ref))) {
+				best = q.immutable();
+			}
+		}
+		return best != null ? best : hitPos == null ? null : hitPos.immutable();
 	}
 
 	private static boolean isChest(BotContext ctx, BlockPos p) {

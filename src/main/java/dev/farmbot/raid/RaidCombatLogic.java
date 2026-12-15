@@ -165,14 +165,31 @@ public final class RaidCombatLogic {
 
 	/** In-reach target to hit: best rank, then fewest hits to kill with {@code damage}, then nearest; -1 if none. */
 	public static int pickTarget(List<Target> targets, double damage) {
+		return pickTarget(targets, damage, -1);
+	}
+
+	/**
+	 * Like {@link #pickTarget(List, double)}, but keeps the current target ({@code stickyId}) while it is still valid and
+	 * no candidate is strictly better by rank or hits to kill - distance jitter between equal raiders never makes the
+	 * aim flap (each switch costs the "aimed one tick before" delay).
+	 */
+	public static int pickTarget(List<Target> targets, double damage, int stickyId) {
 		Target best = null;
+		Target sticky = null;
 		for (Target t : targets) {
 			if (!t.attackable() || !t.inReach()) {
 				continue;
 			}
+			if (t.id() == stickyId) {
+				sticky = t;
+			}
 			if (best == null || better(t, best, damage)) {
 				best = t;
 			}
+		}
+		if (sticky != null && best != null && rank(best) >= rank(sticky)
+				&& hitsToKill(best.health(), damage) >= hitsToKill(sticky.health(), damage)) {
+			return sticky.id();
 		}
 		return best == null ? -1 : best.id();
 	}
@@ -283,16 +300,29 @@ public final class RaidCombatLogic {
 	 * to a non-sweeping hit on the priority target).
 	 */
 	public static int pickSweepTarget(List<SweepTarget> targets, double damage) {
+		return pickSweepTarget(targets, damage, -1);
+	}
+
+	/** Like {@link #pickSweepTarget(List, double)}, keeping {@code stickyId} unless another target is strictly better. */
+	public static int pickSweepTarget(List<SweepTarget> targets, double damage, int stickyId) {
 		SweepTarget best = null;
+		SweepTarget sticky = null;
 		for (SweepTarget st : targets) {
 			Target t = st.target();
 			if (!t.attackable() || !t.inReach() || st.bystander()) {
 				continue;
 			}
+			if (t.id() == stickyId) {
+				sticky = st;
+			}
 			if (best == null || st.sweepRaiders() > best.sweepRaiders()
 					|| st.sweepRaiders() == best.sweepRaiders() && better(t, best.target(), damage)) {
 				best = st;
 			}
+		}
+		if (sticky != null && best != null && best.sweepRaiders() <= sticky.sweepRaiders()
+				&& (best.sweepRaiders() < sticky.sweepRaiders() || rank(best.target()) >= rank(sticky.target()))) {
+			return sticky.target().id();
 		}
 		return best == null ? -1 : best.target().id();
 	}
@@ -332,5 +362,54 @@ public final class RaidCombatLogic {
 	 */
 	public static boolean sweepBeatsSpam(int raidersInSweep, int ticksToFull) {
 		return raidersInSweep >= 2 && ticksToFull < raidersInSweep;
+	}
+
+	// ------------------------------------------------------------------ strike gate (one decision per tick)
+
+	/** Ticks a full-strength sweep may wait for its conditions (standing still ...) before a plain hit is made. */
+	public static final int MAX_SWEEP_WAIT = 10;
+
+	public enum Strike { NOW, SHIELD, WAIT }
+
+	/** The gate's answer and why (for RAID_FIGHT_DECISION). */
+	public record Gate(Strike strike, String reason) {
+	}
+
+	/**
+	 * Whether to swing this tick at the chosen target.
+	 *
+	 * @param aimed          the bot turned to this target at least one tick ago
+	 * @param strength       current attack strength (0..1)
+	 * @param killsNow       a hit at this strength kills the target
+	 * @param swordInHand    a sword is held (a hit above 0.9 strength may sweep)
+	 * @param useSweep       a Sweeping Edge sword is used on purpose (no bystander in the area)
+	 * @param raidersInSweep raiders the sweep would hit, target included
+	 * @param ticksToFull    ticks until full strength
+	 * @param sweepOk        vanilla sweep conditions hold right now
+	 * @param sweepWaited    ticks the full-strength sweep has already waited for its conditions
+	 */
+	public static Gate strikeGate(boolean aimed, float strength, boolean killsNow, boolean swordInHand, boolean useSweep,
+			int raidersInSweep, int ticksToFull, boolean sweepOk, int sweepWaited) {
+		if (!aimed) {
+			return new Gate(Strike.WAIT, "turning");
+		}
+		boolean full = strength >= 0.95f;
+		if (!full) {
+			if (!killsNow) {
+				return new Gate(Strike.SHIELD, "recharging");
+			}
+			if (useSweep && sweepBeatsSpam(raidersInSweep, ticksToFull)) {
+				return new Gate(Strike.SHIELD, "waiting_for_sweep");
+			}
+			if (strength <= 0.9f || !swordInHand) {
+				return new Gate(Strike.NOW, "kills_now");
+			}
+			// 0.9-0.95 with a sword: a hit could sweep but is not a full-strength one - the full one is a tick away
+			return new Gate(Strike.SHIELD, "almost_full");
+		}
+		if (useSweep && !sweepOk && sweepWaited < MAX_SWEEP_WAIT) {
+			return new Gate(Strike.WAIT, "sweep_conditions");
+		}
+		return new Gate(Strike.NOW, useSweep && sweepOk ? "full_sweep" : "full");
 	}
 }
