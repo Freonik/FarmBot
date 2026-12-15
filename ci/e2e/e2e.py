@@ -1133,7 +1133,12 @@ class Session:
                     raise StepFailure(f"scenario timeout ({timeout:.0f}s) exceeded")
                 try:
                     self.run_step(step, env, start, deadline)
+                    if step.get("expect_fail"):
+                        raise StepFailure(f"step was expected to fail but passed: {json.dumps(step)[:160]}")
                 except StepFailure as e:
+                    if step.get("expect_fail") and not str(e).startswith("step was expected to fail"):
+                        self.slog(f"  failed as expected: {e}")
+                        continue
                     if step.get("optional"):
                         # nice-to-have outcome (e.g. a raid actually won): reported, never failing
                         self.slog(f"  optional step not met: {e}")

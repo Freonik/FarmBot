@@ -30,7 +30,7 @@ Shard layout (`"shard"` field of each scenario in scenarios.json; new scenarios 
 | farm | S9, S10, S11 | ~2 min |
 | mine | S1, S13, S16 | ~1.7 min |
 | craft | S18, S18b, S19 | phase 3 |
-| raid | S22 | phase 4, ~3-5 min (one full easy raid) |
+| raid | H1, S22 | phase 4, ~3-5 min (one full easy raid) |
 | mobfarm | S23, S23b, S23c | phase 4 |
 | xp | S20, S20b, S21 | phase 3 |
 | tools | S12, S14, S14b | ~1-5 min (S12 explores for up to 240 s when it finds no webs) |
@@ -133,6 +133,7 @@ Jar safety rules (in `e2e.py stage_mods`):
 | S20 xp ores | farmbot, baritone, `farmbot-has:XP_REACHED`, `farmbot-has:XP_ORES` | 48 placed coal/lapis/redstone ores (16 each, >= 48 XP at minimum drops), iron pickaxes, XP reset; `!fb xp 2 ores` | XP_STARTED, XP_ORES, `XpLevel` >= 2, XP_REACHED, TASK_DONE, no XP_REFUSED |
 | S20b xp mobfarm | farmbot, baritone, `farmbot-has:XP_SPOT_SET`, `farmbot-has:XP_REACHED` | difficulty easy, `!fb setxpspot` (XP_SPOT_SET), sword, `!fb xp 1 mobfarm`, and only after XP_STARTED 5 NoAI fire-resistant zombies next to the spot (summoned earlier, Defend kills them first) | XP_STARTED, XP_AT_SPOT, `XpLevel` >= 1 (server side), XP_REACHED, TASK_DONE, no DIED/XP_REFUSED/XP_LEFT_SPOT (hits are not required to carry `xp=true`: XpGuard leaves hittable mobs to Defend) |
 | S21 breeze (**allowed flaky, 1 retry**) | farmbot, baritone, `farmbot-has:BREEZE_DONE`, `farmbot-has:setbreeze` | closed 15x8x15 glass box (floor at ground level), full iron armor + diamond sword + shield + bread, 3 summoned persistent breezes plus a best-effort breeze `trial_spawner` (inline `normal_config`), `!fb setbreeze` (BREEZE_SPOT_SET), `!fb breeze 2` | BREEZE_STARTED, BREEZE_KILLED, `BREEZE_DONE ok=true rods=N` with N >= 2, TASK_DONE, >= 2 breeze rods, no DIED/BREEZE_DEATH; `BREEZE_DONE ok=false` fails at once with its reason |
+| H1 harness self-test | - | S22's village built and a bed claimed, snapshot, compare, then one fence post removed | the snapshot compares equal, then the comparison fails and names the changed cells (`"expect_fail": true`) |
 | S22 raid (**allowed flaky, 1 retry**) | farmbot, baritone, `farmbot-has:RAID_STARTED`, `farmbot-has:setraidspot` | difficulty easy (3 waves). `ServerLevel.isVillage(pos)` is `PoiManager.sectionsToVillage <= 1`, and a section counts only with an **occupied** village POI (javap, `shards/baseline/diag/village-raid.javap.txt`), so a sealed glass hut south of the spot holds 3 beds, a bell, a composter and 3 villagers, and the run first waits until a villager has claimed a bed (`Brain.memories.minecraft:home`). A 13x13 fence ring with a gap on each side is the killing area. Full iron armor, iron sword, shield, bread, 2 ominous bottles; `!fb setraidspot`, `!fb raid 1` | RAID_DRINK, RAID_STARTED, >= 1 RAID_WAVE, >= 3 mobs killed by the bot (statistic `minecraft.custom:minecraft.mob_kills`), no DIED/RAID_LOST/RAID_TRIGGER_TIMEOUT, and **the farm block-for-block unchanged** (snapshot); RAID_WON is optional (reported) |
 | S23 mobfarm | farmbot, baritone, `farmbot-has:MOBFARM_DONE`, `farmbot-has:setmobspot` | 1x2, 2-deep pit next to the spot with 8 NoAI zombies + 2 NoAI skeletons, a chest 2 blocks away, iron sword; `!fb setmobspot`, `!fb setmobchest`, `!fb mobfarm rotten_flesh 3` | MOBFARM_STARTED, MOBFARM_KILL, MOBFARM_PICKUP, MOBFARM_DONE, TASK_DONE, >= 3 rotten flesh in the inventory or the chest (MOBFARM_DEPOSIT optional), farm unchanged (snapshot; the chest is emptied first because the deposit legitimately fills it) |
 | S23b mobfarm spares golem + villager | same | S23 plus a NoAI iron golem and a NoAI villager next to the spot | as S23, and both alive and never attacked/killed |
@@ -202,7 +203,7 @@ bot's feet), offsets like `${X+3}` / `${Y-2}`, `${DIFFICULTY}`.
 Scenario keys: `id`, `name`, `requires` (subset of `farmbot`, `baritone`, `fabric-api`), `difficulty`,
 `origin`, `timeout` (whole scenario, seconds), `setup`/`teardown` (false to skip the defaults),
 `continue_on_failure` (run all steps and report every failure, used by S0), `retries` (allowed-flaky:
-re-run the whole scenario after a FAIL up to n times; any step may be `"optional": true` (a
+re-run the whole scenario after a FAIL up to n times; any step may be `"expect_fail": true` (it must fail, used by the harness self-test) or `"optional": true` (a
 nice-to-have outcome: when it is not met the scenario still passes, with `optional not met: ...` in
 its reason); a pass after a retry is reported as
 `PASS -- FLAKY: attempt 2; earlier: <reason>`), `cleanup` (steps run after

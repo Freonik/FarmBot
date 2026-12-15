@@ -2140,6 +2140,117 @@
       ]
     },
     {
+      "id": "H1",
+      "name": "harness self-test: village + snapshot",
+      "shard": "raid",
+      "requires": [],
+      "difficulty": "easy",
+      "timeout": 180,
+      "_doc": "Runs without FarmBot features: builds S22's village (fence ring, glass hut, beds, bell, composter, villagers), waits until a villager claims a bed, snapshots the farm, checks it is identical, breaks one fence post and checks that the comparison now fails and names the cell.",
+      "steps": [
+        {
+          "rcon": "gamerule minecraft:random_tick_speed 0",
+          "_doc": "no grass spread, no random ticks: the farm snapshot must not change by itself"
+        },
+        {
+          "rcon": "fill ${X-6} ${Y} ${Z-6} ${X+6} ${Y} ${Z-6} minecraft:oak_fence"
+        },
+        {
+          "rcon": "fill ${X-6} ${Y} ${Z+6} ${X+6} ${Y} ${Z+6} minecraft:oak_fence"
+        },
+        {
+          "rcon": "fill ${X-6} ${Y} ${Z-6} ${X-6} ${Y} ${Z+6} minecraft:oak_fence"
+        },
+        {
+          "rcon": "fill ${X+6} ${Y} ${Z-6} ${X+6} ${Y} ${Z+6} minecraft:oak_fence"
+        },
+        {
+          "rcon": "setblock ${X} ${Y} ${Z-6} minecraft:air"
+        },
+        {
+          "rcon": "setblock ${X} ${Y} ${Z+6} minecraft:air"
+        },
+        {
+          "rcon": "setblock ${X-6} ${Y} ${Z} minecraft:air"
+        },
+        {
+          "rcon": "setblock ${X+6} ${Y} ${Z} minecraft:air"
+        },
+        {
+          "rcon": "fill ${X-4} ${Y-1} ${Z+8} ${X+4} ${Y+3} ${Z+12} minecraft:glass hollow"
+        },
+        {
+          "rcon": "setblock ${X-3} ${Y} ${Z+9} minecraft:red_bed[facing=east,part=foot]"
+        },
+        {
+          "rcon": "setblock ${X-2} ${Y} ${Z+9} minecraft:red_bed[facing=east,part=head]"
+        },
+        {
+          "rcon": "setblock ${X-3} ${Y} ${Z+11} minecraft:red_bed[facing=east,part=foot]"
+        },
+        {
+          "rcon": "setblock ${X-2} ${Y} ${Z+11} minecraft:red_bed[facing=east,part=head]"
+        },
+        {
+          "rcon": "setblock ${X+2} ${Y} ${Z+9} minecraft:red_bed[facing=east,part=foot]"
+        },
+        {
+          "rcon": "setblock ${X+3} ${Y} ${Z+9} minecraft:red_bed[facing=east,part=head]"
+        },
+        {
+          "rcon": "setblock ${X+3} ${Y} ${Z+11} minecraft:bell[attachment=floor,facing=north]"
+        },
+        {
+          "rcon": "setblock ${X+2} ${Y} ${Z+11} minecraft:composter"
+        },
+        {
+          "rcon": "summon minecraft:villager ${X-1} ${Y} ${Z+10} {PersistenceRequired:1b,Tags:[\"e2e_v\"],VillagerData:{type:\"minecraft:plains\",profession:\"minecraft:none\",level:1}}"
+        },
+        {
+          "rcon": "summon minecraft:villager ${X+0} ${Y} ${Z+10} {PersistenceRequired:1b,Tags:[\"e2e_v\"],VillagerData:{type:\"minecraft:plains\",profession:\"minecraft:none\",level:1}}"
+        },
+        {
+          "rcon": "summon minecraft:villager ${X+1} ${Y} ${Z+10} {PersistenceRequired:1b,Tags:[\"e2e_v\"],VillagerData:{type:\"minecraft:plains\",profession:\"minecraft:none\",level:1}}"
+        },
+        {
+          "rcon": "execute if entity @e[type=minecraft:villager,tag=e2e_v,nbt={Brain:{memories:{\"minecraft:home\":{}}}}]",
+          "expect": "Test passed",
+          "until": 90,
+          "interval": 3
+        },
+        {
+          "snapshot": [
+            "${X-7}",
+            "${Y-3}",
+            "${Z-7}",
+            "${X+7}",
+            "${Y+3}",
+            "${Z+12}"
+          ],
+          "name": "selftest"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "same_as_snapshot": "selftest"
+        },
+        {
+          "rcon": "setblock ${X+6} ${Y} ${Z+3} minecraft:air"
+        },
+        {
+          "same_as_snapshot": "selftest",
+          "expect_fail": true,
+          "diff_seconds": 90
+        }
+      ],
+      "cleanup": [
+        {
+          "rcon": "gamerule minecraft:random_tick_speed 3"
+        }
+      ]
+    },
+    {
       "id": "S22",
       "name": "raid",
       "shard": "raid",
