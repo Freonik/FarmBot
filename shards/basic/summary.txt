@@ -1,0 +1,18 @@
+Shard basic summary  (2026-12-15T15:42:54+00:00)
+commit: 63064cfa6da3010bc2ff40bc2696a4913c0329a2  ref: ci/e2e-phase4
+minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+render mode used: xvfb-egl  attempts: xvfb-egl: joined
+mods:
+  fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+  baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+  farmbot     OK          farmbot 0.1.0  [explicit] built from p4-integration (a5e74d4)
+
+S0 smoke .......................... PASS (31.6s)
+S2 wood ........................... PASS (16.7s)
+S3 eat ............................ PASS (22.6s)
+S4 combat ......................... PASS (15.6s)
+S5 deposit ........................ PASS (16.1s)
+S6 privacy ........................ PASS (30.1s)
+LOG full client log scan (mixin/crash) .. PASS (0s)
+
+RESULT: PASS

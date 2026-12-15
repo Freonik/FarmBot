@@ -1,0 +1,118 @@
+[15:41:52] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[15:41:52] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[15:41:52] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[15:41:52] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[15:41:52] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[15:41:52] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[15:41:52] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[15:41:52] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[15:41:52] [Render thread/INFO]: Command from console: setmobspot clear
+[15:41:52] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[15:41:52] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[15:41:52] [Render thread/INFO]: Command from console: setmobchest clear
+[15:41:52] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[15:41:52] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[15:41:56] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[15:41:56] [Render thread/INFO]: Command from console: sethome
+[15:41:56] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[15:41:56] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[15:42:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot
+[15:42:05] [Render thread/INFO]: Command from console: setmobspot
+[15:42:05] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_SPOT_SET at=1,-60,0 dim=minecraft:overworld
+[15:42:05] [Render thread/INFO]: FarmBot reply [console]: Mob spot set to 1 -60 0 (minecraft:overworld)
+[15:42:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot set to 1 -60 0 (minecraft:overworld)
+[15:42:05] [Render thread/INFO]: farm protection: 1 mobfarm zone(s) active: [mobfarm spot zone around 1 -60 0 (24/16)]
+[15:42:05] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:42:05] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:42:05] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:42:05] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:42:05] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[15:42:05] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[15:42:05] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[15:42:05] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[15:42:05] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 23ms
+[15:42:07] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest
+[15:42:07] [Render thread/INFO]: Command from console: setmobchest
+[15:42:07] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_CHEST_SET at=1,-60,-2 dim=minecraft:overworld block=chest
+[15:42:07] [Render thread/INFO]: FarmBot reply [console]: Mob chest set to the chest at 1 -60 -2 (minecraft:overworld)
+[15:42:07] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest set to the chest at 1 -60 -2 (minecraft:overworld)
+[15:42:07] [Render thread/INFO]: farm protection: 2 mobfarm zone(s) active: [mobfarm spot zone around 1 -60 0 (24/16), mobfarm chest zone around 1 -60 -2 (24/16)]
+[15:42:11] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb mobfarm rotten_flesh 3
+[15:42:11] [Render thread/INFO]: Command from console: mobfarm minecraft:rotten_flesh 3
+[15:42:11] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED mobfarm minecraft:rotten_flesh 3
+[15:42:11] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_STARTED spot=1,-60,0 dim=minecraft:overworld minutes=0 item=minecraft:rotten_flesh count=3 deposit=chest 1,-60,-2 goldFarm=false attackEndermen=false zone=24/16
+[15:42:11] [Render thread/INFO]: FarmBot reply [console]: Mob farm (3 rotten_flesh): going to the mob spot 1 -60 0 (minecraft:overworld); deposits: the mob chest. I never break or place blocks within 24 blocks of the farm.
+[15:42:11] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob farm (3 rotten_flesh): going to the mob spot 1 -60 0 (minecraft:overworld); deposits: the mob chest. I never break or place blocks within 24 blocks of the farm.
+[15:42:11] [Render thread/INFO]: FarmBot reply [console]: Started: mobfarm minecraft:rotten_flesh 3
+[15:42:11] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: mobfarm minecraft:rotten_flesh 3
+[15:42:11] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_AT_SPOT at=1,-60,0 dim=minecraft:overworld
+[15:42:11] [Render thread/INFO]: FarmBot reply [console]: At the mob spot, waiting for mobs.
+[15:42:11] [Render thread/INFO]: [System] [CHAT] [FarmBot] At the mob spot, waiting for mobs.
+[15:42:11] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[15:42:13] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=53 hp=20 weapon=iron_sword mobfarm=true
+[15:42:13] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=53 hp=14 weapon=iron_sword mobfarm=true
+[15:42:14] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=53 hp=9 weapon=iron_sword mobfarm=true
+[15:42:14] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=53 hp=4 weapon=iron_sword mobfarm=true
+[15:42:14] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_KILL type=minecraft:zombie id=53 kills=1
+[15:42:15] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=54 hp=17 weapon=iron_sword mobfarm=true
+[15:42:15] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=54 hp=12 weapon=iron_sword mobfarm=true
+[15:42:16] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=54 hp=7 weapon=iron_sword mobfarm=true
+[15:42:16] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=54 hp=2 weapon=iron_sword mobfarm=true
+[15:42:16] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_KILL type=minecraft:zombie id=54 kills=2
+[15:42:17] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=55 hp=14 weapon=iron_sword mobfarm=true
+[15:42:17] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=55 hp=9 weapon=iron_sword mobfarm=true
+[15:42:18] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=55 hp=4 weapon=iron_sword mobfarm=true
+[15:42:18] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_KILL type=minecraft:zombie id=55 kills=3
+[15:42:19] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=56 hp=13 weapon=iron_sword mobfarm=true
+[15:42:19] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=56 hp=7 weapon=iron_sword mobfarm=true
+[15:42:20] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=56 hp=2 weapon=iron_sword mobfarm=true
+[15:42:20] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_KILL type=minecraft:zombie id=56 kills=4
+[15:42:20] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:skeleton id=65 hp=12 weapon=iron_sword mobfarm=true
+[15:42:21] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:skeleton id=65 hp=7 weapon=iron_sword mobfarm=true
+[15:42:21] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:skeleton id=65 hp=2 weapon=iron_sword mobfarm=true
+[15:42:21] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_KILL type=minecraft:skeleton id=65 kills=5
+[15:42:22] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=57 hp=8 weapon=iron_sword mobfarm=true
+[15:42:22] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=57 hp=3 weapon=iron_sword mobfarm=true
+[15:42:23] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_KILL type=minecraft:zombie id=57 kills=6
+[15:42:23] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=58 hp=8 weapon=iron_sword mobfarm=true
+[15:42:24] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=58 hp=3 weapon=iron_sword mobfarm=true
+[15:42:24] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_KILL type=minecraft:zombie id=58 kills=7
+[15:42:24] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=59 hp=6 weapon=iron_sword mobfarm=true
+[15:42:25] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=59 hp=1 weapon=iron_sword mobfarm=true
+[15:42:25] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_KILL type=minecraft:zombie id=59 kills=8
+[15:42:25] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=64 hp=6 weapon=iron_sword mobfarm=true
+[15:42:26] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=64 hp=0 weapon=iron_sword mobfarm=true
+[15:42:26] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_KILL type=minecraft:zombie id=64 kills=9
+[15:42:26] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:skeleton id=66 hp=3 weapon=iron_sword mobfarm=true
+[15:42:26] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_KILL type=minecraft:skeleton id=66 kills=10
+[15:42:27] [Render thread/INFO]: mobfarm: picking up 2 bone at 2, -61, 0
+[15:42:28] [Render thread/INFO]: Loaded 54 advancements
+[15:42:28] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_PICKUP item=minecraft:rotten_flesh count=10 total=10
+[15:42:28] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_PICKUP item=minecraft:bone count=2 total=2
+[15:42:28] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_PICKUP item=minecraft:arrow count=2 total=2
+[15:42:28] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_DONE reason=item_target minutes=0 kills=10 collected=14 deposits=0 top=rotten_flesh:10,arrow:2,bone:2
+[15:42:28] [Render thread/INFO]: FarmBot reply [console]: Mob farm summary: 0 min, kills 10, items rotten_flesh 10, arrow 2, bone 2, deposits 0
+[15:42:28] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob farm summary: 0 min, kills 10, items rotten_flesh 10, arrow 2, bone 2, deposits 0
+[15:42:28] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE mobfarm minecraft:rotten_flesh 3 collected 10 rotten_flesh (target 3)
+[15:42:28] [Render thread/INFO]: FarmBot reply [console]: Done: mobfarm minecraft:rotten_flesh 3 - collected 10 rotten_flesh (target 3)
+[15:42:28] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: mobfarm minecraft:rotten_flesh 3 - collected 10 rotten_flesh (target 3)
+[15:42:35] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[15:42:35] [Render thread/INFO]: Command from console: stop
+[15:42:35] [Render thread/INFO]: Restored original Baritone settings
+[15:42:35] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[15:42:35] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[15:42:37] [Render thread/INFO]: Villager Villager['Villager'/52, l='ClientLevel', x=-0.50, y=-60.00, z=-1.50] died, message: 'Villager died'
+[15:42:37] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[15:42:37] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[15:42:37] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[15:42:37] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[15:42:37] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[15:42:37] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[15:42:37] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[15:42:37] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[15:42:37] [Render thread/INFO]: Command from console: setmobspot clear
+[15:42:37] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[15:42:37] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[15:42:37] [Render thread/INFO]: Command from console: setmobchest clear
+[15:42:37] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[15:42:37] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests

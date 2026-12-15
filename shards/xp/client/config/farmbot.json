@@ -1,0 +1,121 @@
+{
+  "owners": [
+    "Freonik"
+  ],
+  "commandPrefix": "!fb",
+  "allowConsole": true,
+  "trustUnsignedChat": true,
+  "chatIntervalMs": 1500,
+  "autoRespawn": true,
+  "resumeAfterDeath": false,
+  "eatAtFood": 14,
+  "fleeHealth": 6.0,
+  "resumeHealth": 14.0,
+  "defendRadius": 5.0,
+  "fightBack": true,
+  "autoArmor": true,
+  "autoDeposit": true,
+  "depositRadius": 10,
+  "minToolDurability": 10,
+  "hudEnabled": true,
+  "hudX": 4,
+  "hudY": 4,
+  "taskStallSeconds": 600,
+  "baritoneTweaks": true,
+  "keepItems": [],
+  "acceptTpaFromOwner": true,
+  "acceptTradeFromOwner": true,
+  "namedAccept": true,
+  "keepAnimals": 4,
+  "webExploreSeconds": 300,
+  "mineMode": "auto",
+  "caveSearchRadius": 96,
+  "caveExploreSeconds": 600,
+  "minToolDurabilityPercent": 5,
+  "minEnchantedToolDurability": 30,
+  "craft": {
+    "autoReplace": true,
+    "maxTier": "iron"
+  },
+  "smelt": {
+    "autoAfterDeposit": true,
+    "placeFurnace": false,
+    "fuel": [
+      "minecraft:coal",
+      "minecraft:charcoal"
+    ],
+    "items": [
+      "minecraft:raw_iron",
+      "minecraft:raw_gold",
+      "minecraft:raw_copper",
+      "minecraft:iron_ore",
+      "minecraft:deepslate_iron_ore",
+      "minecraft:gold_ore",
+      "minecraft:deepslate_gold_ore",
+      "minecraft:nether_gold_ore",
+      "minecraft:copper_ore",
+      "minecraft:deepslate_copper_ore",
+      "minecraft:beef",
+      "minecraft:porkchop",
+      "minecraft:chicken",
+      "minecraft:mutton",
+      "minecraft:rabbit",
+      "minecraft:cod",
+      "minecraft:salmon",
+      "minecraft:potato",
+      "minecraft:kelp"
+    ],
+    "maxFurnaces": 8
+  },
+  "xp": {
+    "spot": {
+      "x": 0,
+      "y": -60,
+      "z": 0,
+      "dimension": "minecraft:overworld"
+    }
+  },
+  "breeze": {
+    "waitForCooldown": false,
+    "depositAtEnd": true,
+    "minHealthToEngage": 14,
+    "maxDeaths": 0,
+    "timeLimitMinutes": 30,
+    "minArmor": 10,
+    "spot": {
+      "x": 0,
+      "y": -60,
+      "z": 0,
+      "dimension": "minecraft:overworld"
+    }
+  },
+  "raid": {
+    "preferredLevel": 0,
+    "triggerSeconds": 60,
+    "keepCrossbows": false,
+    "depositAt": 80,
+    "equipTotem": true,
+    "cooldownSeconds": 5,
+    "resumeAfterDeath": false,
+    "protectRadius": 32,
+    "protectRadiusY": 16,
+    "chestProtectRadius": 8,
+    "chaseRadius": 0,
+    "critHits": true
+  },
+  "mobfarm": {
+    "depositAtFreeSlots": 3,
+    "attackEndermen": false,
+    "goldFarm": false,
+    "resumeAfterDeath": false,
+    "pumpkinHelmet": false,
+    "protectRadius": 24,
+    "protectHeight": 16
+  },
+  "home": {
+    "x": 0,
+    "y": -60,
+    "z": 40,
+    "dimension": "minecraft:overworld"
+  }
+}

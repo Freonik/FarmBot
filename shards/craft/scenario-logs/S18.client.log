@@ -1,0 +1,44 @@
+[15:41:32] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[15:41:32] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[15:41:32] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[15:41:32] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[15:41:32] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[15:41:32] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[15:41:32] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[15:41:32] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[15:41:32] [Render thread/INFO]: Command from console: setmobspot clear
+[15:41:32] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[15:41:32] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[15:41:32] [Render thread/INFO]: Command from console: setmobchest clear
+[15:41:32] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[15:41:32] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[15:41:36] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[15:41:36] [Render thread/INFO]: Command from console: sethome
+[15:41:36] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[15:41:36] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[15:41:42] [Render thread/INFO]: Loaded 5 advancements
+[15:41:42] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb craft wooden_pickaxe 1
+[15:41:42] [Render thread/INFO]: Command from console: craft wooden_pickaxe 1
+[15:41:42] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED craft wooden_pickaxe 1
+[15:41:42] [Render thread/INFO]: FarmBot reply [console]: Started: craft wooden_pickaxe 1
+[15:41:42] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: craft wooden_pickaxe 1
+[15:41:42] [Render thread/INFO]: craft plan: oak_planks x1 -> crafting_table x1 -> oak_planks x2 -> stick x1 -> wooden_pickaxe x1
+[15:41:42] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[15:41:42] [Render thread/INFO]: Loaded 16 advancements
+[15:41:42] [Render thread/INFO]: craft: made 4 minecraft:oak_planks
+[15:41:43] [Render thread/INFO]: Loaded 19 advancements
+[15:41:43] [Render thread/INFO]: craft: made 1 minecraft:crafting_table
+[15:41:43] [Render thread/INFO]: craft: made 8 minecraft:oak_planks
+[15:41:44] [Render thread/INFO]: Loaded 27 advancements
+[15:41:44] [Render thread/INFO]: craft: made 4 minecraft:stick
+[15:41:44] [Render thread/INFO]: craft: placed a crafting table at -1, -60, 0
+[15:41:45] [Render thread/INFO]: craft: made 1 minecraft:wooden_pickaxe
+[15:41:50] [Render thread/INFO]: FARMBOT_EVENT CRAFT_DONE item=wooden_pickaxe count=1
+[15:41:50] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE craft wooden_pickaxe 1 crafted 1 wooden_pickaxe
+[15:41:50] [Render thread/INFO]: FarmBot reply [console]: Done: craft wooden_pickaxe 1 - crafted 1 wooden_pickaxe
+[15:41:50] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: craft wooden_pickaxe 1 - crafted 1 wooden_pickaxe
+[15:41:50] [Render thread/INFO]: Restored original Baritone settings
+[15:41:51] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[15:41:51] [Render thread/INFO]: Command from console: stop
+[15:41:51] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[15:41:51] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

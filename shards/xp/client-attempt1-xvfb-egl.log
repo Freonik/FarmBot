@@ -1,0 +1,493 @@
+headlessmc-application 3.0.0-RC9 on JVM (powered by Quarkus 3.40.1.2) started in 0.680s. 
+Profile prod activated. 
+Installed features: [cache, cdi, picocli, rest-client, rest-client-jackson, smallrye-context-propagation, vertx]
+Profile fabric-26.4-0.20.1 launches fabric/26.4/0.20.1 (/home/runner/.minecraft/versions/fabric-loader-0.20.1-26.4/fabric-loader-0.20.1-26.4.json)
+Running with xvfb
+log4j: patching library /home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar
+log4j: patching library /home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar
+log4j: patching library /home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar
+Initializing Crash Report Watcher for /tmp/e2e-work/game
+[15:40:35] [main/INFO]: Loading Minecraft 26.4 with Fabric Loader 0.20.1
+[15:40:35] [main/INFO]: Mappings not present!
+[15:40:35] [main/INFO]: Loading 53 mods:
+	- baritone-meteor 26.4-SNAPSHOT
+	   \-- dev_babbaj_nether-pathfinder 1.6
+	- fabric-api 0.169.4+26.4
+	   |-- fabric-advancement-api-v1 1.0.11+766e951b72
+	   |-- fabric-api-base 2.1.2+59cb0b3b72
+	   |-- fabric-api-lookup-api-v1 2.0.31+24b2efa972
+	   |-- fabric-biome-api-v1 20.2.9+2519ef3672
+	   |-- fabric-block-api-v1 3.2.0+766e951b72
+	   |-- fabric-block-getter-api-v2 2.0.15+42ae23a172
+	   |-- fabric-command-api-v2 4.0.5+ba26b90c72
+	   |-- fabric-content-registries-v0 16.0.2+54692e6972
+	   |-- fabric-convention-tags-v2 4.12.5+ce9cbd3f72
+	   |-- fabric-crash-report-info-v1 1.0.11+24b2efa972
+	   |-- fabric-creative-tab-api-v1 5.0.32+766e951b72
+	   |-- fabric-data-attachment-api-v1 2.2.53+69b0445972
+	   |-- fabric-data-generation-api-v1 28.0.15+a287670172
+	   |-- fabric-debug-api-v1 1.0.12+dc58e40672
+	   |-- fabric-dimensions-v1 5.1.29+766e951b72
+	   |-- fabric-entity-events-v1 6.0.11+766e951b72
+	   |-- fabric-events-interaction-v0 5.3.23+766e951b72
+	   |-- fabric-game-rule-api-v1 5.0.4+a287670172
+	   |-- fabric-item-api-v1 15.0.6+766e951b72
+	   |-- fabric-key-mapping-api-v1 2.1.4+4382210272
+	   |-- fabric-lifecycle-events-v1 4.1.15+766e951b72
+	   |-- fabric-loot-api-v3 4.0.19+766e951b72
+	   |-- fabric-menu-api-v1 2.0.48+a287670172
+	   |-- fabric-message-api-v1 7.1.4+766e951b72
+	   |-- fabric-mod-protocol-api-v1 1.0.6+7459749272
+	   |-- fabric-model-loading-api-v1 8.1.4+676b821d72
+	   |-- fabric-networking-api-v1 6.4.10+76502a6c72
+	   |-- fabric-object-builder-api-v1 25.0.18+766e951b72
+	   |-- fabric-particles-v1 5.0.42+766e951b72
+	   |-- fabric-permission-api-v1 2.0.6+25a25de172
+	   |-- fabric-recipe-api-v1 10.0.25+766e951b72
+	   |-- fabric-registry-sync-v0 8.1.14+e21f894972
+	   |-- fabric-renderer-api-v1 18.0.3+8eb8180072
+	   |-- fabric-renderer-indigo 10.0.3+7677376772
+	   |-- fabric-rendering-fluids-v1 7.0.2+9745379772
+	   |-- fabric-rendering-v1 30.0.3+766e951b72
+	   |-- fabric-resource-conditions-api-v1 7.0.3+a287670172
+	   |-- fabric-resource-loader-v0 3.3.36+4fc5413f72
+	   |-- fabric-resource-loader-v1 3.1.8+3a27814372
+	   |-- fabric-screen-api-v1 6.0.8+766e951b72
+	   |-- fabric-serialization-api-v1 2.0.13+c31dc04672
+	   |-- fabric-sound-api-v1 2.0.11+24b2efa972
+	   |-- fabric-tag-api-v1 2.1.20+24b2efa972
+	   |-- fabric-transfer-api-v1 8.0.40+e9f5732772
+	   \-- fabric-transitive-access-wideners-v1 9.0.8+fae1020b72
+	- fabricloader 0.20.1
+	   \-- mixinextras 0.5.5
+	- farmbot 0.1.0
+	- java 25
+	- minecraft 26.4
+[15:40:35] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.minecraft/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[15:40:37] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[15:40:38] [Datafixer Bootstrap #0/INFO]: 312 Datafixer optimizations took 369 milliseconds
+[15:40:42] [Render thread/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[15:40:42] [Render thread/INFO]: Setting user: FarmBotTest
+[15:40:42] [Render thread/INFO]: [Indigo] Registering Indigo renderer!
+[15:40:42] [Render thread/INFO]: FarmBot initialised (config: /tmp/e2e-work/game/config/farmbot.json)
+[15:40:43] [Download-2/ERROR]: Failed to fetch user properties
+com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at knot//com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:67)
+	at knot//com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:165)
+	at knot//net.minecraft.client.Minecraft.lambda$new$1(Minecraft.java:455)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/attributes, error=null, errorMessage=null, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:186)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:163)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.getWithEtag(MinecraftClient.java:101)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:85)
+	at knot//com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:115)
+	... 5 more
+[15:40:43] [Render thread/INFO]: Backend library: LWJGL version 3.4.3-snapshot
+[15:40:43] [Render thread/INFO]: SDL [SYSTEM]: App name: Minecraft
+[15:40:43] [Render thread/INFO]: SDL [SYSTEM]: App version: 26.4
+[15:40:43] [Render thread/INFO]: SDL [SYSTEM]: App ID: com.mojang.minecraft
+[15:40:43] [Render thread/INFO]: SDL [SYSTEM]: SDL revision: SDL-3.4.14--128-NOTFOUND
+[15:40:43] [Render thread/INFO]: Skipping CPU device: llvmpipe (LLVM 22.1.2, 256 bits)
+[15:40:43] [Render thread/ERROR]: Failed to create backend Vulkan
+com.mojang.renderpearl.api.device.BackendCreationException: No Vulkan capable devices
+	at knot//com.mojang.renderpearl.backend.vulkan.VulkanBackend.findPhysicalDevice(VulkanBackend.java:276)
+	at knot//com.mojang.renderpearl.backend.vulkan.VulkanBackend.createDevice(VulkanBackend.java:148)
+	at knot//net.minecraft.client.Minecraft.<init>(Minecraft.java:525)
+	at knot//net.minecraft.client.main.Main.main(Main.java:278)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+[15:40:44] [Render thread/INFO]: Using graphics backend OpenGL, using drivers: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+[15:40:44] [Render thread/INFO]: Using graphics device: llvmpipe (LLVM 22.1.2, 256 bits) (Mesa)
+[15:40:44] [Render thread/INFO]: Using graphics device extensions: GL_ARB_multi_draw_indirect, GL_ARB_buffer_storage, GL_ARB_shader_draw_parameters, GL_ARB_base_instance, GL_KHR_debug, GL_ARB_draw_indirect, GL_ARB_clip_control, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[15:40:44] [Render thread/INFO]: Created window using SDL video driver: x11
+[15:40:44] [Download-2/INFO]: Could not authorize you against Realms server: javax.ws.rs.BadRequestException: Invalid session
+[15:40:44] [Download-2/ERROR]: Failed to fetch Realms feature flags
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'javax.ws.rs.BadRequestException: Invalid session'
+	at knot//com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:703)
+	at knot//com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:674)
+	at knot//com.mojang.realmsclient.client.RealmsClient.fetchFeatureFlags(RealmsClient.java:222)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[15:40:44] [Render thread/INFO]: Reloading ResourceManager: vanilla, vanilla, fabric-advancement-api-v1, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-getter-api-v2, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-creative-tab-api-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-debug-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-item-api-v1, fabric-key-mapping-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v3, fabric-menu-api-v1, fabric-message-api-v1, fabric-mod-protocol-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-permission-api-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, farmbot
+[15:40:45] [Worker-Main-2/INFO]: Found unifont_pua-17.0.01.hex, loading
+[15:40:45] [Worker-Main-1/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
+[15:40:45] [Worker-Main-1/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
+[15:40:45] [Render thread/INFO]: [CHAT] [Baritone] Baritone settings file not found, resetting.
+[15:40:45] [Signaling/WARN]: Signaling authentication rejected; reconnect disabled for this service
+java.util.concurrent.CompletionException: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=null]
+	at java.base/java.util.concurrent.CompletableFuture.wrapInCompletionException(CompletableFuture.java:323)
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:359)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:364)
+	at java.base/java.util.concurrent.CompletableFuture$UniApply.tryFire(CompletableFuture.java:670)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:531)
+	at java.base/java.util.concurrent.CompletableFuture.postFire(CompletableFuture.java:635)
+	at java.base/java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:865)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.exec(CompletableFuture.java:504)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:511)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1450)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2019)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=null]
+	at knot//com.mojang.authlib.services.signaling.MinecraftServicesSignalingService.lambda$fetchConfiguration$2(MinecraftServicesSignalingService.java:332)
+	at java.base/java.util.concurrent.CompletableFuture$UniApply.tryFire(CompletableFuture.java:667)
+	... 8 more
+[15:40:46] [Render thread/INFO]: [STDOUT]: [nether-pathfinder] Created temp file at /tmp/libnether_pathfinder-x86_6411716906297903859146.so
+[15:40:46] [Render thread/INFO]: [STDOUT]: [nether-pathfinder] Loaded shared library
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[15:40:47] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at knot//com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:274)
+	at knot//com.mojang.blaze3d.audio.Library.init(Library.java:149)
+	at knot//net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:120)
+	at knot//net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:109)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:113)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:40)
+	at knot//net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:15)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:739)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503)
+	at knot//net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$prepareTasks$3(SimpleReloadInstance.java:59)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:174)
+	at knot//net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:148)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:128)
+	at knot//net.minecraft.client.Minecraft.runTick(Minecraft.java:1261)
+	at knot//net.minecraft.client.Minecraft.run(Minecraft.java:984)
+	at knot//net.minecraft.client.main.Main.main(Main.java:292)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+[15:40:47] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[15:40:47] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[15:40:47] [Render thread/INFO]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[15:40:47] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[15:40:47] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[15:40:47] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[15:40:47] [Render thread/INFO]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[15:40:47] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[15:40:48] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[15:40:48] [Render thread/INFO]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[15:40:48] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[15:40:48] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[15:40:48] [Render thread/INFO]: Connecting to 127.0.0.1, 25565
+[15:40:49] [Render thread/INFO]: FARMBOT_EVENT PROTECT_MIXIN_ACTIVE
+[15:40:50] [Render thread/INFO]: [STDOUT]: World seems to be a replay. Not loading Baritone cache.
+[15:40:50] [Render thread/INFO]: Loaded 2 advancements
+[15:40:50] [Render thread/INFO]: [STDOUT]: Retrying to load Baritone cache
+[15:40:50] [Render thread/INFO]: [STDOUT]: Baritone world data dir: /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384
+[15:40:50] [Render thread/INFO]: [STDOUT]: Cached world directory: /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:40:50] [Render thread/INFO]: [STDOUT]: Would save waypoints to /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/waypoints
+[15:40:50] [Render thread/WARN]: Requested post effect does not exist: minecraft:end_of_frame
+[15:40:50] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[15:40:50] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[15:40:51] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[15:40:51] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 2 reached during a single frame. New capacity will be 8.
+[15:40:51] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 2 reached during a single frame. New capacity will be 8.
+[15:40:51] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[15:40:51] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[15:40:52] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[15:40:52] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[15:40:52] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[15:40:52] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[15:41:20] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:41:20] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:41:20] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:41:20] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:41:20] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[15:41:20] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[15:41:20] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[15:41:20] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[15:41:20] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 23ms
+[15:41:22] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[15:41:22] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[15:41:22] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[15:41:22] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[15:41:22] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[15:41:22] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[15:41:22] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[15:41:22] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[15:41:22] [Render thread/INFO]: Command from console: setmobspot clear
+[15:41:22] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[15:41:22] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[15:41:22] [Render thread/INFO]: Command from console: setmobchest clear
+[15:41:22] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[15:41:22] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[15:41:26] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[15:41:26] [Render thread/INFO]: Command from console: sethome
+[15:41:26] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[15:41:26] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[15:41:44] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Isn't It Iron Pick?]
+[15:41:44] [Render thread/INFO]: Loaded 12 advancements
+[15:41:45] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb xp 2 ores
+[15:41:45] [Render thread/INFO]: Command from console: xp 2 ores
+[15:41:45] [Render thread/INFO]: XP mob-farm guard registered (survival priority 91)
+[15:41:45] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED xp 2 ores
+[15:41:45] [Render thread/INFO]: FARMBOT_EVENT XP_STARTED level=0 target=2 mode=ores requested=ores reason=requested
+[15:41:45] [Render thread/INFO]: FARMBOT_EVENT XP_ORES anchor=diamond y=-53 ores=diamond,emerald,lapis,redstone,coal tier=3 manualTool=false
+[15:41:46] [Render thread/INFO]: FarmBot reply [console]: XP from ores: diamond, emerald, lapis, redstone, coal (level 0 (0%) of 2), searching around Y -53
+[15:41:46] [Render thread/INFO]: [System] [CHAT] [FarmBot] XP from ores: diamond, emerald, lapis, redstone, coal (level 0 (0%) of 2), searching around Y -53
+[15:41:46] [Render thread/INFO]: FarmBot reply [console]: Started: xp 2 ores
+[15:41:46] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: xp 2 ores
+[15:41:46] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[15:41:49] [Render thread/INFO]: Loaded 20 advancements
+[15:41:49] [Render thread/INFO]: FARMBOT_EVENT XP_LEVEL level=1 target=2
+[15:41:50] [Render thread/INFO]: Loaded 22 advancements
+[15:41:50] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:41:50] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:41:50] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:41:50] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:41:50] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[15:41:50] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[15:41:50] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[15:41:50] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[15:41:50] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 15ms
+[15:41:51] [Render thread/INFO]: Loaded 24 advancements
+[15:41:54] [Render thread/INFO]: FARMBOT_EVENT XP_LEVEL level=2 target=2
+[15:41:54] [Render thread/INFO]: FARMBOT_EVENT XP_REACHED level=2 target=2 mode=ores
+[15:41:54] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE xp 2 ores reached level 2
+[15:41:54] [Render thread/INFO]: FarmBot reply [console]: Done: xp 2 ores - reached level 2
+[15:41:54] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: xp 2 ores - reached level 2
+[15:41:54] [Render thread/INFO]: Restored original Baritone settings
+[15:41:56] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[15:41:56] [Render thread/INFO]: Command from console: stop
+[15:41:56] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[15:41:56] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[15:41:58] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[15:41:58] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[15:41:58] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[15:41:58] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[15:41:58] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[15:41:58] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[15:41:58] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[15:41:58] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[15:41:58] [Render thread/INFO]: Command from console: setmobspot clear
+[15:41:58] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[15:41:58] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[15:41:58] [Render thread/INFO]: Command from console: setmobchest clear
+[15:41:58] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[15:41:58] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[15:41:59] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[15:41:59] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[15:41:59] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[15:41:59] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[15:41:59] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[15:41:59] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[15:41:59] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[15:41:59] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[15:41:59] [Render thread/INFO]: Command from console: setmobspot clear
+[15:41:59] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[15:41:59] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[15:41:59] [Render thread/INFO]: Command from console: setmobchest clear
+[15:41:59] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[15:41:59] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[15:42:03] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[15:42:03] [Render thread/INFO]: Command from console: sethome
+[15:42:03] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[15:42:03] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[15:42:09] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Suit Up]
+[15:42:09] [Render thread/INFO]: Loaded 26 advancements
+[15:42:10] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setxpspot
+[15:42:10] [Render thread/INFO]: Command from console: setxpspot
+[15:42:10] [Render thread/INFO]: FARMBOT_EVENT XP_SPOT_SET at=0,-60,0 dim=minecraft:overworld
+[15:42:10] [Render thread/INFO]: FarmBot reply [console]: XP spot set to 0 -60 0 (minecraft:overworld) - 'xp <levels>' now uses the mob farm here
+[15:42:10] [Render thread/INFO]: [System] [CHAT] [FarmBot] XP spot set to 0 -60 0 (minecraft:overworld) - 'xp <levels>' now uses the mob farm here
+[15:42:13] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb xp 1 mobfarm
+[15:42:13] [Render thread/INFO]: Command from console: xp 1 mobfarm
+[15:42:13] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED xp 1 mobfarm
+[15:42:13] [Render thread/INFO]: FARMBOT_EVENT XP_STARTED level=0 target=1 mode=mobfarm requested=mobfarm reason=requested
+[15:42:13] [Render thread/INFO]: FarmBot reply [console]: XP from the mob farm (requested): going to the xp spot 0 -60 0 (minecraft:overworld), level 0 (0%) of 1
+[15:42:13] [Render thread/INFO]: [System] [CHAT] [FarmBot] XP from the mob farm (requested): going to the xp spot 0 -60 0 (minecraft:overworld), level 0 (0%) of 1
+[15:42:13] [Render thread/INFO]: FarmBot reply [console]: Started: xp 1 mobfarm
+[15:42:13] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: xp 1 mobfarm
+[15:42:13] [Render thread/INFO]: FARMBOT_EVENT XP_AT_SPOT at=0,-60,0 dim=minecraft:overworld
+[15:42:13] [Render thread/INFO]: FarmBot reply [console]: At the xp spot, waiting for mobs (level 0 (0%) of 1).
+[15:42:13] [Render thread/INFO]: [System] [CHAT] [FarmBot] At the xp spot, waiting for mobs (level 0 (0%) of 1).
+[15:42:13] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[15:42:17] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=23 hp=20 weapon=iron_sword
+[15:42:17] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=23 hp=14 weapon=iron_sword
+[15:42:18] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=23 hp=10 weapon=iron_sword
+[15:42:18] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=23 hp=4 weapon=iron_sword
+[15:42:18] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Monster Hunter]
+[15:42:18] [Render thread/INFO]: Loaded 69 advancements
+[15:42:19] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=24 hp=18 weapon=iron_sword
+[15:42:19] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=24 hp=13 weapon=iron_sword
+[15:42:20] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=24 hp=8 weapon=iron_sword
+[15:42:20] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:42:20] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:42:20] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:42:20] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:42:20] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[15:42:20] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[15:42:20] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[15:42:20] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[15:42:20] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 17ms
+[15:42:20] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=24 hp=3 weapon=iron_sword
+[15:42:21] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=26 hp=16 weapon=iron_sword
+[15:42:21] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=26 hp=10 weapon=iron_sword
+[15:42:22] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=26 hp=5 weapon=iron_sword
+[15:42:23] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=26 hp=0 weapon=iron_sword
+[15:42:23] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=25 hp=18 weapon=iron_sword
+[15:42:24] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=25 hp=13 weapon=iron_sword
+[15:42:24] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=25 hp=8 weapon=iron_sword
+[15:42:25] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=25 hp=3 weapon=iron_sword
+[15:42:25] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=27 hp=17 weapon=iron_sword
+[15:42:26] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=27 hp=11 weapon=iron_sword
+[15:42:26] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=27 hp=6 weapon=iron_sword
+[15:42:27] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=27 hp=1 weapon=iron_sword
+[15:42:28] [Render thread/INFO]: FARMBOT_EVENT XP_LEVEL level=2 target=1
+[15:42:28] [Render thread/INFO]: FARMBOT_EVENT XP_REACHED level=2 target=1 mode=mobfarm
+[15:42:28] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE xp 1 mobfarm reached level 2
+[15:42:28] [Render thread/INFO]: FarmBot reply [console]: Done: xp 1 mobfarm - reached level 2
+[15:42:28] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: xp 1 mobfarm - reached level 2
+[15:42:28] [Render thread/INFO]: Restored original Baritone settings
+[15:42:28] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[15:42:28] [Render thread/INFO]: Command from console: stop
+[15:42:28] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[15:42:28] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[15:42:30] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[15:42:30] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[15:42:30] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[15:42:30] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[15:42:30] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[15:42:30] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[15:42:30] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[15:42:30] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[15:42:30] [Render thread/INFO]: Command from console: setmobspot clear
+[15:42:30] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[15:42:30] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[15:42:30] [Render thread/INFO]: Command from console: setmobchest clear
+[15:42:30] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[15:42:30] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[15:42:31] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[15:42:31] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[15:42:31] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[15:42:31] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[15:42:31] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[15:42:31] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[15:42:31] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[15:42:31] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[15:42:31] [Render thread/INFO]: Command from console: setmobspot clear
+[15:42:31] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[15:42:31] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[15:42:31] [Render thread/INFO]: Command from console: setmobchest clear
+[15:42:31] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[15:42:31] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[15:42:35] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[15:42:35] [Render thread/INFO]: Command from console: sethome
+[15:42:35] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[15:42:35] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[15:42:45] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setbreeze
+[15:42:45] [Render thread/INFO]: FARMBOT_EVENT BREEZE_SPOT_SET pos=0,-60,0 dim=minecraft:overworld
+[15:42:45] [Render thread/INFO]: FarmBot reply [console]: Breeze spot set to 0 -60 0 (minecraft:overworld) (my position); no trial spawner visible within 24 blocks yet (maybe not loaded)
+[15:42:45] [Render thread/INFO]: [System] [CHAT] [FarmBot] Breeze spot set to 0 -60 0 (minecraft:overworld) (my position); no trial spawner visible within 24 blocks yet (maybe not loaded)
+[15:42:47] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[15:42:47] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=52 hp=30 weapon=diamond_sword
+[15:42:48] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=54 hp=30 weapon=diamond_sword
+[15:42:48] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb breeze 2
+[15:42:48] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED breeze 2
+[15:42:48] [Render thread/INFO]: FARMBOT_EVENT BREEZE_STARTED target=2 spot=0,-60,0 deaths=0
+[15:42:48] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ARRIVED pos=1, -60, -1
+[15:42:48] [Render thread/INFO]: FarmBot reply [console]: Started: breeze 2
+[15:42:48] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: breeze 2
+[15:42:49] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[15:42:50] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:42:50] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:42:50] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:42:50] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[15:42:50] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:42:50] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[15:42:50] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[15:42:50] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[15:42:50] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 18ms
+[15:42:55] [Render thread/INFO]: FARMBOT_EVENT BREEZE_SPAWNER pos=0,-60,5 state=waiting_for_players mob=minecraft:breeze ominous=false
+[15:42:55] [Render thread/INFO]: FarmBot reply [console]: At the breeze spot: 1 trial spawner(s) (1 breeze, 0 other, 0 unknown), 1033 safe places to stand.
+[15:42:55] [Render thread/INFO]: [System] [CHAT] [FarmBot] At the breeze spot: 1 trial spawner(s) (1 breeze, 0 other, 0 unknown), 1033 safe places to stand.
+[15:42:55] [Render thread/INFO]: breeze: 1033 safe cells, 1 trial spawner(s) near 0, -60, 0
+[15:42:55] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=52 hp=23 dist=5
+[15:42:55] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=23 dist=9
+[15:42:56] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=53 hp=30 dist=5
+[15:42:57] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 1 TICKS. Current distance: 2.3379094126609625. Threshold: 2.0
+[15:42:57] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 2 TICKS. Current distance: 3.08089276360629. Threshold: 2.0
+[15:42:59] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=53 hp=30 weapon=diamond_sword
+[15:42:59] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=23 dist=5
+[15:42:59] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=53 hp=23 dist=2
+[15:42:59] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=53 hp=23 weapon=diamond_sword
+[15:42:59] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=23 dist=5
+[15:43:00] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=53 hp=16 dist=3
+[15:43:00] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=53 hp=16 weapon=diamond_sword
+[15:43:00] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=23 dist=4
+[15:43:01] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=53 hp=9 dist=3
+[15:43:01] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=53 hp=9 weapon=diamond_sword
+[15:43:02] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=53 hp=2 weapon=diamond_sword
+[15:43:02] [Render thread/INFO]: Loaded 69 advancements
+[15:43:02] [Render thread/INFO]: FARMBOT_EVENT BREEZE_KILLED id=53 kills=1
+[15:43:02] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=52 hp=23 dist=3
+[15:43:03] [Render thread/INFO]: Loaded 71 advancements
+[15:43:03] [Render thread/INFO]: FARMBOT_EVENT BREEZE_LOOT item=breeze_rod count=2 total=2
+[15:43:03] [Render thread/INFO]: FARMBOT_EVENT BREEZE_DONE ok=true rods=2 keys=0 kills=1 deaths=0 reason=collected_2_breeze_rods
+[15:43:03] [Render thread/INFO]: FarmBot reply [console]: Breeze: collected 2 breeze rods. Going home to deposit.
+[15:43:03] [Render thread/INFO]: [System] [CHAT] [FarmBot] Breeze: collected 2 breeze rods. Going home to deposit.
+[15:43:04] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 1 TICKS. Current distance: 2.6323755611088604. Threshold: 2.0
+[15:43:04] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 2 TICKS. Current distance: 3.4297779222443125. Threshold: 2.0
+[15:43:06] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 1 TICKS. Current distance: 2.2745542334584057. Threshold: 2.0
+[15:43:06] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 2 TICKS. Current distance: 2.572280721909698. Threshold: 2.0
+[15:43:06] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 3 TICKS. Current distance: 2.8085523196099276. Threshold: 2.0
+[15:43:06] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 4 TICKS. Current distance: 2.96800652408079. Threshold: 2.0
+[15:43:06] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 5 TICKS. Current distance: 3.082154140735091. Threshold: 2.0
+[15:43:06] [baritone-pool-3/INFO]: [STDOUT]: 22 movements considered
+[15:43:06] [baritone-pool-3/INFO]: [STDOUT]: Open set size: 0
+[15:43:06] [baritone-pool-3/INFO]: [STDOUT]: PathNode map size: 1
+[15:43:06] [baritone-pool-3/INFO]: [STDOUT]: 999 nodes per second
+[15:43:07] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 1 TICKS. Current distance: 2.092835703345484. Threshold: 2.0
+[15:43:07] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 2 TICKS. Current distance: 2.2570296352404506. Threshold: 2.0
+[15:43:07] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 3 TICKS. Current distance: 2.450841897662467. Threshold: 2.0
+[15:43:07] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 4 TICKS. Current distance: 2.6412122281947594. Threshold: 2.0
+[15:43:07] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 5 TICKS. Current distance: 2.81233697908368. Threshold: 2.0
+[15:43:07] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 6 TICKS. Current distance: 2.9593809791156196. Threshold: 2.0
+[15:43:07] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 7 TICKS. Current distance: 3.084653178080483. Threshold: 2.0
+[15:43:09] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 1 TICKS. Current distance: 2.551643047046831. Threshold: 2.0
+[15:43:09] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 2 TICKS. Current distance: 3.367418834201042. Threshold: 2.0
+[15:43:16] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE breeze 2 collected 2 breeze rods - 2/2 breeze rods, 1 breeze(s) killed; deposit failed: no usable chest or barrel within 10 blocks of home
+[15:43:16] [Render thread/INFO]: FarmBot reply [console]: Done: breeze 2 - collected 2 breeze rods - 2/2 breeze rods, 1 breeze(s) killed; deposit failed: no usable chest or barrel within 10 blocks of home
+[15:43:16] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: breeze 2 - collected 2 breeze rods - 2/2 breeze rods, 1 breeze(s) killed; deposit failed: no usable chest or barrel within 10 blocks of home
+[15:43:16] [Render thread/INFO]: Restored original Baritone settings
+[15:43:17] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[15:43:17] [Render thread/INFO]: Command from console: stop
+[15:43:17] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[15:43:17] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[15:43:19] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[15:43:19] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[15:43:19] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[15:43:19] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[15:43:19] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[15:43:19] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[15:43:19] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[15:43:19] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[15:43:19] [Render thread/INFO]: Command from console: setmobspot clear
+[15:43:19] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[15:43:19] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[15:43:19] [Render thread/INFO]: Command from console: setmobchest clear
+[15:43:19] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[15:43:19] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+headlessmc-application stopped in 0.030s

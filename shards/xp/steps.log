@@ -1,0 +1,417 @@
+[15:40:27]   rcon> datapack list enabled
+           < There are 2 data pack(s) enabled: [vanilla (built-in)], [file/e2e (world)]
+[15:40:28]   rcon> scoreboard players get #t e2e_t
+           < #t has 14 [e2e_t]
+[15:40:28] tick timer datapack active
+[15:40:28] world init
+[15:40:28]   rcon> forceload add -32 -32 32 32
+           < Marked 25 chunks in minecraft:overworld from [-2, -2] to [2, 2] to be force loaded
+[15:40:29]   rcon> setworldspawn 0 -60 0
+           < Set the world spawn point to 0, -60, 0 [0.0, 0.0] in minecraft:overworld
+[15:40:29]   rcon> gamerule minecraft:advance_time false
+           < Game rule advance_time is now set to false
+[15:40:29]   rcon> gamerule minecraft:advance_weather false
+           < Game rule advance_weather is now set to false
+[15:40:29]   rcon> gamerule minecraft:spawn_mobs false
+           < Game rule spawn_mobs is now set to false
+[15:40:30]   rcon> gamerule minecraft:immediate_respawn true
+           < Game rule immediate_respawn is now set to true
+[15:40:30]   rcon> gamerule minecraft:spawn_phantoms false
+           < Game rule spawn_phantoms is now set to false
+[15:40:30]   rcon> time set noon
+           < Set minecraft:overworld to time marker minecraft:noon
+[15:40:30]   rcon> weather clear
+           < Set the weather to clear
+[15:40:31]   rcon> difficulty peaceful
+           < The difficulty did not change; it is already set to Peaceful
+[15:40:49] client attempt 1 (xvfb-egl): joined
+[15:40:50]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[15:40:50] === S0 smoke (timeout 120s, difficulty peaceful)
+[15:40:50]   check username
+[15:40:50]   check loader_version
+[15:40:50]   check mods_loaded
+[15:40:50]   await client log /FARMBOT_EVENT PROTECT_MIXIN_ACTIVE/ (timeout 30s)
+[15:40:50]     matched: [15:40:49] [Render thread/INFO]: FARMBOT_EVENT PROTECT_MIXIN_ACTIVE
+[15:40:50]   forbid client log /FARMBOT_EVENT PROTECT_MIXIN_MISSING/
+[15:40:50]   await client log /Baritone world data dir: / (timeout 60s)
+[15:40:50]     matched: [15:40:50] [Render thread/INFO]: [STDOUT]: Baritone world data dir: /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384
+[15:40:50]   wait 30.0s
+[15:41:20]   check connected
+[15:41:20]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[15:41:21]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[15:41:21]   rcon> data get entity FarmBotTest Health
+           < FarmBotTest has the following entity data: 20.0f
+[15:41:21]   check mixin_clean
+[15:41:21]   check no_crash
+[15:41:22] === S0 smoke: PASS (31.9s)
+[15:41:22]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[15:41:22] === S20 xp ores (timeout 300s, difficulty peaceful)
+[15:41:22]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[15:41:22]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[15:41:22]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[15:41:22]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[15:41:22]   wait 1.0s
+[15:41:23]   rcon> gamemode survival FarmBotTest
+           < 
+[15:41:23]   rcon> clear FarmBotTest
+           < No items were found on player FarmBotTest
+[15:41:24]   rcon> effect clear FarmBotTest
+           < Target has no effects to remove
+[15:41:24]   rcon> difficulty peaceful
+           < The difficulty did not change; it is already set to Peaceful
+[15:41:24]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[15:41:24]   rcon> fill -12 -63 -12 12 -62 12 minecraft:dirt
+           < No blocks were filled
+[15:41:25]   rcon> fill -12 -61 -12 12 -61 12 minecraft:grass_block
+           < No blocks were filled
+[15:41:25]   rcon> fill -12 -60 -12 12 -48 12 minecraft:air
+           < No blocks were filled
+[15:41:25]   rcon> tp FarmBotTest 0 -60 40
+           < Teleported FarmBotTest to 0.500000, -60.000000, 40.500000
+[15:41:25]   wait 1.0s
+[15:41:26]   chat (console)> tell FarmBotTest !fb sethome
+[15:41:26]   wait 2.0s
+[15:41:28]   rcon> tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[15:41:29]   rcon> time set noon
+           < Clock minecraft:overworld is already at time marker minecraft:noon
+[15:41:29]   rcon> weather clear
+           < Set the weather to clear
+[15:41:29]   rcon> effect give FarmBotTest minecraft:instant_health 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[15:41:29]   rcon> effect give FarmBotTest minecraft:saturation 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[15:41:29]   wait 2.0s
+[15:41:32]   rcon> fill 3 -64 -3 8 -61 3 minecraft:stone
+           < Successfully filled 168 block(s)
+[15:41:32]   rcon> setblock 3 -61 -3 minecraft:coal_ore
+           < Changed the block at 3, -61, -3
+[15:41:32]   rcon> setblock 3 -63 -3 minecraft:redstone_ore
+           < Changed the block at 3, -63, -3
+[15:41:32]   rcon> setblock 3 -61 -1 minecraft:lapis_ore
+           < Changed the block at 3, -61, -1
+[15:41:33]   rcon> setblock 3 -63 -1 minecraft:coal_ore
+           < Changed the block at 3, -63, -1
+[15:41:33]   rcon> setblock 3 -61 1 minecraft:redstone_ore
+           < Changed the block at 3, -61, 1
+[15:41:33]   rcon> setblock 3 -63 1 minecraft:lapis_ore
+           < Changed the block at 3, -63, 1
+[15:41:34]   rcon> setblock 3 -61 3 minecraft:coal_ore
+           < Changed the block at 3, -61, 3
+[15:41:34]   rcon> setblock 3 -63 3 minecraft:redstone_ore
+           < Changed the block at 3, -63, 3
+[15:41:34]   rcon> setblock 4 -61 -3 minecraft:lapis_ore
+           < Changed the block at 4, -61, -3
+[15:41:34]   rcon> setblock 4 -63 -3 minecraft:coal_ore
+           < Changed the block at 4, -63, -3
+[15:41:35]   rcon> setblock 4 -61 -1 minecraft:redstone_ore
+           < Changed the block at 4, -61, -1
+[15:41:35]   rcon> setblock 4 -63 -1 minecraft:lapis_ore
+           < Changed the block at 4, -63, -1
+[15:41:35]   rcon> setblock 4 -61 1 minecraft:coal_ore
+           < Changed the block at 4, -61, 1
+[15:41:35]   rcon> setblock 4 -63 1 minecraft:redstone_ore
+           < Changed the block at 4, -63, 1
+[15:41:36]   rcon> setblock 4 -61 3 minecraft:lapis_ore
+           < Changed the block at 4, -61, 3
+[15:41:36]   rcon> setblock 4 -63 3 minecraft:coal_ore
+           < Changed the block at 4, -63, 3
+[15:41:36]   rcon> setblock 5 -61 -3 minecraft:redstone_ore
+           < Changed the block at 5, -61, -3
+[15:41:36]   rcon> setblock 5 -63 -3 minecraft:lapis_ore
+           < Changed the block at 5, -63, -3
+[15:41:37]   rcon> setblock 5 -61 -1 minecraft:coal_ore
+           < Changed the block at 5, -61, -1
+[15:41:37]   rcon> setblock 5 -63 -1 minecraft:redstone_ore
+           < Changed the block at 5, -63, -1
+[15:41:37]   rcon> setblock 5 -61 1 minecraft:lapis_ore
+           < Changed the block at 5, -61, 1
+[15:41:37]   rcon> setblock 5 -63 1 minecraft:coal_ore
+           < Changed the block at 5, -63, 1
+[15:41:38]   rcon> setblock 5 -61 3 minecraft:redstone_ore
+           < Changed the block at 5, -61, 3
+[15:41:38]   rcon> setblock 5 -63 3 minecraft:lapis_ore
+           < Changed the block at 5, -63, 3
+[15:41:38]   rcon> setblock 6 -61 -3 minecraft:coal_ore
+           < Changed the block at 6, -61, -3
+[15:41:38]   rcon> setblock 6 -63 -3 minecraft:redstone_ore
+           < Changed the block at 6, -63, -3
+[15:41:39]   rcon> setblock 6 -61 -1 minecraft:lapis_ore
+           < Changed the block at 6, -61, -1
+[15:41:39]   rcon> setblock 6 -63 -1 minecraft:coal_ore
+           < Changed the block at 6, -63, -1
+[15:41:39]   rcon> setblock 6 -61 1 minecraft:redstone_ore
+           < Changed the block at 6, -61, 1
+[15:41:39]   rcon> setblock 6 -63 1 minecraft:lapis_ore
+           < Changed the block at 6, -63, 1
+[15:41:40]   rcon> setblock 6 -61 3 minecraft:coal_ore
+           < Changed the block at 6, -61, 3
+[15:41:40]   rcon> setblock 6 -63 3 minecraft:redstone_ore
+           < Changed the block at 6, -63, 3
+[15:41:40]   rcon> setblock 7 -61 -3 minecraft:lapis_ore
+           < Changed the block at 7, -61, -3
+[15:41:40]   rcon> setblock 7 -63 -3 minecraft:coal_ore
+           < Changed the block at 7, -63, -3
+[15:41:41]   rcon> setblock 7 -61 -1 minecraft:redstone_ore
+           < Changed the block at 7, -61, -1
+[15:41:41]   rcon> setblock 7 -63 -1 minecraft:lapis_ore
+           < Changed the block at 7, -63, -1
+[15:41:41]   rcon> setblock 7 -61 1 minecraft:coal_ore
+           < Changed the block at 7, -61, 1
+[15:41:41]   rcon> setblock 7 -63 1 minecraft:redstone_ore
+           < Changed the block at 7, -63, 1
+[15:41:42]   rcon> setblock 7 -61 3 minecraft:lapis_ore
+           < Changed the block at 7, -61, 3
+[15:41:42]   rcon> setblock 7 -63 3 minecraft:coal_ore
+           < Changed the block at 7, -63, 3
+[15:41:42]   rcon> setblock 8 -61 -3 minecraft:redstone_ore
+           < Changed the block at 8, -61, -3
+[15:41:42]   rcon> setblock 8 -63 -3 minecraft:lapis_ore
+           < Changed the block at 8, -63, -3
+[15:41:43]   rcon> setblock 8 -61 -1 minecraft:coal_ore
+           < Changed the block at 8, -61, -1
+[15:41:43]   rcon> setblock 8 -63 -1 minecraft:redstone_ore
+           < Changed the block at 8, -63, -1
+[15:41:43]   rcon> setblock 8 -61 1 minecraft:lapis_ore
+           < Changed the block at 8, -61, 1
+[15:41:43]   rcon> setblock 8 -63 1 minecraft:coal_ore
+           < Changed the block at 8, -63, 1
+[15:41:44]   rcon> setblock 8 -61 3 minecraft:redstone_ore
+           < Changed the block at 8, -61, 3
+[15:41:44]   rcon> setblock 8 -63 3 minecraft:lapis_ore
+           < Changed the block at 8, -63, 3
+[15:41:44]   rcon> xp set FarmBotTest 0 levels
+           < Set 0 experience levels on FarmBotTest
+[15:41:44]   rcon> xp set FarmBotTest 0 points
+           < Set 0 experience points on FarmBotTest
+[15:41:45]   rcon> give FarmBotTest minecraft:iron_pickaxe 2
+           < Gave 2 [Iron Pickaxe] to FarmBotTest
+[15:41:45]   mark m
+[15:41:45]   chat (console)> tell FarmBotTest !fb xp 2 ores
+[15:41:45]   await client log /FARMBOT_EVENT XP_STARTED/ (timeout 30s)
+[15:41:45]     matched: [15:41:45] [Render thread/INFO]: FARMBOT_EVENT XP_STARTED level=0 target=2 mode=ores requested=ores reason=requested
+[15:41:45]   await client log /FARMBOT_EVENT XP_ORES/ (timeout 60s)
+[15:41:45]     matched: [15:41:45] [Render thread/INFO]: FARMBOT_EVENT XP_ORES anchor=diamond y=-53 ores=diamond,emerald,lapis,redstone,coal tier=3 manualTool=false
+[15:41:45]   rcon> data get entity FarmBotTest XpLevel
+           < FarmBotTest has the following entity data: 0
+[15:41:51]   rcon> data get entity FarmBotTest XpLevel
+           < FarmBotTest has the following entity data: 1
+[15:41:56]   rcon> data get entity FarmBotTest XpLevel
+           < FarmBotTest has the following entity data: 2
+[15:41:56]   await client log /FARMBOT_EVENT XP_REACHED/ (timeout 60s)
+[15:41:56]     matched: [15:41:54] [Render thread/INFO]: FARMBOT_EVENT XP_REACHED level=2 target=2 mode=ores
+[15:41:56]   await client log /FARMBOT_EVENT TASK_DONE/ (timeout 60s)
+[15:41:56]     matched: [15:41:54] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE xp 2 ores reached level 2
+[15:41:56]   forbid client log /FARMBOT_EVENT XP_REFUSED/
+[15:41:56]   chat (console)> tell FarmBotTest !fb stop
+[15:41:56]   wait 2.0s
+[15:41:58]   rcon> kill @e[type=!minecraft:player]
+           < Killed Lapis Lazuli
+[15:41:58]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[15:41:58]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[15:41:58]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[15:41:58]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[15:41:58] === S20 xp ores: PASS (34.0s)
+[15:41:59]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[15:41:59] === S20b xp mobfarm (timeout 240s, difficulty easy)
+[15:41:59]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[15:41:59]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[15:41:59]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[15:41:59]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[15:41:59]   wait 1.0s
+[15:42:00]   rcon> gamemode survival FarmBotTest
+           < 
+[15:42:00]   rcon> clear FarmBotTest
+           < Removed 23 item(s) from player FarmBotTest
+[15:42:00]   rcon> effect clear FarmBotTest
+           < Target has no effects to remove
+[15:42:01]   rcon> difficulty easy
+           < The difficulty has been set to Easy
+[15:42:01]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[15:42:01]   rcon> fill -12 -63 -12 12 -62 12 minecraft:dirt
+           < Successfully filled 84 block(s)
+[15:42:01]   rcon> fill -12 -61 -12 12 -61 12 minecraft:grass_block
+           < Successfully filled 42 block(s)
+[15:42:02]   rcon> fill -12 -60 -12 12 -48 12 minecraft:air
+           < No blocks were filled
+[15:42:02]   rcon> tp FarmBotTest 0 -60 40
+           < Teleported FarmBotTest to 0.500000, -60.000000, 40.500000
+[15:42:02]   wait 1.0s
+[15:42:03]   chat (console)> tell FarmBotTest !fb sethome
+[15:42:03]   wait 2.0s
+[15:42:05]   rcon> tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[15:42:05]   rcon> time set noon
+           < Clock minecraft:overworld is already at time marker minecraft:noon
+[15:42:06]   rcon> weather clear
+           < Set the weather to clear
+[15:42:06]   rcon> effect give FarmBotTest minecraft:instant_health 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[15:42:06]   rcon> effect give FarmBotTest minecraft:saturation 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[15:42:06]   wait 2.0s
+[15:42:08]   rcon> xp set FarmBotTest 0 levels
+           < Set 0 experience levels on FarmBotTest
+[15:42:09]   rcon> xp set FarmBotTest 0 points
+           < Set 0 experience points on FarmBotTest
+[15:42:09]   rcon> give FarmBotTest minecraft:iron_sword 1
+           < Gave 1 [Iron Sword] to FarmBotTest
+[15:42:09]   rcon> give FarmBotTest minecraft:iron_chestplate 1
+           < Gave 1 [Iron Chestplate] to FarmBotTest
+[15:42:09]   rcon> tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[15:42:09]   wait 1.0s
+[15:42:10]   mark spot
+[15:42:10]   chat (console)> tell FarmBotTest !fb setxpspot
+[15:42:10]   await client log /FARMBOT_EVENT XP_SPOT_SET/ (timeout 15s)
+[15:42:11]     matched: [15:42:10] [Render thread/INFO]: FARMBOT_EVENT XP_SPOT_SET at=0,-60,0 dim=minecraft:overworld
+[15:42:11]   wait 2.0s
+[15:42:13]   mark m
+[15:42:13]   chat (console)> tell FarmBotTest !fb xp 1 mobfarm
+[15:42:13]   await client log /FARMBOT_EVENT XP_STARTED/ (timeout 30s)
+[15:42:13]     matched: [15:42:13] [Render thread/INFO]: FARMBOT_EVENT XP_STARTED level=0 target=1 mode=mobfarm requested=mobfarm reason=requested
+[15:42:13]   await client log /FARMBOT_EVENT XP_AT_SPOT/ (timeout 60s)
+[15:42:13]     matched: [15:42:13] [Render thread/INFO]: FARMBOT_EVENT XP_AT_SPOT at=0,-60,0 dim=minecraft:overworld
+[15:42:13]   wait 3.0s
+[15:42:17]   rcon> summon minecraft:zombie 2 -60 0 {NoAI:1b,PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Zombie
+[15:42:17]   rcon> summon minecraft:zombie 2 -60 1 {NoAI:1b,PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Zombie
+[15:42:17]   rcon> summon minecraft:zombie 2 -60 -1 {NoAI:1b,PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Zombie
+[15:42:17]   rcon> summon minecraft:zombie 1 -60 2 {NoAI:1b,PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Zombie
+[15:42:18]   rcon> summon minecraft:zombie 1 -60 -2 {NoAI:1b,PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Zombie
+[15:42:18]   rcon> effect give @e[type=minecraft:zombie,tag=e2e] minecraft:fire_resistance infinite 0 true
+           < Applied 5 effect(s) to 5 targets
+[15:42:18]   rcon> data get entity FarmBotTest XpLevel
+           < FarmBotTest has the following entity data: 0
+[15:42:23]   rcon> data get entity FarmBotTest XpLevel
+           < FarmBotTest has the following entity data: 1
+[15:42:23]   forbid client log /FARMBOT_EVENT DIED/
+[15:42:23]   await client log /FARMBOT_EVENT XP_REACHED/ (timeout 60s)
+[15:42:28]     matched: [15:42:28] [Render thread/INFO]: FARMBOT_EVENT XP_REACHED level=2 target=1 mode=mobfarm
+[15:42:28]   await client log /FARMBOT_EVENT TASK_DONE/ (timeout 60s)
+[15:42:28]     matched: [15:42:28] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE xp 1 mobfarm reached level 2
+[15:42:28]   forbid client log /FARMBOT_EVENT XP_REFUSED/
+[15:42:28]   forbid client log /FARMBOT_EVENT XP_LEFT_SPOT/
+[15:42:28]   chat (console)> tell FarmBotTest !fb stop
+[15:42:28]   wait 2.0s
+[15:42:30]   rcon> kill @e[type=!minecraft:player]
+           < Killed 3 entities
+[15:42:30]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[15:42:30]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[15:42:30]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[15:42:30]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[15:42:30] === S20b xp mobfarm: PASS (29.4s)
+[15:42:31]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[15:42:31] === S21 breeze (timeout 330s, difficulty easy)
+[15:42:31]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[15:42:31]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[15:42:31]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[15:42:31]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[15:42:31]   wait 1.0s
+[15:42:32]   rcon> gamemode survival FarmBotTest
+           < 
+[15:42:32]   rcon> clear FarmBotTest
+           < Removed 2 item(s) from player FarmBotTest
+[15:42:32]   rcon> effect clear FarmBotTest
+           < Target has no effects to remove
+[15:42:33]   rcon> difficulty easy
+           < The difficulty did not change; it is already set to Easy
+[15:42:33]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[15:42:33]   rcon> fill -12 -63 -12 12 -62 12 minecraft:dirt
+           < No blocks were filled
+[15:42:33]   rcon> fill -12 -61 -12 12 -61 12 minecraft:grass_block
+           < No blocks were filled
+[15:42:34]   rcon> fill -12 -60 -12 12 -48 12 minecraft:air
+           < No blocks were filled
+[15:42:34]   rcon> tp FarmBotTest 0 -60 40
+           < Teleported FarmBotTest to 0.500000, -60.000000, 40.500000
+[15:42:34]   wait 1.0s
+[15:42:35]   chat (console)> tell FarmBotTest !fb sethome
+[15:42:35]   wait 2.0s
+[15:42:37]   rcon> tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[15:42:37]   rcon> time set noon
+           < Clock minecraft:overworld is already at time marker minecraft:noon
+[15:42:38]   rcon> weather clear
+           < Set the weather to clear
+[15:42:38]   rcon> effect give FarmBotTest minecraft:instant_health 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[15:42:38]   rcon> effect give FarmBotTest minecraft:saturation 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[15:42:38]   wait 2.0s
+[15:42:40]   rcon> fill -7 -61 -7 7 -54 7 minecraft:glass hollow
+           < Successfully filled 786 block(s)
+[15:42:41]   rcon> give FarmBotTest minecraft:iron_helmet 1
+           < Gave 1 [Iron Helmet] to FarmBotTest
+[15:42:41]   rcon> give FarmBotTest minecraft:iron_chestplate 1
+           < Gave 1 [Iron Chestplate] to FarmBotTest
+[15:42:41]   rcon> give FarmBotTest minecraft:iron_leggings 1
+           < Gave 1 [Iron Leggings] to FarmBotTest
+[15:42:42]   rcon> give FarmBotTest minecraft:iron_boots 1
+           < Gave 1 [Iron Boots] to FarmBotTest
+[15:42:42]   rcon> give FarmBotTest minecraft:diamond_sword 1
+           < Gave 1 [Diamond Sword] to FarmBotTest
+[15:42:42]   rcon> item replace entity FarmBotTest weapon.offhand with minecraft:shield
+           < Replaced 1 slot(s) on FarmBotTest with [Shield]
+[15:42:42]   rcon> give FarmBotTest minecraft:bread 16
+           < Gave 16 [Bread] to FarmBotTest
+[15:42:43]   rcon> tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[15:42:43]   wait 2.0s
+[15:42:45]   mark spot
+[15:42:45]   chat (console)> tell FarmBotTest !fb setbreeze
+[15:42:45]   await client log /FARMBOT_EVENT BREEZE_SPOT_SET/ (timeout 15s)
+[15:42:45]     matched: [15:42:45] [Render thread/INFO]: FARMBOT_EVENT BREEZE_SPOT_SET pos=0,-60,0 dim=minecraft:overworld
+[15:42:45]   wait 2.0s
+[15:42:47]   rcon> summon minecraft:breeze 4 -60 0 {PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Breeze
+[15:42:48]   rcon> summon minecraft:breeze -4 -60 3 {PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Breeze
+[15:42:48]   rcon> summon minecraft:breeze 0 -60 -4 {PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Breeze
+[15:42:48]   rcon> setblock 0 -60 5 minecraft:trial_spawner{normal_config:{spawn_potentials:[{weight:1,data:{entity:{id:"minecraft:breeze"}}}],total_mobs:2.0f,simultaneous_mobs:1.0f,spawn_range:3}}
+           < Changed the block at 0, -60, 5
+[15:42:48]   mark m
+[15:42:48]   chat (console)> tell FarmBotTest !fb breeze 2
+[15:42:48]   await client log /FARMBOT_EVENT BREEZE_STARTED/ (timeout 30s)
+[15:42:49]     matched: [15:42:48] [Render thread/INFO]: FARMBOT_EVENT BREEZE_STARTED target=2 spot=0,-60,0 deaths=0
+[15:42:49]   await client log /FARMBOT_EVENT BREEZE_KILLED/ (timeout 180s)
+[15:43:02]     matched: [15:43:02] [Render thread/INFO]: FARMBOT_EVENT BREEZE_KILLED id=53 kills=1
+[15:43:02]   await client log /FARMBOT_EVENT BREEZE_DONE ok=true rods=(?P<rods>\d+)/ (timeout 240s)
+[15:43:03]     matched: [15:43:03] [Render thread/INFO]: FARMBOT_EVENT BREEZE_DONE ok=true rods=2 keys=0 kills=1 deaths=0 reason=collected_2_breeze_rods
+[15:43:03]     captured rods=2
+[15:43:03]   await client log /FARMBOT_EVENT TASK_DONE/ (timeout 60s)
+[15:43:17]     matched: [15:43:16] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE breeze 2 collected 2 breeze rods - 2/2 breeze rods, 1 breeze(s) killed; deposit failed: no usable chest or barrel within 10 blocks of home
+[15:43:17]   rcon> clear FarmBotTest minecraft:breeze_rod 0
+           < Found 2 matching item(s) on player FarmBotTest
+[15:43:17]   forbid client log /FARMBOT_EVENT DIED/
+[15:43:17]   forbid client log /FARMBOT_EVENT BREEZE_DEATH/
+[15:43:17]   chat (console)> tell FarmBotTest !fb stop
+[15:43:17]   wait 2.0s
+[15:43:19]   rcon> kill @e[type=!minecraft:player]
+           < Killed 2 entities
+[15:43:19]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[15:43:19]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[15:43:19]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[15:43:19]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[15:43:20]   rcon> fill -7 -61 -7 7 -54 7 minecraft:air
+           < Successfully filled 785 block(s)
+[15:43:20]   rcon> fill -7 -61 -7 7 -61 7 minecraft:grass_block
+           < Successfully filled 225 block(s)
+[15:43:20] === S21 breeze: PASS (46.2s)
+[15:43:20]   forbid server log /<FarmBotTest> /
+[15:43:20]   forbid client log /FarmBot reply \[(?!console\]|Freonik\])/
+[15:43:20]   forbid client log /No player was found/

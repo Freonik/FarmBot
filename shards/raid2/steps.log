@@ -1,0 +1,251 @@
+[15:40:43]   rcon> datapack list enabled
+           < There are 2 data pack(s) enabled: [vanilla (built-in)], [file/e2e (world)]
+[15:40:43]   rcon> scoreboard players get #t e2e_t
+           < #t has 10 [e2e_t]
+[15:40:43] tick timer datapack active
+[15:40:43] world init
+[15:40:44]   rcon> forceload add -32 -32 32 32
+           < Marked 25 chunks in minecraft:overworld from [-2, -2] to [2, 2] to be force loaded
+[15:40:44]   rcon> setworldspawn 0 -60 0
+           < Set the world spawn point to 0, -60, 0 [0.0, 0.0] in minecraft:overworld
+[15:40:44]   rcon> gamerule minecraft:advance_time false
+           < Game rule advance_time is now set to false
+[15:40:45]   rcon> gamerule minecraft:advance_weather false
+           < Game rule advance_weather is now set to false
+[15:40:45]   rcon> gamerule minecraft:spawn_mobs false
+           < Game rule spawn_mobs is now set to false
+[15:40:45]   rcon> gamerule minecraft:immediate_respawn true
+           < Game rule immediate_respawn is now set to true
+[15:40:45]   rcon> gamerule minecraft:spawn_phantoms false
+           < Game rule spawn_phantoms is now set to false
+[15:40:46]   rcon> time set noon
+           < Set minecraft:overworld to time marker minecraft:noon
+[15:40:46]   rcon> weather clear
+           < Set the weather to clear
+[15:40:46]   rcon> difficulty peaceful
+           < The difficulty did not change; it is already set to Peaceful
+[15:41:07] client attempt 1 (xvfb-egl): joined
+[15:41:08]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[15:41:08] === S0 smoke (timeout 120s, difficulty peaceful)
+[15:41:08]   check username
+[15:41:08]   check loader_version
+[15:41:08]   check mods_loaded
+[15:41:08]   await client log /FARMBOT_EVENT PROTECT_MIXIN_ACTIVE/ (timeout 30s)
+[15:41:08]     matched: [15:41:08] [Render thread/INFO]: FARMBOT_EVENT PROTECT_MIXIN_ACTIVE
+[15:41:08]   forbid client log /FARMBOT_EVENT PROTECT_MIXIN_MISSING/
+[15:41:08]   await client log /Baritone world data dir: / (timeout 60s)
+[15:41:08]     matched: [15:41:08] [Render thread/INFO]: [STDOUT]: Baritone world data dir: /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384
+[15:41:08]   wait 30.0s
+[15:41:38]   check connected
+[15:41:39]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[15:41:39]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[15:41:39]   rcon> data get entity FarmBotTest Health
+           < FarmBotTest has the following entity data: 20.0f
+[15:41:39]   check mixin_clean
+[15:41:39]   check no_crash
+[15:41:40] === S0 smoke: PASS (31.5s)
+[15:41:40]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[15:41:40] === S22b raid open arena (info) (timeout 420s, difficulty easy)
+[15:41:40]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[15:41:40]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[15:41:40]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[15:41:40]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[15:41:40]   wait 1.0s
+[15:41:41]   rcon> gamemode survival FarmBotTest
+           < 
+[15:41:41]   rcon> clear FarmBotTest
+           < No items were found on player FarmBotTest
+[15:41:42]   rcon> effect clear FarmBotTest
+           < Target has no effects to remove
+[15:41:42]   rcon> difficulty easy
+           < The difficulty has been set to Easy
+[15:41:42]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[15:41:42]   rcon> fill -12 -63 -12 12 -62 12 minecraft:dirt
+           < No blocks were filled
+[15:41:43]   rcon> fill -12 -61 -12 12 -61 12 minecraft:grass_block
+           < No blocks were filled
+[15:41:43]   rcon> fill -12 -60 -12 12 -48 12 minecraft:air
+           < No blocks were filled
+[15:41:43]   rcon> tp FarmBotTest 0 -60 40
+           < Teleported FarmBotTest to 0.500000, -60.000000, 40.500000
+[15:41:43]   wait 1.0s
+[15:41:44]   chat (console)> tell FarmBotTest !fb sethome
+[15:41:44]   wait 2.0s
+[15:41:46]   rcon> tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[15:41:47]   rcon> time set noon
+           < Clock minecraft:overworld is already at time marker minecraft:noon
+[15:41:47]   rcon> weather clear
+           < Set the weather to clear
+[15:41:47]   rcon> effect give FarmBotTest minecraft:instant_health 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[15:41:47]   rcon> effect give FarmBotTest minecraft:saturation 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[15:41:47]   wait 2.0s
+[15:41:50]   rcon> gamerule minecraft:random_tick_speed 0
+           < Game rule random_tick_speed is now set to 0
+[15:41:50]   rcon> fill -4 -61 8 4 -57 12 minecraft:glass hollow
+           < Successfully filled 162 block(s)
+[15:41:50]   rcon> setblock -3 -60 9 minecraft:red_bed[facing=east,part=foot]
+           < Changed the block at -3, -60, 9
+[15:41:51]   rcon> setblock -2 -60 9 minecraft:red_bed[facing=east,part=head]
+           < Changed the block at -2, -60, 9
+[15:41:51]   rcon> setblock -3 -60 11 minecraft:red_bed[facing=east,part=foot]
+           < Changed the block at -3, -60, 11
+[15:41:51]   rcon> setblock -2 -60 11 minecraft:red_bed[facing=east,part=head]
+           < Changed the block at -2, -60, 11
+[15:41:51]   rcon> setblock 2 -60 9 minecraft:red_bed[facing=east,part=foot]
+           < Changed the block at 2, -60, 9
+[15:41:52]   rcon> setblock 3 -60 9 minecraft:red_bed[facing=east,part=head]
+           < Changed the block at 3, -60, 9
+[15:41:52]   rcon> setblock 3 -60 11 minecraft:bell[attachment=floor,facing=north]
+           < Changed the block at 3, -60, 11
+[15:41:52]   rcon> setblock 2 -60 11 minecraft:composter
+           < Changed the block at 2, -60, 11
+[15:41:52]   rcon> summon minecraft:villager -1 -60 10 {PersistenceRequired:1b,Tags:["e2e_v"],VillagerData:{type:"minecraft:plains",profession:"minecraft:none",level:1}}
+           < Summoned new Villager
+[15:41:53]   rcon> summon minecraft:villager 0 -60 10 {PersistenceRequired:1b,Tags:["e2e_v"],VillagerData:{type:"minecraft:plains",profession:"minecraft:none",level:1}}
+           < Summoned new Villager
+[15:41:53]   rcon> summon minecraft:villager 1 -60 10 {PersistenceRequired:1b,Tags:["e2e_v"],VillagerData:{type:"minecraft:plains",profession:"minecraft:none",level:1}}
+           < Summoned new Villager
+[15:41:53]   rcon> execute if entity @e[type=minecraft:villager,tag=e2e_v,nbt={Brain:{memories:{"minecraft:home":{}}}}]
+           < Test passed. Count: 1
+[15:41:53]   rcon> forceload add 89 -7 103 12
+           < Marked 4 chunks in minecraft:overworld from [5, -1] to [6, 0] to be force loaded
+[15:41:55]   rcon> clone -7 -63 -7 7 -57 12 89 -63 -7
+           < Successfully cloned 2100 block(s)
+[15:41:55]   rcon> scoreboard objectives add e2e_kills minecraft.custom:minecraft.mob_kills
+           < Created new objective [e2e_kills]
+[15:41:55]   rcon> scoreboard players set FarmBotTest e2e_kills 0
+           < Set [e2e_kills] for 0 entities to 0
+[15:41:55]   rcon> give FarmBotTest minecraft:iron_helmet 1
+           < Gave 1 [Iron Helmet] to FarmBotTest
+[15:41:56]   rcon> give FarmBotTest minecraft:iron_chestplate 1
+           < Gave 1 [Iron Chestplate] to FarmBotTest
+[15:41:56]   rcon> give FarmBotTest minecraft:iron_leggings 1
+           < Gave 1 [Iron Leggings] to FarmBotTest
+[15:41:56]   rcon> give FarmBotTest minecraft:iron_boots 1
+           < Gave 1 [Iron Boots] to FarmBotTest
+[15:41:56]   rcon> give FarmBotTest minecraft:iron_sword 1
+           < Gave 1 [Iron Sword] to FarmBotTest
+[15:41:57]   rcon> item replace entity FarmBotTest weapon.offhand with minecraft:shield
+           < Replaced 1 slot(s) on FarmBotTest with [Shield]
+[15:41:57]   rcon> give FarmBotTest minecraft:bread 16
+           < Gave 16 [Bread] to FarmBotTest
+[15:41:57]   rcon> give FarmBotTest minecraft:ominous_bottle 2
+           < Gave 2 [Ominous Bottle] to FarmBotTest
+[15:41:58]   rcon> tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[15:41:58]   wait 2.0s
+[15:42:00]   mark spot
+[15:42:00]   chat (console)> tell FarmBotTest !fb setraidspot
+[15:42:00]   await client log /FARMBOT_EVENT RAID_SPOT_SET/ (timeout 15s)
+[15:42:00]     matched: [15:42:00] [Render thread/INFO]: FARMBOT_EVENT RAID_SPOT_SET pos=0,-60,0 dim=minecraft:overworld
+[15:42:00]   wait 2.0s
+[15:42:02]   mark m
+[15:42:02]   chat (console)> tell FarmBotTest !fb raid 1
+[15:42:02]   await client log /FARMBOT_EVENT RAID_DRINK/ (timeout 60s)
+[15:42:04]     matched: [15:42:04] [Render thread/INFO]: FARMBOT_EVENT RAID_DRINK level=1 bottles_left=1
+[15:42:04]   await client log /FARMBOT_EVENT RAID_STARTED/ (timeout 120s)
+[15:42:34]     matched: [15:42:34] [Render thread/INFO]: FARMBOT_EVENT RAID_STARTED raid=1 bar=active raiders=0
+[15:42:34]   await client log /FARMBOT_EVENT RAID_WAVE/ (timeout 90s)
+[15:43:07]     matched: [15:43:07] [Render thread/INFO]: FARMBOT_EVENT RAID_WAVE wave=1 raiders=1
+[15:43:07]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 0 [e2e_kills]
+[15:43:13]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 0 [e2e_kills]
+[15:43:18]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:43:23]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:43:28]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:43:34]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:43:39]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:43:44]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:43:49]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:43:55]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:44:00]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:44:05]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:44:10]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:44:16]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:44:21]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:44:26]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:44:31]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:44:37]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:44:42]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:44:47]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:44:52]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:44:58]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:45:03]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:45:08]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:45:13]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:45:19]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:45:24]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:45:29]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:45:34]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 1 [e2e_kills]
+[15:45:40]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 2 [e2e_kills]
+[15:45:45]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 2 [e2e_kills]
+[15:45:50]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 2 [e2e_kills]
+[15:45:55]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 2 [e2e_kills]
+[15:46:01]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 2 [e2e_kills]
+[15:46:06]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 2 [e2e_kills]
+[15:46:11]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 2 [e2e_kills]
+[15:46:16]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 2 [e2e_kills]
+[15:46:22]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 2 [e2e_kills]
+[15:46:27]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 2 [e2e_kills]
+[15:46:32]   rcon> scoreboard players get FarmBotTest e2e_kills
+           < FarmBotTest has 2 [e2e_kills]
+[15:46:32]   chat (console)> tell FarmBotTest !fb stop
+[15:46:32]   wait 2.0s
+[15:46:35]   rcon> kill @e[type=!minecraft:player]
+           < Killed 34 entities
+[15:46:35]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[15:46:35]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[15:46:35]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[15:46:35]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[15:46:35]   rcon> gamerule minecraft:random_tick_speed 3
+           < Game rule random_tick_speed is now set to 3
+[15:46:35] === S22b raid open arena (info): FAIL: `scoreboard players get FarmBotTest e2e_kills`: count 2 < min 3 (output 'FarmBotTest has 2 [e2e_kills]') (292.3s)
+[15:46:35]   forbid server log /<FarmBotTest> /
+[15:46:35]   forbid client log /FarmBot reply \[(?!console\]|Freonik\])/
+[15:46:35]   forbid client log /No player was found/

@@ -1,0 +1,57 @@
+[15:43:04] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[15:43:04] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[15:43:04] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[15:43:04] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[15:43:04] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[15:43:04] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[15:43:04] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[15:43:04] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[15:43:04] [Render thread/INFO]: Command from console: setmobspot clear
+[15:43:04] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[15:43:04] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[15:43:04] [Render thread/INFO]: Command from console: setmobchest clear
+[15:43:04] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[15:43:04] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[15:43:08] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[15:43:08] [Render thread/INFO]: Command from console: sethome
+[15:43:08] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[15:43:08] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[15:43:11] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:43:11] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:43:11] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[15:43:11] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:43:11] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:43:11] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saved region successfully
+[15:43:11] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[15:43:11] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[15:43:11] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 19ms
+[15:43:14] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Stone Age]
+[15:43:14] [Render thread/INFO]: Loaded 21 advancements
+[15:43:17] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb debug zone 0 -60 0 6 raid
+[15:43:17] [Render thread/INFO]: FarmBot reply [console]: debug zone (raid) at 0 -60 0 r=6
+[15:43:17] [Render thread/INFO]: [System] [CHAT] [FarmBot] debug zone (raid) at 0 -60 0 r=6
+[15:43:20] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb debug break 2 -60 0
+[15:43:20] [Render thread/INFO]: FarmBot reply [console]: debug break 2, -60, 0
+[15:43:20] [Render thread/INFO]: [System] [CHAT] [FarmBot] debug break 2, -60, 0
+[15:43:20] [Render thread/INFO]: FARMBOT_EVENT RAID_PROTECT_BLOCKED zone=debug what=break_stone_at_2,_-60,_0 kind=break pos=2,-60,0
+[15:43:20] [Render thread/INFO]: FARMBOT_EVENT DEBUG_BREAK pos=2,-60,0 result=blocked
+[15:43:21] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb debug place 2 -60 2
+[15:43:21] [Render thread/INFO]: FarmBot reply [console]: debug place 2, -60, 2
+[15:43:21] [Render thread/INFO]: [System] [CHAT] [FarmBot] debug place 2, -60, 2
+[15:43:21] [Render thread/INFO]: FARMBOT_EVENT RAID_PROTECT_BLOCKED zone=debug what=use/place_on_stone_at_2,_-60,_2 kind=use_block pos=2,-60,2
+[15:43:21] [Render thread/INFO]: FARMBOT_EVENT DEBUG_PLACE pos=2,-60,2 result=blocked
+[15:43:24] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb debug break 10 -60 0
+[15:43:24] [Render thread/INFO]: FarmBot reply [console]: debug break 10, -60, 0
+[15:43:24] [Render thread/INFO]: [System] [CHAT] [FarmBot] debug break 10, -60, 0
+[15:43:32] [Render thread/INFO]: FARMBOT_EVENT DEBUG_BREAK pos=10,-60,0 result=broken
+[15:43:32] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb debug place 10 -60 2
+[15:43:32] [Render thread/INFO]: FarmBot reply [console]: debug place 10, -60, 2
+[15:43:32] [Render thread/INFO]: [System] [CHAT] [FarmBot] debug place 10, -60, 2
+[15:43:33] [Render thread/INFO]: FARMBOT_EVENT DEBUG_PLACE pos=10,-60,2 result=placed
+[15:43:33] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb debug zone clear
+[15:43:33] [Render thread/INFO]: FarmBot reply [console]: debug zone cleared
+[15:43:33] [Render thread/INFO]: [System] [CHAT] [FarmBot] debug zone cleared
+[15:43:33] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[15:43:33] [Render thread/INFO]: Command from console: stop
+[15:43:33] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[15:43:33] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

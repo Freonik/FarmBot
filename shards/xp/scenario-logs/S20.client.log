@@ -1,0 +1,54 @@
+[15:41:22] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[15:41:22] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[15:41:22] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[15:41:22] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[15:41:22] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[15:41:22] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[15:41:22] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[15:41:22] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[15:41:22] [Render thread/INFO]: Command from console: setmobspot clear
+[15:41:22] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[15:41:22] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[15:41:22] [Render thread/INFO]: Command from console: setmobchest clear
+[15:41:22] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[15:41:22] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[15:41:26] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[15:41:26] [Render thread/INFO]: Command from console: sethome
+[15:41:26] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[15:41:26] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[15:41:44] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Isn't It Iron Pick?]
+[15:41:44] [Render thread/INFO]: Loaded 12 advancements
+[15:41:45] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb xp 2 ores
+[15:41:45] [Render thread/INFO]: Command from console: xp 2 ores
+[15:41:45] [Render thread/INFO]: XP mob-farm guard registered (survival priority 91)
+[15:41:45] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED xp 2 ores
+[15:41:45] [Render thread/INFO]: FARMBOT_EVENT XP_STARTED level=0 target=2 mode=ores requested=ores reason=requested
+[15:41:45] [Render thread/INFO]: FARMBOT_EVENT XP_ORES anchor=diamond y=-53 ores=diamond,emerald,lapis,redstone,coal tier=3 manualTool=false
+[15:41:46] [Render thread/INFO]: FarmBot reply [console]: XP from ores: diamond, emerald, lapis, redstone, coal (level 0 (0%) of 2), searching around Y -53
+[15:41:46] [Render thread/INFO]: [System] [CHAT] [FarmBot] XP from ores: diamond, emerald, lapis, redstone, coal (level 0 (0%) of 2), searching around Y -53
+[15:41:46] [Render thread/INFO]: FarmBot reply [console]: Started: xp 2 ores
+[15:41:46] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: xp 2 ores
+[15:41:46] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[15:41:49] [Render thread/INFO]: Loaded 20 advancements
+[15:41:49] [Render thread/INFO]: FARMBOT_EVENT XP_LEVEL level=1 target=2
+[15:41:50] [Render thread/INFO]: Loaded 22 advancements
+[15:41:50] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:41:50] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:41:50] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:41:50] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:41:50] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[15:41:50] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[15:41:50] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[15:41:50] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[15:41:50] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 15ms
+[15:41:51] [Render thread/INFO]: Loaded 24 advancements
+[15:41:54] [Render thread/INFO]: FARMBOT_EVENT XP_LEVEL level=2 target=2
+[15:41:54] [Render thread/INFO]: FARMBOT_EVENT XP_REACHED level=2 target=2 mode=ores
+[15:41:54] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE xp 2 ores reached level 2
+[15:41:54] [Render thread/INFO]: FarmBot reply [console]: Done: xp 2 ores - reached level 2
+[15:41:54] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: xp 2 ores - reached level 2
+[15:41:54] [Render thread/INFO]: Restored original Baritone settings
+[15:41:56] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[15:41:56] [Render thread/INFO]: Command from console: stop
+[15:41:56] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[15:41:56] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

@@ -1,0 +1,116 @@
+[15:43:36] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[15:43:36] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[15:43:36] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[15:43:36] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[15:43:36] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[15:43:36] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[15:43:36] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[15:43:36] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[15:43:36] [Render thread/INFO]: Command from console: setmobspot clear
+[15:43:36] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[15:43:36] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[15:43:36] [Render thread/INFO]: Command from console: setmobchest clear
+[15:43:36] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[15:43:36] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[15:43:40] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[15:43:40] [Render thread/INFO]: Command from console: sethome
+[15:43:40] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[15:43:40] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[15:43:41] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:43:41] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:43:41] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[15:43:41] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[15:43:41] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 2 regions took 8ms
+[15:43:56] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Suit Up]
+[15:43:56] [Render thread/INFO]: Loaded 25 advancements
+[15:44:01] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot
+[15:44:01] [Render thread/INFO]: FARMBOT_EVENT RAID_SPOT_SET pos=0,-60,0 dim=minecraft:overworld
+[15:44:01] [Render thread/INFO]: FarmBot reply [console]: Raid spot set to 0 -60 0 (minecraft:overworld); farm protection 32 blocks around it
+[15:44:01] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot set to 0 -60 0 (minecraft:overworld); farm protection 32 blocks around it
+[15:44:01] [Render thread/INFO]: farm protection: 1 raid zone(s) active: [raid spot zone around 0 -60 0 (32/16)]
+[15:44:03] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb debug break 2 -60 -2
+[15:44:03] [Render thread/INFO]: FarmBot reply [console]: debug break 2, -60, -2
+[15:44:03] [Render thread/INFO]: [System] [CHAT] [FarmBot] debug break 2, -60, -2
+[15:44:03] [Render thread/INFO]: FARMBOT_EVENT RAID_PROTECT_BLOCKED zone=spot what=break_stone_at_2,_-60,_-2 kind=break pos=2,-60,-2
+[15:44:03] [Render thread/INFO]: FARMBOT_EVENT DEBUG_BREAK pos=2,-60,-2 result=blocked
+[15:44:04] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb raid 1
+[15:44:04] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED raid 1
+[15:44:04] [Render thread/INFO]: raid: farming at 0, -60, 0, target 1 raids, 2 bottle(s)
+[15:44:04] [Render thread/INFO]: FarmBot reply [console]: Started: raid 1
+[15:44:04] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: raid 1
+[15:44:04] [Render thread/INFO]: raid: TRAVEL -> SETTLE
+[15:44:04] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[15:44:04] [Render thread/INFO]: raid: SETTLE -> DRINK
+[15:44:06] [Render thread/INFO]: FARMBOT_EVENT RAID_DRINK level=1 bottles_left=1
+[15:44:06] [Render thread/INFO]: raid: DRINK -> TRIGGER
+[15:44:06] [Render thread/INFO]: Loaded 47 advancements
+[15:44:06] [Render thread/INFO]: raid: TRIGGER -> ARMED
+[15:44:11] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:44:11] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:44:11] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:44:11] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:44:11] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[15:44:11] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saved region successfully
+[15:44:11] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saved region successfully
+[15:44:11] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[15:44:11] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 7ms
+[15:44:36] [Render thread/INFO]: FARMBOT_EVENT RAID_STARTED raid=1 bar=active raiders=0
+[15:44:36] [Render thread/INFO]: FarmBot reply [console]: Raid 1 started.
+[15:44:36] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid 1 started.
+[15:44:36] [Render thread/INFO]: raid: ARMED -> FIGHT
+[15:45:14] [Render thread/INFO]: FARMBOT_EVENT RAID_WAVE wave=1 raiders=1
+[15:45:14] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=-1@5618 in_reach=0 raiders=1 has_shield=true shield=false reason=-
+[15:45:15] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=-1@5638 in_reach=0 raiders=2 has_shield=true shield=false reason=-
+[15:45:16] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=-1@5658 in_reach=0 raiders=2 has_shield=true shield=false reason=-
+[15:45:17] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=block target=none strength=1.00 ready=false aimed=-1@5678 in_reach=0 raiders=2 has_shield=true shield=true reason=-
+[15:45:18] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=block target=none strength=1.00 ready=false aimed=-1@5698 in_reach=0 raiders=3 has_shield=true shield=true reason=-
+[15:45:19] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=block target=none strength=1.00 ready=false aimed=-1@5718 in_reach=0 raiders=3 has_shield=true shield=true reason=-
+[15:45:19] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[15:45:19] [Render thread/INFO]: Command from console: stop
+[15:45:19] [Render thread/INFO]: FARMBOT_EVENT RAID_DONE won=0 lost=0 waves=1 emeralds=0 totems=0 bottles_left=1 reason=stopped
+[15:45:19] [Render thread/INFO]: FARMBOT_EVENT TASK_FAILED raid 1 reason=cancelled: stop command
+[15:45:19] [Render thread/INFO]: FarmBot reply [console]: Stopped: raid 1 - cancelled: stop command [0 raid(s) won, 1 wave(s), 1 bottle(s) left, +0 emeralds, +0 totems - fight]
+[15:45:19] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped: raid 1 - cancelled: stop command [0 raid(s) won, 1 wave(s), 1 bottle(s) left, +0 emeralds, +0 totems - fight]
+[15:45:19] [Render thread/INFO]: Restored original Baritone settings
+[15:45:19] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[15:45:19] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[15:45:21] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[15:45:32] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:pillager id=20 hp=12 weapon=iron_sword
+[15:45:33] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:pillager id=20 hp=6 weapon=iron_sword
+[15:45:33] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Voluntary Exile]
+[15:45:33] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Monster Hunter]
+[15:45:33] [Render thread/INFO]: Loaded 91 advancements
+[15:45:34] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:pillager id=21 hp=24 weapon=iron_sword
+[15:45:35] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:pillager id=23 hp=24 weapon=iron_sword
+[15:45:35] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:pillager id=21 hp=19 weapon=iron_sword
+[15:45:41] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:45:41] [ForkJoinPool.commonPool-worker-8/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:45:41] [ForkJoinPool.commonPool-worker-7/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:45:41] [ForkJoinPool.commonPool-worker-9/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:45:41] [ForkJoinPool.commonPool-worker-7/INFO]: [STDOUT]: Saved region successfully
+[15:45:41] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[15:45:41] [ForkJoinPool.commonPool-worker-8/INFO]: [STDOUT]: Saved region successfully
+[15:45:41] [ForkJoinPool.commonPool-worker-9/INFO]: [STDOUT]: Saved region successfully
+[15:45:41] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 10ms
+[15:45:50] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[15:45:50] [Render thread/INFO]: Command from console: stop
+[15:45:50] [Render thread/INFO]: Restored original Baritone settings
+[15:45:50] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[15:45:50] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[15:45:52] [Render thread/INFO]: Villager Villager['Farmer'/9, l='ClientLevel', x=-0.87, y=-59.44, z=9.67] died, message: 'Farmer died'
+[15:45:52] [Render thread/INFO]: Villager Villager['Villager'/10, l='ClientLevel', x=-1.63, y=-59.44, z=9.95] died, message: 'Villager died'
+[15:45:52] [Render thread/INFO]: Villager Villager['Villager'/11, l='ClientLevel', x=-2.37, y=-59.44, z=9.30] died, message: 'Villager died'
+[15:45:52] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[15:45:52] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[15:45:52] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[15:45:52] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[15:45:52] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[15:45:52] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[15:45:52] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[15:45:52] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[15:45:52] [Render thread/INFO]: Command from console: setmobspot clear
+[15:45:52] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[15:45:52] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[15:45:52] [Render thread/INFO]: Command from console: setmobchest clear
+[15:45:52] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[15:45:52] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests

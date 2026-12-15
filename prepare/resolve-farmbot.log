@@ -1,0 +1,20 @@
+fetched p4-integration at a5e74d4e7dce64b2c3ba91923b76d23a86893b71
+picked /tmp/e2e-work/farmbot-src/build/libs/farmbot-0.1.0.jar
+==> farmbot: OK [explicit] built from p4-integration (a5e74d4)
+2c822bc8a7b9209e52b7bd55efa9c3952a8a81e881d9b29ac6e8d73e160247ed  /tmp/e2e-work/candidates/farmbot.jar
+{
+  "jar": "/tmp/e2e-work/candidates/farmbot.jar",
+  "valid": true,
+  "id": "farmbot",
+  "version": "0.1.0",
+  "minecraft": ">=26.4 <26.5",
+  "depends": [
+    "baritone-meteor",
+    "fabric-api",
+    "fabricloader",
+    "java",
+    "minecraft"
+  ],
+  "provides": [],
+  "environment": "client"
+}

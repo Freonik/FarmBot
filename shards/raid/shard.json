@@ -1,0 +1,6 @@
+{
+  "name": "raid",
+  "only": "S22",
+  "owner": false,
+  "exclude": ""
+}

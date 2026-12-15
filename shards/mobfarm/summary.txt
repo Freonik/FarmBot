@@ -1,0 +1,16 @@
+Shard mobfarm summary  (2026-12-15T15:43:26+00:00)
+commit: 63064cfa6da3010bc2ff40bc2696a4913c0329a2  ref: ci/e2e-phase4
+minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+render mode used: xvfb-egl  attempts: xvfb-egl: joined
+mods:
+  fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+  baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+  farmbot     OK          farmbot 0.1.0  [explicit] built from p4-integration (a5e74d4)
+
+S0 smoke .......................... PASS (31.6s)
+S23 mobfarm ....................... PASS (42.3s) -- optional not met: timed out after 5s waiting for /FARMBOT_EVENT MOBFARM_DEPOSIT/ in client log
+S23b mobfarm spares golem+villager .. PASS (42.8s) -- optional not met: timed out after 5s waiting for /FARMBOT_EVENT MOBFARM_DEPOSIT/ in client log
+S23c mobfarm drop behind a block .. PASS (44.4s) -- optional not met: timed out after 5s waiting for /FARMBOT_EVENT MOBFARM_DEPOSIT/ in client log
+LOG full client log scan (mixin/crash) .. PASS (0s)
+
+RESULT: PASS

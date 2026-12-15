@@ -1,0 +1,234 @@
+FarmBot E2E summary (sharded)  (2026-12-15T15:49:27+00:00)
+commit: 63064cfa6da3010bc2ff40bc2696a4913c0329a2  ref: ci/e2e-phase4
+
+[shard owner] scenarios: S0 S7,S8,S15,S17 (+ owner client)
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     OK          farmbot 0.1.0  [explicit] built from p4-integration (a5e74d4)
+  S0 smoke .......................... PASS (31.6s)
+  S7 tpa ............................ PASS (66.6s)
+  S8 trade .......................... PASS (33.1s)
+  S15 offer race + named accept ..... PASS (31.1s)
+  S17 owner offline ................. PASS (33.3s)
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+[shard farm] scenarios: S0 S9,S10,S11
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     OK          farmbot 0.1.0  [explicit] built from p4-integration (a5e74d4)
+  S0 smoke .......................... PASS (31.9s)
+  S9 swim ........................... PASS (23.7s)
+  S10 farm .......................... PASS (50.0s)
+  S11 animals ....................... PASS (60.5s)
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+[shard mine] scenarios: S0 S1,S13,S16
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     OK          farmbot 0.1.0  [explicit] built from p4-integration (a5e74d4)
+  S0 smoke .......................... PASS (31.4s)
+  S1 mining ......................... PASS (17.9s)
+  S13 ore layer ..................... PASS (46.7s)
+  S16 cave mining ................... PASS (41.9s)
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+[shard tools] scenarios: S0 S12,S14,S14b
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     OK          farmbot 0.1.0  [explicit] built from p4-integration (a5e74d4)
+  S0 smoke .......................... PASS (31.1s)
+  S12 webs .......................... PASS (18.1s)
+  S14 tool guard .................... PASS (12.3s)
+  S14b tool guard + spare ........... PASS (24.6s)
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+[shard basic] scenarios: S0 S2,S3,S4,S5,S6
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     OK          farmbot 0.1.0  [explicit] built from p4-integration (a5e74d4)
+  S0 smoke .......................... PASS (31.6s)
+  S2 wood ........................... PASS (16.7s)
+  S3 eat ............................ PASS (22.6s)
+  S4 combat ......................... PASS (15.6s)
+  S5 deposit ........................ PASS (16.1s)
+  S6 privacy ........................ PASS (30.1s)
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+[shard craft] scenarios: S0 S18,S18b,S19
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     OK          farmbot 0.1.0  [explicit] built from p4-integration (a5e74d4)
+  S0 smoke .......................... PASS (31.9s)
+  S18 craft ......................... PASS (18.4s)
+  S18b craft auto-replace ........... PASS (39.4s)
+  S19 smelt ......................... PASS (56.1s)
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+[shard xp] scenarios: S0 S20,S20b,S21
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     OK          farmbot 0.1.0  [explicit] built from p4-integration (a5e74d4)
+  S0 smoke .......................... PASS (31.9s)
+  S20 xp ores ....................... PASS (34.0s)
+  S20b xp mobfarm ................... PASS (29.4s)
+  S21 breeze ........................ PASS (46.2s)
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+[shard protect] scenarios: S0 H1,S24,S24b
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     OK          farmbot 0.1.0  [explicit] built from p4-integration (a5e74d4)
+  S0 smoke .......................... PASS (31.6s)
+  H1 harness self-test: village + snapshot .. PASS (112.8s)
+  S24 farm protection ............... PASS (29.6s)
+  S24b protection idle + stop mid-raid .. PASS (134.1s)
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+[shard raid] scenarios: S0 S22
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     OK          farmbot 0.1.0  [explicit] built from p4-integration (a5e74d4)
+  S0 smoke .......................... PASS (31.6s)
+  S22 raid farm ..................... PASS (258.6s) -- INFO e2e_tick3 (server ticks): 3/3 dead; arrivals spread 0.00s; all dead 0.40s after the last arrival, 0.40s after the first; max 1 deaths in one tick | INFO e2e_wave13 (server ticks): 13/13 dead; arrivals spread 3.05s; all dead 0.25s after the last arrival, 3.30s after the first; all evokers dead 0.85s after the first arrival; all witches dead 0.55s after the first arrival; max 1 deaths in one tick | optional not met: repeat: /FARMBOT_EVENT RAID_WON/ not seen within 150s
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+[shard raid2] scenarios: S0 S22b
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     OK          farmbot 0.1.0  [explicit] built from p4-integration (a5e74d4)
+  S0 smoke .......................... PASS (31.5s)
+  S22b raid open arena (info) ....... INFO (292.3s) -- informational FAIL: `scoreboard players get FarmBotTest e2e_kills`: count 2 < min 3 (output 'FarmBotTest has 2 [e2e_kills]')
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+[shard mobfarm] scenarios: S0 S23,S23b,S23c
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     OK          farmbot 0.1.0  [explicit] built from p4-integration (a5e74d4)
+  S0 smoke .......................... PASS (31.6s)
+  S23 mobfarm ....................... PASS (42.3s) -- optional not met: timed out after 5s waiting for /FARMBOT_EVENT MOBFARM_DEPOSIT/ in client log
+  S23b mobfarm spares golem+villager .. PASS (42.8s) -- optional not met: timed out after 5s waiting for /FARMBOT_EVENT MOBFARM_DEPOSIT/ in client log
+  S23c mobfarm drop behind a block .. PASS (44.4s) -- optional not met: timed out after 5s waiting for /FARMBOT_EVENT MOBFARM_DEPOSIT/ in client log
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+[shard mobfarm2] scenarios: S0 S23d,S23e
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     OK          farmbot 0.1.0  [explicit] built from p4-integration (a5e74d4)
+  S0 smoke .......................... PASS (31.0s)
+  S23d mobfarm worn sword, no table in zone .. PASS (39.1s)
+  S23e mobfarm avoids a door ........ PASS (44.3s)
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+[shard baseline] scenarios: S0 (without farmbot)
+  NO RESULTS - the shard job did not finish (see its job log / artifact)
+
+Scenario table (S0 and LOG once per shard):
+  S0@owner           PASS     smoke
+  S7                 PASS     tpa
+  S8                 PASS     trade
+  S15                PASS     offer race + named accept
+  S17                PASS     owner offline
+  LOG@owner          PASS     full client log scan (mixin/crash)
+  S0@farm            PASS     smoke
+  S9                 PASS     swim
+  S10                PASS     farm
+  S11                PASS     animals
+  LOG@farm           PASS     full client log scan (mixin/crash)
+  S0@mine            PASS     smoke
+  S1                 PASS     mining
+  S13                PASS     ore layer
+  S16                PASS     cave mining
+  LOG@mine           PASS     full client log scan (mixin/crash)
+  S0@tools           PASS     smoke
+  S12                PASS     webs
+  S14                PASS     tool guard
+  S14b               PASS     tool guard + spare
+  LOG@tools          PASS     full client log scan (mixin/crash)
+  S0@basic           PASS     smoke
+  S2                 PASS     wood
+  S3                 PASS     eat
+  S4                 PASS     combat
+  S5                 PASS     deposit
+  S6                 PASS     privacy
+  LOG@basic          PASS     full client log scan (mixin/crash)
+  S0@craft           PASS     smoke
+  S18                PASS     craft
+  S18b               PASS     craft auto-replace
+  S19                PASS     smelt
+  LOG@craft          PASS     full client log scan (mixin/crash)
+  S0@xp              PASS     smoke
+  S20                PASS     xp ores
+  S20b               PASS     xp mobfarm
+  S21                PASS     breeze
+  LOG@xp             PASS     full client log scan (mixin/crash)
+  S0@protect         PASS     smoke
+  H1                 PASS     harness self-test: village + snapshot
+  S24                PASS     farm protection
+  S24b               PASS     protection idle + stop mid-raid
+  LOG@protect        PASS     full client log scan (mixin/crash)
+  S0@raid            PASS     smoke
+  S22                PASS     raid farm
+  LOG@raid           PASS     full client log scan (mixin/crash)
+  S0@raid2           PASS     smoke
+  S22b               INFO     raid open arena (info)
+  LOG@raid2          PASS     full client log scan (mixin/crash)
+  S0@mobfarm         PASS     smoke
+  S23                PASS     mobfarm
+  S23b               PASS     mobfarm spares golem+villager
+  S23c               PASS     mobfarm drop behind a block
+  LOG@mobfarm        PASS     full client log scan (mixin/crash)
+  S0@mobfarm2        PASS     smoke
+  S23d               PASS     mobfarm worn sword, no table in zone
+  S23e               PASS     mobfarm avoids a door
+  LOG@mobfarm2       PASS     full client log scan (mixin/crash)
+  SHARD-baseline@baseline FAIL     shard finished
+
+RESULT: FAIL

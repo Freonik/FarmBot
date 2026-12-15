@@ -1,0 +1,6 @@
+{
+  "name": "protect",
+  "only": "H1,S24,S24b",
+  "owner": false,
+  "exclude": ""
+}

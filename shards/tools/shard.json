@@ -1,0 +1,6 @@
+{
+  "name": "tools",
+  "only": "S12,S14,S14b",
+  "owner": false,
+  "exclude": ""
+}

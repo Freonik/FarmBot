@@ -1,0 +1,47 @@
+[15:42:21] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[15:42:21] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[15:42:21] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[15:42:21] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[15:42:21] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[15:42:21] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[15:42:21] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[15:42:21] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[15:42:21] [Render thread/INFO]: Command from console: setmobspot clear
+[15:42:21] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[15:42:21] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[15:42:21] [Render thread/INFO]: Command from console: setmobchest clear
+[15:42:21] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[15:42:21] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[15:42:26] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[15:42:26] [Render thread/INFO]: Command from console: sethome
+[15:42:26] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[15:42:26] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[15:42:31] [Render thread/INFO]: Offer message TRADE from Hacker: [Obchodování » Hráč Hacker chce s vámi obchodovat.]
+[15:42:31] [Render thread/INFO]: FARMBOT_EVENT MSG_IGNORED from=Hacker reason=trade_not_owner
+[15:42:31] [Render thread/INFO]: [System] [CHAT] Obchodování » Hráč Hacker chce s vámi obchodovat.
+[15:42:31] [Render thread/INFO]: [System] [CHAT] [Přijmout | Odmítnout]
+[15:42:41] [Render thread/INFO]: [System] [CHAT] Mallory » Obchodování » Hráč Freonik chce s vámi obchodovat.
+[15:42:41] [Render thread/INFO]: [System] [CHAT] [Přijmout | Odmítnout]
+[15:42:45] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:42:45] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:42:45] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:42:45] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[15:42:45] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[15:42:45] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[15:42:45] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[15:42:45] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[15:42:45] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 17ms
+[15:42:54] [Render thread/INFO]: Offer message TRADE from Freonik: [Obchodování » Hráč Freonik chce s vámi obchodovat.]
+[15:42:54] [Render thread/INFO]: No accept button found yet for TRADE from Freonik
+[15:42:54] [Render thread/INFO]: [System] [CHAT] Obchodování » Hráč Freonik chce s vámi obchodovat.
+[15:42:54] [Render thread/INFO]: Offer buttons (follow-up message): [[] [Přijmout -> run_command:/trade accept Freonik] [ | ] [Odmítnout -> run_command:/trade deny Freonik] []]
+[15:42:54] [Render thread/INFO]: [System] [CHAT] [Přijmout | Odmítnout]
+[15:42:54] [Render thread/INFO]: FARMBOT_EVENT TRADE_ACCEPTED from=Freonik command=trade_accept_Freonik
+[15:42:54] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[15:42:54] [Render thread/INFO]: [System] [CHAT] Unknown or incomplete command. See below for error
+[15:42:54] [Render thread/INFO]: [System] [CHAT] trade accept Freonik<--[HERE]
+[15:42:55] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[15:42:55] [Render thread/INFO]: Command from console: stop
+[15:42:55] [Render thread/INFO]: Restored original Baritone settings
+[15:42:55] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[15:42:55] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
