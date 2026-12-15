@@ -1407,6 +1407,21 @@ class Session:
         i_next = 0
         last_spawn = None
         limit = float(step.get("timeout", 30))
+        if timer and step.get("same_tick"):
+            # all mobs in ONE server tick: one macro function call summons them together
+            kinds = sorted(set(mobs))
+            if len(kinds) != 1 or len(mobs) > 5:
+                raise StepFailure("same_tick supports 1-5 mobs of one type")
+            self.rcon.command(f"scoreboard players set #n_left e2e_t {len(mobs)}")
+            ex = extra.replace('"', '\\"')
+            out = self.rcon.command(f'execute positioned {x} {y} {z} run function e2e:drop_same_tick '
+                                    f'{{type:"{kinds[0]}",tag:"{tagp}",extra:"{ex}"}}')
+            for k in range(len(mobs)):
+                spawned[k] = now()
+            i_next = len(mobs)
+            last_spawn = now()
+            self.rcon.command("scoreboard players set #armed e2e_t 1")
+            self.slog(f"  same-tick summon: {out.strip()[:200]}")
         while now() < min(deadline, t0 + limit):
             # spawn what is due
             while i_next < len(mobs) and now() - t0 >= i_next * gap:
@@ -1417,7 +1432,12 @@ class Session:
                 if "Summoned" not in out:
                     raise StepFailure(f"summon {mobs[i_next]} failed: {out.strip()[:200]}")
                 i_next += 1
+                if timer and i_next == len(mobs):
+                    self.rcon.command("scoreboard players set #armed e2e_t 1")
             batch = 0
+            if timer and i_next < len(mobs):
+                time.sleep(0.01)  # no queries while spawning: each RCON command costs a server tick
+                continue
             if timer:
                 # one query per pass; the exact times come from the server's tick timers afterwards
                 o = self.rcon.command(f"execute if entity @e[tag={tagp}]")

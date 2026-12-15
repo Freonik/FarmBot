@@ -2546,7 +2546,8 @@
           "timeout": 20,
           "_doc": "3 raiders (1 HP) landing in the same tick: sweep vs. single hits",
           "nbt": "${RAIDKEY}:${RAIDID}",
-          "nbt_fallback": ""
+          "nbt_fallback": "",
+          "same_tick": true
         },
         {
           "wait": 2

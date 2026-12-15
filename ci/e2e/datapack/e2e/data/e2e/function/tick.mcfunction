@@ -13,6 +13,6 @@ scoreboard players operation #d e2e_t = #prev e2e_t
 scoreboard players operation #d e2e_t -= #alive e2e_t
 scoreboard players operation #maxd e2e_t > #d e2e_t
 scoreboard players operation #prev e2e_t = #alive e2e_t
-execute if score #seen e2e_t matches 1 if score #alive e2e_t matches 0 if score #zero e2e_t matches -1 run scoreboard players operation #zero e2e_t = #t e2e_t
+execute if score #armed e2e_t matches 1 if score #alive e2e_t matches 0 if score #zero e2e_t matches -1 run scoreboard players operation #zero e2e_t = #t e2e_t
 execute if score #evoseen e2e_t matches 1 if score #evo e2e_t matches 0 if score #evo0 e2e_t matches -1 run scoreboard players operation #evo0 e2e_t = #t e2e_t
 execute if score #witchseen e2e_t matches 1 if score #witch e2e_t matches 0 if score #witch0 e2e_t matches -1 run scoreboard players operation #witch0 e2e_t = #t e2e_t

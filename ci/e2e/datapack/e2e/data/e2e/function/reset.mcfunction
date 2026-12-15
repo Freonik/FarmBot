@@ -9,3 +9,4 @@ scoreboard players set #prev e2e_t 0
 scoreboard players set #seen e2e_t 0
 scoreboard players set #evoseen e2e_t 0
 scoreboard players set #witchseen e2e_t 0
+scoreboard players set #armed e2e_t 0
