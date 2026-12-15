@@ -31,6 +31,8 @@ public final class RaidConfig {
 	public int protectRadiusY = 16;
 	/** Farm protection zone around the raid chest. */
 	public int chestProtectRadius = 8;
+	/** 0 = never leave the spot; else melee raiders standing within this many blocks of the spot (inside the zone). */
+	public int chaseRadius = 0;
 
 	public static RaidConfig fromJson(JsonElement e, Consumer<String> warn) {
 		RaidConfig c = new RaidConfig();
@@ -54,6 +56,7 @@ public final class RaidConfig {
 		c.protectRadius = integer(o, "protectRadius", c.protectRadius, 8, 128, warn);
 		c.protectRadiusY = integer(o, "protectRadiusY", c.protectRadiusY, 4, 64, warn);
 		c.chestProtectRadius = integer(o, "chestProtectRadius", c.chestProtectRadius, 2, 64, warn);
+		c.chaseRadius = integer(o, "chaseRadius", c.chaseRadius, 0, 32, warn);
 		return c;
 	}
 
@@ -75,6 +78,7 @@ public final class RaidConfig {
 		o.addProperty("protectRadius", protectRadius);
 		o.addProperty("protectRadiusY", protectRadiusY);
 		o.addProperty("chestProtectRadius", chestProtectRadius);
+		o.addProperty("chaseRadius", chaseRadius);
 		return o;
 	}
 

@@ -457,6 +457,17 @@ run out or `stop`:
    raid chest (or at home; ominous bottles are kept) and come back;
 6. wait `raid.cooldownSeconds` and repeat.
 
+**Fight details:** a melee raider in reach is attacked first (the shield goes down only for the tick of the hit);
+while the attack recharges, or whenever a pillager (charging crossbows first), illusioner or witch has line of sight
+within 20 blocks and nothing is in reach, the shield stays up facing that shooter (it only blocks from the front).
+With nothing in reach and nobody aiming the bot eats to full; below 10 health it never stands unshielded.
+`raid.chaseRadius` (default 0 = never leave the spot) lets it step off the spot to melee raiders standing within that
+radius (inside the zone, never breaking or placing) and come back. With `raid.equipTotem` and a shield in the offhand
+a totem is kept in the hotbar and swapped into the offhand at 6 health or less (vanilla only uses a totem held in a
+hand), the shield comes back at 14 - trade-off: while the totem is in the offhand the bot cannot block. After a death
+the run stops (unless `raid.resumeAfterDeath`); without armour next to a farm with raiders around (e.g. after
+respawning) the defence walks home or away instead of fighting.
+
 `status` shows raids won/lost, waves, bottles left, emeralds and totems collected. After a death the run stops
 (the death is reported); it restarts only with `raid.resumeAfterDeath`.
 
@@ -499,7 +510,7 @@ proving the guard is installed. Test-only (JVM option `-Dfarmbot.e2e=true`; the 
 
 Config `"raid": {"spot": {...}, "chest": {...}, "preferredLevel": 0, "triggerSeconds": 60, "keepCrossbows": false,
 "depositAt": 80, "equipTotem": true, "cooldownSeconds": 5, "resumeAfterDeath": false, "protectRadius": 32,
-"protectRadiusY": 16, "chestProtectRadius": 8}`. Events: `RAID_SPOT_SET`, `RAID_CHEST_SET`, `RAID_STARTED raid=<n>
+"protectRadiusY": 16, "chestProtectRadius": 8, "chaseRadius": 0}`. Events: `RAID_SPOT_SET`, `RAID_CHEST_SET`, `RAID_STARTED raid=<n>
 bar=<state> raiders=<n>`, `RAID_WAVE wave=<n> raiders=<n>`, `RAID_WON`, `RAID_LOST`, `RAID_DRINK level=<n>
 bottles_left=<n>`, `RAID_TRIGGER_TIMEOUT`, `RAID_LOOT emeralds=<n> totems=<n>`, `RAID_DEPOSIT`, `RAID_DONE won=..
 reason=..`, `RAID_PROTECT_BLOCKED zone=<spot|chest> what=..`.

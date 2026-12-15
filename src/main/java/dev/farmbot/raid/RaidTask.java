@@ -266,7 +266,12 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 					return st;
 				}
 			}
-			case SETTLE, ARMED, COOLDOWN -> holdSpot(ctx, false);
+			case SETTLE, ARMED, COOLDOWN -> {
+				holdSpot(ctx, false);
+				if (phase != RaidLogic.Phase.ARMED && raiders.isEmpty() && atSpot(p)) {
+					eat(ctx); // to full between raids (drinking waits until the bot is done)
+				}
+			}
 			case DRINK -> drink(ctx);
 			case TRIGGER -> {
 				holdSpot(ctx, true);
@@ -549,10 +554,13 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 
 	private TaskStatus fight(BotContext ctx, List<LivingEntity> raiders) {
 		LocalPlayer p = ctx.player();
+		RaidConfig cfg = ctx.cfg().raid;
+		double maxDrift = Math.max(MAX_DRIFT, cfg.chaseRadius);
 		double d = drift(p);
-		if (d > MAX_DRIFT || Math.abs(p.getY() - spot.getY()) > 2.5) {
-			// knocked off the spot: walk back (the farm zone forbids breaking), never chase anything
+		if (d > maxDrift + 0.5 || Math.abs(p.getY() - spot.getY()) > 2.5) {
+			// knocked off the spot (or past the chase radius): walk back (the farm zone forbids breaking)
 			lowerShield(ctx);
+			stopEating(ctx);
 			if (driftSince < 0) {
 				driftSince = ctx.tick();
 			}
@@ -564,25 +572,194 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 			if (ctx.tick() - driftSince > WALK_BACK_TIMEOUT) {
 				return finish(false, "knocked " + Math.round(d) + " blocks off the raid spot and cannot walk back without breaking blocks");
 			}
-		} else {
-			driftSince = -1;
-			if (walkingBack && d <= 0.8) {
-				walkingBack = false;
-				BaritoneBridge.cancelAll();
-			}
-		}
-		LivingEntity t = target(ctx, raiders);
-		if (t == null) {
-			aimedId = -1;
-			if (shieldNeeded(ctx, raiders)) {
-				raiseShield(ctx);
-			} else {
-				lowerShield(ctx);
-			}
 			return null;
 		}
-		attack(ctx, t);
+		driftSince = -1;
+		totemTick(ctx);
+
+		LivingEntity melee = target(ctx, raiders);
+		boolean attackReady = melee != null && aimedId == melee.getId() && ctx.tick() > aimedSince
+				&& p.getAttackStrengthScale(0.5f) >= MIN_ATTACK_STRENGTH;
+		List<RaidCombatLogic.Threat> threats = new ArrayList<>();
+		for (LivingEntity e : raiders) {
+			boolean ranged = e instanceof Pillager || e instanceof net.minecraft.world.entity.monster.illager.Illusioner
+					|| e instanceof net.minecraft.world.entity.monster.Witch;
+			boolean charging = e instanceof Pillager pl && pl.isChargingCrossbow();
+			double dx = e.getX() - (spot.getX() + 0.5);
+			double dz = e.getZ() - (spot.getZ() + 0.5);
+			threats.add(new RaidCombatLogic.Threat(e.getId(), ranged, charging, p.hasLineOfSight(e), Math.sqrt(e.distanceToSqr(p)),
+					Math.sqrt(dx * dx + dz * dz), melee != null && e.getId() == melee.getId(), RaidWorld.isTarget(e)));
+		}
+		boolean hasShield = p.getOffhandItem().getItem() == Items.SHIELD && ToolGuard.usable(p.getOffhandItem(), ctx.cfg().toolLimits());
+		boolean canEat = p.getFoodData().getFoodLevel() < 20 && foodSlot(ctx) >= 0;
+		RaidCombatLogic.Decision dec = RaidCombatLogic.decide(threats, attackReady, p.getHealth(), canEat || eating, hasShield,
+				cfg.chaseRadius);
+		LivingEntity face = byId(raiders, dec.faceId());
+		if (dec.action() != RaidCombatLogic.Action.EAT) {
+			stopEating(ctx);
+		}
+		if (dec.action() != RaidCombatLogic.Action.CHASE && !walkingBack && d > MAX_DRIFT) {
+			walkingBack = true; // back to the spot after a chase
+			travelIssued = ctx.tick();
+			BaritoneBridge.goTo(spot);
+		} else if (walkingBack && d <= 0.8) {
+			walkingBack = false;
+			BaritoneBridge.cancelAll();
+		}
+		switch (dec.action()) {
+			case ATTACK -> attack(ctx, melee);
+			case BLOCK -> {
+				if (melee != null) {
+					aimAt(ctx, melee); // weapon ready, aimed: the attack follows as soon as it has recharged
+				} else if (face != null) {
+					faceShooter(ctx, face);
+				}
+				raiseShield(ctx);
+			}
+			case EAT -> {
+				lowerShield(ctx);
+				eat(ctx);
+			}
+			case CHASE -> {
+				lowerShield(ctx);
+				if (face != null && (ctx.tick() - chaseIssued > 10 || !BaritoneBridge.isGoalActive())) {
+					chaseIssued = ctx.tick();
+					walkingBack = false;
+					BaritoneBridge.goNear(face.blockPosition(), 1); // inside the zone: no breaking/placing possible
+				}
+			}
+			case IDLE -> {
+				lowerShield(ctx);
+				if (face != null) {
+					faceShooter(ctx, face);
+				}
+			}
+		}
 		return null;
+	}
+
+	private long chaseIssued = -1000;
+	private boolean eating;
+
+	private static LivingEntity byId(List<LivingEntity> list, int id) {
+		for (LivingEntity e : list) {
+			if (e.getId() == id) {
+				return e;
+			}
+		}
+		return null;
+	}
+
+	/** The shield only blocks from the front: face the shooter's eyes (the stare filter still applies to endermen). */
+	private static void faceShooter(BotContext ctx, LivingEntity e) {
+		Look.at(ctx.player(), new Vec3(e.getX(), e.getEyeY(), e.getZ()));
+	}
+
+	/** Weapon into the hand and aim at the target; the first aimed tick is remembered (hit one tick later). */
+	private void aimAt(BotContext ctx, LivingEntity t) {
+		LocalPlayer p = ctx.player();
+		boolean sweep = SweepGuard.wouldSweepBystanders(ctx, t);
+		int slot = bestWeapon(ctx, !sweep);
+		if (slot >= 0 && p.getInventory().getSelectedSlot() != slot && !p.isUsingItem()) {
+			InventoryUtil.select(ctx.mc(), p, slot);
+		}
+		Look.at(p, new Vec3(t.getX(), t.getY() + t.getBbHeight() * 0.5, t.getZ()));
+		if (aimedId != t.getId()) {
+			aimedId = t.getId();
+			aimedSince = ctx.tick();
+		}
+	}
+
+	// ------------------------------------------------------------------ eating (between waves)
+
+	private int foodSlot(BotContext ctx) {
+		LocalPlayer p = ctx.player();
+		List<dev.farmbot.logic.FoodChooser.Candidate> list = new ArrayList<>();
+		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
+			ItemStack s = InventoryUtil.get(p, i);
+			var food = s.isEmpty() ? null : s.get(net.minecraft.core.component.DataComponents.FOOD);
+			if (food != null && !Ids.of(s).equals("minecraft:ominous_bottle")) {
+				list.add(new dev.farmbot.logic.FoodChooser.Candidate(i, Ids.of(s), food.nutrition(), food.saturation()));
+			}
+		}
+		var c = dev.farmbot.logic.FoodChooser.choose(list, p.getFoodData().getFoodLevel(), p.getHealth() < RaidCombatLogic.LOW_HEALTH);
+		return c == null ? -1 : c.slot();
+	}
+
+	/** Eat to full while nothing is in reach and nobody aims at the bot. */
+	private void eat(BotContext ctx) {
+		LocalPlayer p = ctx.player();
+		if (eating) {
+			if (!p.isUsingItem()) {
+				eating = false;
+				UseKey.release(ctx.mc());
+			}
+			return;
+		}
+		if (p.getFoodData().getFoodLevel() >= 20 || p.isUsingItem() || !InventoryUtil.canClick(p)) {
+			return;
+		}
+		int slot = foodSlot(ctx);
+		if (slot < 0) {
+			return;
+		}
+		if (InventoryUtil.select(ctx.mc(), p, slot) < 0 || p.getMainHandItem().get(net.minecraft.core.component.DataComponents.FOOD) == null) {
+			return; // swapped into the hotbar: eat next tick
+		}
+		ctx.mc().gameMode.useItem(p, InteractionHand.MAIN_HAND);
+		if (p.isUsingItem()) {
+			UseKey.hold(ctx.mc());
+			eating = true;
+		}
+	}
+
+	private void stopEating(BotContext ctx) {
+		if (eating) {
+			eating = false;
+			UseKey.release(ctx.mc());
+			if (ctx.player().isUsingItem() && !shieldUp) {
+				ctx.mc().gameMode.releaseUsingItem(ctx.player());
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ totem with a shield
+
+	/** raid.equipTotem with a shield in the offhand: totem in the hotbar, into the offhand at low health. */
+	private void totemTick(BotContext ctx) {
+		LocalPlayer p = ctx.player();
+		if (!InventoryUtil.canClick(p) || ctx.tick() % 5 != 0) {
+			return;
+		}
+		int totem = InventoryUtil.find(p, s -> s.getItem() == Items.TOTEM_OF_UNDYING);
+		int shield = InventoryUtil.find(p, s -> s.getItem() == Items.SHIELD && ToolGuard.usable(s, ctx.cfg().toolLimits()));
+		RaidCombatLogic.TotemMove m = RaidCombatLogic.totem(ctx.cfg().raid.equipTotem, p.getHealth(),
+				p.getOffhandItem().getItem() == Items.SHIELD, p.getOffhandItem().getItem() == Items.TOTEM_OF_UNDYING,
+				totem >= 0 && totem < InventoryUtil.HOTBAR_SIZE, totem >= InventoryUtil.HOTBAR_SIZE, shield >= 0);
+		int id = p.inventoryMenu.containerId;
+		var gm = ctx.mc().gameMode;
+		switch (m) {
+			case TO_OFFHAND -> {
+				lowerShield(ctx);
+				gm.handleContainerInput(id, InventoryUtil.menuSlot(totem), 40, ContainerInput.SWAP, p);
+				Log.info("raid: health " + Math.round(p.getHealth()) + " - totem of undying into the offhand");
+			}
+			case SHIELD_BACK -> gm.handleContainerInput(id, InventoryUtil.menuSlot(shield), 40, ContainerInput.SWAP, p);
+			case TO_HOTBAR -> {
+				int hb = -1;
+				for (int h = InventoryUtil.HOTBAR_SIZE - 1; h >= 0; h--) {
+					if (InventoryUtil.get(p, h).isEmpty()) {
+						hb = h;
+						break;
+					}
+				}
+				if (hb >= 0) {
+					gm.handleContainerInput(id, InventoryUtil.menuSlot(totem), hb, ContainerInput.SWAP, p);
+				}
+			}
+			case NONE -> {
+			}
+		}
 	}
 
 	/** Nearest raid target in reach (raiders and vexes only; never villagers, golems, players, named/tamed). */
@@ -622,12 +799,14 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 			raiseShield(ctx);
 			return;
 		}
-		if (shieldUp) {
-			lowerShield(ctx); // never swing with the shield raised: attack next tick
-			return;
+		if (p.isUsingItem() && !shieldUp) {
+			return; // eating/drinking: not now
 		}
 		if (ctx.tick() <= aimedSince) {
 			return;
+		}
+		if (shieldUp) {
+			lowerShield(ctx); // down only for this attack (released before the attack packet), raised again next tick
 		}
 		ItemStack held = p.getMainHandItem();
 		if (held.isDamageableItem() && !ToolGuard.usable(held, ctx.cfg().toolLimits())) {
@@ -766,6 +945,11 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 
 	private static int count(BotContext ctx, net.minecraft.world.item.Item item) {
 		return InventoryUtil.count(ctx.player(), Set.of(item));
+	}
+
+	/** Raiders and vexes (the raid's mobs), for other modules. */
+	public static boolean isRaider(net.minecraft.world.entity.Entity e) {
+		return e instanceof net.minecraft.world.entity.raid.Raider || e instanceof net.minecraft.world.entity.monster.Vex;
 	}
 
 	/** Never deposited by the raid farm: ominous bottles (the next raids). */

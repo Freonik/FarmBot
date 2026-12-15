@@ -64,10 +64,29 @@ public final class DefendModule implements SurvivalModule {
 		return ctx.player().hurtTime > 0 ? Math.max(HURT_RADIUS, ctx.cfg().defendRadius) : ctx.cfg().defendRadius;
 	}
 
+	/** Unarmoured at a farm with raiders around and no farm task (e.g. after respawning): leave, never fight. */
+	private boolean leaving;
+	private java.util.List<BlockPos> leaveFrom = java.util.List.of();
+
 	@Override
 	public boolean wantsControl(BotContext ctx) {
 		if (!ctx.cfg().fightBack || ctx.player().isSpectator()) {
 			return false;
+		}
+		leaving = false;
+		var p = ctx.player();
+		if (p.getArmorValue() <= 0 && dev.farmbot.protect.FarmProtection.nearAnyZone(ctx)) {
+			java.util.List<BlockPos> raiders = new java.util.ArrayList<>();
+			for (LivingEntity e : Threats.near(ctx, 16)) {
+				if (dev.farmbot.raid.RaidTask.isRaider(e)) {
+					raiders.add(e.blockPosition());
+				}
+			}
+			if (dev.farmbot.raid.RaidCombatLogic.leaveFarm(p.getArmorValue(), true, SpotHolder.protectsSpotNow(ctx), raiders.size())) {
+				leaving = true;
+				leaveFrom = raiders;
+				return true;
+			}
 		}
 		ignored.values().removeIf(until -> until < ctx.tick());
 		target = null;
@@ -108,6 +127,21 @@ public final class DefendModule implements SurvivalModule {
 
 	@Override
 	public void tickControl(BotContext ctx) {
+		if (leaving) {
+			// no armour (respawned) next to a raid: walk home / away (no breaking near the farm), never fight
+			lowerShield(ctx);
+			mode = "leaving the farm (no armour)";
+			if (ctx.tick() - lastPath >= 40) {
+				lastPath = ctx.tick();
+				var h = ctx.cfg().home;
+				if (h != null && ctx.inHomeDimension()) {
+					BaritoneBridge.goNear(new BlockPos(h.x(), h.y(), h.z()), 2);
+				} else {
+					BaritoneBridge.runAway(48, leaveFrom.toArray(BlockPos[]::new));
+				}
+			}
+			return;
+		}
 		LivingEntity t = target;
 		if (t == null || !t.isAlive()) {
 			return;
