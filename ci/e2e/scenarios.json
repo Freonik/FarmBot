@@ -2477,11 +2477,11 @@
           "from": "spot"
         },
         {
-          "chat": "setraidkill",
+          "chat": "setraidkill ${X+1} ${Y-1} ${Z}",
+          "_doc": "explicit hopper coordinates (deterministic)",
           "requires": [
             "farmbot-has:setraidkill"
-          ],
-          "_doc": "the bot was teleported facing the hopper column: setraidkill takes the looked-at cell"
+          ]
         },
         {
           "wait": 2
