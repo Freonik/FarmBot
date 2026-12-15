@@ -229,10 +229,18 @@ public final class FarmBot {
 	/** While {@code tick < skipUntil} FarmBot does nothing after repeated failures (backoff). */
 	private long skipUntil;
 
+	private boolean guardWarned;
+
 	public void onEndTick(Minecraft mc) {
 		tick++;
 		// farm protection zones come from the config: registered on the first tick (startup) and after every change
 		dev.farmbot.protect.FarmZones.sync(config);
+		if (!guardWarned && mc.player != null && mc.getConnection() != null && !dev.farmbot.protect.FarmProtection.zones().isEmpty()
+				&& !dev.farmbot.protect.FarmProtection.guardActive()) {
+			guardWarned = true;
+			chat.notifyOwners("Farm protection not active: the block guard is missing ("
+					+ String.join(", ", dev.farmbot.protect.FarmProtection.missingInGameMode()) + ") - farm tasks will not start.");
+		}
 		if (tick < skipUntil) {
 			return;
 		}

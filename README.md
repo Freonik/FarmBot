@@ -470,7 +470,26 @@ checked: on a block in a zone it is cancelled, Baritone is stopped and `RAID_PRO
 chest/barrel or another menu block there without sneaking is still allowed); within 8 blocks of a zone any item use
 except food, drinks (ominous bottles) and the shield is cancelled; a break in progress there is stopped. 5 refusals
 within a minute stop the run; if the spot cannot be reached without breaking blocks the run stops with "can't reach
-the raid spot without breaking blocks". Raid and mob farm share this one system (event prefix = the farm:
+the raid spot without breaking blocks". **The zones come from the config, not from a running task:** the raid spot and raid chest, the mob spot and mob
+chest are protected whenever they are set - idle, during any other task (crafting, going home, deposits), during
+survival actions (defence, flee, eating) - from the first tick after startup until they are unset with
+`setraidspot clear` / `unsetraidspot`, `setraidchest clear`, `setmobspot clear`, `setmobchest clear`. In or within 16
+blocks of a zone Baritone never breaks or places blocks, makes no parkour, no water-bucket falls, no multi-block drops
+and avoids trigger blocks (`blocksToAvoid`: doors, fence gates, trapdoors, buttons, levers, pressure plates, tripwire
+and hooks, farmland, turtle eggs, sculk sensors/shriekers, dripleaf, target blocks, detector rails, observers, note
+blocks, bells); a crafting table is never placed there (auto-replace crafts at home instead). The guard's five
+handlers are verified at runtime: a farm task refuses to start ("protection not active") and the owner is told if
+any is missing (`FARMBOT_EVENT PROTECT_MIXIN_MISSING`). The menu exception is limited to chests and barrels and
+never applies with a block item in the hand. `setraidspot`/`setmobspot` refuse a spot on or next to farmland,
+turtle eggs, pressure plates, tripwire or dripleaf. A human playing on the bot's account while a spot is set is
+protected the same way - unset the spot to build at the farm.
+
+**Endermen:** every FarmBot rotation (defence, deposit, pickup, crafting, the farms) skips a rotation that would look
+at an enderman's eyes within 64 blocks (it keeps the current one or looks at the ground). Baritone's own rotations
+while walking are NOT filtered - with `mobfarm.pumpkinHelmet` (default false) the bot wears a carved pumpkin from its
+inventory during a mob-farm run when endermen are near; without one, walking past endermen can still anger them.
+
+Raid and mob farm share this one system (event prefix = the farm:
 `RAID_PROTECT_BLOCKED`, `MOBFARM_PROTECT_BLOCKED`); `debug zone x y z r [raid|mobfarm]` picks the owner. The same zones (`FarmProtection`) are
 available to other farm features. When the client creates its game mode (joining a world) the log shows `FARMBOT_EVENT PROTECT_MIXIN_ACTIVE`,
 proving the guard is installed. Test-only (JVM option `-Dfarmbot.e2e=true`; the commands do not exist otherwise):
