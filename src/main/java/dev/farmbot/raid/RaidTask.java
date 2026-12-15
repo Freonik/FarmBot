@@ -606,7 +606,8 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 			RaidEvents.log(RaidEvents.Type.RAID_FIGHT_DECISION, "action=" + dec.action().name().toLowerCase()
 					+ " target=" + (melee == null ? "none" : kindOf(melee).name().toLowerCase() + ":" + melee.getId() + ":hp" + melee.getHealth())
 					+ " strength=" + String.format(java.util.Locale.ROOT, "%.2f", p.getAttackStrengthScale(0.5f))
-					+ " ready=" + attackReady + " in_reach=" + inReach + " raiders=" + raiders.size()
+					+ " ready=" + attackReady + " aimed=" + aimedId + "@" + (ctx.tick() - aimedSince) + " in_reach=" + inReach
+					+ " raiders=" + raiders.size() + " has_shield=" + hasShield
 					+ " shield=" + shieldUp + " reason=" + (lastGate.isEmpty() ? "-" : lastGate));
 		}
 		LivingEntity preAim = melee == null ? preAimTarget(ctx, raiders) : null;
@@ -656,7 +657,11 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 			}
 			case IDLE -> {
 				lowerShield(ctx);
-				if (face != null) {
+				if (melee != null) {
+					// a raider in reach but the hit is not ready yet (no shield to block with): aim at it NOW,
+					// otherwise attackReady (which needs aimedId == melee) can never become true
+					aimAt(ctx, melee);
+				} else if (face != null) {
 					faceShooter(ctx, face);
 				} else {
 					aimAtKillCell(ctx); // the first strike needs no turn
