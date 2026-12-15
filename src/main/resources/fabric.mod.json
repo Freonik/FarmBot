@@ -7,6 +7,7 @@
   "authors": ["FarmBot team"],
   "license": "MIT",
   "environment": "client",
+  "mixins": ["farmbot.mixins.json"],
   "entrypoints": {
     "client": ["dev.farmbot.FarmBotClient"]
   },

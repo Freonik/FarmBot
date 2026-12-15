@@ -18,7 +18,7 @@ public record BotCommand(Type type, String target, int count, String mode) {
 	public enum Type {
 		MINE, WOOD, STOP, PAUSE, RESUME, STATUS, SETHOME, HOME, DEPOSIT, FOLLOW, COME, HELP, HUD,
 		SETFIELD, FARM, SETPEN, ANIMALS, WEBS, GIVE,
-		CRAFT, SMELT, XP, BREEZE
+		CRAFT, SMELT, XP, BREEZE, RAID
 	}
 
 	public BotCommand {
@@ -34,7 +34,7 @@ public record BotCommand(Type type, String target, int count, String mode) {
 	/** True for commands that start a long-running work task. */
 	public boolean isWork() {
 		return switch (type) {
-			case MINE, WOOD, HOME, DEPOSIT, FOLLOW, COME, FARM, ANIMALS, WEBS, CRAFT, SMELT, XP, BREEZE -> true;
+			case MINE, WOOD, HOME, DEPOSIT, FOLLOW, COME, FARM, ANIMALS, WEBS, CRAFT, SMELT, XP, BREEZE, RAID -> true;
 			default -> false;
 		};
 	}
@@ -53,7 +53,7 @@ public record BotCommand(Type type, String target, int count, String mode) {
 			case GIVE -> "give " + target + (count > 0 ? " " + count : "");
 			case CRAFT -> "craft " + target.replace("minecraft:", "") + " " + Math.max(1, count);
 			// feature commands keep their canonical command line in target (re-parsed by their own parser)
-			case SMELT, XP, BREEZE -> target;
+			case SMELT, XP, BREEZE, RAID -> target;
 			default -> type.name().toLowerCase(java.util.Locale.ROOT);
 		};
 	}

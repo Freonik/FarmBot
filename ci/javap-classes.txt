@@ -1,5 +1,0 @@
-net.minecraft.client.gui.Hud
-net.minecraft.network.chat.contents.TranslatableContents
-net.minecraft.client.KeyMapping
-net.minecraft.client.Options
-net.minecraft.world.entity.npc.AbstractVillager

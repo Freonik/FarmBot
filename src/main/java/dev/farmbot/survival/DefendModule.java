@@ -1,6 +1,6 @@
 package dev.farmbot.survival;
 
-import dev.farmbot.breeze.BreezeTask;
+import dev.farmbot.task.SpotHolder;
 import dev.farmbot.core.BotContext;
 import dev.farmbot.core.Log;
 import dev.farmbot.logic.Events;
@@ -72,11 +72,11 @@ public final class DefendModule implements SurvivalModule {
 		}
 		ignored.values().removeIf(until -> until < ctx.tick());
 		target = null;
-		BreezeTask breeze = breezeTask(ctx);
+		SpotHolder holder = spotHolder(ctx);
 		for (LivingEntity e : Threats.near(ctx, radius(ctx))) {
-			// a running breeze task fights breezes itself (from safe ground only); the xp mob farm guard
+			// a spot-holding task fights some mobs itself (breezes, raiders); the xp mob farm guard
 			// handles mobs that cannot be hit from the xp spot (walking there would leave the spot)
-			if (breeze != null && BreezeTask.isBreeze(e) || XpGuard.defendShouldIgnore(ctx, e)) {
+			if (holder != null && holder.defendIgnores(ctx, e) || XpGuard.defendShouldIgnore(ctx, e)) {
 				continue;
 			}
 			if (!ignored.containsKey(e.getId())) {
@@ -92,14 +92,14 @@ public final class DefendModule implements SurvivalModule {
 		return target != null;
 	}
 
-	private static BreezeTask breezeTask(BotContext ctx) {
-		return ctx.bot().tasks().current() instanceof BreezeTask b ? b : null;
+	private static SpotHolder spotHolder(BotContext ctx) {
+		return ctx.bot().tasks().current() instanceof SpotHolder h ? h : null;
 	}
 
-	/** The running breeze task while the bot is in its area (movement limited to its safe cells), else null. */
-	private static BreezeTask constrained(BotContext ctx) {
-		BreezeTask b = breezeTask(ctx);
-		return b != null && b.constrainsMovement(ctx) ? b : null;
+	/** The current spot-holding task while it limits movement (breeze area, raid/mob farm), else null. */
+	private static SpotHolder constrained(BotContext ctx) {
+		SpotHolder h = spotHolder(ctx);
+		return h != null && h.constrainsMovement(ctx) ? h : null;
 	}
 
 	@Override
@@ -176,16 +176,18 @@ public final class DefendModule implements SurvivalModule {
 				mode = "evading creeper (" + creeperCycles + "/" + MAX_CREEPER_CYCLES + ")";
 				if (ctx.tick() - lastPath >= APPROACH_REPATH) {
 					lastPath = ctx.tick();
-					BreezeTask area = constrained(ctx);
+					SpotHolder area = constrained(ctx);
 					if (area == null) {
 						BaritoneBridge.runAway(8, c.blockPosition());
 					} else {
-						// breeze area: preferably to safe ground (knockback near a ledge can kill)
-						BlockPos away = area.safeCellAwayFrom(ctx, c.blockPosition(), 6);
+						// farm/breeze area: only to a cell the task allows (safe ground, the farm spot)
+						BlockPos away = area.evadeCell(ctx, c.blockPosition());
 						if (away != null) {
 							BaritoneBridge.goTo(away);
-						} else {
+						} else if (area.mayRunAway()) {
 							BaritoneBridge.runAway(8, c.blockPosition()); // an explosion is worse than a ledge
+						} else if (BaritoneBridge.isPathing()) {
+							BaritoneBridge.cancelAll();
 						}
 					}
 				}
@@ -194,12 +196,12 @@ public final class DefendModule implements SurvivalModule {
 		}
 
 		if (!inReach) {
-			BreezeTask area = constrained(ctx);
+			SpotHolder area = constrained(ctx);
 			if (area != null) {
-				// breeze area: approach only onto a safe cell next to the target, never toward a ledge
+				// spot-holding task: approach only onto a cell it allows (breeze: safe ground), else stay
 				if (ctx.tick() - lastPath >= APPROACH_REPATH) {
 					lastPath = ctx.tick();
-					BlockPos cell = area.safeCellNear(ctx, t.position(), 2.5);
+					BlockPos cell = area.approachCell(ctx, t.position());
 					if (cell != null) {
 						BaritoneBridge.goTo(cell);
 					} else if (BaritoneBridge.isPathing()) {

@@ -75,7 +75,17 @@ public final class DepositProcess {
 	}
 
 	public DepositProcess(java.util.function.Predicate<ItemStack> alsoKeep) {
+		this(alsoKeep, null, null);
+	}
+
+	/** One given container (e.g. a farm's chest) instead of the containers near home; null = home. */
+	private final BlockPos fixedChest;
+	private final String fixedDimension;
+
+	public DepositProcess(java.util.function.Predicate<ItemStack> alsoKeep, BlockPos fixedChest, String fixedDimension) {
 		this.alsoKeep = alsoKeep;
+		this.fixedChest = fixedChest == null ? null : fixedChest.immutable();
+		this.fixedDimension = fixedDimension;
 	}
 
 	public int deposited() {
@@ -120,18 +130,26 @@ public final class DepositProcess {
 
 	/** @return RUNNING, DONE or FAILED */
 	public TaskStatus tick(BotContext ctx) {
-		Home home = ctx.cfg().home;
-		if (home == null) {
-			return TaskStatus.failed("no home set (use sethome)");
-		}
-		if (!ctx.inHomeDimension()) {
-			return TaskStatus.failed("home is in " + home.dimension() + ", I am in " + ctx.dimension());
+		BlockPos homePos;
+		if (fixedChest != null) {
+			if (!ctx.dimension().equals(fixedDimension)) {
+				return TaskStatus.failed("the chest is in " + fixedDimension + ", I am in " + ctx.dimension());
+			}
+			homePos = fixedChest;
+		} else {
+			Home home = ctx.cfg().home;
+			if (home == null) {
+				return TaskStatus.failed("no home set (use sethome)");
+			}
+			if (!ctx.inHomeDimension()) {
+				return TaskStatus.failed("home is in " + home.dimension() + ", I am in " + ctx.dimension());
+			}
+			homePos = new BlockPos(home.x(), home.y(), home.z());
 		}
 		if (!started) {
 			started = true;
 			phase(ctx, Phase.GO_HOME);
 		}
-		BlockPos homePos = new BlockPos(home.x(), home.y(), home.z());
 		switch (phase) {
 			case GO_HOME -> {
 				if (ctx.player().blockPosition().closerThan(homePos, Math.max(4, ctx.cfg().depositRadius - 2))) {
@@ -321,6 +339,12 @@ public final class DepositProcess {
 
 	private void scan(BotContext ctx, BlockPos home) {
 		chests.clear();
+		if (fixedChest != null) {
+			if (isContainer(ctx, fixedChest) && !done.contains(fixedChest)) {
+				chests.add(fixedChest);
+			}
+			return;
+		}
 		int r = ctx.cfg().depositRadius;
 		int ry = Math.max(3, r / 2);
 		for (BlockPos p : BlockPos.betweenClosed(home.offset(-r, -ry, -r), home.offset(r, ry, r))) {

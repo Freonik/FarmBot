@@ -43,7 +43,7 @@ import java.util.Set;
  * collect breeze rods (and trial keys), then deposit at home. Survival modules (flee, defend, eat,
  * auto deposit) pre-empt this task as usual; while it is suspended it holds no keys and no Baritone goal.
  */
-public final class BreezeTask extends WorkTask {
+public final class BreezeTask extends WorkTask implements dev.farmbot.task.SpotHolder {
 	private enum Phase { TRAVEL, SCAN, FARM, FINISH_DEPOSIT, FINISH_HOME, END }
 
 	static final String ROD = "minecraft:breeze_rod";
@@ -727,6 +727,7 @@ public final class BreezeTask extends WorkTask {
 	 * of the bot farthest from the nearest threat (at least 2 blocks better than here), re-checked now;
 	 * null = stay where it is.
 	 */
+	@Override
 	public BlockPos retreatCell(BotContext ctx, List<BlockPos> threats) {
 		if (threats.isEmpty() || safeCells.isEmpty()) {
 			return null;
@@ -916,6 +917,26 @@ public final class BreezeTask extends WorkTask {
 		return e instanceof Breeze;
 	}
 
+	@Override
+	public boolean defendIgnores(BotContext ctx, net.minecraft.world.entity.LivingEntity e) {
+		return isBreeze(e); // the task fights breezes itself (from safe ground only)
+	}
+
+	@Override
+	public BlockPos approachCell(BotContext ctx, Vec3 target) {
+		return safeCellNear(ctx, target, 2.5);
+	}
+
+	@Override
+	public BlockPos evadeCell(BotContext ctx, BlockPos creeper) {
+		return safeCellAwayFrom(ctx, creeper, 6);
+	}
+
+	@Override
+	public boolean mayRunAway() {
+		return true; // an explosion is worse than a ledge
+	}
+
 	/** Distance from the spot within which the defence may only walk to this task's safe cells. */
 	private static final double DEFEND_CONSTRAINT_RADIUS = SPAWNER_RADIUS + SCAN_XZ;
 
@@ -923,6 +944,7 @@ public final class BreezeTask extends WorkTask {
 	 * True while the bot is in the breeze area (ledges, knockback): other modules may then only walk to
 	 * {@link #safeCellNear} / {@link #safeCellAwayFrom} cells, or stay where they are.
 	 */
+	@Override
 	public boolean constrainsMovement(BotContext ctx) {
 		// only once the area is scanned and the bot farms it: while travelling, scanning or finishing the
 		// safe-cell list is empty or partial and other modules must move normally (creepers, zombies)

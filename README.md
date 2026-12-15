@@ -361,6 +361,49 @@ Events: `FARMBOT_EVENT CRAFT_DONE item=stone_pickaxe count=1 [auto=true]`,
 Česky: `!fb craft <předmět> [počet]` vyrobí nástroj/věc (chybějící materiál vezme z truhel u domova);
 s `craft.autoReplace` bot sám vyrobí náhradu za opotřebovaný poslední krumpáč (nejvýš `craft.maxTier`).
 
+### Raid farm (`raid`, `setraidspot`, `setraidchest`)
+
+`setraidspot` saves the block the bot stands on (or `setraidspot x y z`) as the raid farm's trigger spot;
+`setraidchest` saves the chest/barrel the bot looks at, or the nearest one within 6 blocks, for deposits (else
+home is used). `raid [raids | <minutes>m]` loops until that many raids are won, the time is up, the ominous bottles
+run out or `stop`:
+
+1. walk to the spot and stand on it; wait until no raid bar is shown and no raider is within 32 blocks;
+2. without Bad Omen / Raid Omen: drink an ominous bottle (the lowest level, or `raid.preferredLevel`) and check that
+   the effect appeared (`RAID_DRINK`);
+3. jump in place (one jump per landing) until Raid Omen appears or the raid starts (raid boss bar or raiders),
+   at most `raid.triggerSeconds` (`RAID_TRIGGER_TIMEOUT`, then it stops and reports);
+4. fight: never more than 2 blocks off the spot (knocked further: walk back, without breaking; impossible: stop
+   and report); hit only raiders and vexes in reach (never villagers, iron golems, players, named or tamed mobs;
+   sweep guard, best usable weapon, ToolGuard); shield up against pillager arrows while nothing is in reach. The
+   normal defence leaves raiders to the task and never walks off the spot; the low-health flee only steps to a cell
+   within 2 blocks of the spot (away from e.g. a ravager) or stays with the shield up; eating works as usual;
+5. raid over (bar shows victory/defeat, or the bar is gone and no raider is left - won if Hero of the Village):
+   pick up emeralds, totems, ominous bottles, saddles (crossbows with `raid.keepCrossbows`) within 5 blocks of the
+   spot; a totem goes into an empty offhand (`raid.equipTotem`); at `raid.depositAt` % used slots deposit into the
+   raid chest (or at home; ominous bottles are kept) and come back;
+6. wait `raid.cooldownSeconds` and repeat.
+
+`status` shows raids won/lost, waves, bottles left, emeralds and totems collected. After a death the run stops
+(the death is reported); it restarts only with `raid.resumeAfterDeath`.
+
+**Farm protection (never break or place blocks at the farm):** while `raid` runs, the farm is a protection zone:
+`raid.protectRadius` (32) blocks horizontally and `raid.protectRadiusY` (16) vertically around the spot, and
+`raid.chestProtectRadius` (8) around the raid chest. In and within 16 blocks of a zone Baritone may neither break
+nor place blocks, makes no parkour and no multi-block drops - for every module (defence, flee, eating, deposit
+walks). Additionally every block break and every use-on-block click of the client (FarmBot and Baritone alike) is
+checked: on a block in a zone it is cancelled, Baritone is stopped and `RAID_PROTECT_BLOCKED` is logged (opening a
+chest/barrel or another menu block there is still allowed). If the spot cannot be reached without breaking blocks
+the run stops with "can't reach the raid spot without breaking blocks". The same zones (`FarmProtection`) are
+available to other farm features.
+
+Config `"raid": {"spot": {...}, "chest": {...}, "preferredLevel": 0, "triggerSeconds": 60, "keepCrossbows": false,
+"depositAt": 80, "equipTotem": true, "cooldownSeconds": 5, "resumeAfterDeath": false, "protectRadius": 32,
+"protectRadiusY": 16, "chestProtectRadius": 8}`. Events: `RAID_SPOT_SET`, `RAID_CHEST_SET`, `RAID_STARTED raid=<n>
+bar=<state> raiders=<n>`, `RAID_WAVE wave=<n> raiders=<n>`, `RAID_WON`, `RAID_LOST`, `RAID_DRINK level=<n>
+bottles_left=<n>`, `RAID_TRIGGER_TIMEOUT`, `RAID_LOOT emeralds=<n> totems=<n>`, `RAID_DEPOSIT`, `RAID_DONE won=..
+reason=..`, `RAID_PROTECT_BLOCKED zone=<spot|chest> what=..`.
+
 ### Configuration (`config/farmbot.json`)
 
 Missing or invalid fields keep their defaults (a warning is logged); a broken file never crashes the
