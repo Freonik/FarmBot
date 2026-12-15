@@ -48,4 +48,27 @@ class FarmProtectionTest {
 		assertFalse(ProtectDebug.handle(null, "debug break 1 2 3", null), "not a command in normal play");
 		assertFalse(ProtectDebug.handle(null, "debug place 1 2 3", null));
 	}
+
+	@Test
+	void sharedRulesFromTheMobFarm() {
+		// sneaking: a click on a chest would place the held block - not an exception any more
+		assertSame(chest, FarmProtection.decideUseOn(zones, OW, 200, 70, -200, 200, 71, -200, true, true));
+		assertNull(FarmProtection.decideUseOn(zones, OW, 200, 70, -200, 200, 71, -200, true, false));
+		// item use near a zone: only food/drinks/shield
+		assertSame(spot, FarmProtection.decideUseItem(zones, OW, 138.0, 64, -200, false), "bucket within 8 blocks of the zone");
+		assertNull(FarmProtection.decideUseItem(zones, OW, 138.0, 64, -200, true), "eating/drinking/shield");
+		assertNull(FarmProtection.decideUseItem(zones, OW, 150.0, 64, -260, false), "far away");
+		// 5 refusals within a minute stop the run
+		var w = new java.util.ArrayDeque<Long>();
+		long t0 = 1_000_000_000_000L;
+		for (int i = 0; i < 4; i++) {
+			assertFalse(FarmProtection.countAndCheck(w, t0 + i * 1_000_000_000L));
+		}
+		assertTrue(FarmProtection.countAndCheck(w, t0 + 10_000_000_000L));
+		var spread = new java.util.ArrayDeque<Long>();
+		for (int i = 0; i < 6; i++) {
+			assertFalse(FarmProtection.countAndCheck(spread, t0 + i * 20_000_000_000L), "one every 20 s never adds up");
+		}
+		assertEquals(5, FarmProtection.MAX_BLOCKS);
+	}
 }

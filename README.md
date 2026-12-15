@@ -289,7 +289,7 @@ target, kills (mobs the bot hit that die within 10 s), the top 5 collected items
 break nor place blocks anywhere (also during defence, flee, eating, the deposit walk and drop pickup), no parkour,
 no water-bucket falls, no drops higher than one block. Inside the zone - `mobfarm.protectRadius` (default 24) blocks
 horizontally and `mobfarm.protectHeight` (default 16) blocks vertically around the spot and around the mob chest -
-a hard guard (Fabric's client block/item callbacks) cancels every block break, every right-click on a block except
+the shared farm protection's hard guard (the client's MultiPlayerGameMode, used by FarmBot and Baritone alike) cancels every block break, every right-click on a block except
 opening a chest/barrel (not sneaking), and every item use except food/drinks/shield (no buckets, blocks, torches,
 spawn eggs) - whoever triggers it - and a break already in progress there is stopped. Each cancel logs
 `MOBFARM_PROTECT_BLOCKED` and stops Baritone; 5 within a minute stop the run with a report. A drop that cannot be
@@ -310,7 +310,8 @@ Events: `MOBFARM_STARTED spot= dim= minutes= item= count= deposit=chest x,y,z|ho
 `MOBFARM_AT_SPOT at= dim=`, `MOBFARM_KILL type= id= kills=`, `MOBFARM_PICKUP item= count= total=`,
 `MOBFARM_DEPOSIT items= containers= to=chest|home deposits=`, `MOBFARM_DONE reason=<item_target|time|cancelled|...>
 minutes= kills= collected= deposits= top=`, `MOBFARM_REFUSED reason=<no_spot|other_dimension|no_weapon|spot_unreachable|deposit_failed>`,
-`MOBFARM_SPOT_SET at= dim=`, `MOBFARM_CHEST_SET at= dim= block=`, `MOBFARM_PROTECT_BLOCKED kind=<break|use_block|use_item|break_in_progress> pos=`;
+`MOBFARM_SPOT_SET at= dim=`, `MOBFARM_CHEST_SET at= dim= block=`, `MOBFARM_PROTECT_BLOCKED zone=<spot|chest> what=.. kind=<break|use_block|use_item|break_in_progress> pos=`;
+`mobfarm.resumeAfterDeath` (default false) restarts a run after a death;
 hits are logged as `ATTACKED ... mobfarm=true`, deposits also as `DEPOSITED ... mobfarm=true`.
 Česky: `!fb setmobspot` (stůj na AFK místě farmy), `!fb setmobchest` (u truhly), `!fb mobfarm [minuty | předmět počet]`;
 bot na farmě nikdy nic nerozbije ani nepoloží.
@@ -459,14 +460,18 @@ run out or `stop`:
 `status` shows raids won/lost, waves, bottles left, emeralds and totems collected. After a death the run stops
 (the death is reported); it restarts only with `raid.resumeAfterDeath`.
 
-**Farm protection (never break or place blocks at the farm):** while `raid` runs, the farm is a protection zone:
+**Farm protection (never break or place blocks at the farm):** while `raid` runs Baritone never breaks or places
+blocks anywhere (no parkour, no water-bucket falls, no multi-block drops), and the farm is a protection zone:
 `raid.protectRadius` (32) blocks horizontally and `raid.protectRadiusY` (16) vertically around the spot, and
 `raid.chestProtectRadius` (8) around the raid chest. In and within 16 blocks of a zone Baritone may neither break
 nor place blocks, makes no parkour and no multi-block drops - for every module (defence, flee, eating, deposit
 walks). Additionally every block break and every use-on-block click of the client (FarmBot and Baritone alike) is
 checked: on a block in a zone it is cancelled, Baritone is stopped and `RAID_PROTECT_BLOCKED` is logged (opening a
-chest/barrel or another menu block there is still allowed). If the spot cannot be reached without breaking blocks
-the run stops with "can't reach the raid spot without breaking blocks". The same zones (`FarmProtection`) are
+chest/barrel or another menu block there without sneaking is still allowed); within 8 blocks of a zone any item use
+except food, drinks (ominous bottles) and the shield is cancelled; a break in progress there is stopped. 5 refusals
+within a minute stop the run; if the spot cannot be reached without breaking blocks the run stops with "can't reach
+the raid spot without breaking blocks". Raid and mob farm share this one system (event prefix = the farm:
+`RAID_PROTECT_BLOCKED`, `MOBFARM_PROTECT_BLOCKED`); `debug zone x y z r [raid|mobfarm]` picks the owner. The same zones (`FarmProtection`) are
 available to other farm features. When the client creates its game mode (joining a world) the log shows `FARMBOT_EVENT PROTECT_MIXIN_ACTIVE`,
 proving the guard is installed. Test-only (JVM option `-Dfarmbot.e2e=true`; the commands do not exist otherwise):
 `debug break x y z` / `debug place x y z` call the real break / use-on-block code on that block
