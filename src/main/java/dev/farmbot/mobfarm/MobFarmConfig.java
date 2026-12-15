@@ -28,6 +28,8 @@ public final class MobFarmConfig {
 	public boolean goldFarm = false;
 	/** Restart the run after a death (the general resumeAfterDeath does not apply to mob farms). */
 	public boolean resumeAfterDeath = false;
+	/** Wear a carved pumpkin while endermen are near (Baritone's own rotations are not stare-filtered). */
+	public boolean pumpkinHelmet = false;
 	/** No block is broken or placed within this many blocks (horizontally) of the spot and the chest. */
 	public int protectRadius = DEFAULT_PROTECT_RADIUS;
 	/** ... and within this many blocks above/below them. */
@@ -49,6 +51,7 @@ public final class MobFarmConfig {
 		c.attackEndermen = bool(o, "attackEndermen", c.attackEndermen, warn);
 		c.goldFarm = bool(o, "goldFarm", c.goldFarm, warn);
 		c.resumeAfterDeath = bool(o, "resumeAfterDeath", c.resumeAfterDeath, warn);
+		c.pumpkinHelmet = bool(o, "pumpkinHelmet", c.pumpkinHelmet, warn);
 		c.protectRadius = integer(o, "protectRadius", c.protectRadius, 4, 64, warn);
 		c.protectHeight = integer(o, "protectHeight", c.protectHeight, 4, 64, warn);
 		return c;
@@ -136,6 +139,7 @@ public final class MobFarmConfig {
 		o.addProperty("attackEndermen", attackEndermen);
 		o.addProperty("goldFarm", goldFarm);
 		o.addProperty("resumeAfterDeath", resumeAfterDeath);
+		o.addProperty("pumpkinHelmet", pumpkinHelmet);
 		o.addProperty("protectRadius", protectRadius);
 		o.addProperty("protectHeight", protectHeight);
 		return o;

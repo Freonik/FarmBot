@@ -49,7 +49,7 @@ import java.util.Map;
  */
 public final class CraftTask extends WorkTask {
 	private enum Phase {
-		PLAN, WITHDRAW, EXEC, CRAFT, TABLE, WALK_TABLE, AIM_TABLE, OPEN_TABLE, PLACE_SELECT, PLACE_AIM, PLACE_USE,
+		PLAN, WITHDRAW, EXEC, CRAFT, TABLE, HOME_FOR_TABLE, WALK_TABLE, AIM_TABLE, OPEN_TABLE, PLACE_SELECT, PLACE_AIM, PLACE_USE,
 		FINISH, BREAK_AIM, BREAK, COLLECT
 	}
 
@@ -270,10 +270,37 @@ public final class CraftTask extends WorkTask {
 				table = findTable(ctx);
 				if (table != null) {
 					phase(ctx, Phase.WALK_TABLE);
+				} else if (dev.farmbot.protect.FarmProtection.nearAnyZone(ctx)) {
+					// at a protected farm a table is never placed: craft at home (walking there without breaking)
+					var h = ctx.cfg().home;
+					if (h == null || !ctx.inHomeDimension()) {
+						return finish(ctx, false, "a crafting table is needed but I am at a protected farm and have no home here to craft at");
+					}
+					phase(ctx, Phase.HOME_FOR_TABLE);
 				} else if (InventoryUtil.find(p, s -> Ids.of(s).equals("minecraft:crafting_table")) >= 0) {
 					phase(ctx, Phase.PLACE_SELECT);
 				} else {
 					return finish(ctx, false, "no crafting table nearby and none in the inventory");
+				}
+				return TaskStatus.RUNNING;
+			}
+			case HOME_FOR_TABLE -> {
+				status = "walking home to craft (no table at the farm)";
+				var h = ctx.cfg().home;
+				BlockPos home = new BlockPos(h.x(), h.y(), h.z());
+				if (p.blockPosition().closerThan(home, 4) && !dev.farmbot.protect.FarmProtection.nearAnyZone(ctx)) {
+					BaritoneBridge.cancelAll();
+					phase(ctx, Phase.TABLE);
+				} else if (!actionDone) {
+					actionDone = BaritoneBridge.goNear(home, 2);
+					if (!actionDone) {
+						return finish(ctx, false, "Baritone unavailable");
+					}
+				} else if (ctx.tick() - phaseStart > WALK_TIMEOUT || ctx.tick() - phaseStart > 60 && !BaritoneBridge.isGoalActive()) {
+					if (dev.farmbot.protect.FarmProtection.nearAnyZone(ctx)) {
+						return finish(ctx, false, "cannot walk away from the protected farm without breaking blocks - not crafting here");
+					}
+					phase(ctx, Phase.TABLE);
 				}
 				return TaskStatus.RUNNING;
 			}
@@ -682,7 +709,7 @@ public final class CraftTask extends WorkTask {
 		if (!level.getBlockState(q).isAir() || !plainSupport(ctx, q.below())) {
 			return false;
 		}
-		if (inArea(ctx.cfg().field, ctx, q) || inArea(ctx.cfg().pen, ctx, q)) {
+		if (inArea(ctx.cfg().field, ctx, q) || inArea(ctx.cfg().pen, ctx, q) || nearFarmZone(ctx, q)) {
 			return false;
 		}
 		AABB box = new AABB(q);
@@ -704,6 +731,16 @@ public final class CraftTask extends WorkTask {
 				&& !(b instanceof BaseEntityBlock) && st.getMenuProvider(level, q) == null && b != Blocks.CRAFTING_TABLE
 				&& !(b instanceof NoteBlock) && !(b instanceof TrapDoorBlock) && !(b instanceof DoorBlock)
 				&& !(b instanceof RespawnAnchorBlock) && !(b instanceof FarmlandBlock);
+	}
+
+	/** Never place a table inside or near a protected farm zone (raid farm, mob farm). */
+	static boolean nearFarmZone(BotContext ctx, BlockPos q) {
+		return tableSpotForbidden(dev.farmbot.protect.FarmProtection.zones(), ctx.dimension(), q.getX(), q.getY(), q.getZ());
+	}
+
+	/** Pure: a table spot inside or within the approach margin of any zone is forbidden. */
+	public static boolean tableSpotForbidden(java.util.List<dev.farmbot.protect.FarmZone> zones, String dim, int x, int y, int z) {
+		return dev.farmbot.protect.FarmProtection.nearAny(zones, dim, x + 0.5, y, z + 0.5);
 	}
 
 	private static boolean inArea(dev.farmbot.logic.Box b, BotContext ctx, BlockPos q) {

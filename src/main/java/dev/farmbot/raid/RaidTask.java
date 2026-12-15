@@ -122,6 +122,14 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 	}
 
 	private int bottlesLeft;
+	private long lastRaiderTick = Long.MIN_VALUE / 2;
+	private boolean heroAtFightStart;
+	private boolean lastOutcomeWon;
+	private boolean lastOutcomeLost;
+	/** Travel: closest distance to the spot so far and when it last improved by a block. */
+	private double bestTravelDist = Double.MAX_VALUE;
+	private long bestTravelTick;
+	static final int NO_PROGRESS_TICKS = 1200;
 
 	private void phase(BotContext ctx, RaidLogic.Phase p) {
 		if (p != phase) {
@@ -161,15 +169,10 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 
 	/** Protection zones: the farm around the spot and the raid chest; alive while this task is current. */
 	private void registerZones(BotContext ctx) {
-		RaidConfig cfg = ctx.cfg().raid;
-		List<FarmZone> zones = new ArrayList<>();
-		zones.add(new FarmZone(OWNER, "spot", spotDim, spot.getX(), spot.getY(), spot.getZ(), cfg.protectRadius, cfg.protectRadiusY));
-		if (cfg.chest != null) {
-			zones.add(new FarmZone(OWNER, "chest", cfg.chest.dimension(), cfg.chest.x(), cfg.chest.y(), cfg.chest.z(),
-					cfg.chestProtectRadius, Math.max(4, cfg.chestProtectRadius)));
-		}
+		// the zones themselves come from the config (FarmZones, always active); the run only adds its give-up
+		dev.farmbot.protect.FarmZones.sync(ctx.cfg());
 		var bot = ctx.bot();
-		FarmProtection.register(OWNER, zones, () -> bot.tasks().current() == this, msg -> {
+		FarmProtection.setGiveUp(OWNER, msg -> {
 			// MAX_BLOCKS refusals within a minute: stop the run (walking there: the spot needs digging)
 			doneOk = false;
 			doneReason = phase == RaidLogic.Phase.TRAVEL ? "can't reach the raid spot without breaking blocks" : msg;
@@ -206,7 +209,7 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 		if (deposit != null) {
 			deposit.abort(ctx);
 		}
-		FarmProtection.clear(OWNER);
+		FarmProtection.clearGiveUp(OWNER); // the zones stay (config-scoped)
 		LocalPlayer p = ctx.player();
 		String why = doneReason != null ? doneReason : p.isDeadOrDying() || p.getHealth() <= 0 ? "died" : "stopped";
 		RaidEvents.log(RaidEvents.Type.RAID_DONE, "won=" + won + " lost=" + lost + " waves=" + waves.waves() + " emeralds=" + emeralds
@@ -290,9 +293,22 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 			}
 		}
 
-		RaidLogic.Inputs in = new RaidLogic.Inputs(atSpot(p), omen, bar, raiders.size(), RaidWorld.hero(p), bottlesLeft,
+		if (!raiders.isEmpty()) {
+			lastRaiderTick = ctx.tick();
+		}
+		boolean inReach = false;
+		for (LivingEntity r : raiders) {
+			if (RaidWorld.isTarget(r) && p.isWithinEntityInteractionRange(r, 0.0) && p.hasLineOfSight(r)) {
+				inReach = true;
+				break;
+			}
+		}
+		boolean holding = phase != RaidLogic.Phase.TRAVEL && phase != RaidLogic.Phase.DEPOSIT && drift(p) <= MAX_DRIFT + 1;
+		boolean heroNew = RaidWorld.hero(p) && !heroAtFightStart;
+		RaidLogic.Inputs in = new RaidLogic.Inputs(atSpot(p), omen, bar, raiders.size(), heroNew, bottlesLeft,
 				ctx.tick() - phaseStart, cfg.triggerSeconds * 20, ARMED_TICKS, cfg.cooldownSeconds * 20, drinkFailed,
-				phase == RaidLogic.Phase.LOOT && lootFinished(ctx), needDeposit, depositDone);
+				phase == RaidLogic.Phase.LOOT && lootFinished(ctx), needDeposit, depositDone, holding && inReach,
+				ctx.tick() - lastRaiderTick, RaidWorld.barReadable());
 		RaidLogic.Step step = RaidLogic.next(phase, in);
 		if (step.next() != phase) {
 			onTransition(ctx, step, in);
@@ -302,6 +318,26 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 
 	private void onTransition(BotContext ctx, RaidLogic.Step step, RaidLogic.Inputs in) {
 		RaidLogic.Phase from = phase;
+		if (step.next() == RaidLogic.Phase.FIGHT) {
+			heroAtFightStart = RaidWorld.hero(ctx.player());
+			if ("resumed".equals(step.reason())) {
+				// raiders came back after the end was counted: that end was premature
+				if (lastOutcomeWon) {
+					won = Math.max(0, won - 1);
+				} else if (lastOutcomeLost) {
+					lost = Math.max(0, lost - 1);
+				}
+				lastOutcomeWon = false;
+				lastOutcomeLost = false;
+				Log.info("raid: raiders in reach again - the raid was not over, fighting on");
+			}
+		}
+		if (step.next() == RaidLogic.Phase.SETTLE && from == RaidLogic.Phase.DRINK) {
+			UseKey.release(ctx.mc()); // raiders near: never drink now
+			if (ctx.player().isUsingItem()) {
+				ctx.mc().gameMode.releaseUsingItem(ctx.player());
+			}
+		}
 		if (step.event() != null) {
 			switch (step.event()) {
 				case RAID_DRINK -> { } // logged when the effect appeared (drink())
@@ -318,10 +354,14 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 				}
 				case RAID_WON -> {
 					won++;
+					lastOutcomeWon = true;
+					lastOutcomeLost = false;
 					RaidEvents.log(RaidEvents.Type.RAID_WON, "raids_won=" + won + " waves=" + raidWaves + " reason=" + step.reason());
 				}
 				case RAID_LOST -> {
 					lost++;
+					lastOutcomeLost = true;
+					lastOutcomeWon = false;
 					RaidEvents.log(RaidEvents.Type.RAID_LOST, "raids_lost=" + lost + " waves=" + raidWaves + " reason=" + step.reason());
 					ctx.chat().notifyOwners("Raid lost (" + step.reason().replace('_', ' ') + ").");
 				}
@@ -392,7 +432,20 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 		LocalPlayer p = ctx.player();
 		if (atSpot(p)) {
 			BaritoneBridge.cancelAll();
+			bestTravelDist = Double.MAX_VALUE;
 			return null;
+		}
+		double dist = Math.sqrt(p.distanceToSqr(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5));
+		if (dist < bestTravelDist - 1.0) {
+			bestTravelDist = dist;
+			bestTravelTick = ctx.tick();
+		} else if (bestTravelDist == Double.MAX_VALUE) {
+			bestTravelDist = dist;
+			bestTravelTick = ctx.tick();
+		} else if (ctx.tick() - bestTravelTick > NO_PROGRESS_TICKS) {
+			boolean inZone = FarmProtection.nearAnyZone(ctx);
+			return finish(false, (inZone ? "can't reach the raid spot without breaking blocks" : "cannot reach the raid spot")
+					+ " (no progress for " + NO_PROGRESS_TICKS / 20 + " s, " + Math.round(dist) + " blocks away)");
 		}
 		boolean issuedLongAgo = ctx.tick() - travelIssued > TRAVEL_RETRY;
 		if (issuedLongAgo && !BaritoneBridge.isGoalActive()) {
@@ -433,6 +486,15 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 
 	private void drink(BotContext ctx) {
 		LocalPlayer p = ctx.player();
+		if (!drinkFailed && RaidWorld.omen(p) == RaidLogic.Omen.NONE && ctx.tick() - phaseStart > DRINK_TIMEOUT + 60) {
+			// checked first: whatever happens below (cannot select, use refused, no effect), never stall here
+			UseKey.release(ctx.mc());
+			if (p.isUsingItem()) {
+				ctx.mc().gameMode.releaseUsingItem(p);
+			}
+			drinkFailed = true;
+			return;
+		}
 		if (RaidWorld.omen(p) != RaidLogic.Omen.NONE) {
 			if (!drinkFailed && drinkStarted) {
 				var e = p.getEffect(net.minecraft.world.effect.MobEffects.BAD_OMEN);
@@ -758,7 +820,10 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 			return false;
 		}
 		LocalPlayer p = ctx.player();
-		return RaidWorld.isTarget(e) || !(p.isWithinEntityInteractionRange(e, 0.0) && p.hasLineOfSight(e));
+		if (RaidWorld.isTarget(e)) {
+			return phase == RaidLogic.Phase.FIGHT; // the task fights raiders only in FIGHT; otherwise Defend does (in place)
+		}
+		return !(p.isWithinEntityInteractionRange(e, 0.0) && p.hasLineOfSight(e));
 	}
 
 	@Override

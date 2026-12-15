@@ -5,8 +5,6 @@ import dev.farmbot.core.FarmBot;
 import dev.farmbot.protect.FarmProtection;
 import net.minecraft.client.Minecraft;
 
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * The mob farm's zone in the shared farm protection ({@link FarmProtection}, owner {@code mobfarm}): the spot box
@@ -29,17 +27,14 @@ public final class MobFarmProtection {
 		bot = b;
 	}
 
-	/** Registers the zone of {@code task} while it is the current task. */
+	/**
+	 * While {@code task} runs: its give-up after repeated refusals. The zones themselves come from the config
+	 * ({@link dev.farmbot.protect.FarmZones}, always active), not from the task.
+	 */
 	static void register(BotContext ctx, MobFarmTask task, FarmZone zone) {
 		FarmBot b = bot != null ? bot : ctx.bot();
-		List<dev.farmbot.protect.FarmZone> zones = new ArrayList<>();
-		zones.add(new dev.farmbot.protect.FarmZone(OWNER, "spot", zone.dimension(), zone.sx(), zone.sy(), zone.sz(), zone.radius(),
-				zone.height()));
-		if (zone.hasChest()) {
-			zones.add(new dev.farmbot.protect.FarmZone(OWNER, "chest", zone.dimension(), zone.cx(), zone.cy(), zone.cz(), zone.radius(),
-					zone.height()));
-		}
-		FarmProtection.register(OWNER, zones, () -> b.tasks().current() == task, msg -> {
+		dev.farmbot.protect.FarmZones.sync(ctx.cfg());
+		FarmProtection.setGiveUp(OWNER, msg -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.player != null && mc.level != null && b.tasks().current() == task) {
 				b.tasks().cancel(new BotContext(b, mc, mc.player, mc.level, b.config(), b.chat(), b.tickCount()), msg);
@@ -48,6 +43,6 @@ public final class MobFarmProtection {
 	}
 
 	static void clear() {
-		FarmProtection.clear(OWNER);
+		FarmProtection.clearGiveUp(OWNER); // the zones stay (config-scoped)
 	}
 }

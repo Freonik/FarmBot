@@ -23,8 +23,37 @@ public final class Look {
 			return;
 		}
 		pitch = Math.max(-90f, Math.min(90f, pitch));
+		// never stare at an enderman's eyes (any module: defence, deposit, pickup ...): keep the current rotation
+		// instead, or look at the ground if even that would stare
+		java.util.List<dev.farmbot.mobfarm.EnderSafety.V> heads = endermanHeads(p);
+		if (!heads.isEmpty()) {
+			dev.farmbot.mobfarm.EnderSafety.V e = new dev.farmbot.mobfarm.EnderSafety.V(eye.x, eye.y, eye.z);
+			if (!dev.farmbot.mobfarm.EnderSafety.safeView(e, dev.farmbot.mobfarm.EnderSafety.view(yaw, pitch), heads)) {
+				if (!dev.farmbot.mobfarm.EnderSafety.safeView(e, dev.farmbot.mobfarm.EnderSafety.view(p.getYRot(), p.getXRot()), heads)) {
+					float[] idle = dev.farmbot.mobfarm.EnderSafety.idleLook(e, p.getYRot(), heads);
+					p.setYRot(idle[0]);
+					p.setXRot(idle[1]);
+					p.setYHeadRot(idle[0]);
+				}
+				return;
+			}
+		}
 		p.setYRot(yaw);
 		p.setXRot(pitch);
 		p.setYHeadRot(yaw);
+	}
+
+	/** Eye positions of living endermen within 64 blocks. */
+	static java.util.List<dev.farmbot.mobfarm.EnderSafety.V> endermanHeads(LocalPlayer p) {
+		java.util.List<dev.farmbot.mobfarm.EnderSafety.V> out = new java.util.ArrayList<>();
+		try {
+			for (var e : p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Enderman.class,
+					p.getBoundingBox().inflate(dev.farmbot.mobfarm.EnderSafety.RANGE), x -> x.isAlive() && !x.isRemoved())) {
+				out.add(new dev.farmbot.mobfarm.EnderSafety.V(e.getX(), e.getEyeY(), e.getZ()));
+			}
+		} catch (RuntimeException | LinkageError ignored) {
+			// no level yet: nothing to avoid
+		}
+		return out;
 	}
 }

@@ -24,13 +24,23 @@ public final class RaidLogic {
 	 *
 	 * @param atSpot       standing on the spot (within the tolerance)
 	 * @param raidersNear  living raiders (incl. vexes) within ~32 blocks of the spot
-	 * @param hero         the bot has Hero of the Village (vanilla reward for a won raid)
+	 * @param hero         Hero of the Village appeared during this raid (it was not there when the fight began)
 	 * @param phaseTicks   ticks spent in the current phase
 	 * @param drinkFailed  the task could not drink a bottle (or no effect appeared)
 	 */
 	public record Inputs(boolean atSpot, Omen omen, Bar bar, int raidersNear, boolean hero, int bottles, long phaseTicks,
 			int triggerTicks, int armedTicks, int cooldownTicks, boolean drinkFailed, boolean lootDone, boolean needDeposit,
-			boolean depositDone) {
+			boolean depositDone, boolean raiderInReach, long ticksSinceRaider, boolean barReadable) {
+		/**
+		 * Without the newer fields: no raider in reach, the last raider seen {@code phaseTicks} ago (or now when one is
+		 * near), raid bar readable.
+		 */
+		public Inputs(boolean atSpot, Omen omen, Bar bar, int raidersNear, boolean hero, int bottles, long phaseTicks,
+				int triggerTicks, int armedTicks, int cooldownTicks, boolean drinkFailed, boolean lootDone, boolean needDeposit,
+				boolean depositDone) {
+			this(atSpot, omen, bar, raidersNear, hero, bottles, phaseTicks, triggerTicks, armedTicks, cooldownTicks, drinkFailed,
+					lootDone, needDeposit, depositDone, false, raidersNear > 0 ? 0 : phaseTicks, true);
+		}
 	}
 
 	/** Next phase plus what happened: an event to log (or null) and, for DONE, the reason. */
@@ -42,10 +52,27 @@ public final class RaidLogic {
 
 	/** Ticks with no raider and no raid bar after which a fight counts as over. */
 	public static final int QUIET_END_TICKS = 100;
+	/** ... when the raid bar cannot be read: counted from the last raider seen (waves come every ~15 s). */
+	public static final int QUIET_END_UNREADABLE_TICKS = 20 * 20;
+	/** SETTLE gives up when a raid bar or raiders keep it waiting this long. */
+	public static final int SETTLE_TIMEOUT_TICKS = 20 * 120;
 	/** Ticks without raiders before raiders appearing again count as a new wave. */
 	public static final int WAVE_GAP_TICKS = 60;
 
 	public static Step next(Phase p, Inputs in) {
+		// raiders in reach while the bot holds the spot: fight now, whatever the bar shows (it may be unreadable)
+		if (in.raiderInReach()) {
+			switch (p) {
+				case SETTLE, DRINK, TRIGGER, ARMED -> {
+					return new Step(Phase.FIGHT, RaidEvents.Type.RAID_STARTED, "raiders_in_reach");
+				}
+				case LOOT, COOLDOWN -> {
+					return new Step(Phase.FIGHT, null, "resumed"); // the raid was not over (another wave)
+				}
+				default -> {
+				}
+			}
+		}
 		switch (p) {
 			case TRAVEL -> {
 				return in.atSpot() ? new Step(Phase.SETTLE, null, null) : Step.stay(p);
@@ -58,6 +85,10 @@ public final class RaidLogic {
 					return new Step(Phase.FIGHT, RaidEvents.Type.RAID_STARTED, "already_active");
 				}
 				if (in.bar() != Bar.NONE || in.raidersNear() > 0) {
+					if (in.phaseTicks() >= SETTLE_TIMEOUT_TICKS) {
+						return new Step(Phase.DONE, null, "a raid bar or raiders kept me waiting at the spot for "
+								+ SETTLE_TIMEOUT_TICKS / 20 + " s");
+					}
 					return Step.stay(p); // wait until no raid is active and no raider is near
 				}
 				if (in.omen() == Omen.RAID) {
@@ -77,6 +108,9 @@ public final class RaidLogic {
 				}
 				if (in.drinkFailed()) {
 					return new Step(Phase.DONE, null, "drinking an ominous bottle gave no Bad Omen");
+				}
+				if (in.raidersNear() > 0) {
+					return new Step(Phase.SETTLE, null, "raiders_near"); // never drink while raiders are within 32 blocks
 				}
 				return Step.stay(p);
 			}
@@ -112,7 +146,8 @@ public final class RaidLogic {
 				if (in.bar() == Bar.DEFEAT) {
 					return new Step(Phase.LOOT, RaidEvents.Type.RAID_LOST, "defeat");
 				}
-				if (in.bar() == Bar.NONE && in.raidersNear() == 0 && in.phaseTicks() >= QUIET_END_TICKS) {
+				long quiet = in.barReadable() ? QUIET_END_TICKS : QUIET_END_UNREADABLE_TICKS;
+				if (in.bar() == Bar.NONE && in.raidersNear() == 0 && in.ticksSinceRaider() >= quiet && in.phaseTicks() >= QUIET_END_TICKS) {
 					return in.hero() ? new Step(Phase.LOOT, RaidEvents.Type.RAID_WON, "hero_of_the_village")
 							: new Step(Phase.LOOT, RaidEvents.Type.RAID_LOST, "ended_without_victory");
 				}

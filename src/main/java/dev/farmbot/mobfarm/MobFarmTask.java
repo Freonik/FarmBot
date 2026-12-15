@@ -312,6 +312,31 @@ public final class MobFarmTask extends WorkTask implements SpotHolder {
 
 	// ------------------------------------------------------------------ tick
 
+	/**
+	 * mobfarm.pumpkinHelmet: with an enderman within 64 blocks, a carved pumpkin from the inventory goes onto the
+	 * head (the helmet goes where the pumpkin was; ArmorModule leaves a pumpkin alone).
+	 */
+	private static void wearPumpkin(BotContext ctx) {
+		var p = ctx.player();
+		if (Ids.of(p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD)).equals("minecraft:carved_pumpkin")
+				|| !dev.farmbot.util.InventoryUtil.canClick(p) || p.isUsingItem()
+				|| p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Enderman.class, p.getBoundingBox().inflate(64)).isEmpty()) {
+			return;
+		}
+		int slot = dev.farmbot.util.InventoryUtil.find(p, s -> Ids.of(s).equals("minecraft:carved_pumpkin"));
+		if (slot < 0) {
+			return;
+		}
+		int from = dev.farmbot.util.InventoryUtil.menuSlot(slot);
+		int head = net.minecraft.world.inventory.InventoryMenu.ARMOR_SLOT_START;
+		int id = p.inventoryMenu.containerId;
+		var gm = ctx.mc().gameMode;
+		gm.handleContainerInput(id, from, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, p);
+		gm.handleContainerInput(id, head, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, p);
+		gm.handleContainerInput(id, from, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, p);
+		dev.farmbot.core.Log.info("mobfarm: wearing a carved pumpkin (endermen near)");
+	}
+
 	@Override
 	public TaskStatus tick(BotContext ctx) {
 		if (!spot.dimension().equals(ctx.dimension())) {
@@ -319,6 +344,9 @@ public final class MobFarmTask extends WorkTask implements SpotHolder {
 		}
 		tally(ctx);
 		trackKills(ctx);
+		if (ctx.cfg().mobfarm.pumpkinHelmet && ctx.tick() % 20 == 0) {
+			wearPumpkin(ctx);
+		}
 		String stop = MobFarmRules.stopReason(elapsedTicks(), request.minutes(), request.item(), request.count(),
 				request.item() == null ? 0 : collected.getOrDefault(request.item(), 0));
 		if (stop != null) {

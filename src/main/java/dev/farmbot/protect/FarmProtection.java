@@ -42,8 +42,11 @@ public final class FarmProtection {
 	/** Prevention starts this far outside a zone (Baritone plans ahead). */
 	public static final int APPROACH_MARGIN = 16;
 
-	private record Registration(List<FarmZone> zones, BooleanSupplier alive, java.util.function.Consumer<String> giveUp) {
+	private record Registration(List<FarmZone> zones, BooleanSupplier alive) {
 	}
+
+	/** Owner -> what a running farm task does when its zone refused {@link #MAX_BLOCKS} actions within a minute. */
+	private static final Map<String, java.util.function.Consumer<String>> GIVE_UPS = new ConcurrentHashMap<>();
 
 	private static final Map<String, Registration> REGISTRATIONS = new ConcurrentHashMap<>();
 	private static volatile long blockedCount;
@@ -58,25 +61,88 @@ public final class FarmProtection {
 	private FarmProtection() {
 	}
 
-	/** Replaces the zones of {@code owner}; they apply while {@code alive} is true. */
-	public static void register(String owner, List<FarmZone> zones, BooleanSupplier alive) {
-		register(owner, zones, alive, null);
-	}
-
 	/**
-	 * Like {@link #register(String, List, BooleanSupplier)}; {@code giveUp} is called (client thread, next tick)
-	 * with a message when {@link #MAX_BLOCKS} actions in this owner's zones were refused within a minute -
-	 * something there cannot be reached without digging, so the run must stop.
+	 * Replaces the zones of {@code owner}; they apply while {@code alive} is true. The farm zones come from the
+	 * config ({@link FarmZones#sync}) and are always alive - idle, during any task, during survival actions.
 	 */
-	public static void register(String owner, List<FarmZone> zones, BooleanSupplier alive, java.util.function.Consumer<String> giveUp) {
-		REGISTRATIONS.put(owner, new Registration(List.copyOf(zones), alive, giveUp));
+	public static void register(String owner, List<FarmZone> zones, BooleanSupplier alive) {
+		REGISTRATIONS.put(owner, new Registration(List.copyOf(zones), alive));
 		RECENT.remove(owner);
 		ensureTick();
+		if (!zones.isEmpty()) {
+			verifyMixin();
+		}
 	}
 
 	public static void clear(String owner) {
 		REGISTRATIONS.remove(owner);
 		RECENT.remove(owner);
+	}
+
+	/**
+	 * While a farm task of {@code owner} runs: called (client thread, next tick) with a message when
+	 * {@link #MAX_BLOCKS} actions in that owner's zones were refused within a minute - something there cannot be
+	 * reached without digging, so the run must stop. The zones themselves stay.
+	 */
+	public static void setGiveUp(String owner, java.util.function.Consumer<String> giveUp) {
+		GIVE_UPS.put(owner, giveUp);
+		RECENT.remove(owner);
+	}
+
+	public static void clearGiveUp(String owner) {
+		GIVE_UPS.remove(owner);
+	}
+
+	// ---------------------------------------------------------------- mixin verification
+
+	/** Suffixes of the guard's handler methods (Mixin prefixes merged handler names, so match the end). */
+	public static final List<String> HANDLERS = List.of("farmbot$startDestroy", "farmbot$continueDestroy", "farmbot$destroy",
+			"farmbot$useItemOn", "farmbot$useItem");
+
+	/** Handler suffixes not found among {@code methodNames} (pure). */
+	public static List<String> missingHandlers(java.util.Collection<String> methodNames) {
+		List<String> missing = new ArrayList<>();
+		for (String h : HANDLERS) {
+			if (methodNames.stream().noneMatch(n -> n.endsWith(h))) {
+				missing.add(h);
+			}
+		}
+		return missing;
+	}
+
+	private static volatile List<String> missingCache;
+
+	/** Handler suffixes missing in the loaded MultiPlayerGameMode (empty = the guard is installed). */
+	public static List<String> missingInGameMode() {
+		List<String> m = missingCache;
+		if (m == null) {
+			try {
+				List<String> names = new ArrayList<>();
+				for (var method : net.minecraft.client.multiplayer.MultiPlayerGameMode.class.getDeclaredMethods()) {
+					names.add(method.getName());
+				}
+				m = List.copyOf(missingHandlers(names));
+			} catch (RuntimeException | LinkageError e) {
+				m = HANDLERS;
+			}
+			missingCache = m;
+		}
+		return m;
+	}
+
+	/** True when every protection handler is in MultiPlayerGameMode. */
+	public static boolean guardActive() {
+		return missingInGameMode().isEmpty();
+	}
+
+	private static volatile boolean missingReported;
+
+	private static void verifyMixin() {
+		List<String> missing = missingInGameMode();
+		if (!missing.isEmpty() && !missingReported) {
+			missingReported = true;
+			Log.warn("FARMBOT_EVENT PROTECT_MIXIN_MISSING handlers=" + String.join(",", missing));
+		}
 	}
 
 	/** Refused actions (not counting test-only debug ones) after which a run gives up, within {@link #WINDOW_NANOS}. */
@@ -230,10 +296,10 @@ public final class FarmProtection {
 
 	/** Mixin hook for use-on-block: true = cancel. Never throws. */
 	public static boolean onUseItemOn(BlockHitResult hit) {
-		return onUseItemOn(null, hit);
+		return onUseItemOn(null, null, hit);
 	}
 
-	public static boolean onUseItemOn(Player player, BlockHitResult hit) {
+	public static boolean onUseItemOn(Player player, InteractionHand hand, BlockHitResult hit) {
 		try {
 			if (REGISTRATIONS.isEmpty() || hit == null) {
 				return false;
@@ -245,7 +311,8 @@ public final class FarmProtection {
 			BlockPos c = hit.getBlockPos();
 			BlockPos placed = c.relative(hit.getDirection());
 			BlockState st = mc.level.getBlockState(c);
-			boolean opensMenu = opensMenu(mc.level, c, st);
+			boolean holdingBlock = player != null && hand != null && player.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.BlockItem;
+			boolean opensMenu = menuExceptionAllowed(isChestOrBarrel(st), holdingBlock);
 			boolean sneaking = player != null && player.isShiftKeyDown();
 			FarmZone z = decideUseOn(zones(), dim(mc.level), c.getX(), c.getY(), c.getZ(),
 					placed.getX(), placed.getY(), placed.getZ(), opensMenu, sneaking);
@@ -281,9 +348,17 @@ public final class FarmProtection {
 		}
 	}
 
-	private static boolean opensMenu(Level level, BlockPos pos, BlockState st) {
+	private static boolean isChestOrBarrel(BlockState st) {
 		Block b = st.getBlock();
-		return b instanceof ChestBlock || b instanceof BarrelBlock || st.getMenuProvider(level, pos) != null;
+		return b instanceof ChestBlock || b instanceof BarrelBlock;
+	}
+
+	/**
+	 * The menu exception inside a zone: only chests and barrels (no lecterns, crafting tables, furnaces ... -
+	 * some of them take or place items), and never with a block item in the hand.
+	 */
+	public static boolean menuExceptionAllowed(boolean chestOrBarrel, boolean holdingBlockItem) {
+		return chestOrBarrel && !holdingBlockItem;
 	}
 
 	private static String blockName(Level level, BlockPos pos) {
@@ -368,9 +443,9 @@ public final class FarmProtection {
 			String owner = pendingGiveUp;
 			if (owner != null) {
 				pendingGiveUp = null;
-				Registration r = REGISTRATIONS.get(owner);
-				if (r != null && r.giveUp() != null && r.alive().getAsBoolean()) {
-					r.giveUp().accept("refusing to break or place blocks at the farm (" + MAX_BLOCKS
+				java.util.function.Consumer<String> g = GIVE_UPS.get(owner);
+				if (g != null) {
+					g.accept("refusing to break or place blocks at the farm (" + MAX_BLOCKS
 							+ " attempts blocked within a minute) - something there is not reachable without digging");
 				}
 			}

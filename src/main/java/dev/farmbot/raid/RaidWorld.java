@@ -119,6 +119,11 @@ final class RaidWorld {
 		return p.hasEffect(MobEffects.BAD_OMEN) ? RaidLogic.Omen.BAD : RaidLogic.Omen.NONE;
 	}
 
+	/** False once the boss bars could not be read (then the raid end is counted from the last raider). */
+	static boolean barReadable() {
+		return !eventsFieldFailed;
+	}
+
 	static boolean hero(LocalPlayer p) {
 		return p.hasEffect(MobEffects.HERO_OF_THE_VILLAGE);
 	}

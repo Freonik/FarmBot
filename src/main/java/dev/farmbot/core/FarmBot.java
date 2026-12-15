@@ -231,6 +231,8 @@ public final class FarmBot {
 
 	public void onEndTick(Minecraft mc) {
 		tick++;
+		// farm protection zones come from the config: registered on the first tick (startup) and after every change
+		dev.farmbot.protect.FarmZones.sync(config);
 		if (tick < skipUntil) {
 			return;
 		}
@@ -361,8 +363,17 @@ public final class FarmBot {
 	private void homeGuard(BotContext ctx) {
 		WorkTask t = tasks.current();
 		boolean botActive = t != null || survival.active() != null;
+		// farm protection zones (raid farm, mob farm - from the config): in or near one, Baritone never breaks or
+		// places blocks, makes no parkour/bucket falls/multi-block drops and avoids trigger blocks - whatever runs
+		boolean farmZone = dev.farmbot.protect.FarmProtection.nearAnyZone(ctx);
 		if (!botActive) {
-			BaritoneBridge.restoreSettings(); // idle: Baritone is exactly as the user configured it
+			if (farmZone) {
+				BaritoneBridge.setGentleMovement(true);
+				BaritoneBridge.setBreakingAllowed(false);
+				BaritoneBridge.setAvoidTriggerBlocks(true);
+			} else {
+				BaritoneBridge.restoreSettings(); // idle: Baritone is exactly as the user configured it
+			}
 			return;
 		}
 		BaritoneBridge.applySettings(config);
@@ -372,15 +383,15 @@ public final class FarmBot {
 		// ... but a mining task the owner started there may break blocks (the home zone guard still applies)
 		boolean miningNow = t instanceof MineTask && !t.isSuspended() && survival.active() == null;
 		// near an xp mob-farm spot also during survival actions (Defend/Flee must never dig through the farm)
-		// farm protection zones (raid farm, ...): no breaking/placing by Baritone for ANY module in or near them
-		boolean farmZone = dev.farmbot.protect.FarmProtection.nearAnyZone(ctx);
 		boolean gentle = t != null && t.gentle() && !t.isSuspended() && survival.active() == null || inArea
 				|| dev.farmbot.xp.XpGuard.protectsSpot(ctx) || farmZone;
 		BaritoneBridge.setGentleMovement(gentle); // no sprint-jumping, no multi-block drops (no trampling)
 		// mining inside a field/pen may break blocks, but never farmland/crops/fences/gates unless they are targets
 		BaritoneBridge.protectAreaBlocks(inArea && miningNow ? new java.util.HashSet<>(((MineTask) t).targetBlocks()) : null);
 		// a raid/mob farm (spot holder protecting its spot): no breaking or placing anywhere while it runs
-		if (gentle && !(inArea && miningNow) || farmZone || dev.farmbot.task.SpotHolder.protectsSpotNow(ctx)) {
+		boolean farmRules = farmZone || dev.farmbot.task.SpotHolder.protectsSpotNow(ctx);
+		BaritoneBridge.setAvoidTriggerBlocks(farmRules);
+		if (gentle && !(inArea && miningNow) || farmRules) {
 			BaritoneBridge.setBreakingAllowed(false); // fields and pens: never break fences or trample by digging
 			return;
 		}

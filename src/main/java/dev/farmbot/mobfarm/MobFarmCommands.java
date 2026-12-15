@@ -47,6 +47,11 @@ public final class MobFarmCommands {
 				case SET_SPOT_HERE, SET_SPOT_AT -> {
 					BlockPos pos = p.kind() == MobFarmCommandParser.Kind.SET_SPOT_AT ? new BlockPos(p.x(), p.y(), p.z())
 							: ctx.player().blockPosition();
+					String bad = dev.farmbot.protect.SpotRules.check(ctx, pos);
+					if (bad != null) {
+						ctx.chat().reply(reply, bad);
+						return true;
+					}
 					cfg.spot = new Home(pos.getX(), pos.getY(), pos.getZ(), ctx.dimension());
 					boolean saved = bot.saveConfig();
 					MobFarmEvents.event(MobFarmEvents.Type.MOBFARM_SPOT_SET, "at=" + pos.getX() + "," + pos.getY() + "," + pos.getZ()
@@ -120,6 +125,11 @@ public final class MobFarmCommands {
 		if (!bot.survival().enabled()) {
 			bot.survival().setEnabled(true);
 			ctx.chat().reply(reply, "Automation re-enabled for the new task.");
+		}
+		if (!dev.farmbot.protect.FarmProtection.guardActive()) {
+			ctx.chat().reply(reply, "Not starting the mob farm: protection not active (block guard missing: "
+					+ String.join(", ", dev.farmbot.protect.FarmProtection.missingInGameMode()) + ").");
+			return;
 		}
 		MobFarmProtection.ensureRegistered(bot);
 		bot.tasks().start(ctx, new MobFarmTask(p), reply);

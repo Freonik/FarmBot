@@ -36,6 +36,16 @@ public final class RaidCommands {
 				case ERROR -> ctx.chat().reply(reply, p.error());
 				case SET_SPOT, SET_SPOT_AT -> setSpot(ctx, p, reply);
 				case SET_CHEST -> setChest(ctx, reply);
+				case CLEAR_SPOT -> {
+					ctx.cfg().raid.spot = null;
+					boolean saved = ctx.bot().saveConfig();
+					ctx.chat().reply(reply, "Raid spot cleared - its farm protection zone is off" + (saved ? "" : " (WARNING: could not save config)"));
+				}
+				case CLEAR_CHEST -> {
+					ctx.cfg().raid.chest = null;
+					boolean saved = ctx.bot().saveConfig();
+					ctx.chat().reply(reply, "Raid chest cleared" + (saved ? "" : " (WARNING: could not save config)"));
+				}
 				case RAID -> start(ctx, p, reply);
 			}
 		} catch (RuntimeException | LinkageError e) {
@@ -47,6 +57,11 @@ public final class RaidCommands {
 
 	private static void setSpot(BotContext ctx, RaidCommandParser.Parsed p, ReplyTarget reply) {
 		BlockPos pos = p.kind() == RaidCommandParser.Kind.SET_SPOT_AT ? new BlockPos(p.x(), p.y(), p.z()) : ctx.player().blockPosition();
+		String bad = dev.farmbot.protect.SpotRules.check(ctx, pos);
+		if (bad != null) {
+			ctx.chat().reply(reply, bad);
+			return;
+		}
 		ctx.cfg().raid.spot = new RaidConfig.Pos(pos.getX(), pos.getY(), pos.getZ(), ctx.dimension());
 		boolean saved = ctx.bot().saveConfig();
 		RaidEvents.log(RaidEvents.Type.RAID_SPOT_SET, "pos=" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + " dim=" + ctx.dimension());
@@ -96,6 +111,11 @@ public final class RaidCommands {
 		if (!ctx.bot().survival().enabled()) {
 			ctx.bot().survival().setEnabled(true);
 			ctx.chat().reply(reply, "Automation re-enabled for the new task.");
+		}
+		if (!dev.farmbot.protect.FarmProtection.guardActive()) {
+			ctx.chat().reply(reply, "Not starting the raid farm: protection not active (block guard missing: "
+					+ String.join(", ", dev.farmbot.protect.FarmProtection.missingInGameMode()) + ").");
+			return;
 		}
 		BotCommand cmd = new BotCommand(BotCommand.Type.RAID, p.describe(), p.raids(), p.minutes() > 0 ? p.minutes() + "m" : "");
 		ctx.bot().tasks().start(ctx, new RaidTask(cmd, p), reply);
