@@ -246,4 +246,62 @@ public final class RaidCombatLogic {
 		}
 		return velocityY < 0 ? CritStep.STRIKE : CritStep.WAIT;
 	}
+
+	// ------------------------------------------------------------------ sweeping edge
+
+	/** Sweep area around the target (vanilla Player.doSweepAttack: bounding box inflated by 1, 0.25, 1). */
+	public static final double SWEEP_XZ = 1.0;
+	public static final double SWEEP_Y = 0.25;
+	/** ... and closer than 3 blocks to the player (distanceToSqr &lt; 9). */
+	public static final double SWEEP_PLAYER_DIST_SQ = 9.0;
+
+	/**
+	 * Vanilla 26.4 Player.isSweepAttack(fullStrength, crit, sprintKnockback): full strength (attack strength &gt; 0.9),
+	 * not a critical hit, not a sprint-knockback hit, on the ground, horizontal movement this tick below
+	 * (speed x 2.5)^2, and a sword in the main hand.
+	 */
+	public static boolean sweepConditions(boolean sword, float attackStrength, boolean onGround, boolean sprinting,
+			double horizontalMoveSq, double speed, boolean crit) {
+		boolean fullStrength = attackStrength > 0.9f;
+		boolean sprintKnockback = sprinting && fullStrength;
+		double limit = speed * 2.5;
+		return fullStrength && !crit && !sprintKnockback && onGround && horizontalMoveSq < limit * limit && sword;
+	}
+
+	/**
+	 * A target for a sweeping sword.
+	 *
+	 * @param sweepRaiders other raiders the sweep would hit (in the target's sweep area, within 3 blocks of the bot)
+	 * @param bystander    a villager, golem, player, animal or named/tamed mob is in that area (no sweep then)
+	 */
+	public record SweepTarget(Target target, int sweepRaiders, boolean bystander) {
+	}
+
+	/**
+	 * With a sweeping sword: the in-reach target whose sweep hits the most other raiders (areas with a bystander are
+	 * excluded), ties by kill priority, then fewest hits, then nearest; -1 if every area has a bystander (fall back
+	 * to a non-sweeping hit on the priority target).
+	 */
+	public static int pickSweepTarget(List<SweepTarget> targets, double damage) {
+		SweepTarget best = null;
+		for (SweepTarget st : targets) {
+			Target t = st.target();
+			if (!t.attackable() || !t.inReach() || st.bystander()) {
+				continue;
+			}
+			if (best == null || st.sweepRaiders() > best.sweepRaiders()
+					|| st.sweepRaiders() == best.sweepRaiders() && better(t, best.target(), damage)) {
+				best = st;
+			}
+		}
+		return best == null ? -1 : best.target().id();
+	}
+
+	/**
+	 * Prefer the Sweeping Edge sword over a harder-hitting weapon when the sweep hits 2 or more raiders, or when the
+	 * other weapon hits at most 2 damage harder.
+	 */
+	public static boolean preferSweepSword(int raidersHit, double sweepSwordDamage, double otherDamage) {
+		return raidersHit >= 2 || otherDamage - sweepSwordDamage <= 2.0;
+	}
 }

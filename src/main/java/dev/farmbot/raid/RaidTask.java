@@ -687,7 +687,8 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 	private void aimAt(BotContext ctx, LivingEntity t) {
 		LocalPlayer p = ctx.player();
 		boolean sweep = SweepGuard.wouldSweepBystanders(ctx, t);
-		int slot = bestWeapon(ctx, !sweep);
+		int sweepSword = sweep ? -1 : sweepingSwordSlot(ctx);
+		int slot = sweepSword >= 0 ? sweepSword : bestWeapon(ctx, !sweep);
 		if (slot >= 0 && p.getInventory().getSelectedSlot() != slot && !p.isUsingItem()) {
 			InventoryUtil.select(ctx.mc(), p, slot);
 		}
@@ -806,7 +807,20 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 			cands.add(new RaidCombatLogic.Target(e.getId(), kindOf(e), e.getHealth(), vexAttacking,
 					p.isWithinEntityInteractionRange(e, 0.0) && p.hasLineOfSight(e), RaidWorld.isTarget(e), e.distanceToSqr(p)));
 		}
-		int id = RaidCombatLogic.pickTarget(cands, dmg);
+		int id = -1;
+		int sweepSlot = sweepingSwordSlot(ctx);
+		if (sweepSlot >= 0) {
+			double sweepDmg = RaidCombatLogic.damage(Ids.of(InventoryUtil.get(p, sweepSlot)), sharpness(InventoryUtil.get(p, sweepSlot)));
+			List<RaidCombatLogic.SweepTarget> st = new ArrayList<>();
+			for (int i = 0; i < raiders.size(); i++) {
+				LivingEntity e = raiders.get(i);
+				st.add(new RaidCombatLogic.SweepTarget(cands.get(i), sweepRaiders(ctx, e), SweepGuard.wouldSweepBystanders(ctx, e)));
+			}
+			id = RaidCombatLogic.pickSweepTarget(st, sweepDmg);
+		}
+		if (id < 0) {
+			id = RaidCombatLogic.pickTarget(cands, dmg);
+		}
 		for (LivingEntity e : raiders) {
 			if (e.getId() == id) {
 				return e;
@@ -817,8 +831,22 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 
 	private void attack(BotContext ctx, LivingEntity t) {
 		LocalPlayer p = ctx.player();
-		boolean sweep = SweepGuard.wouldSweepBystanders(ctx, t);
-		int slot = bestWeapon(ctx, !sweep);
+		boolean bystanders = SweepGuard.wouldSweepBystanders(ctx, t);
+		int sweepSword = sweepingSwordSlot(ctx);
+		int best = bestWeapon(ctx, !bystanders);
+		int slot = best;
+		boolean useSweep = false;
+		if (sweepSword >= 0 && !bystanders) {
+			double sweepDmg = RaidCombatLogic.damage(Ids.of(InventoryUtil.get(p, sweepSword)), sharpness(InventoryUtil.get(p, sweepSword)));
+			double otherDmg = best < 0 ? 1 : RaidCombatLogic.damage(Ids.of(InventoryUtil.get(p, best)), sharpness(InventoryUtil.get(p, best)));
+			if (RaidCombatLogic.preferSweepSword(sweepRaiders(ctx, t) + 1, sweepDmg, otherDmg)) {
+				slot = sweepSword;
+				useSweep = true;
+			}
+		}
+		if (slot < 0 && bystanders) {
+			slot = bestWeapon(ctx, true); // only a sword left: it may only hit with a crit (a crit never sweeps)
+		}
 		if (slot >= 0 && p.getInventory().getSelectedSlot() != slot) {
 			InventoryUtil.select(ctx.mc(), p, slot);
 		} else if (slot < 0) {
@@ -830,7 +858,8 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 			aimedSince = ctx.tick(); // hit one tick after turning at the earliest
 			return;
 		}
-		boolean ready = p.getAttackStrengthScale(0.5f) >= MIN_ATTACK_STRENGTH;
+		float strength = p.getAttackStrengthScale(0.5f);
+		boolean ready = strength >= MIN_ATTACK_STRENGTH;
 		if (!ready) {
 			raiseShield(ctx);
 			return;
@@ -841,34 +870,51 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 		if (ctx.tick() <= aimedSince) {
 			return;
 		}
-		// optional critical hit: jump on the spot, strike while falling (vanilla crit condition)
-		boolean lowCeiling = !ctx.level().getBlockState(p.blockPosition().above(2)).getCollisionShape(ctx.level(),
-				p.blockPosition().above(2)).isEmpty();
+		ItemStack held = p.getMainHandItem();
+		boolean swordInHand = ItemRanks.isSword(Ids.of(held));
+		boolean critOnly = bystanders && swordInHand; // a sweep would hit a bystander: only a crit may land
 		var v = p.getDeltaMovement();
-		boolean still = atSpot(p) && v.x * v.x + v.z * v.z < 0.0025 && !BaritoneBridge.isPathing();
-		boolean jumped = ctx.tick() - critJumpTick <= 12;
-		switch (RaidCombatLogic.crit(ctx.cfg().raid.critHits, true, p.onGround(), v.y, lowCeiling, still, jumped)) {
-			case JUMP -> {
-				ctx.mc().options.keyJump.setDown(true); // released next tick (one jump)
-				jumpDown = true;
-				critJumpTick = ctx.tick();
+		if (useSweep && swordInHand) {
+			// sweeping edge: never a crit, never sprinting, standing still on the ground - hold the swing until then
+			if (p.isSprinting()) {
+				p.setSprinting(false);
+				ctx.mc().options.keySprint.setDown(false);
+			}
+			if (!RaidCombatLogic.sweepConditions(true, strength, p.onGround(), p.isSprinting(), v.x * v.x + v.z * v.z, p.getSpeed(), false)) {
 				return;
 			}
-			case WAIT -> {
-				return; // rising: strike on the way down
-			}
-			default -> {
+		} else {
+			// optional critical hit (or required: no sweep near bystanders): jump on the spot, strike while falling
+			boolean lowCeiling = !ctx.level().getBlockState(p.blockPosition().above(2)).getCollisionShape(ctx.level(),
+					p.blockPosition().above(2)).isEmpty();
+			boolean still = atSpot(p) && v.x * v.x + v.z * v.z < 0.0025 && !BaritoneBridge.isPathing();
+			boolean jumped = ctx.tick() - critJumpTick <= 12;
+			RaidCombatLogic.CritStep step = RaidCombatLogic.crit(ctx.cfg().raid.critHits || critOnly, true, p.onGround(), v.y, lowCeiling,
+					still, jumped);
+			switch (step) {
+				case JUMP -> {
+					ctx.mc().options.keyJump.setDown(true); // released next tick (one jump)
+					jumpDown = true;
+					critJumpTick = ctx.tick();
+					return;
+				}
+				case WAIT -> {
+					return; // rising: strike on the way down
+				}
+				case NORMAL -> {
+					if (critOnly) {
+						return; // no crit possible now and a sweep would hit a bystander: no swing
+					}
+				}
+				case STRIKE -> {
+				}
 			}
 		}
 		if (shieldUp) {
 			lowerShield(ctx); // down only for this attack (released before the attack packet), raised again next tick
 		}
-		ItemStack held = p.getMainHandItem();
 		if (held.isDamageableItem() && !ToolGuard.usable(held, ctx.cfg().toolLimits())) {
 			return; // never hit with a retired tool
-		}
-		if (sweep && ItemRanks.isSword(Ids.of(held))) {
-			return;
 		}
 		ctx.mc().gameMode.attack(p, t);
 		p.swing(InteractionHand.MAIN_HAND, held.getAttackAnimation(), false);
@@ -876,7 +922,7 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 		ctx.bot().stats().attacks++;
 		var key = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t.getType());
 		Log.event(Events.Type.ATTACKED, (key == null ? "unknown" : key.toString()) + " id=" + t.getId() + " hp=" + Math.round(t.getHealth())
-				+ " weapon=" + (held.isEmpty() ? "hand" : Ids.shortId(Ids.of(held))) + " raid=true");
+				+ " weapon=" + (held.isEmpty() ? "hand" : Ids.shortId(Ids.of(held))) + " raid=true" + (useSweep ? " sweep=true" : ""));
 	}
 
 	/** Best damage per hit (one-tapping: Sharpness, axe vs sword), never a retired tool; -1 = bare hands. */
@@ -890,6 +936,51 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 			}
 		}
 		return RaidCombatLogic.bestWeapon(ws, allowSwords);
+	}
+
+	/** Usable sword with Sweeping Edge (any level), best damage; -1 if none. */
+	private static int sweepingSwordSlot(BotContext ctx) {
+		int best = -1;
+		double bestDmg = -1;
+		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
+			ItemStack s = InventoryUtil.get(ctx.player(), i);
+			if (s.isEmpty() || !ItemRanks.isSword(Ids.of(s)) || !ToolGuard.usable(s, ctx.cfg().toolLimits())
+					|| level(s, net.minecraft.world.item.enchantment.Enchantments.SWEEPING_EDGE) <= 0) {
+				continue;
+			}
+			double d = RaidCombatLogic.damage(Ids.of(s), sharpness(s));
+			if (d > bestDmg) {
+				bestDmg = d;
+				best = i;
+			}
+		}
+		return best;
+	}
+
+	/** Other raiders a sweep on {@code t} would hit (vanilla area: t's box inflated 1/0.25/1, within 3 blocks of the bot). */
+	private static int sweepRaiders(BotContext ctx, LivingEntity t) {
+		LocalPlayer p = ctx.player();
+		int n = 0;
+		for (LivingEntity e : ctx.level().getEntitiesOfClass(LivingEntity.class,
+				t.getBoundingBox().inflate(RaidCombatLogic.SWEEP_XZ, RaidCombatLogic.SWEEP_Y, RaidCombatLogic.SWEEP_XZ))) {
+			if (e != p && e != t && e.isAlive() && RaidWorld.isTarget(e) && e.distanceToSqr(p) < RaidCombatLogic.SWEEP_PLAYER_DIST_SQ) {
+				n++;
+			}
+		}
+		return n;
+	}
+
+	static int level(ItemStack s, net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key) {
+		var e = s.get(net.minecraft.core.component.DataComponents.ENCHANTMENTS);
+		if (e == null) {
+			return 0;
+		}
+		for (var holder : e.keySet()) {
+			if (holder.is(key)) {
+				return e.getLevel(holder);
+			}
+		}
+		return 0;
 	}
 
 	/** Sharpness level of a stack (0 if none). */

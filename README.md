@@ -463,7 +463,12 @@ full-strength hits with the chosen weapon. The weapon is the one with the most d
 axe beats a sword of the same tier), never a retired tool. An evoker or witch within reach + 2 is aimed at before it
 arrives, so the first hit lands the tick it is in reach. Only full-strength hits (95 %); with `raid.critHits` (default
 true) the bot jumps on the spot and strikes while falling (a vanilla critical hit) unless the ceiling is low or it is
-moving. **Fight details:** a melee raider in reach is attacked first (the shield goes down only for the tick of the hit);
+moving. **Sweeping Edge:** with a usable sword enchanted with Sweeping Edge the bot sweeps: it picks the raider in reach
+whose sweep area (vanilla: its box grown by 1/0.25/1, within 3 blocks of the bot) holds the most other raiders (ties
+by the kill order), prefers that sword over a stronger axe when the sweep hits 2+ raiders or the axe hits at most 2
+harder, never jumps (a crit never sweeps), stops sprinting and waits until it stands still on the ground at full
+strength (vanilla `isSweepAttack`). If a villager, golem, player or named/tamed mob is in the sweep area it hits the
+priority target without sweeping (an axe, or the sword only as a crit). **Fight details:** a melee raider in reach is attacked first (the shield goes down only for the tick of the hit);
 while the attack recharges, or whenever a pillager (charging crossbows first), illusioner or witch has line of sight
 within 20 blocks and nothing is in reach, the shield stays up facing that shooter (it only blocks from the front).
 With nothing in reach and nobody aiming the bot eats to full; below 10 health it never stands unshielded.
