@@ -2509,7 +2509,22 @@
           ]
         },
         {
-          "wait": 3
+          "await_log": "FARMBOT_EVENT RAID_WAVE",
+          "timeout": 60,
+          "from": "m",
+          "fail_on": [],
+          "optional": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "rcon": "data get entity @e[type=#minecraft:raiders,tag=!e2e_tick3,tag=!e2e_wave13,limit=1]",
+          "capture_regex": "(?P<raidkey>RaidId|raid_id): (?P<raidid>\\d+)",
+          "until": 20,
+          "interval": 2,
+          "optional": true,
+          "_doc": "read the running raid's id from one of its own raiders, so the test raiders below join that raid (they are then raid members like in the real farm)"
         },
         {
           "drop_wave": [
@@ -2527,7 +2542,9 @@
           "name": "tick3",
           "max_after_last": 1.5,
           "timeout": 20,
-          "_doc": "3 raiders (1 HP) landing in the same tick: sweep vs. single hits"
+          "_doc": "3 raiders (1 HP) landing in the same tick: sweep vs. single hits",
+          "nbt": "${RAIDKEY}:${RAIDID}",
+          "nbt_fallback": ""
         },
         {
           "wait": 2
@@ -2564,7 +2581,9 @@
             "minecraft:witch"
           ],
           "timeout": 40,
-          "_doc": "a whole wave: 13 raiders (1 HP; 5 pillagers, 3 vindicators, 2 evokers, 3 witches) arriving spread over 2 s into the 1x1 column on the hopper"
+          "_doc": "a whole wave: 13 raiders (1 HP; 5 pillagers, 3 vindicators, 2 evokers, 3 witches) arriving spread over 2 s into the 1x1 column on the hopper",
+          "nbt": "${RAIDKEY}:${RAIDID}",
+          "nbt_fallback": ""
         },
         {
           "rcon": "scoreboard players get ${BOT} e2e_evo",

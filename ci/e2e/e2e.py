@@ -921,6 +921,16 @@ class Session:
                 try:
                     out = self.rcon_cmd(cmd)
                     last_err = self.evaluate(step, out)
+                    if not last_err and step.get("capture_regex"):
+                        # remember named groups of the output as scenario variables (upper-case names)
+                        m = re.search(step["capture_regex"], out)
+                        if m:
+                            for k, v in m.groupdict().items():
+                                if v is not None:
+                                    env[k.upper()] = v
+                            self.slog(f"    captured {m.groupdict()}")
+                        else:
+                            last_err = f"output {out.strip()[:200]!r} does not match /{step['capture_regex']}/"
                 except RconError as e:
                     last_err = str(e)
                 if not last_err or step.get("optional"):
@@ -1364,6 +1374,9 @@ class Session:
         gap = spread / max(1, len(mobs) - 1) if len(mobs) > 1 else 0.0
         tagp = f"e2e_{step.get('name', 'wave')}"
         hp = step.get("health", "1f")
+        extra = subst(step.get("nbt", ""), env) if all(
+            k in env for k in re.findall(r"\$\{([A-Z_]+)", step.get("nbt", ""))) else step.get("nbt_fallback", "")
+        extra = ("," + extra) if extra else ""
         spawned: dict[int, float] = {}
         died: dict[int, float] = {}
         order: list[int] = []
@@ -1376,7 +1389,7 @@ class Session:
             # spawn what is due
             while i_next < len(mobs) and now() - t0 >= i_next * gap:
                 out = self.rcon.command(f'summon {mobs[i_next]} {x} {y} {z} {{Health:{hp},PersistenceRequired:1b,'
-                                        f'Tags:["{tagp}","{tagp}_{i_next}"]}}')
+                                        f'Tags:["{tagp}","{tagp}_{i_next}"]{extra}}}')
                 spawned[i_next] = now()
                 last_spawn = spawned[i_next]
                 if "Summoned" not in out:
