@@ -484,6 +484,7 @@ class Session:
         self.owner: Proc | None = None
         self.owner_runs = 0
         self.watchdog_fired: str | None = None
+        self.snapshots: dict[str, tuple] = {}
 
     # ---------------------------------------------------------------- helpers
     def slog(self, msg: str) -> None:
@@ -964,6 +965,41 @@ class Session:
             hit = self.server_log().find(rx, self.log_index(step, start, "server"))
             if hit:
                 raise StepFailure(f"forbidden line in server log: {hit[1].string.strip()[:300]}")
+        elif "snapshot" in step:
+            # copy a box block-for-block (states + block entity data) to a force-loaded reference area
+            box = [int(subst(str(v), env)) for v in step["snapshot"]]
+            off = [int(v) for v in step.get("offset", [96, 0, 0])]
+            x1, y1, z1 = min(box[0], box[3]), min(box[1], box[4]), min(box[2], box[5])
+            x2, y2, z2 = max(box[0], box[3]), max(box[1], box[4]), max(box[2], box[5])
+            ref = (x1 + off[0], y1 + off[1], z1 + off[2])
+            self.snapshots[step["name"]] = ((x1, y1, z1, x2, y2, z2), ref)
+            self.rcon_cmd(f"forceload add {ref[0]} {ref[2]} {ref[0] + x2 - x1} {ref[2] + z2 - z1}")
+            time.sleep(1)
+            out = self.rcon_cmd(f"clone {x1} {y1} {z1} {x2} {y2} {z2} {ref[0]} {ref[1]} {ref[2]}")
+            if "cloned" not in out.lower():
+                raise StepFailure(f"snapshot {step['name']}: clone failed: {out.strip()[:200]}")
+        elif "same_as_snapshot" in step:
+            name = step["same_as_snapshot"]
+            if name not in self.snapshots:
+                raise StepFailure(f"no snapshot named {name!r}")
+            (x1, y1, z1, x2, y2, z2), ref = self.snapshots[name]
+            out = self.rcon_cmd(f"execute if blocks {x1} {y1} {z1} {x2} {y2} {z2} {ref[0]} {ref[1]} {ref[2]} all")
+            if "Test passed" in out:
+                return
+            # locate the differences (bounded): compare cell by cell
+            diffs, t_end = [], now() + float(step.get("diff_seconds", 60))
+            assert self.rcon is not None
+            for y in range(y1, y2 + 1):
+                for x in range(x1, x2 + 1):
+                    for z in range(z1, z2 + 1):
+                        if now() > t_end or len(diffs) >= 20:
+                            break
+                        rx, ry, rz = ref[0] + x - x1, ref[1] + y - y1, ref[2] + z - z1
+                        o = self.rcon.command(f"execute if blocks {x} {y} {z} {x} {y} {z} {rx} {ry} {rz} all")
+                        if "Test passed" not in o:
+                            diffs.append(f"{x} {y} {z}")
+            raise StepFailure(f"structure {name!r} changed (blocks broken/placed/altered): {out.strip()[:120]}; "
+                              f"differing cells: {', '.join(diffs) or 'not located in time'}")
         elif "any_of" in step:
             # passes if at least one of the alternative steps passes (each tried once, in order)
             errors = []
