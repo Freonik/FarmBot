@@ -2622,6 +2622,17 @@
           "_doc": "the raid's own wave raiders cannot path into the closed farm: every 2 s they are set to 1 HP and delivered onto the hopper (like falling down the farm's hole), so the raid bar and win logic run"
         },
         {
+          "rcon": "execute if entity @e[type=#minecraft:raiders]",
+          "expect": "Test failed",
+          "optional": true,
+          "_doc": "diagnostic: raiders left when RAID_WON did not come (e.g. a ravager, which is not fed into the 1-wide farm)"
+        },
+        {
+          "rcon": "execute if entity @e[type=minecraft:ravager]",
+          "expect": "Test failed",
+          "optional": true
+        },
+        {
           "forbid_log": "FARMBOT_EVENT (DIED|RAID_LOST)",
           "from": "m"
         },
