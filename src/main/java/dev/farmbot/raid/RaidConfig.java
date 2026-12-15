@@ -33,6 +33,8 @@ public final class RaidConfig {
 	public int chestProtectRadius = 8;
 	/** 0 = never leave the spot; else melee raiders standing within this many blocks of the spot (inside the zone). */
 	public int chaseRadius = 0;
+	/** Jump-and-fall critical hits (vanilla combat) when the attack is ready and the ceiling allows. */
+	public boolean critHits = true;
 
 	public static RaidConfig fromJson(JsonElement e, Consumer<String> warn) {
 		RaidConfig c = new RaidConfig();
@@ -57,6 +59,7 @@ public final class RaidConfig {
 		c.protectRadiusY = integer(o, "protectRadiusY", c.protectRadiusY, 4, 64, warn);
 		c.chestProtectRadius = integer(o, "chestProtectRadius", c.chestProtectRadius, 2, 64, warn);
 		c.chaseRadius = integer(o, "chaseRadius", c.chaseRadius, 0, 32, warn);
+		c.critHits = bool(o, "critHits", c.critHits, warn);
 		return c;
 	}
 
@@ -79,6 +82,7 @@ public final class RaidConfig {
 		o.addProperty("protectRadiusY", protectRadiusY);
 		o.addProperty("chestProtectRadius", chestProtectRadius);
 		o.addProperty("chaseRadius", chaseRadius);
+		o.addProperty("critHits", critHits);
 		return o;
 	}
 

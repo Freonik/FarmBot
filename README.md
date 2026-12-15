@@ -457,7 +457,13 @@ run out or `stop`:
    raid chest (or at home; ominous bottles are kept) and come back;
 6. wait `raid.cooldownSeconds` and repeat.
 
-**Fight details:** a melee raider in reach is attacked first (the shield goes down only for the tick of the hit);
+**Kill order:** among raiders in reach the evoker dies first (a vex attacking the bot even before it), then vexes, the
+witch (it heals the evoker), illusioner, vindicator, ravager, pillager; within one kind the one that dies in the fewest
+full-strength hits with the chosen weapon. The weapon is the one with the most damage per hit (Sharpness counted, an
+axe beats a sword of the same tier), never a retired tool. An evoker or witch within reach + 2 is aimed at before it
+arrives, so the first hit lands the tick it is in reach. Only full-strength hits (95 %); with `raid.critHits` (default
+true) the bot jumps on the spot and strikes while falling (a vanilla critical hit) unless the ceiling is low or it is
+moving. **Fight details:** a melee raider in reach is attacked first (the shield goes down only for the tick of the hit);
 while the attack recharges, or whenever a pillager (charging crossbows first), illusioner or witch has line of sight
 within 20 blocks and nothing is in reach, the shield stays up facing that shooter (it only blocks from the front).
 With nothing in reach and nobody aiming the bot eats to full; below 10 health it never stands unshielded.
@@ -510,7 +516,7 @@ proving the guard is installed. Test-only (JVM option `-Dfarmbot.e2e=true`; the 
 
 Config `"raid": {"spot": {...}, "chest": {...}, "preferredLevel": 0, "triggerSeconds": 60, "keepCrossbows": false,
 "depositAt": 80, "equipTotem": true, "cooldownSeconds": 5, "resumeAfterDeath": false, "protectRadius": 32,
-"protectRadiusY": 16, "chestProtectRadius": 8, "chaseRadius": 0}`. Events: `RAID_SPOT_SET`, `RAID_CHEST_SET`, `RAID_STARTED raid=<n>
+"protectRadiusY": 16, "chestProtectRadius": 8, "chaseRadius": 0, "critHits": true}`. Events: `RAID_SPOT_SET`, `RAID_CHEST_SET`, `RAID_STARTED raid=<n>
 bar=<state> raiders=<n>`, `RAID_WAVE wave=<n> raiders=<n>`, `RAID_WON`, `RAID_LOST`, `RAID_DRINK level=<n>
 bottles_left=<n>`, `RAID_TRIGGER_TIMEOUT`, `RAID_LOOT emeralds=<n> totems=<n>`, `RAID_DEPOSIT`, `RAID_DONE won=..
 reason=..`, `RAID_PROTECT_BLOCKED zone=<spot|chest> what=..`.

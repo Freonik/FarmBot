@@ -124,4 +124,126 @@ public final class RaidCombatLogic {
 	public static boolean leaveFarm(int armor, boolean nearZone, boolean farmTaskRunning, int raidersNear) {
 		return armor <= 0 && nearZone && !farmTaskRunning && raidersNear > 0;
 	}
+
+	// ------------------------------------------------------------------ target priority (raid farm: kill fast)
+
+	/** Raider kinds in kill order: the evoker (totem, summons vexes) first, the witch (heals it) next. */
+	public enum Kind { EVOKER, VEX, WITCH, ILLUSIONER, VINDICATOR, RAVAGER, PILLAGER, OTHER }
+
+	/**
+	 * A raid target candidate.
+	 *
+	 * @param vexAttacking a vex charging at / just hit the bot (ranked before the evoker)
+	 */
+	public record Target(int id, Kind kind, float health, boolean vexAttacking, boolean inReach, boolean attackable, double dist) {
+	}
+
+	/** Rank (lower = first): an attacking vex, the evoker, any vex, witch, illusioner, vindicator, ravager, pillager. */
+	public static int rank(Target t) {
+		if (t.kind() == Kind.VEX && t.vexAttacking()) {
+			return 0;
+		}
+		return switch (t.kind()) {
+			case EVOKER -> 1;
+			case VEX -> 2;
+			case WITCH -> 3;
+			case ILLUSIONER -> 4;
+			case VINDICATOR -> 5;
+			case RAVAGER -> 6;
+			case PILLAGER -> 7;
+			case OTHER -> 8;
+		};
+	}
+
+	/** Full-strength hits needed to kill (at least 1). */
+	public static int hitsToKill(float health, double damagePerHit) {
+		if (damagePerHit <= 0) {
+			return Integer.MAX_VALUE;
+		}
+		return Math.max(1, (int) Math.ceil(health / damagePerHit - 1.0e-9));
+	}
+
+	/** In-reach target to hit: best rank, then fewest hits to kill with {@code damage}, then nearest; -1 if none. */
+	public static int pickTarget(List<Target> targets, double damage) {
+		Target best = null;
+		for (Target t : targets) {
+			if (!t.attackable() || !t.inReach()) {
+				continue;
+			}
+			if (best == null || better(t, best, damage)) {
+				best = t;
+			}
+		}
+		return best == null ? -1 : best.id();
+	}
+
+	private static boolean better(Target a, Target b, double damage) {
+		int ra = rank(a);
+		int rb = rank(b);
+		if (ra != rb) {
+			return ra < rb;
+		}
+		int ha = hitsToKill(a.health(), damage);
+		int hb = hitsToKill(b.health(), damage);
+		if (ha != hb) {
+			return ha < hb;
+		}
+		return a.dist() < b.dist();
+	}
+
+	/** Damage of a full-strength hit with this weapon (vanilla attack damage incl. the base 1; Sharpness 0.5 x level + 0.5). */
+	public static double damage(String itemId, int sharpness) {
+		String p = itemId.startsWith("minecraft:") ? itemId.substring(10) : itemId;
+		double base = switch (p) {
+			case "wooden_sword", "golden_sword" -> 4;
+			case "stone_sword", "copper_sword" -> 5;
+			case "iron_sword" -> 6;
+			case "diamond_sword" -> 7;
+			case "netherite_sword" -> 8;
+			case "wooden_axe", "golden_axe" -> 7;
+			case "stone_axe", "copper_axe", "iron_axe", "diamond_axe" -> 9;
+			case "netherite_axe" -> 10;
+			case "mace" -> 6;
+			default -> 1;
+		};
+		return base + (sharpness > 0 ? 0.5 * sharpness + 0.5 : 0);
+	}
+
+	/** A weapon in the inventory: slot, id, Sharpness level, usable by the durability rule, is a sword. */
+	public record Weapon(int slot, String id, int sharpness, boolean usable, boolean sword) {
+	}
+
+	/** Best damage per hit (one-tapping), never a retired tool, no sword while sweeping would hit bystanders; -1 = hand. */
+	public static int bestWeapon(List<Weapon> weapons, boolean allowSwords) {
+		int best = -1;
+		double bestDmg = 1;
+		for (Weapon w : weapons) {
+			if (!w.usable() || w.sword() && !allowSwords) {
+				continue;
+			}
+			double d = damage(w.id(), w.sharpness());
+			if (d > bestDmg) {
+				bestDmg = d;
+				best = w.slot();
+			}
+		}
+		return best;
+	}
+
+	/**
+	 * Critical hit: with raid.critHits, attack ready and the target in reach, jump when on the ground (no low
+	 * ceiling, standing still on the spot); strike while falling (velocity.y &lt; 0, not on the ground).
+	 */
+	public enum CritStep { JUMP, STRIKE, WAIT, NORMAL }
+
+	public static CritStep crit(boolean enabled, boolean ready, boolean onGround, double velocityY, boolean lowCeiling,
+			boolean standingStill, boolean jumped) {
+		if (!enabled || !ready || lowCeiling) {
+			return CritStep.NORMAL;
+		}
+		if (onGround) {
+			return jumped ? CritStep.NORMAL : standingStill ? CritStep.JUMP : CritStep.NORMAL;
+		}
+		return velocityY < 0 ? CritStep.STRIKE : CritStep.WAIT;
+	}
 }

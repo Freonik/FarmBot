@@ -57,7 +57,7 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 	private static final int WALK_BACK_TIMEOUT = 20 * 15;
 	private static final int LOOT_TIMEOUT = 20 * 30;
 	private static final double SHIELD_RADIUS = 24;
-	private static final float MIN_ATTACK_STRENGTH = 0.9f;
+	private static final float MIN_ATTACK_STRENGTH = 0.95f;
 
 	private final RaidCommandParser.Parsed request;
 	private BlockPos spot;
@@ -595,6 +595,18 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 		RaidCombatLogic.Decision dec = RaidCombatLogic.decide(threats, attackReady, p.getHealth(), canEat || eating, hasShield,
 				cfg.chaseRadius);
 		LivingEntity face = byId(raiders, dec.faceId());
+		LivingEntity preAim = melee == null ? preAimTarget(ctx, raiders) : null;
+		if (preAim != null && dec.action() != RaidCombatLogic.Action.CHASE) {
+			// an evoker or witch about to enter reach: aimed already, so the first hit lands the tick it is in reach
+			stopEating(ctx);
+			aimAt(ctx, preAim);
+			if (dec.action() == RaidCombatLogic.Action.BLOCK) {
+				raiseShield(ctx);
+			} else {
+				lowerShield(ctx);
+			}
+			return null;
+		}
 		if (dec.action() != RaidCombatLogic.Action.EAT) {
 			stopEating(ctx);
 		}
@@ -639,7 +651,23 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 	}
 
 	private long chaseIssued = -1000;
+	private long critJumpTick = -1000;
 	private boolean eating;
+
+	/** Evoker or witch within reach + 2 but not yet in reach (nearest), or null. */
+	private static LivingEntity preAimTarget(BotContext ctx, List<LivingEntity> raiders) {
+		LocalPlayer p = ctx.player();
+		LivingEntity best = null;
+		for (LivingEntity e : raiders) {
+			RaidCombatLogic.Kind k = kindOf(e);
+			if ((k == RaidCombatLogic.Kind.EVOKER || k == RaidCombatLogic.Kind.WITCH) && RaidWorld.isTarget(e)
+					&& !p.isWithinEntityInteractionRange(e, 0.0) && p.isWithinEntityInteractionRange(e, 2.0)
+					&& (best == null || e.distanceToSqr(p) < best.distanceToSqr(p))) {
+				best = e;
+			}
+		}
+		return best;
+	}
 
 	private static LivingEntity byId(List<LivingEntity> list, int id) {
 		for (LivingEntity e : list) {
@@ -763,14 +791,22 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 	}
 
 	/** Nearest raid target in reach (raiders and vexes only; never villagers, golems, players, named/tamed). */
+	/**
+	 * Raid target in reach by kill priority (an attacking vex, the evoker, vexes, the witch, illusioner, vindicator,
+	 * ravager, pillager), then fewest hits to kill with the selected weapon; raiders and vexes only (never villagers,
+	 * golems, players, named/tamed).
+	 */
 	private static LivingEntity target(BotContext ctx, List<LivingEntity> raiders) {
 		LocalPlayer p = ctx.player();
-		List<RaidLogic.Candidate> cands = new ArrayList<>();
+		int ws = bestWeapon(ctx, true);
+		double dmg = ws < 0 ? 1 : RaidCombatLogic.damage(Ids.of(InventoryUtil.get(p, ws)), sharpness(InventoryUtil.get(p, ws)));
+		List<RaidCombatLogic.Target> cands = new ArrayList<>();
 		for (LivingEntity e : raiders) {
-			cands.add(new RaidLogic.Candidate(e.getId(), RaidWorld.kind(e), e.hasCustomName(), RaidWorld.owned(e),
-					p.isWithinEntityInteractionRange(e, 0.0) && p.hasLineOfSight(e), e.distanceToSqr(p)));
+			boolean vexAttacking = e instanceof net.minecraft.world.entity.monster.Vex v && (v.isCharging() || p.getLastHurtByMob() == v);
+			cands.add(new RaidCombatLogic.Target(e.getId(), kindOf(e), e.getHealth(), vexAttacking,
+					p.isWithinEntityInteractionRange(e, 0.0) && p.hasLineOfSight(e), RaidWorld.isTarget(e), e.distanceToSqr(p)));
 		}
-		int id = RaidLogic.target(cands);
+		int id = RaidCombatLogic.pickTarget(cands, dmg);
 		for (LivingEntity e : raiders) {
 			if (e.getId() == id) {
 				return e;
@@ -805,6 +841,25 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 		if (ctx.tick() <= aimedSince) {
 			return;
 		}
+		// optional critical hit: jump on the spot, strike while falling (vanilla crit condition)
+		boolean lowCeiling = !ctx.level().getBlockState(p.blockPosition().above(2)).getCollisionShape(ctx.level(),
+				p.blockPosition().above(2)).isEmpty();
+		var v = p.getDeltaMovement();
+		boolean still = atSpot(p) && v.x * v.x + v.z * v.z < 0.0025 && !BaritoneBridge.isPathing();
+		boolean jumped = ctx.tick() - critJumpTick <= 12;
+		switch (RaidCombatLogic.crit(ctx.cfg().raid.critHits, true, p.onGround(), v.y, lowCeiling, still, jumped)) {
+			case JUMP -> {
+				ctx.mc().options.keyJump.setDown(true); // released next tick (one jump)
+				jumpDown = true;
+				critJumpTick = ctx.tick();
+				return;
+			}
+			case WAIT -> {
+				return; // rising: strike on the way down
+			}
+			default -> {
+			}
+		}
 		if (shieldUp) {
 			lowerShield(ctx); // down only for this attack (released before the attack packet), raised again next tick
 		}
@@ -824,15 +879,56 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 				+ " weapon=" + (held.isEmpty() ? "hand" : Ids.shortId(Ids.of(held))) + " raid=true");
 	}
 
+	/** Best damage per hit (one-tapping: Sharpness, axe vs sword), never a retired tool; -1 = bare hands. */
 	private static int bestWeapon(BotContext ctx, boolean allowSwords) {
-		List<ToolPolicy.Tool> tools = new ArrayList<>();
+		List<RaidCombatLogic.Weapon> ws = new ArrayList<>();
 		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
 			ItemStack s = InventoryUtil.get(ctx.player(), i);
-			if (!s.isEmpty() && s.isDamageableItem()) {
-				tools.add(ToolGuard.describe(i, s));
+			String id = s.isEmpty() ? "" : Ids.of(s);
+			if (!s.isEmpty() && (ItemRanks.isSword(id) || ItemRanks.isAxe(id) || id.equals("minecraft:mace"))) {
+				ws.add(new RaidCombatLogic.Weapon(i, id, sharpness(s), ToolGuard.usable(s, ctx.cfg().toolLimits()), ItemRanks.isSword(id)));
 			}
 		}
-		return ToolPolicy.chooseWeapon(tools, ctx.cfg().toolLimits(), allowSwords);
+		return RaidCombatLogic.bestWeapon(ws, allowSwords);
+	}
+
+	/** Sharpness level of a stack (0 if none). */
+	static int sharpness(ItemStack s) {
+		var e = s.get(net.minecraft.core.component.DataComponents.ENCHANTMENTS);
+		if (e == null) {
+			return 0;
+		}
+		for (var holder : e.keySet()) {
+			if (holder.is(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS)) {
+				return e.getLevel(holder);
+			}
+		}
+		return 0;
+	}
+
+	static RaidCombatLogic.Kind kindOf(LivingEntity e) {
+		if (e instanceof net.minecraft.world.entity.monster.illager.Evoker) {
+			return RaidCombatLogic.Kind.EVOKER;
+		}
+		if (e instanceof net.minecraft.world.entity.monster.Vex) {
+			return RaidCombatLogic.Kind.VEX;
+		}
+		if (e instanceof net.minecraft.world.entity.monster.Witch) {
+			return RaidCombatLogic.Kind.WITCH;
+		}
+		if (e instanceof net.minecraft.world.entity.monster.illager.Illusioner) {
+			return RaidCombatLogic.Kind.ILLUSIONER;
+		}
+		if (e instanceof net.minecraft.world.entity.monster.illager.Vindicator) {
+			return RaidCombatLogic.Kind.VINDICATOR;
+		}
+		if (e instanceof net.minecraft.world.entity.monster.Ravager) {
+			return RaidCombatLogic.Kind.RAVAGER;
+		}
+		if (e instanceof Pillager) {
+			return RaidCombatLogic.Kind.PILLAGER;
+		}
+		return RaidCombatLogic.Kind.OTHER;
 	}
 
 	private static void bareHands(BotContext ctx) {
