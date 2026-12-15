@@ -1,0 +1,10 @@
+net.fabricmc.fabric.api.event.player.AttackBlockCallback
+net.fabricmc.fabric.api.event.player.UseBlockCallback
+net.fabricmc.fabric.api.event.player.UseItemCallback
+net.minecraft.world.entity.monster.Enderman
+net.minecraft.world.entity.item.ItemEntity
+net.minecraft.world.item.enchantment.Enchantments
+net.minecraft.world.InteractionResult
+net.minecraft.world.entity.player.Inventory
+baritone.api.Settings
+net.minecraft.core.component.DataComponents

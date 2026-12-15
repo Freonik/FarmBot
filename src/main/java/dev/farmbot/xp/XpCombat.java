@@ -30,8 +30,66 @@ import java.util.List;
  * {@link ToolPolicy#chooseWeapon} (never a retired tool, no sword while its sweep could hit bystanders -
  * then an axe or bare hands), attack only at >= 90 % attack strength, and only one tick after turning to
  * the target. Never moves the bot.
+ *
+ * <p>The target choice, weapon choice, aim point, sweep check and event tag come from a {@link Rules}
+ * object; the package-private no-argument constructor uses the XP mob-farm rules (unchanged behaviour),
+ * other features (the item mob farm) pass their own.
  */
-final class XpCombat {
+public final class XpCombat {
+	/** Feature-specific choices for {@link #tick}. */
+	public interface Rules {
+		/** The mob to fight now (in reach and visible), or null. */
+		LivingEntity target(BotContext ctx);
+
+		/** Best usable weapon slot (0-35) or -1 for bare hands. */
+		int weapon(BotContext ctx, boolean allowSwords);
+
+		/** Point to aim at, or null if the target must not be aimed at now (then nothing is done). */
+		default Vec3 aim(BotContext ctx, LivingEntity t) {
+			return new Vec3(t.getX(), t.getY() + t.getBbHeight() * 0.5, t.getZ());
+		}
+
+		/** True if a sword's sweep would hit something that must not be hit. */
+		default boolean sweepUnsafe(BotContext ctx, LivingEntity t) {
+			return SweepGuard.wouldSweepBystanders(ctx, t);
+		}
+
+		/** Appended to the ATTACKED event, e.g. " xp=true". */
+		String eventSuffix();
+
+		/** Called after each hit. */
+		default void onAttack(BotContext ctx, LivingEntity t) {
+		}
+	}
+
+	/** The XP mob-farm rules (the original behaviour of this class). */
+	static final Rules XP_RULES = new Rules() {
+		@Override
+		public LivingEntity target(BotContext ctx) {
+			return XpCombat.target(ctx);
+		}
+
+		@Override
+		public int weapon(BotContext ctx, boolean allowSwords) {
+			return bestWeapon(ctx, allowSwords);
+		}
+
+		@Override
+		public String eventSuffix() {
+			return " xp=true";
+		}
+	};
+
+	private final Rules rules;
+
+	XpCombat() {
+		this(XP_RULES);
+	}
+
+	public XpCombat(Rules rules) {
+		this.rules = rules;
+	}
+
 	/** Same as DefendModule. */
 	static final float MIN_ATTACK_STRENGTH = 0.9f;
 	/** Entity query radius (attack reach is about 3 blocks). */
@@ -55,7 +113,7 @@ final class XpCombat {
 	}
 
 	/** In attack reach and visible (same test as DefendModule). */
-	static boolean hittable(LocalPlayer p, LivingEntity t) {
+	public static boolean hittable(LocalPlayer p, LivingEntity t) {
 		return p.isWithinEntityInteractionRange(t, 0.0) && p.hasLineOfSight(t);
 	}
 
@@ -81,7 +139,7 @@ final class XpCombat {
 		return ToolPolicy.chooseWeapon(tools, ctx.cfg().toolLimits(), allowSwords);
 	}
 
-	void reset() {
+	public void reset() {
 		aimedId = -1;
 	}
 
@@ -90,15 +148,16 @@ final class XpCombat {
 	 *
 	 * @return true if a target is engaged (turning, waiting for the cooldown or hitting)
 	 */
-	boolean tick(BotContext ctx) {
+	public boolean tick(BotContext ctx) {
 		LocalPlayer p = ctx.player();
-		LivingEntity t = target(ctx);
-		if (t == null) {
+		LivingEntity t = rules.target(ctx);
+		Vec3 aim = t == null ? null : rules.aim(ctx, t);
+		if (t == null || aim == null) {
 			aimedId = -1;
 			return false;
 		}
-		boolean sweep = SweepGuard.wouldSweepBystanders(ctx, t);
-		int slot = bestWeapon(ctx, !sweep);
+		boolean sweep = rules.sweepUnsafe(ctx, t);
+		int slot = rules.weapon(ctx, !sweep);
 		if (slot >= 0) {
 			if (p.getInventory().getSelectedSlot() != slot) {
 				InventoryUtil.select(ctx.mc(), p, slot);
@@ -106,7 +165,7 @@ final class XpCombat {
 		} else {
 			bareHands(ctx);
 		}
-		Look.at(p, new Vec3(t.getX(), t.getY() + t.getBbHeight() * 0.5, t.getZ()));
+		Look.at(p, aim);
 		if (aimedId != t.getId()) {
 			aimedId = t.getId();
 			aimedSince = ctx.tick();
@@ -127,12 +186,13 @@ final class XpCombat {
 		p.connection.send(ServerboundPunchPacket.INSTANCE);
 		ctx.bot().stats().attacks++;
 		Log.event(Events.Type.ATTACKED, typeId(t) + " id=" + t.getId() + " hp=" + Math.round(t.getHealth())
-				+ " weapon=" + (held.isEmpty() ? "hand" : Ids.shortId(Ids.of(held))) + " xp=true");
+				+ " weapon=" + (held.isEmpty() ? "hand" : Ids.shortId(Ids.of(held))) + rules.eventSuffix());
+		rules.onAttack(ctx, t);
 		return true;
 	}
 
 	/** Like DefendModule: switch away from a damageable item to an empty / non-damageable hotbar slot. */
-	private static void bareHands(BotContext ctx) {
+	public static void bareHands(BotContext ctx) {
 		LocalPlayer p = ctx.player();
 		ItemStack held = p.getMainHandItem();
 		if (held.isEmpty() || !held.isDamageableItem()) {
@@ -147,7 +207,7 @@ final class XpCombat {
 		}
 	}
 
-	static String typeId(Entity t) {
+	public static String typeId(Entity t) {
 		var key = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t.getType());
 		return key == null ? "unknown" : key.toString();
 	}

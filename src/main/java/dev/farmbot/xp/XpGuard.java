@@ -5,6 +5,7 @@ import dev.farmbot.core.Log;
 import dev.farmbot.survival.SurvivalManager;
 import dev.farmbot.survival.SurvivalModule;
 import dev.farmbot.survival.Threats;
+import dev.farmbot.task.SpotHolder;
 import dev.farmbot.task.WorkTask;
 import dev.farmbot.util.BaritoneBridge;
 import net.minecraft.world.entity.LivingEntity;
@@ -80,9 +81,12 @@ public final class XpGuard implements SurvivalModule {
 		return defendWouldWalk;
 	}
 
-	/** Protected xp spot (see {@link XpTask#protectsSpot}): no Baritone block breaking there, even in survival actions. */
+	/**
+	 * Protected farm spot of the current task ({@link SpotHolder#protectsSpot}, e.g. {@link XpTask#protectsSpot}):
+	 * no Baritone block breaking or placing there, even in survival actions.
+	 */
 	public static boolean protectsSpot(BotContext ctx) {
-		return ctx.bot().tasks().current() instanceof XpTask x && x.protectsSpot(ctx);
+		return ctx.bot().tasks().current() instanceof SpotHolder x && x.protectsSpot(ctx);
 	}
 
 	/** Eating (incl. regeneration eating) and the low-health flee always come first. */
@@ -101,13 +105,13 @@ public final class XpGuard implements SurvivalModule {
 	 * about to explode is never ignored (Defend hits or evades it).
 	 */
 	public static boolean defendShouldIgnore(BotContext ctx, LivingEntity e) {
-		if (!(ctx.bot().tasks().current() instanceof XpTask x) || !x.protectsSpot(ctx)) {
+		if (!(ctx.bot().tasks().current() instanceof SpotHolder x)) {
 			return false;
 		}
 		if (e instanceof Creeper c && (c.getSwelling(1.0f) > 0.0f || c.getSwellDir() > 0)) {
 			return false;
 		}
-		return !XpCombat.attackable(e, ctx.player()) || !XpCombat.hittable(ctx.player(), e);
+		return x.defendShouldIgnore(ctx, e);
 	}
 
 	@Override
