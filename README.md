@@ -243,6 +243,79 @@ Events: `XP_STARTED level=<n> target=<t> mode=<ores|mobfarm> requested=<mode> re
 are logged as `ATTACKED ... xp=true`. Config: `"xp": {"spot": {"x": 10, "y": 64, "z": -3, "dimension":
 "minecraft:overworld"}}` (written by `setxpspot`).
 
+### Item mob farm (`mobfarm`, `setmobspot`, `setmobchest`)
+
+Farms the drops of a mob farm (gunpowder, bones, string, ender pearls, gold, ...).
+
+| Command | Description |
+|---|---|
+| `setmobspot` | Save the bot's current block + dimension as the AFK spot of the mob farm (`mobfarm.spot`). |
+| `setmobspot <x> <y> <z>` | Same with whole-block coordinates (dimension = the bot's current one). `setmobspot clear` removes it. |
+| `setmobchest` | Save the nearest chest or barrel within 6 blocks of the bot as the deposit chest (`mobfarm.chest`). `setmobchest clear` = deposit into the home chests. |
+| `mobfarm` | Farm until `stop`. |
+| `mobfarm <minutes>` | Farm for 1-10080 minutes, e.g. `mobfarm 120`. |
+| `mobfarm <item> <count>` | Farm until `count` of `item` were picked up, e.g. `mobfarm gunpowder 640`. |
+
+Run: needs the spot in the current dimension and a usable sword or axe (else it stops like other tasks without a
+tool; `craft.autoReplace` may craft one and restart it). It walks to the spot and stands there (it walks back when
+pushed more than 2 blocks away) and hits mobs in reach with the XP mob farm's combat (attack at >= 90 % cooldown,
+turn one tick before hitting, never a retired tool, no sword while its sweep would hit anything it must not hit -
+then an axe or bare hands). Weapon: the best usable sword/axe, but a weapon with **Looting** is preferred when its
+damage is at least 7/8 of the best one (e.g. a Looting diamond sword over a plain netherite sword, not a Looting iron
+sword over a diamond sword). Targets:
+- hostile mobs; neutral ones (spiders, ...) only while aggressive (or after they hurt the bot);
+- never players, named, tamed or leashed mobs, iron/snow/copper golems, villagers or wandering traders;
+- **endermen** only when they are already aggressive, or any in reach with `mobfarm.attackEndermen` (enderman farms).
+  The bot never looks into the eyes of an enderman it is not attacking: when idle it looks at the ground (or, with an
+  enderman below the spot, in another safe direction), and it aims at another mob only along a line that keeps a wide
+  safety cone (4x vanilla's) away from every other enderman's eyes within 64 blocks - otherwise it waits;
+- **zombified piglins** only when aggressive, or any in reach with `mobfarm.goldFarm` (gold farms; the owner is warned
+  on every start that this angers their group); **piglins and piglin brutes** only when aggressive, never because of
+  `goldFarm`. A sword sweep that would touch a calm zombified piglin/enderman/piglin (or any other non-target) is
+  never done.
+
+While it stands on the spot, the normal defence leaves the mobs there to the farm task (it never walks toward mobs
+behind glass or in the chute); a creeper that is about to explode is still handled by the defence, and eating and
+the low-health flee work as usual. Item drops lying for 1 s within 4 blocks of the spot are picked up (the bot never
+goes more than 4.5 blocks from the spot, at most 5 s per drop, then the drop is ignored for 30 s) and it walks back.
+When only `mobfarm.depositAtFreeSlots` (default 3) or fewer slots are free it walks to the mob chest (else the home
+chests) and deposits everything except gear, good food, `keepItems`, one stack of Baritone's throwaway blocks and one
+stack per replanting seed (same rules as `deposit`), then returns. If a deposit frees too little it deposits again
+only when the inventory is full; still full after that = stop. Picked-up items are counted per item (inventory
+increases while no container is open); the run stops at the item target or time limit. `status` shows the phase, minutes elapsed/left, the item
+target, kills (mobs the bot hit that die within 10 s), the top 5 collected items and the deposits.
+
+**Farm protection (never break or place at the farm).** While a mob-farm run is the current task, Baritone may neither
+break nor place blocks anywhere (also during defence, flee, eating, the deposit walk and drop pickup), no parkour,
+no water-bucket falls, no drops higher than one block. Inside the zone - `mobfarm.protectRadius` (default 24) blocks
+horizontally and `mobfarm.protectHeight` (default 16) blocks vertically around the spot and around the mob chest -
+the shared farm protection's hard guard (the client's MultiPlayerGameMode, used by FarmBot and Baritone alike) cancels every block break, every right-click on a block except
+opening a chest/barrel (not sneaking), and every item use except food/drinks/shield (no buckets, blocks, torches,
+spawn eggs) - whoever triggers it - and a break already in progress there is stopped. Each cancel logs
+`MOBFARM_PROTECT_BLOCKED` and stops Baritone; 5 within a minute stop the run with a report. A drop that cannot be
+reached without digging is skipped; when the spot (also after knockback) cannot be approached by 1 block for 60 s,
+or the chest cannot be reached, the run stops and reports instead of digging.
+
+| Key (`mobfarm.*`) | Default | Meaning |
+|---|---|---|
+| `spot` | `null` | `{x, y, z, dimension}`, written by `setmobspot`. |
+| `chest` | `null` | `{x, y, z, dimension}`, written by `setmobchest`; `null` = home chests. |
+| `depositAtFreeSlots` | `3` | Deposit when this many or fewer inventory slots are free (0-35; 0 = when full). |
+| `attackEndermen` | `false` | Enderman farm: attack calm endermen in reach too. |
+| `goldFarm` | `false` | Gold farm: attack calm zombified piglins in reach too (angers their group). |
+| `protectRadius` | `24` | Protected zone, blocks horizontally around the spot and the chest (4-64). |
+| `protectHeight` | `16` | Protected zone, blocks above/below (4-64). |
+
+Events: `MOBFARM_STARTED spot= dim= minutes= item= count= deposit=chest x,y,z|home|none goldFarm= attackEndermen= zone=`,
+`MOBFARM_AT_SPOT at= dim=`, `MOBFARM_KILL type= id= kills=`, `MOBFARM_PICKUP item= count= total=`,
+`MOBFARM_DEPOSIT items= containers= to=chest|home deposits=`, `MOBFARM_DONE reason=<item_target|time|cancelled|...>
+minutes= kills= collected= deposits= top=`, `MOBFARM_REFUSED reason=<no_spot|other_dimension|no_weapon|spot_unreachable|deposit_failed>`,
+`MOBFARM_SPOT_SET at= dim=`, `MOBFARM_CHEST_SET at= dim= block=`, `MOBFARM_PROTECT_BLOCKED zone=<spot|chest> what=.. kind=<break|use_block|use_item|break_in_progress> pos=`;
+`mobfarm.resumeAfterDeath` (default false) restarts a run after a death;
+hits are logged as `ATTACKED ... mobfarm=true`, deposits also as `DEPOSITED ... mobfarm=true`.
+Česky: `!fb setmobspot` (stůj na AFK místě farmy), `!fb setmobchest` (u truhly), `!fb mobfarm [minuty | předmět počet]`;
+bot na farmě nikdy nic nerozbije ani nepoloží.
+
 ### Ore heights
 
 FarmBot knows where each ore generates. The table (`dev.farmbot.logic.OreTable`) is generated from the
@@ -360,6 +433,104 @@ Events: `FARMBOT_EVENT CRAFT_DONE item=stone_pickaxe count=1 [auto=true]`,
 `FARMBOT_EVENT CRAFT_AUTO_REPLACE tool=pickaxe minTier=stone task=mine_iron_64`.
 Česky: `!fb craft <předmět> [počet]` vyrobí nástroj/věc (chybějící materiál vezme z truhel u domova);
 s `craft.autoReplace` bot sám vyrobí náhradu za opotřebovaný poslední krumpáč (nejvýš `craft.maxTier`).
+
+### Raid farm (`raid`, `setraidspot`, `setraidchest`)
+
+`setraidspot` saves the block the bot stands on (or `setraidspot x y z`) as the raid farm's trigger spot;
+`setraidchest` saves the chest/barrel the bot looks at, or the nearest one within 6 blocks, for deposits (else
+home is used). `raid [raids | <minutes>m]` loops until that many raids are won, the time is up, the ominous bottles
+run out or `stop`:
+
+1. walk to the spot and stand on it; wait until no raid bar is shown and no raider is within 32 blocks;
+2. without Bad Omen / Raid Omen: drink an ominous bottle (the lowest level, or `raid.preferredLevel`) and check that
+   the effect appeared (`RAID_DRINK`);
+3. jump in place (one jump per landing) until Raid Omen appears or the raid starts (raid boss bar or raiders),
+   at most `raid.triggerSeconds` (`RAID_TRIGGER_TIMEOUT`, then it stops and reports);
+4. fight: never more than 2 blocks off the spot (knocked further: walk back, without breaking; impossible: stop
+   and report); hit only raiders and vexes in reach (never villagers, iron golems, players, named or tamed mobs;
+   sweep guard, best usable weapon, ToolGuard); shield up against pillager arrows while nothing is in reach. The
+   normal defence leaves raiders to the task and never walks off the spot; the low-health flee only steps to a cell
+   within 2 blocks of the spot (away from e.g. a ravager) or stays with the shield up; eating works as usual;
+5. raid over (bar shows victory/defeat, or the bar is gone and no raider is left - won if Hero of the Village):
+   pick up emeralds, totems, ominous bottles, saddles (crossbows with `raid.keepCrossbows`) within 5 blocks of the
+   spot; a totem goes into an empty offhand (`raid.equipTotem`); at `raid.depositAt` % used slots deposit into the
+   raid chest (or at home; ominous bottles are kept) and come back;
+6. wait `raid.cooldownSeconds` and repeat.
+
+**Kill order:** among raiders in reach the evoker dies first (a vex attacking the bot even before it), then vexes, the
+witch (it heals the evoker), illusioner, vindicator, ravager, pillager; within one kind the one that dies in the fewest
+full-strength hits with the chosen weapon. The weapon is the one with the most damage per hit (Sharpness counted, an
+axe beats a sword of the same tier), never a retired tool. An evoker or witch within reach + 2 is aimed at before it
+arrives, so the first hit lands the tick it is in reach. Only full-strength hits (95 %); with `raid.critHits` (default
+true) the bot jumps on the spot and strikes while falling (a vanilla critical hit) unless the ceiling is low or it is
+moving. **Raiders at 1 HP (fall into a hole onto a hopper next to the bot):** the expected damage at the current attack
+strength (vanilla: base x (0.2 + 0.8 s^2) + enchantment bonus x s) is compared with the target's synced health; if it
+kills, the bot strikes at once instead of waiting for full strength (a weak hit never sweeps). With a sweeping sword
+and 2+ raiders in the sweep area it waits for one full-strength sweep when that comes sooner than one weak hit per
+tick. Healthier targets (a healed evoker) still get full-strength hits by priority. Idle in a fight the bot looks at
+`raid.killCell` (`setraidkill x y z`, or `setraidkill` next to the hopper - the hopper itself is taken, not the block in front of it; `setraidkill clear`), else where it last hit a raider.
+**Sweeping Edge:** with a usable sword enchanted with Sweeping Edge the bot sweeps: it picks the raider in reach
+whose sweep area (vanilla: its box grown by 1/0.25/1, within 3 blocks of the bot) holds the most other raiders (ties
+by the kill order), prefers that sword over a stronger axe when the sweep hits 2+ raiders or the axe hits at most 2
+harder, never jumps (a crit never sweeps), stops sprinting and waits until it stands still on the ground at full
+strength (vanilla `isSweepAttack`). If a villager, golem, player or named/tamed mob is in the sweep area it hits the
+priority target without sweeping (an axe, or the sword only as a crit). **Fight details:** a melee raider in reach is attacked first (the shield goes down only for the tick of the hit);
+while the attack recharges, or whenever a pillager (charging crossbows first), illusioner or witch has line of sight
+within 20 blocks and nothing is in reach, the shield stays up facing that shooter (it only blocks from the front).
+With nothing in reach and nobody aiming the bot eats to full; below 10 health it never stands unshielded.
+`raid.chaseRadius` (default 0 = never leave the spot) lets it step off the spot to melee raiders standing within that
+radius (inside the zone, never breaking or placing) and come back. With `raid.equipTotem` and a shield in the offhand
+a totem is kept in the hotbar and swapped into the offhand at 6 health or less (vanilla only uses a totem held in a
+hand), the shield comes back at 14 - trade-off: while the totem is in the offhand the bot cannot block. After a death
+the run stops (unless `raid.resumeAfterDeath`); without armour next to a farm with raiders around (e.g. after
+respawning) the defence walks home or away instead of fighting.
+
+`status` shows raids won/lost, waves, bottles left, emeralds and totems collected. After a death the run stops
+(the death is reported); it restarts only with `raid.resumeAfterDeath`.
+
+**Farm protection (never break or place blocks at the farm):** while `raid` runs Baritone never breaks or places
+blocks anywhere (no parkour, no water-bucket falls, no multi-block drops), and the farm is a protection zone:
+`raid.protectRadius` (32) blocks horizontally and `raid.protectRadiusY` (16) vertically around the spot, and
+`raid.chestProtectRadius` (8) around the raid chest. In and within 16 blocks of a zone Baritone may neither break
+nor place blocks, makes no parkour and no multi-block drops - for every module (defence, flee, eating, deposit
+walks). Additionally every block break and every use-on-block click of the client (FarmBot and Baritone alike) is
+checked: on a block in a zone it is cancelled, Baritone is stopped and `RAID_PROTECT_BLOCKED` is logged (opening a
+chest/barrel or another menu block there without sneaking is still allowed); within 8 blocks of a zone any item use
+except food, drinks (ominous bottles) and the shield is cancelled; a break in progress there is stopped. 5 refusals
+within a minute stop the run; if the spot cannot be reached without breaking blocks the run stops with "can't reach
+the raid spot without breaking blocks". **The zones come from the config, not from a running task:** the raid spot and raid chest, the mob spot and mob
+chest are protected whenever they are set - idle, during any other task (crafting, going home, deposits), during
+survival actions (defence, flee, eating) - from the first tick after startup until they are unset with
+`setraidspot clear` / `unsetraidspot`, `setraidchest clear`, `setmobspot clear`, `setmobchest clear`. In or within 16
+blocks of a zone Baritone never breaks or places blocks, makes no parkour, no water-bucket falls, no multi-block drops
+and avoids trigger blocks (`blocksToAvoid`: doors, fence gates, trapdoors, buttons, levers, pressure plates, tripwire
+and hooks, farmland, turtle eggs, sculk sensors/shriekers, dripleaf, target blocks, detector rails, observers, note
+blocks, bells); a crafting table is never placed there (auto-replace crafts at home instead). The guard's five
+handlers are verified at runtime: a farm task refuses to start ("protection not active") and the owner is told if
+any is missing (`FARMBOT_EVENT PROTECT_MIXIN_MISSING`). The menu exception is limited to chests and barrels and
+never applies with a block item in the hand. `setraidspot`/`setmobspot` refuse a spot on or next to farmland,
+turtle eggs, pressure plates, tripwire or dripleaf. A human playing on the bot's account while a spot is set is
+protected the same way - unset the spot to build at the farm.
+
+**Endermen:** every FarmBot rotation (defence, deposit, pickup, crafting, the farms) skips a rotation that would look
+at an enderman's eyes within 64 blocks (it keeps the current one or looks at the ground). Baritone's own rotations
+while walking are NOT filtered - with `mobfarm.pumpkinHelmet` (default false) the bot wears a carved pumpkin from its
+inventory during a mob-farm run when endermen are near; without one, walking past endermen can still anger them.
+
+Raid and mob farm share this one system (event prefix = the farm:
+`RAID_PROTECT_BLOCKED`, `MOBFARM_PROTECT_BLOCKED`); `debug zone x y z r [raid|mobfarm]` picks the owner. The same zones (`FarmProtection`) are
+available to other farm features. When the client creates its game mode (joining a world) the log shows `FARMBOT_EVENT PROTECT_MIXIN_ACTIVE`,
+proving the guard is installed. Test-only (JVM option `-Dfarmbot.e2e=true`; the commands do not exist otherwise):
+`debug break x y z` / `debug place x y z` call the real break / use-on-block code on that block
+(`FARMBOT_EVENT DEBUG_BREAK|DEBUG_PLACE pos=.. result=broken|placed|blocked|not_placed|timeout|no_block`), and
+`debug zone x y z r` / `debug zone clear` set a test protection zone.
+
+Config `"raid": {"spot": {...}, "chest": {...}, "preferredLevel": 0, "triggerSeconds": 60, "keepCrossbows": false,
+"depositAt": 80, "equipTotem": true, "cooldownSeconds": 5, "resumeAfterDeath": false, "protectRadius": 32,
+"protectRadiusY": 16, "chestProtectRadius": 8, "chaseRadius": 0, "critHits": true, "killCell": null}`. Events: `RAID_SPOT_SET`, `RAID_CHEST_SET`, `RAID_STARTED raid=<n>
+bar=<state> raiders=<n>`, `RAID_WAVE wave=<n> raiders=<n>`, `RAID_WON`, `RAID_LOST`, `RAID_DRINK level=<n>
+bottles_left=<n>`, `RAID_TRIGGER_TIMEOUT`, `RAID_LOOT emeralds=<n> totems=<n>`, `RAID_DEPOSIT`, `RAID_DONE won=..
+reason=..`, `RAID_PROTECT_BLOCKED zone=<spot|chest> what=..`.
 
 ### Configuration (`config/farmbot.json`)
 

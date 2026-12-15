@@ -1,6 +1,6 @@
 package dev.farmbot.survival;
 
-import dev.farmbot.breeze.BreezeTask;
+import dev.farmbot.task.SpotHolder;
 import dev.farmbot.config.Home;
 import dev.farmbot.core.BotContext;
 import dev.farmbot.util.BaritoneBridge;
@@ -74,9 +74,9 @@ public final class FleeModule implements SurvivalModule {
 		return !Threats.near(ctx, DANGER_RADIUS).isEmpty() || shouldGoHome(ctx);
 	}
 
-	/** The running breeze task while the bot is in its area (retreat only to its safe cells), else null. */
-	private static BreezeTask breezeArea(BotContext ctx) {
-		return ctx.bot().tasks().current() instanceof BreezeTask b && b.constrainsMovement(ctx) ? b : null;
+	/** The current spot-holding task while it limits movement (retreat only to its cells), else null. */
+	private static SpotHolder breezeArea(BotContext ctx) {
+		return ctx.bot().tasks().current() instanceof SpotHolder h && h.constrainsMovement(ctx) ? h : null;
 	}
 
 	private boolean shouldGoHome(BotContext ctx) {
@@ -109,7 +109,7 @@ public final class FleeModule implements SurvivalModule {
 			return;
 		}
 		lastPath = ctx.tick();
-		BreezeTask area = breezeArea(ctx);
+		SpotHolder area = breezeArea(ctx);
 		if (area != null) {
 			// breeze area: knockback near a ledge can kill - retreat only onto the task's safe cells, away from
 			// the threats; with none, stay put behind the shield

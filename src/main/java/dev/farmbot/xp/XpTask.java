@@ -8,6 +8,7 @@ import dev.farmbot.logic.CommandParser;
 import dev.farmbot.logic.ItemRanks;
 import dev.farmbot.logic.MiningTarget;
 import dev.farmbot.task.MineTask;
+import dev.farmbot.task.SpotHolder;
 import dev.farmbot.task.TaskStatus;
 import dev.farmbot.task.WorkTask;
 import dev.farmbot.task.XpTaskAccess;
@@ -41,7 +42,7 @@ import java.util.List;
  * </ul>
  * Survival modules pre-empt it like any task (suspend/resume).
  */
-public final class XpTask extends WorkTask {
+public final class XpTask extends WorkTask implements SpotHolder {
 	enum Phase { ORES, GOING, AT_SPOT, FETCH }
 
 	/** Horizontal distance to the spot centre at which the bot counts as standing on it. */
@@ -417,9 +418,16 @@ public final class XpTask extends WorkTask {
 	 * (also after knockback, while walking there or fetching): Defend then ignores mobs it cannot hit and
 	 * Baritone may not break blocks, also during survival actions (the farm must never be dug through).
 	 */
-	boolean protectsSpot(BotContext ctx) {
+	@Override
+	public boolean protectsSpot(BotContext ctx) {
 		return mode == XpPlanner.Mode.MOBFARM && spot != null && spot.dimension().equals(ctx.dimension())
 				&& spotDistance(ctx) <= PROTECT_RADIUS && spotDy(ctx) <= 4;
+	}
+
+	/** Near the spot, mobs that cannot be hit from where the bot stands are not walked to. */
+	@Override
+	public boolean defendIgnores(BotContext ctx, net.minecraft.world.entity.LivingEntity e) {
+		return protectsSpot(ctx) && (!XpCombat.attackable(e, ctx.player()) || !XpCombat.hittable(ctx.player(), e));
 	}
 
 	/**

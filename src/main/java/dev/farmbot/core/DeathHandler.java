@@ -84,7 +84,11 @@ public final class DeathHandler {
 		deathDimension = ctx.dimension();
 		String cause = ctx.tick() - lastDeathMessageAt <= 40 ? lastDeathMessage : "";
 		// a breeze run restarts itself after death (breeze.maxDeaths, gear checks): never a second restart here
-		resumeCommand = ctx.cfg().resumeAfterDeath && cmd != null && cmd.type() != BotCommand.Type.BREEZE ? cmd : null;
+		// raids and mob farms resume only per their own config (not the general resumeAfterDeath)
+		boolean resume = cmd != null && cmd.type() != BotCommand.Type.BREEZE
+				&& (cmd.type() == BotCommand.Type.RAID ? ctx.cfg().raid.resumeAfterDeath
+						: cmd.type() == BotCommand.Type.MOBFARM ? ctx.cfg().mobfarm.resumeAfterDeath : ctx.cfg().resumeAfterDeath);
+		resumeCommand = resume ? cmd : null;
 		resumeOwner = owner;
 		Log.event(Events.Type.DIED, "pos=" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + " dim=" + deathDimension
 				+ " task=" + (cmd == null ? "none" : cmd.describe().replace(' ', '_'))

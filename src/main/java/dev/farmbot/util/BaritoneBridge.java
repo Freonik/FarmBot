@@ -231,6 +231,7 @@ public final class BaritoneBridge {
 				restore(setting);
 			}
 			areaExcept = null;
+			avoidingTriggers = false;
 			if (settingsApplied) {
 				Log.info("Restored original Baritone settings");
 			}
@@ -394,8 +395,9 @@ public final class BaritoneBridge {
 	}
 
 	/**
-	 * Field/pen mode: no block breaking or placing by Baritone at all and no jumping where avoidable
-	 * (jumping or falling onto farmland tramples it). {@code false} restores the previous values.
+	 * Field/pen/farm-spot mode: no block breaking or placing by Baritone at all and no jumping where avoidable
+	 * (jumping or falling onto farmland tramples it), no parkour and no water-bucket falls. {@code false}
+	 * restores the previous values (parkour / bucket falls only when FarmBot goes idle).
 	 */
 	public static void setGentleMovement(boolean gentle) {
 		try {
@@ -410,6 +412,17 @@ public final class BaritoneBridge {
 				set(s.jumpPenalty, Math.max(10.0, s.jumpPenalty.value));
 				// no multi-block drops onto farmland (Baritone still walks single steps down)
 				set(s.maxFallHeightNoWater, 0);
+				// no parkour and no water-bucket landings (a bucket would place water). Only switched off here;
+				// they are put back by restoreSettings when FarmBot goes idle, never in between.
+				if (s.allowParkour.value) {
+					set(s.allowParkour, false);
+				}
+				if (s.allowParkourPlace.value) {
+					set(s.allowParkourPlace, false);
+				}
+				if (s.allowWaterBucketFall.value) {
+					set(s.allowWaterBucketFall, false);
+				}
 			} else {
 				restore(s.maxFallHeightNoWater);
 				restore(s.allowPlace);
@@ -420,6 +433,65 @@ public final class BaritoneBridge {
 			}
 		} catch (Throwable t) {
 			fail("setGentleMovement", t);
+		}
+	}
+
+	private static List<Block> triggerBlocks;
+
+	/** Doors, gates, trapdoors, buttons, levers, pressure plates, tripwire (+hooks), farmland, turtle eggs, sculk sensors ... */
+	static List<Block> triggerBlocks() {
+		if (triggerBlocks == null) {
+			List<Block> l = new ArrayList<>();
+			for (Block b : BuiltInRegistries.BLOCK) {
+				if (isTriggerBlock(b)) {
+					l.add(b);
+				}
+			}
+			triggerBlocks = l;
+		}
+		return triggerBlocks;
+	}
+
+	/** A block whose state changes when walked through/on or touched (a farm's mechanics). */
+	public static boolean isTriggerBlock(Block b) {
+		return b instanceof net.minecraft.world.level.block.DoorBlock || b instanceof net.minecraft.world.level.block.FenceGateBlock
+				|| b instanceof net.minecraft.world.level.block.TrapDoorBlock || b instanceof net.minecraft.world.level.block.ButtonBlock
+				|| b instanceof net.minecraft.world.level.block.LeverBlock || b instanceof net.minecraft.world.level.block.BasePressurePlateBlock
+				|| b instanceof net.minecraft.world.level.block.TripWireBlock || b instanceof net.minecraft.world.level.block.TripWireHookBlock
+				|| b == Blocks.FARMLAND || b instanceof net.minecraft.world.level.block.TurtleEggBlock
+				|| b instanceof net.minecraft.world.level.block.SculkSensorBlock || b instanceof net.minecraft.world.level.block.SculkShriekerBlock
+				|| b instanceof net.minecraft.world.level.block.BigDripleafBlock || b instanceof net.minecraft.world.level.block.SmallDripleafBlock
+				|| b instanceof net.minecraft.world.level.block.TargetBlock
+				|| b instanceof net.minecraft.world.level.block.DetectorRailBlock || b instanceof net.minecraft.world.level.block.ObserverBlock
+				|| b instanceof net.minecraft.world.level.block.NoteBlock || b instanceof net.minecraft.world.level.block.BellBlock;
+	}
+
+	private static boolean avoidingTriggers;
+
+	/**
+	 * Farm protection: Baritone avoids trigger blocks ({@code blocksToAvoid}) so it never walks through a
+	 * farm's doors or onto its pressure plates; {@code false} restores the previous list.
+	 */
+	public static void setAvoidTriggerBlocks(boolean avoid) {
+		try {
+			if (!available() || avoid == avoidingTriggers) {
+				return;
+			}
+			Settings s = BaritoneAPI.getSettings();
+			if (avoid) {
+				List<Block> l = new ArrayList<>(s.blocksToAvoid.value);
+				for (Block b : triggerBlocks()) {
+					if (!l.contains(b)) {
+						l.add(b);
+					}
+				}
+				set(s.blocksToAvoid, l);
+			} else {
+				restore(s.blocksToAvoid);
+			}
+			avoidingTriggers = avoid;
+		} catch (Throwable t) {
+			fail("setAvoidTriggerBlocks", t);
 		}
 	}
 

@@ -69,6 +69,8 @@ public final class FarmBotConfig {
 	public dev.farmbot.smelt.SmeltConfig smelt = new dev.farmbot.smelt.SmeltConfig();
 	public dev.farmbot.xp.XpConfig xp = new dev.farmbot.xp.XpConfig();
 	public dev.farmbot.breeze.BreezeConfig breeze = new dev.farmbot.breeze.BreezeConfig();
+	public dev.farmbot.raid.RaidConfig raid = new dev.farmbot.raid.RaidConfig();
+	public dev.farmbot.mobfarm.MobFarmConfig mobfarm = new dev.farmbot.mobfarm.MobFarmConfig();
 
 	public static final int MIN_CHAT_INTERVAL_MS = 1500;
 
@@ -156,6 +158,8 @@ public final class FarmBotConfig {
 		c.smelt = dev.farmbot.smelt.SmeltConfig.fromJson(o.get("smelt"), warn);
 		c.xp = dev.farmbot.xp.XpConfig.fromJson(o.get("xp"), warn);
 		c.breeze = dev.farmbot.breeze.BreezeConfig.fromJson(o.get("breeze"), warn);
+		c.raid = dev.farmbot.raid.RaidConfig.fromJson(o.get("raid"), warn);
+		c.mobfarm = dev.farmbot.mobfarm.MobFarmConfig.fromJson(o.get("mobfarm"), warn);
 		if (c.owners.stream().noneMatch(dev.farmbot.logic.OwnerPolicy::isOwnerName)) {
 			warn.accept("'owners' does not contain " + dev.farmbot.logic.OwnerPolicy.OWNER
 					+ ": nobody can command the bot by chat (other names are never accepted)");
@@ -215,6 +219,8 @@ public final class FarmBotConfig {
 			o.add("pen", boxJson(pen));
 		}
 		o.add("breeze", breeze.toJson());
+		o.add("raid", raid.toJson());
+		o.add("mobfarm", mobfarm.toJson());
 		if (home != null) {
 			JsonObject h = new JsonObject();
 			h.addProperty("x", home.x());
