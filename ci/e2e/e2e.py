@@ -491,6 +491,7 @@ class Session:
         self.owner: Proc | None = None
         self.owner_runs = 0
         self.watchdog_fired: str | None = None
+        self.tick_timer = False
         self.snapshots: dict[str, tuple] = {}
         self.step_notes: list[str] = []
 
@@ -624,6 +625,14 @@ class Session:
                   f"rcon.password={self.args.rcon_password}\n")
         (sd / "server.properties").write_text(props, encoding="utf-8")
         (sd / "eula.txt").write_text("eula=true\n", encoding="utf-8")
+        # tick-exact timers for drop_wave (ci/e2e/datapack/e2e): copied into the world before the first start
+        dp = Path(self.args.datapack)
+        if dp.is_dir():
+            level = re.search(r"(?m)^level-name=(.*)$", props)
+            dest = sd / (level.group(1).strip() if level else "world") / "datapacks" / dp.name
+            if dest.exists():
+                shutil.rmtree(dest)
+            shutil.copytree(dp, dest)
         cmd = self.args.server_cmd or [self.args.java, f"-Xmx{self.args.server_mem}", f"-Xms{self.args.server_mem}",
                                        "-jar", str(Path(self.args.server_jar).resolve()), "nogui"]
         self.server = Proc("server", cmd, sd, self.out / "server-console.log", echo=self.args.echo)
@@ -653,6 +662,15 @@ class Session:
                                      "reason": f"rcon connect failed: {e}"})
                     return False
                 time.sleep(1)
+        self.tick_timer = False
+        if Path(self.args.datapack).is_dir():
+            name = f"file/{Path(self.args.datapack).name}"
+            out = self.rcon_cmd("datapack list enabled")
+            if name not in out:
+                self.rcon_cmd(f'datapack enable "{name}"')
+                out = self.rcon_cmd("datapack list enabled")
+            self.tick_timer = name in out and "has" in self.rcon_cmd("scoreboard players get #t e2e_t")
+            self.slog(f"tick timer datapack {'active' if self.tick_timer else 'NOT active (drop_wave falls back to polling)'}")
         self.slog("world init")
         for c in self.defaults.get("world_init", []):
             self.rcon_cmd(subst(c, self.base_env()))
@@ -1377,6 +1395,10 @@ class Session:
         extra = subst(step.get("nbt", ""), env) if all(
             k in env for k in re.findall(r"\$\{([A-Z_]+)", step.get("nbt", ""))) else step.get("nbt_fallback", "")
         extra = ("," + extra) if extra else ""
+        timer = self.tick_timer
+        if timer:
+            self.rcon.command("function e2e:reset")
+        track = ',"e2e_track"' if timer else ""
         spawned: dict[int, float] = {}
         died: dict[int, float] = {}
         order: list[int] = []
@@ -1389,13 +1411,22 @@ class Session:
             # spawn what is due
             while i_next < len(mobs) and now() - t0 >= i_next * gap:
                 out = self.rcon.command(f'summon {mobs[i_next]} {x} {y} {z} {{Health:{hp},PersistenceRequired:1b,'
-                                        f'Tags:["{tagp}","{tagp}_{i_next}"]{extra}}}')
+                                        f'Tags:["{tagp}","{tagp}_{i_next}"{track}]{extra}}}')
                 spawned[i_next] = now()
                 last_spawn = spawned[i_next]
                 if "Summoned" not in out:
                     raise StepFailure(f"summon {mobs[i_next]} failed: {out.strip()[:200]}")
                 i_next += 1
             batch = 0
+            if timer:
+                # one query per pass; the exact times come from the server's tick timers afterwards
+                o = self.rcon.command(f"execute if entity @e[tag={tagp}]")
+                if i_next >= len(mobs) and "Test passed" not in o:
+                    for i in spawned:
+                        died.setdefault(i, now())
+                    break
+                time.sleep(0.05)
+                continue
             for i in list(spawned):
                 if i in died:
                     continue
@@ -1408,6 +1439,29 @@ class Session:
                 break
             time.sleep(0.05)
         alive = [mobs[i] for i in range(len(mobs)) if i not in died]
+        if timer:
+            def score(n: str) -> int:
+                m = re.search(r"has (-?\d+) \[", self.rcon.command(f"scoreboard players get {n} e2e_t"))
+                return int(m.group(1)) if m else -1
+            zero, first, last, evo0, witch0, maxd = (score(n) for n in
+                                                     ("#zero", "#firstborn", "#lastborn", "#evo0", "#witch0", "#maxd"))
+            info = [f"{tagp} (server ticks): {len(mobs) - len(alive)}/{len(mobs)} dead",
+                    f"arrivals spread {(last - first) / 20:.2f}s"]
+            if zero >= 0 and last >= 0:
+                info.append(f"all dead {(zero - last) / 20:.2f}s after the last arrival, {(zero - first) / 20:.2f}s after the first")
+            if evo0 >= 0:
+                info.append(f"all evokers dead {(evo0 - first) / 20:.2f}s after the first arrival")
+            if witch0 >= 0:
+                info.append(f"all witches dead {(witch0 - first) / 20:.2f}s after the first arrival")
+            info.append(f"max {maxd} deaths in one tick")
+            self.step_notes.append("INFO " + "; ".join(info))
+            self.slog("  " + self.step_notes[-1])
+            if alive or zero < 0:
+                raise StepFailure(f"{tagp}: still alive after {limit:.0f}s: {alive}")
+            if "max_after_last" in step and (zero - last) / 20 > float(step["max_after_last"]):
+                raise StepFailure(f"{tagp}: last death {(zero - last) / 20:.2f}s (server ticks) after the last arrival "
+                                  f"> {step['max_after_last']}s")
+            return
         life = {i: died[i] - spawned[i] for i in died}
         lines = [f"{mobs[i].split(':')[-1]}#{i} lived {life[i]:.2f}s" for i in order]
         self.slog(f"  drop_wave {tagp}: {len(mobs)} mobs over {spread:.1f}s, death order: " + ", ".join(lines))
@@ -1680,6 +1734,7 @@ def main(argv: list[str]) -> int:
     r.add_argument("--options", default=str(here / "options.txt"))
     r.add_argument("--server-properties", default=str(here / "server.properties"))
     r.add_argument("--farmbot-config", default=str(here / "farmbot-config.json"))
+    r.add_argument("--datapack", default=str(here / "datapack" / "e2e"))
     r.add_argument("--port", type=int, default=25565)
     r.add_argument("--rcon-port", type=int, default=25575)
     r.add_argument("--rcon-password", default="farmbot-e2e")

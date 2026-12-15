@@ -238,6 +238,7 @@ Steps (any step may carry `"requires": [roles]`; it is skipped when a role is no
 | `{"snapshot": [x1,y1,z1,x2,y2,z2], "name": n, "offset": [dx,dy,dz]}` | clone the box (block states and block entity data) to a force-loaded reference area (default 96 blocks east) |
 | `{"same_as_snapshot": n}` | `execute if blocks <box> <reference> all`; on a difference the harness lists up to 20 differing cells (cell-by-cell, max 60 s) |
 | `{"drop_wave": [{"type": id, "n": k}, ...], "at": [x,y,z], "spread": s, "max_after_last": s, "max_each": s, "early_types": [...]}` | summon the mobs (1 HP) one by one over `spread` s and poll every ~50 ms until each is dead; gates on `max_after_last` / `max_each`, reports lifetimes, death order and deaths per sample as INFO |
+| `drop_wave` timing | with the tick-timer datapack (`ci/e2e/datapack/e2e`, copied into the world; active when `datapack list enabled` shows `file/e2e`) the times are exact server ticks: arrival spread, all dead after the last arrival, all evokers / all witches dead after the first arrival, max deaths in one tick; without it the harness falls back to ~50 ms RCON polling |
 | `{"repeat": [steps], "every": s, "until_log": regex, "timeout": s}` | run sub-steps every `every` s until the client line appears |
 | `{"any_of": [steps]}` | passes when one of the alternative steps passes |
 | `{"wait": s}` | sleep (fails if the client process dies) |
