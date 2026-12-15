@@ -46,6 +46,8 @@ public final class CommandHandler {
 			return;
 		}
 		if (dev.farmbot.xp.XpCommands.handle(bot, ctx, line, reply)) return; // xp <levels> [mode], setxpspot [clear]
+		if (dev.farmbot.raid.RaidCommands.handle(ctx, line, reply, sender)) return; // raid, setraidspot, setraidchest
+		if (dev.farmbot.protect.ProtectDebug.handle(ctx, line, reply)) return; // only with -Dfarmbot.e2e=true
 		CommandParser.Result r = CommandParser.parse(line);
 		if (!r.ok()) {
 			ctx.chat().reply(reply, r.error());
@@ -134,7 +136,7 @@ public final class CommandHandler {
 			case COME -> ctx.chat().reply(reply, "'come' only works from chat (I need to see you).");
 			case CRAFT -> dev.farmbot.craft.CraftFeature.execute(ctx, cmd, reply);
 			// re-dispatched through the feature's own parser (resume after death, restart after auto-replace)
-			case SMELT, XP, BREEZE -> handle(ctx, cmd.describe(), reply, null);
+			case SMELT, XP, BREEZE, RAID -> handle(ctx, cmd.describe(), reply, null);
 		}
 	}
 

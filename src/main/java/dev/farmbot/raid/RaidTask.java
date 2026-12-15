@@ -1,0 +1,802 @@
+package dev.farmbot.raid;
+
+import dev.farmbot.breeze.SafeRetreat;
+import dev.farmbot.core.BotContext;
+import dev.farmbot.core.Log;
+import dev.farmbot.logic.BotCommand;
+import dev.farmbot.logic.Events;
+import dev.farmbot.logic.ItemRanks;
+import dev.farmbot.logic.ToolPolicy;
+import dev.farmbot.protect.FarmProtection;
+import dev.farmbot.protect.FarmZone;
+import dev.farmbot.task.DepositProcess;
+import dev.farmbot.task.SpotHolder;
+import dev.farmbot.task.TaskStatus;
+import dev.farmbot.task.WorkTask;
+import dev.farmbot.util.BaritoneBridge;
+import dev.farmbot.util.Ids;
+import dev.farmbot.util.InventoryUtil;
+import dev.farmbot.util.Look;
+import dev.farmbot.util.SweepGuard;
+import dev.farmbot.util.ToolGuard;
+import dev.farmbot.util.UseKey;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.protocol.game.ServerboundPunchPacket;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.illager.Pillager;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * {@code raid [raids|<minutes>m]}: the raid farm loop - stand on the spot, drink an ominous bottle, jump
+ * until the raid starts, fight raiders in reach without leaving the spot (at most 2 blocks), pick up the
+ * loot, deposit when the inventory is full, repeat. The farm is a protection zone ({@link FarmProtection}):
+ * FarmBot never breaks or places a block there.
+ */
+public final class RaidTask extends WorkTask implements SpotHolder {
+	static final String OWNER = "raid";
+	/** Max horizontal distance from the spot while fighting. */
+	static final double MAX_DRIFT = 2.0;
+	private static final double LOOT_RADIUS = 5.0;
+	private static final int DRINK_TIMEOUT = 20 * 6;
+	private static final int ARMED_TICKS = 20 * 45;
+	private static final int TRAVEL_RETRY = 60;
+	private static final int MAX_TRAVEL_RETRIES = 4;
+	private static final int WALK_BACK_TIMEOUT = 20 * 15;
+	private static final int LOOT_TIMEOUT = 20 * 30;
+	private static final double SHIELD_RADIUS = 24;
+	private static final float MIN_ATTACK_STRENGTH = 0.9f;
+
+	private final RaidCommandParser.Parsed request;
+	private BlockPos spot;
+	private String spotDim;
+	private RaidLogic.Phase phase = RaidLogic.Phase.TRAVEL;
+	private long phaseStart;
+	private long startTick;
+	private String doneReason;
+	private boolean doneOk;
+
+	// counters
+	private int won;
+	private int lost;
+	private int emeralds;
+	private int totems;
+	private final RaidLogic.WaveCounter waves = new RaidLogic.WaveCounter();
+	private int raidWaves;
+
+	// travel
+	private long travelIssued = -1000;
+	private int travelRetries;
+	private long protectBlockedAt;
+
+	// drink
+	private boolean drinkStarted;
+	private long drinkEnded = -1;
+	private boolean drinkFailed;
+
+	// jump
+	private boolean jumpDown;
+
+	// fight
+	private int aimedId = -1;
+	private long aimedSince;
+	private boolean shieldUp;
+	private long driftSince = -1;
+	private boolean walkingBack;
+
+	// loot / deposit
+	private ItemEntity lootTarget;
+	private long lootIssued = -1000;
+	private int emeraldsBefore;
+	private int totemsBefore;
+	private DepositProcess deposit;
+	private boolean depositDone;
+	private boolean needDeposit;
+
+	RaidTask(BotCommand command, RaidCommandParser.Parsed request) {
+		super(command);
+		this.request = request;
+	}
+
+	@Override
+	public String name() {
+		return request.describe();
+	}
+
+	@Override
+	public String progress() {
+		return won + " raid(s) won" + (lost > 0 ? ", " + lost + " lost" : "") + ", " + waves.waves() + " wave(s), "
+				+ bottlesLeft + " bottle(s) left, +" + emeralds + " emeralds, +" + totems + " totems - " + phase.name().toLowerCase();
+	}
+
+	private int bottlesLeft;
+
+	private void phase(BotContext ctx, RaidLogic.Phase p) {
+		if (p != phase) {
+			Log.info("raid: " + phase + " -> " + p);
+		}
+		phase = p;
+		phaseStart = ctx.tick();
+		walkingBack = false;
+		driftSince = -1;
+	}
+
+	// ------------------------------------------------------------------ lifecycle
+
+	@Override
+	public TaskStatus start(BotContext ctx) {
+		RaidConfig cfg = ctx.cfg().raid;
+		if (cfg.spot == null) {
+			return TaskStatus.failed("no raid spot set - stand on the farm's trigger spot and use setraidspot");
+		}
+		if (!cfg.spot.dimension().equals(ctx.dimension())) {
+			return TaskStatus.failed("the raid spot is in " + cfg.spot.dimension() + " but I am in " + ctx.dimension());
+		}
+		spot = new BlockPos(cfg.spot.x(), cfg.spot.y(), cfg.spot.z());
+		spotDim = cfg.spot.dimension();
+		bottlesLeft = RaidWorld.bottles(ctx.player()).size();
+		if (bottlesLeft == 0 && RaidWorld.omen(ctx.player()) == RaidLogic.Omen.NONE) {
+			return TaskStatus.failed("I have no ominous bottle (and no Bad Omen)");
+		}
+		registerZones(ctx);
+		startTick = ctx.tick();
+		protectBlockedAt = FarmProtection.blockedCount();
+		phase(ctx, RaidLogic.Phase.TRAVEL);
+		Log.info("raid: farming at " + spot.toShortString() + ", target " + (request.raids() > 0 ? request.raids() + " raids"
+				: request.minutes() > 0 ? request.minutes() + " min" : "until the bottles run out") + ", " + bottlesLeft + " bottle(s)");
+		return TaskStatus.RUNNING;
+	}
+
+	/** Protection zones: the farm around the spot and the raid chest; alive while this task is current. */
+	private void registerZones(BotContext ctx) {
+		RaidConfig cfg = ctx.cfg().raid;
+		List<FarmZone> zones = new ArrayList<>();
+		zones.add(new FarmZone(OWNER, "spot", spotDim, spot.getX(), spot.getY(), spot.getZ(), cfg.protectRadius, cfg.protectRadiusY));
+		if (cfg.chest != null) {
+			zones.add(new FarmZone(OWNER, "chest", cfg.chest.dimension(), cfg.chest.x(), cfg.chest.y(), cfg.chest.z(),
+					cfg.chestProtectRadius, Math.max(4, cfg.chestProtectRadius)));
+		}
+		var tasks = ctx.bot().tasks();
+		FarmProtection.register(OWNER, zones, () -> tasks.current() == this);
+	}
+
+	@Override
+	protected void onSuspend(BotContext ctx) {
+		releaseKeys(ctx);
+		BaritoneBridge.cancelAll();
+		if (deposit != null) {
+			deposit.interrupt(ctx);
+		}
+		travelIssued = -1000;
+		lootIssued = -1000;
+	}
+
+	@Override
+	protected void onResume(BotContext ctx) {
+		travelIssued = -1000;
+		if (phase == RaidLogic.Phase.DRINK) {
+			drinkStarted = false; // re-check the effect / drink again
+		}
+	}
+
+	@Override
+	public void stop(BotContext ctx) {
+		releaseKeys(ctx);
+		BaritoneBridge.cancelAll();
+		if (deposit != null) {
+			deposit.abort(ctx);
+		}
+		FarmProtection.clear(OWNER);
+		LocalPlayer p = ctx.player();
+		String why = doneReason != null ? doneReason : p.isDeadOrDying() || p.getHealth() <= 0 ? "died" : "stopped";
+		RaidEvents.log(RaidEvents.Type.RAID_DONE, "won=" + won + " lost=" + lost + " waves=" + waves.waves() + " emeralds=" + emeralds
+				+ " totems=" + totems + " bottles_left=" + bottlesLeft + " reason=" + why.replace(' ', '_'));
+	}
+
+	private void releaseKeys(BotContext ctx) {
+		if (jumpDown) {
+			jumpDown = false;
+			ctx.mc().options.keyJump.setDown(false);
+		}
+		lowerShield(ctx);
+		UseKey.release(ctx.mc());
+	}
+
+	// ------------------------------------------------------------------ tick
+
+	@Override
+	public TaskStatus tick(BotContext ctx) {
+		LocalPlayer p = ctx.player();
+		if (jumpDown) { // a tap: down for exactly one tick
+			jumpDown = false;
+			ctx.mc().options.keyJump.setDown(false);
+		}
+		if (!ctx.dimension().equals(spotDim)) {
+			return finish(false, "I left the raid spot's dimension");
+		}
+		if (FarmProtection.blockedCount() > protectBlockedAt) {
+			protectBlockedAt = FarmProtection.blockedCount();
+			BaritoneBridge.forceStop();
+			String what = FarmProtection.lastBlocked();
+			return finish(false, phase == RaidLogic.Phase.TRAVEL ? "can't reach the raid spot without breaking blocks (" + what + ")"
+					: "refused to break/place a block at the farm (" + what + ")");
+		}
+		bottlesLeft = RaidWorld.bottles(p).size();
+		RaidConfig cfg = ctx.cfg().raid;
+
+		RaidLogic.Bar bar = RaidWorld.bar(ctx.mc());
+		List<LivingEntity> raiders = RaidWorld.raidersNear(ctx, spot);
+		RaidLogic.Omen omen = RaidWorld.omen(p);
+		if (phase == RaidLogic.Phase.TRIGGER || phase == RaidLogic.Phase.ARMED || phase == RaidLogic.Phase.FIGHT) {
+			if (waves.update(raiders.size(), ctx.tick())) {
+				raidWaves++;
+				RaidEvents.log(RaidEvents.Type.RAID_WAVE, "wave=" + raidWaves + " raiders=" + raiders.size());
+			}
+		}
+		// stop conditions only between raids
+		if (phase == RaidLogic.Phase.SETTLE || phase == RaidLogic.Phase.COOLDOWN) {
+			long limit = request.minutes() * 1200L;
+			String stop = RaidLogic.stopReason(won, request.raids(), ctx.tick() - startTick, limit);
+			if (stop != null) {
+				return finish(true, stop);
+			}
+		}
+
+		// phase actions
+		switch (phase) {
+			case TRAVEL -> {
+				TaskStatus st = travel(ctx);
+				if (st != null) {
+					return st;
+				}
+			}
+			case SETTLE, ARMED, COOLDOWN -> holdSpot(ctx, false);
+			case DRINK -> drink(ctx);
+			case TRIGGER -> {
+				holdSpot(ctx, true);
+				if (p.onGround() && atSpot(p)) {
+					ctx.mc().options.keyJump.setDown(true); // released next tick (one jump per landing)
+					jumpDown = true;
+				}
+			}
+			case FIGHT -> {
+				TaskStatus st = fight(ctx, raiders);
+				if (st != null) {
+					return st;
+				}
+			}
+			case LOOT -> loot(ctx);
+			case DEPOSIT -> {
+				TaskStatus st = depositTick(ctx);
+				if (st != null) {
+					return st;
+				}
+			}
+			case DONE -> {
+				return end();
+			}
+		}
+
+		RaidLogic.Inputs in = new RaidLogic.Inputs(atSpot(p), omen, bar, raiders.size(), RaidWorld.hero(p), bottlesLeft,
+				ctx.tick() - phaseStart, cfg.triggerSeconds * 20, ARMED_TICKS, cfg.cooldownSeconds * 20, drinkFailed,
+				phase == RaidLogic.Phase.LOOT && lootFinished(ctx), needDeposit, depositDone);
+		RaidLogic.Step step = RaidLogic.next(phase, in);
+		if (step.next() != phase) {
+			onTransition(ctx, step, in);
+		}
+		return phase == RaidLogic.Phase.DONE ? end() : TaskStatus.RUNNING;
+	}
+
+	private void onTransition(BotContext ctx, RaidLogic.Step step, RaidLogic.Inputs in) {
+		RaidLogic.Phase from = phase;
+		if (step.event() != null) {
+			switch (step.event()) {
+				case RAID_DRINK -> { } // logged when the effect appeared (drink())
+				case RAID_STARTED -> {
+					raidWaves = 0;
+					waves.reset();
+					if (waves.update(in.raidersNear(), ctx.tick())) {
+						raidWaves = 1;
+						RaidEvents.log(RaidEvents.Type.RAID_WAVE, "wave=1 raiders=" + in.raidersNear());
+					}
+					RaidEvents.log(RaidEvents.Type.RAID_STARTED, "raid=" + (won + lost + 1) + " bar=" + in.bar().name().toLowerCase()
+							+ " raiders=" + in.raidersNear() + (step.reason() == null ? "" : " reason=" + step.reason()));
+					ctx.chat().reply(ctx.bot().tasks().owner(), "Raid " + (won + lost + 1) + " started.");
+				}
+				case RAID_WON -> {
+					won++;
+					RaidEvents.log(RaidEvents.Type.RAID_WON, "raids_won=" + won + " waves=" + raidWaves + " reason=" + step.reason());
+				}
+				case RAID_LOST -> {
+					lost++;
+					RaidEvents.log(RaidEvents.Type.RAID_LOST, "raids_lost=" + lost + " waves=" + raidWaves + " reason=" + step.reason());
+					ctx.chat().notifyOwners("Raid lost (" + step.reason().replace('_', ' ') + ").");
+				}
+				case RAID_TRIGGER_TIMEOUT -> RaidEvents.log(RaidEvents.Type.RAID_TRIGGER_TIMEOUT, "phase=" + from.name().toLowerCase()
+						+ " seconds=" + in.phaseTicks() / 20);
+				default -> {
+				}
+			}
+		}
+		if (step.next() == RaidLogic.Phase.DONE) {
+			doneOk = step.event() == null && step.reason() != null && step.reason().startsWith("no ominous bottles");
+			doneReason = step.reason() == null ? "done" : step.reason();
+		}
+		if (step.next() == RaidLogic.Phase.LOOT) {
+			lowerShield(ctx);
+			emeraldsBefore = count(ctx, Items.EMERALD);
+			totemsBefore = count(ctx, Items.TOTEM_OF_UNDYING);
+			lootTarget = null;
+		}
+		if (step.next() == RaidLogic.Phase.DRINK) {
+			drinkStarted = false;
+			drinkFailed = false;
+			drinkEnded = -1;
+		}
+		if (step.next() == RaidLogic.Phase.ARMED || step.next() == RaidLogic.Phase.FIGHT) {
+			releaseKeys(ctx);
+		}
+		if (step.next() == RaidLogic.Phase.DEPOSIT) {
+			depositDone = false;
+			RaidConfig cfg = ctx.cfg().raid;
+			// keep the bottles (the next raids) and the usual tools/food/totems
+			deposit = cfg.chest != null
+					? new DepositProcess(RaidTask::keepForRaids, new BlockPos(cfg.chest.x(), cfg.chest.y(), cfg.chest.z()), cfg.chest.dimension())
+					: new DepositProcess(RaidTask::keepForRaids);
+			RaidEvents.log(RaidEvents.Type.RAID_DEPOSIT, "to=" + (cfg.chest != null ? "raid_chest" : "home"));
+		}
+		phase(ctx, step.next());
+	}
+
+	private TaskStatus finish(boolean ok, String reason) {
+		doneOk = ok;
+		doneReason = reason;
+		phase = RaidLogic.Phase.DONE;
+		return end();
+	}
+
+	private TaskStatus end() {
+		String msg = (doneReason == null ? "done" : doneReason) + " - " + won + " raid(s) won" + (lost > 0 ? ", " + lost + " lost" : "")
+				+ ", +" + emeralds + " emeralds, +" + totems + " totems, " + bottlesLeft + " bottle(s) left";
+		return doneOk ? TaskStatus.done(msg) : TaskStatus.failed(msg);
+	}
+
+	// ------------------------------------------------------------------ travel / spot
+
+	/** Standing on the spot block (feet in its column, at most a jump above it). */
+	boolean atSpot(LocalPlayer p) {
+		return p.getBlockX() == spot.getX() && p.getBlockZ() == spot.getZ() && p.getY() >= spot.getY() - 0.5
+				&& p.getY() < spot.getY() + 1.5;
+	}
+
+	private double drift(LocalPlayer p) {
+		double dx = p.getX() - (spot.getX() + 0.5);
+		double dz = p.getZ() - (spot.getZ() + 0.5);
+		return Math.sqrt(dx * dx + dz * dz);
+	}
+
+	private TaskStatus travel(BotContext ctx) {
+		LocalPlayer p = ctx.player();
+		if (atSpot(p)) {
+			BaritoneBridge.cancelAll();
+			return null;
+		}
+		boolean issuedLongAgo = ctx.tick() - travelIssued > TRAVEL_RETRY;
+		if (issuedLongAgo && !BaritoneBridge.isGoalActive()) {
+			if (travelIssued > 0 && ++travelRetries > MAX_TRAVEL_RETRIES) {
+				boolean inZone = FarmProtection.nearAnyZone(ctx);
+				return finish(false, inZone ? "can't reach the raid spot without breaking blocks"
+						: "cannot reach the raid spot " + spot.toShortString());
+			}
+			travelIssued = ctx.tick();
+			if (!BaritoneBridge.goTo(spot)) {
+				return finish(false, "Baritone unavailable");
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Stand on the spot: walk back (no breaking: farm zone) when pushed off; stop moving otherwise. While
+	 * jumping the small hops are expected.
+	 */
+	private void holdSpot(BotContext ctx, boolean jumping) {
+		LocalPlayer p = ctx.player();
+		if (atSpot(p)) {
+			if (BaritoneBridge.isPathing()) {
+				BaritoneBridge.cancelAll();
+			}
+			return;
+		}
+		if (!jumping || p.onGround()) {
+			if (ctx.tick() - travelIssued > 20 && !BaritoneBridge.isGoalActive()) {
+				travelIssued = ctx.tick();
+				BaritoneBridge.goTo(spot);
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ drink
+
+	private void drink(BotContext ctx) {
+		LocalPlayer p = ctx.player();
+		if (RaidWorld.omen(p) != RaidLogic.Omen.NONE) {
+			if (!drinkFailed && drinkStarted) {
+				var e = p.getEffect(net.minecraft.world.effect.MobEffects.BAD_OMEN);
+				int level = e == null ? 0 : e.getAmplifier() + 1;
+				RaidEvents.log(RaidEvents.Type.RAID_DRINK, "level=" + level + " bottles_left=" + RaidWorld.bottles(p).size());
+				drinkStarted = false;
+			}
+			UseKey.release(ctx.mc());
+			return;
+		}
+		if (!drinkStarted) {
+			int slot = RaidLogic.chooseBottle(RaidWorld.bottles(p), ctx.cfg().raid.preferredLevel);
+			if (slot < 0) {
+				drinkFailed = true;
+				return;
+			}
+			if (!InventoryUtil.canClick(p) || p.isUsingItem()) {
+				return;
+			}
+			int hb = InventoryUtil.select(ctx.mc(), p, slot);
+			if (hb < 0 || !Ids.of(p.getMainHandItem()).equals("minecraft:ominous_bottle")) {
+				return; // swapped into the hotbar this tick: drink next tick
+			}
+			ctx.mc().gameMode.useItem(p, InteractionHand.MAIN_HAND);
+			if (p.isUsingItem()) {
+				UseKey.hold(ctx.mc());
+				drinkStarted = true;
+				drinkEnded = -1;
+				phaseStart = ctx.tick();
+			} else if (ctx.tick() - phaseStart > DRINK_TIMEOUT) {
+				drinkFailed = true;
+			}
+			return;
+		}
+		if (p.isUsingItem()) {
+			if (ctx.tick() - phaseStart > DRINK_TIMEOUT) {
+				UseKey.release(ctx.mc());
+				ctx.mc().gameMode.releaseUsingItem(p);
+				drinkFailed = true;
+			}
+			return;
+		}
+		UseKey.release(ctx.mc());
+		if (drinkEnded < 0) {
+			drinkEnded = ctx.tick();
+		} else if (ctx.tick() - drinkEnded > 40) {
+			drinkFailed = true; // drunk but no Bad Omen / Raid Omen appeared
+		}
+	}
+
+	// ------------------------------------------------------------------ fight
+
+	private TaskStatus fight(BotContext ctx, List<LivingEntity> raiders) {
+		LocalPlayer p = ctx.player();
+		double d = drift(p);
+		if (d > MAX_DRIFT || Math.abs(p.getY() - spot.getY()) > 2.5) {
+			// knocked off the spot: walk back (the farm zone forbids breaking), never chase anything
+			lowerShield(ctx);
+			if (driftSince < 0) {
+				driftSince = ctx.tick();
+			}
+			if (!walkingBack || ctx.tick() - travelIssued > TRAVEL_RETRY && !BaritoneBridge.isGoalActive()) {
+				walkingBack = true;
+				travelIssued = ctx.tick();
+				BaritoneBridge.goTo(spot);
+			}
+			if (ctx.tick() - driftSince > WALK_BACK_TIMEOUT) {
+				return finish(false, "knocked " + Math.round(d) + " blocks off the raid spot and cannot walk back without breaking blocks");
+			}
+		} else {
+			driftSince = -1;
+			if (walkingBack && d <= 0.8) {
+				walkingBack = false;
+				BaritoneBridge.cancelAll();
+			}
+		}
+		LivingEntity t = target(ctx, raiders);
+		if (t == null) {
+			aimedId = -1;
+			if (shieldNeeded(ctx, raiders)) {
+				raiseShield(ctx);
+			} else {
+				lowerShield(ctx);
+			}
+			return null;
+		}
+		attack(ctx, t);
+		return null;
+	}
+
+	/** Nearest raid target in reach (raiders and vexes only; never villagers, golems, players, named/tamed). */
+	private static LivingEntity target(BotContext ctx, List<LivingEntity> raiders) {
+		LocalPlayer p = ctx.player();
+		List<RaidLogic.Candidate> cands = new ArrayList<>();
+		for (LivingEntity e : raiders) {
+			cands.add(new RaidLogic.Candidate(e.getId(), RaidWorld.kind(e), e.hasCustomName(), RaidWorld.owned(e),
+					p.isWithinEntityInteractionRange(e, 0.0) && p.hasLineOfSight(e), e.distanceToSqr(p)));
+		}
+		int id = RaidLogic.target(cands);
+		for (LivingEntity e : raiders) {
+			if (e.getId() == id) {
+				return e;
+			}
+		}
+		return null;
+	}
+
+	private void attack(BotContext ctx, LivingEntity t) {
+		LocalPlayer p = ctx.player();
+		boolean sweep = SweepGuard.wouldSweepBystanders(ctx, t);
+		int slot = bestWeapon(ctx, !sweep);
+		if (slot >= 0 && p.getInventory().getSelectedSlot() != slot) {
+			InventoryUtil.select(ctx.mc(), p, slot);
+		} else if (slot < 0) {
+			bareHands(ctx);
+		}
+		Look.at(p, new Vec3(t.getX(), t.getY() + t.getBbHeight() * 0.5, t.getZ()));
+		if (aimedId != t.getId()) {
+			aimedId = t.getId();
+			aimedSince = ctx.tick(); // hit one tick after turning at the earliest
+			return;
+		}
+		boolean ready = p.getAttackStrengthScale(0.5f) >= MIN_ATTACK_STRENGTH;
+		if (!ready) {
+			raiseShield(ctx);
+			return;
+		}
+		if (shieldUp) {
+			lowerShield(ctx); // never swing with the shield raised: attack next tick
+			return;
+		}
+		if (ctx.tick() <= aimedSince) {
+			return;
+		}
+		ItemStack held = p.getMainHandItem();
+		if (held.isDamageableItem() && !ToolGuard.usable(held, ctx.cfg().toolLimits())) {
+			return; // never hit with a retired tool
+		}
+		if (sweep && ItemRanks.isSword(Ids.of(held))) {
+			return;
+		}
+		ctx.mc().gameMode.attack(p, t);
+		p.swing(InteractionHand.MAIN_HAND, held.getAttackAnimation(), false);
+		p.connection.send(ServerboundPunchPacket.INSTANCE);
+		ctx.bot().stats().attacks++;
+		var key = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t.getType());
+		Log.event(Events.Type.ATTACKED, (key == null ? "unknown" : key.toString()) + " id=" + t.getId() + " hp=" + Math.round(t.getHealth())
+				+ " weapon=" + (held.isEmpty() ? "hand" : Ids.shortId(Ids.of(held))) + " raid=true");
+	}
+
+	private static int bestWeapon(BotContext ctx, boolean allowSwords) {
+		List<ToolPolicy.Tool> tools = new ArrayList<>();
+		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
+			ItemStack s = InventoryUtil.get(ctx.player(), i);
+			if (!s.isEmpty() && s.isDamageableItem()) {
+				tools.add(ToolGuard.describe(i, s));
+			}
+		}
+		return ToolPolicy.chooseWeapon(tools, ctx.cfg().toolLimits(), allowSwords);
+	}
+
+	private static void bareHands(BotContext ctx) {
+		LocalPlayer p = ctx.player();
+		ItemStack held = p.getMainHandItem();
+		if (held.isEmpty() || !held.isDamageableItem()) {
+			return;
+		}
+		for (int h = 0; h < InventoryUtil.HOTBAR_SIZE; h++) {
+			ItemStack s = InventoryUtil.get(p, h);
+			if (s.isEmpty() || !s.isDamageableItem()) {
+				p.getInventory().setSelectedSlot(h);
+				return;
+			}
+		}
+	}
+
+	/** Pillagers shooting from a distance (in sight): block with the shield while nothing is in reach. */
+	private static boolean shieldNeeded(BotContext ctx, List<LivingEntity> raiders) {
+		LocalPlayer p = ctx.player();
+		for (LivingEntity e : raiders) {
+			if (e instanceof Pillager && e.distanceToSqr(p) <= SHIELD_RADIUS * SHIELD_RADIUS && p.hasLineOfSight(e)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void raiseShield(BotContext ctx) {
+		LocalPlayer p = ctx.player();
+		if (shieldUp || p.isUsingItem() || p.getOffhandItem().getItem() != Items.SHIELD
+				|| !ToolGuard.usable(p.getOffhandItem(), ctx.cfg().toolLimits())) {
+			return;
+		}
+		ctx.mc().gameMode.useItem(p, InteractionHand.OFF_HAND);
+		if (p.isUsingItem()) {
+			UseKey.hold(ctx.mc());
+			shieldUp = true;
+		}
+	}
+
+	private void lowerShield(BotContext ctx) {
+		if (shieldUp) {
+			shieldUp = false;
+			UseKey.release(ctx.mc());
+			if (ctx.player().isUsingItem()) {
+				ctx.mc().gameMode.releaseUsingItem(ctx.player());
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ loot / deposit
+
+	private boolean lootFinished;
+
+	private boolean lootFinished(BotContext ctx) {
+		return lootFinished;
+	}
+
+	private void loot(BotContext ctx) {
+		LocalPlayer p = ctx.player();
+		boolean keepCrossbows = ctx.cfg().raid.keepCrossbows;
+		List<ItemEntity> items = ctx.level().getEntitiesOfClass(ItemEntity.class,
+				new AABB(spot).inflate(LOOT_RADIUS, 3, LOOT_RADIUS),
+				ie -> ie.isAlive() && RaidLogic.wantedLoot(Ids.of(ie.getItem()), keepCrossbows)
+						&& FarmProtection.zones().stream().anyMatch(z -> z.contains(spotDim, ie.getBlockX(), ie.getBlockY(), ie.getBlockZ())));
+		lootFinished = false;
+		if (items.isEmpty() || ctx.tick() - phaseStart > LOOT_TIMEOUT || InventoryUtil.freeSlots(p) == 0) {
+			BaritoneBridge.cancelAll();
+			int e = count(ctx, Items.EMERALD) - emeraldsBefore;
+			int t = count(ctx, Items.TOTEM_OF_UNDYING) - totemsBefore;
+			if (e > 0 || t > 0) {
+				emeralds += Math.max(0, e);
+				totems += Math.max(0, t);
+				RaidEvents.log(RaidEvents.Type.RAID_LOOT, "emeralds=" + Math.max(0, e) + " totems=" + Math.max(0, t));
+			}
+			emeraldsBefore = count(ctx, Items.EMERALD);
+			totemsBefore = count(ctx, Items.TOTEM_OF_UNDYING);
+			equipTotem(ctx);
+			needDeposit = RaidLogic.needDeposit(InventoryUtil.MAIN_SIZE - InventoryUtil.freeSlots(p), InventoryUtil.MAIN_SIZE,
+					ctx.cfg().raid.depositAt);
+			lootFinished = true;
+			return;
+		}
+		ItemEntity nearest = items.get(0);
+		for (ItemEntity ie : items) {
+			if (ie.distanceToSqr(p) < nearest.distanceToSqr(p)) {
+				nearest = ie;
+			}
+		}
+		if (nearest != lootTarget || ctx.tick() - lootIssued > 40) {
+			lootTarget = nearest;
+			lootIssued = ctx.tick();
+			BaritoneBridge.goNear(nearest.blockPosition(), 0);
+		}
+	}
+
+	/** raid.equipTotem: a totem into an empty offhand (a shield there stays). */
+	private static void equipTotem(BotContext ctx) {
+		LocalPlayer p = ctx.player();
+		if (!ctx.cfg().raid.equipTotem || !p.getOffhandItem().isEmpty() || !InventoryUtil.canClick(p)) {
+			return;
+		}
+		int slot = InventoryUtil.find(p, s -> s.getItem() == Items.TOTEM_OF_UNDYING);
+		if (slot >= 0) {
+			ctx.mc().gameMode.handleContainerInput(p.inventoryMenu.containerId, InventoryUtil.menuSlot(slot), 40, ContainerInput.SWAP, p);
+			Log.info("raid: totem of undying into the offhand");
+		}
+	}
+
+	private static int count(BotContext ctx, net.minecraft.world.item.Item item) {
+		return InventoryUtil.count(ctx.player(), Set.of(item));
+	}
+
+	/** Never deposited by the raid farm: ominous bottles (the next raids). */
+	static boolean keepForRaids(ItemStack s) {
+		return Ids.of(s).equals("minecraft:ominous_bottle");
+	}
+
+	private TaskStatus depositTick(BotContext ctx) {
+		TaskStatus st = deposit.tick(ctx);
+		if (st.state() == TaskStatus.State.RUNNING) {
+			return null;
+		}
+		deposit.abort(ctx);
+		deposit = null;
+		depositDone = true;
+		needDeposit = false;
+		if (st.state() == TaskStatus.State.FAILED) {
+			return finish(false, "deposit failed: " + st.message());
+		}
+		ctx.bot().stats().deposits++;
+		return null;
+	}
+
+	// ------------------------------------------------------------------ SpotHolder (Defend / Flee)
+
+	private boolean holdsSpot(BotContext ctx) {
+		return spot != null && phase != RaidLogic.Phase.TRAVEL && phase != RaidLogic.Phase.DEPOSIT && phase != RaidLogic.Phase.DONE
+				&& ctx.dimension().equals(spotDim) && drift(ctx.player()) <= ctx.cfg().raid.protectRadius;
+	}
+
+	@Override
+	public boolean constrainsMovement(BotContext ctx) {
+		return holdsSpot(ctx);
+	}
+
+	/**
+	 * Defend leaves raiders and vexes to this task (it fights them from the spot) and ignores anything it
+	 * cannot hit from where it stands; a creeper about to explode is never ignored.
+	 */
+	@Override
+	public boolean defendIgnores(BotContext ctx, LivingEntity e) {
+		if (!holdsSpot(ctx)) {
+			return false;
+		}
+		if (e instanceof Creeper c && (c.getSwelling(1.0f) > 0.0f || c.getSwellDir() > 0)) {
+			return false;
+		}
+		LocalPlayer p = ctx.player();
+		return RaidWorld.isTarget(e) || !(p.isWithinEntityInteractionRange(e, 0.0) && p.hasLineOfSight(e));
+	}
+
+	@Override
+	public BlockPos approachCell(BotContext ctx, Vec3 target) {
+		return null; // never leave the spot to chase anything
+	}
+
+	@Override
+	public BlockPos evadeCell(BotContext ctx, BlockPos creeper) {
+		return retreatCell(ctx, List.of(creeper));
+	}
+
+	@Override
+	public boolean mayRunAway() {
+		return false; // never leave the farm
+	}
+
+	/** Low health (e.g. a ravager): a standable cell within 2 blocks of the spot, away from the threats; else stay. */
+	@Override
+	public BlockPos retreatCell(BotContext ctx, List<BlockPos> threats) {
+		if (threats.isEmpty()) {
+			return null;
+		}
+		List<int[]> cells = new ArrayList<>();
+		for (int dx = -2; dx <= 2; dx++) {
+			for (int dz = -2; dz <= 2; dz++) {
+				for (int dy = -1; dy <= 1; dy++) {
+					BlockPos c = spot.offset(dx, dy, dz);
+					if (standable(ctx, c)) {
+						cells.add(new int[] {c.getX(), c.getY(), c.getZ()});
+					}
+				}
+			}
+		}
+		BlockPos me = ctx.player().blockPosition();
+		int i = SafeRetreat.choose(cells, new int[] {me.getX(), me.getY(), me.getZ()},
+				threats.stream().map(t -> new int[] {t.getX(), t.getY(), t.getZ()}).toList(), 4, 1);
+		return i < 0 ? null : new BlockPos(cells.get(i)[0], cells.get(i)[1], cells.get(i)[2]);
+	}
+
+	private static boolean standable(BotContext ctx, BlockPos c) {
+		var level = ctx.level();
+		return level.getBlockState(c.below()).isFaceSturdy(level, c.below(), Direction.UP)
+				&& level.getBlockState(c).getCollisionShape(level, c).isEmpty()
+				&& level.getBlockState(c.above()).getCollisionShape(level, c.above()).isEmpty()
+				&& level.getFluidState(c).isEmpty() && level.getFluidState(c.below()).isEmpty();
+	}
+}
