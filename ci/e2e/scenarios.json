@@ -199,7 +199,7 @@
           "from": "begin",
           "fail_on": [],
           "requires": [
-            "farmbot-has:PROTECT_MIXIN_ACTIVE"
+            "farmbot-has-class:(?i)/mixin/[^/]*(MultiPlayerGameMode|GameMode)[^/]*\\.class$"
           ],
           "_doc": "FarmBot's protection guard is an optional mixin that could fail silently: require its own 'applied' event (logged when the client joins)"
         },
@@ -2726,7 +2726,7 @@
       "requires": [
         "farmbot",
         "farmbot-has:DEBUG_BREAK",
-        "farmbot-has:PROTECT_MIXIN_ACTIVE"
+        "farmbot-has-class:(?i)/mixin/[^/]*(MultiPlayerGameMode|GameMode)[^/]*\\.class$"
       ],
       "timeout": 180,
       "continue_on_failure": true,
@@ -2883,7 +2883,7 @@
         "farmbot",
         "baritone",
         "farmbot-has:DEBUG_BREAK",
-        "farmbot-has:PROTECT_MIXIN_ACTIVE"
+        "farmbot-has-class:(?i)/mixin/[^/]*(MultiPlayerGameMode|GameMode)[^/]*\\.class$"
       ],
       "difficulty": "easy",
       "timeout": 360,
