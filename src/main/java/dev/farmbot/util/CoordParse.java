@@ -14,6 +14,12 @@ public final class CoordParse {
 			return null;
 		}
 		String t = s.replace(',', '.');
+		if (t.charAt(0) == '+') {
+			t = t.substring(1);
+			if (t.isEmpty() || t.charAt(0) == '-') {
+				return null;
+			}
+		}
 		int i = t.charAt(0) == '-' ? 1 : 0;
 		int digits = 0;
 		boolean dot = false;
