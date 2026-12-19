@@ -1,0 +1,6 @@
+{
+  "name": "basic",
+  "only": "S2,S3,S4,S5,S6",
+  "owner": false,
+  "exclude": ""
+}

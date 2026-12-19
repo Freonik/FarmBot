@@ -1,0 +1,15 @@
+==> baritone: OK [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+743b04ce1b7b95176923784a9f874278b0b6175ba14cf41e62c3a82f7b3f08d9  /tmp/e2e-work/candidates/baritone.jar
+{
+  "jar": "/tmp/e2e-work/candidates/baritone.jar",
+  "valid": true,
+  "id": "baritone-meteor",
+  "version": "26.4-SNAPSHOT",
+  "minecraft": ">=26.4 <26.5",
+  "depends": [
+    "fabricloader",
+    "minecraft"
+  ],
+  "provides": [],
+  "environment": "*"
+}

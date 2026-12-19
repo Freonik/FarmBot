@@ -1,0 +1,228 @@
+[11:37:20] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[11:37:20] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[11:37:20] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[11:37:20] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[11:37:20] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[11:37:20] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[11:37:20] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[11:37:20] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[11:37:20] [Render thread/INFO]: Command from console: setmobspot clear
+[11:37:20] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[11:37:20] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[11:37:20] [Render thread/INFO]: Command from console: setmobchest clear
+[11:37:20] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[11:37:20] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[11:37:24] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[11:37:24] [Render thread/INFO]: Command from console: sethome
+[11:37:24] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[11:37:24] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[11:37:38] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Suit Up]
+[11:37:39] [Render thread/INFO]: Loaded 10 advancements
+[11:37:43] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot
+[11:37:43] [Render thread/INFO]: FARMBOT_EVENT RAID_SPOT_SET pos=0,-60,0 dim=minecraft:overworld
+[11:37:43] [Render thread/INFO]: FarmBot reply [console]: Raid spot set to 0 -60 0 (minecraft:overworld); farm protection 32 blocks around it
+[11:37:43] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot set to 0 -60 0 (minecraft:overworld); farm protection 32 blocks around it
+[11:37:43] [Render thread/INFO]: farm protection: 1 raid zone(s) active: [raid spot zone around 0 -60 0 (32/16)]
+[11:37:43] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidkill 1 -61 0
+[11:37:43] [Render thread/INFO]: FarmBot reply [console]: Raid kill cell set to 1 -61 0 (minecraft:overworld)
+[11:37:43] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid kill cell set to 1 -61 0 (minecraft:overworld)
+[11:37:45] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb raid 1
+[11:37:45] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED raid 1
+[11:37:45] [Render thread/INFO]: raid: farming at 0, -60, 0, target 1 raids, 2 bottle(s)
+[11:37:45] [Render thread/INFO]: FarmBot reply [console]: Started: raid 1
+[11:37:45] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: raid 1
+[11:37:45] [Render thread/INFO]: raid: TRAVEL -> SETTLE
+[11:37:45] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[11:37:45] [Render thread/INFO]: raid: SETTLE -> DRINK
+[11:37:47] [Render thread/INFO]: FARMBOT_EVENT RAID_DRINK level=1 bottles_left=1
+[11:37:47] [Render thread/INFO]: raid: DRINK -> TRIGGER
+[11:37:47] [Render thread/INFO]: Loaded 32 advancements
+[11:37:47] [Render thread/INFO]: raid: TRIGGER -> ARMED
+[11:37:48] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:37:48] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:37:48] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:37:48] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:37:48] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[11:37:48] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[11:37:48] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[11:37:48] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[11:37:48] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 19ms
+[11:38:17] [Render thread/INFO]: FARMBOT_EVENT RAID_STARTED raid=1 bar=active raiders=0
+[11:38:17] [Render thread/INFO]: FarmBot reply [console]: Raid 1 started.
+[11:38:17] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid 1 started.
+[11:38:17] [Render thread/INFO]: raid: ARMED -> FIGHT
+[11:38:49] [Render thread/INFO]: FARMBOT_EVENT RAID_WAVE wave=1 raiders=1
+[11:38:49] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=-1@2493 in_reach=0 raiders=1 has_shield=true shield=false reason=-
+[11:38:50] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=-1@2513 in_reach=0 raiders=1 has_shield=true shield=false reason=-
+[11:38:51] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=-1@2533 in_reach=0 raiders=1 has_shield=true shield=false reason=-
+[11:38:52] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=-1@2553 in_reach=0 raiders=1 has_shield=true shield=false reason=-
+[11:38:52] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:pillager id=17 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:38:52] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Monster Hunter]
+[11:38:52] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:pillager id=18 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:38:52] [Render thread/INFO]: Loaded 75 advancements
+[11:38:52] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:pillager id=19 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:38:53] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=19@14 in_reach=0 raiders=2 has_shield=true shield=false reason=kills_now
+[11:38:54] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=19@34 in_reach=0 raiders=2 has_shield=true shield=false reason=kills_now
+[11:38:55] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=19@54 in_reach=0 raiders=3 has_shield=true shield=false reason=kills_now
+[11:38:56] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=19@74 in_reach=0 raiders=3 has_shield=true shield=false reason=kills_now
+[11:38:57] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:pillager id=29 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:38:57] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:vindicator id=33 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:38:57] [Render thread/INFO]: Loaded 75 advancements
+[11:38:57] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=0.12 ready=false aimed=33@2 in_reach=0 raiders=3 has_shield=true shield=false reason=kills_now
+[11:38:57] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:witch id=38 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:38:57] [Render thread/INFO]: Loaded 75 advancements
+[11:38:57] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:evoker id=45 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:38:57] [Render thread/INFO]: Loaded 75 advancements
+[11:38:58] [Render thread/INFO]: Loaded 86 advancements
+[11:38:58] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:pillager id=49 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:38:58] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:vindicator id=53 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:38:58] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=attack target=vindicator:53:hp1.0 strength=0.12 ready=true aimed=53@2 in_reach=1 raiders=4 has_shield=true shield=false reason=kills_now
+[11:38:58] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:vindicator id=53 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:38:58] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:witch id=58 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:38:58] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:witch id=58 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:38:58] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:evoker id=65 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:38:59] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:pillager id=69 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:38:59] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=attack target=vindicator:73:hp1.0 strength=0.52 ready=true aimed=73@1 in_reach=1 raiders=4 has_shield=true shield=true reason=kills_now
+[11:38:59] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:vindicator id=73 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:38:59] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:witch id=78 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:38:59] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:pillager id=84 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:39:00] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:pillager id=88 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:39:00] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=0.44 ready=false aimed=88@6 in_reach=0 raiders=3 has_shield=true shield=false reason=kills_now
+[11:39:01] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=88@26 in_reach=0 raiders=3 has_shield=true shield=false reason=kills_now
+[11:39:02] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=88@46 in_reach=0 raiders=4 has_shield=true shield=false reason=kills_now
+[11:39:03] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:pillager id=12 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:39:03] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=attack target=pillager:12:hp1.0 strength=0.12 ready=true aimed=12@2 in_reach=5 raiders=5 has_shield=true shield=false reason=full_sweep
+[11:39:03] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:pillager id=12 hp=1 weapon=diamond_sword raid=true sweep=true
+[11:39:03] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Voluntary Exile]
+[11:39:03] [Render thread/INFO]: Loaded 87 advancements
+[11:39:04] [Render thread/INFO]: FARMBOT_EVENT TOOL_LOW minecraft:crossbow 82/465
+[11:39:04] [Render thread/INFO]: FarmBot notice: crossbow is below 25% durability (82/465)
+[11:39:04] [Render thread/INFO]: [System] [CHAT] [FarmBot] crossbow is below 25% durability (82/465)
+[11:39:04] [Render thread/INFO]: FARMBOT_EVENT TOOL_LOW minecraft:crossbow 71/465
+[11:39:04] [Render thread/INFO]: FarmBot notice: crossbow is below 25% durability (71/465)
+[11:39:04] [Render thread/INFO]: [System] [CHAT] [FarmBot] crossbow is below 25% durability (71/465)
+[11:39:20] [Render thread/INFO]: FARMBOT_EVENT RAID_WAVE wave=2 raiders=6
+[11:39:20] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=block target=vindicator:105:hp24.0 strength=1.00 ready=false aimed=12@348 in_reach=6 raiders=6 has_shield=true shield=false reason=kills_now
+[11:39:20] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:vindicator id=105 hp=24 weapon=diamond_sword raid=true sweep=true
+[11:39:38] [Render thread/INFO]: FARMBOT_EVENT RAID_WAVE wave=3 raiders=3
+[11:39:38] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=block target=pillager:120:hp24.0 strength=1.00 ready=false aimed=105@351 in_reach=3 raiders=3 has_shield=true shield=false reason=full_sweep
+[11:39:38] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:pillager id=120 hp=24 weapon=diamond_sword raid=true sweep=true
+[11:40:08] [Render thread/INFO]: FARMBOT_EVENT RAID_WAVE wave=4 raiders=1
+[11:40:08] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@601 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:09] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@621 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:10] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@641 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:11] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@661 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:12] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@681 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:13] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@701 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:14] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@721 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:15] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@741 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:16] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@761 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:17] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@781 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:18] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@801 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:19] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@821 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:20] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@841 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:21] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@861 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:22] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@881 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:23] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@901 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:24] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@921 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:25] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@941 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:26] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@961 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:27] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@981 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:28] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1001 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:29] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1021 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:30] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1041 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:31] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1061 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:32] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1081 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:33] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1101 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:34] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1121 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:35] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1141 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:36] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1161 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:37] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1181 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:38] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1201 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:39] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1221 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:40] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1241 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:41] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1261 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:42] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1281 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:43] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1301 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:44] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1321 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:45] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1341 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:46] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1361 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:47] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1381 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:48] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1401 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:49] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1421 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:50] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1441 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:51] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1461 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:52] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1481 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:53] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1501 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:54] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1521 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:55] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1541 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:56] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1561 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:57] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1581 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:58] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1601 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:40:59] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1621 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:00] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1641 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:01] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1661 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:02] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1681 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:03] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1701 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:04] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1721 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:05] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1741 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:06] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1761 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:07] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1781 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:08] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1801 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:09] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1821 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:10] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1841 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:11] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1861 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:12] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1881 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:13] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1901 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:14] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1921 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:15] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1941 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:16] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1961 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:17] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@1981 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:18] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2001 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:19] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2021 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:20] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2041 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:21] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2061 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:22] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2081 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:23] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2101 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:24] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2121 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:25] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2141 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:26] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2161 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:27] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2181 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:28] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2201 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:29] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2221 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:30] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2241 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:31] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2261 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:32] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2281 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:33] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2301 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:34] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2321 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:35] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2341 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:36] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2361 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:36] [baritone-pool-0/INFO]: [STDOUT]: Loading region 0,0 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:41:36] [baritone-pool-0/INFO]: [STDOUT]: Loaded region successfully in 28ms
+[11:41:37] [Render thread/INFO]: FARMBOT_EVENT RAID_FIGHT_DECISION action=idle target=none strength=1.00 ready=false aimed=120@2381 in_reach=0 raiders=1 has_shield=true shield=false reason=full_sweep
+[11:41:37] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[11:41:37] [Render thread/INFO]: Command from console: stop
+[11:41:37] [Render thread/INFO]: FARMBOT_EVENT RAID_DONE won=0 lost=0 waves=4 emeralds=0 totems=0 bottles_left=1 reason=stopped
+[11:41:37] [Render thread/INFO]: FARMBOT_EVENT TASK_FAILED raid 1 reason=cancelled: stop command
+[11:41:37] [Render thread/INFO]: FarmBot reply [console]: Stopped: raid 1 - cancelled: stop command [0 raid(s) won, 4 wave(s), 1 bottle(s) left, +0 emeralds, +0 totems - fight]
+[11:41:37] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped: raid 1 - cancelled: stop command [0 raid(s) won, 4 wave(s), 1 bottle(s) left, +0 emeralds, +0 totems - fight]
+[11:41:37] [Render thread/INFO]: Restored original Baritone settings
+[11:41:37] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[11:41:37] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[11:41:39] [Render thread/INFO]: Villager Villager['Villager'/2, l='ClientLevel', x=-1.03, y=-59.44, z=9.69] died, message: 'Villager died'
+[11:41:39] [Render thread/INFO]: Villager Villager['Farmer'/3, l='ClientLevel', x=3.52, y=-60.00, z=10.30] died, message: 'Farmer died'
+[11:41:39] [Render thread/INFO]: Villager Villager['Villager'/4, l='ClientLevel', x=-1.91, y=-59.44, z=9.62] died, message: 'Villager died'
+[11:41:39] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[11:41:39] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[11:41:39] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[11:41:39] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[11:41:39] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[11:41:39] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[11:41:39] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[11:41:39] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[11:41:39] [Render thread/INFO]: Command from console: setmobspot clear
+[11:41:39] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[11:41:39] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[11:41:39] [Render thread/INFO]: Command from console: setmobchest clear
+[11:41:39] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[11:41:39] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests

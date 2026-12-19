@@ -1,0 +1,86 @@
+[11:38:31] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[11:38:31] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[11:38:31] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[11:38:31] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[11:38:31] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[11:38:31] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[11:38:31] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[11:38:31] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[11:38:31] [Render thread/INFO]: Command from console: setmobspot clear
+[11:38:31] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[11:38:31] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[11:38:31] [Render thread/INFO]: Command from console: setmobchest clear
+[11:38:31] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[11:38:31] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[11:38:35] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[11:38:35] [Render thread/INFO]: Command from console: sethome
+[11:38:35] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[11:38:35] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[11:38:41] [Render thread/INFO]: Loaded 21 advancements
+[11:38:43] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:38:43] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:38:43] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:38:43] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:38:43] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[11:38:43] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[11:38:43] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[11:38:43] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[11:38:43] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 20ms
+[11:38:45] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setpen 4
+[11:38:45] [Render thread/INFO]: Command from console: setpen 4
+[11:38:45] [Render thread/INFO]: FarmBot reply [console]: pen set: -4 -64 -4 .. 4 -56 4 (minecraft:overworld)
+[11:38:45] [Render thread/INFO]: [System] [CHAT] [FarmBot] pen set: -4 -64 -4 .. 4 -56 4 (minecraft:overworld)
+[11:38:47] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb animals cow
+[11:38:47] [Render thread/INFO]: Command from console: animals cow
+[11:38:47] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED animals cow
+[11:38:47] [Render thread/INFO]: FarmBot reply [console]: Started: animals cow
+[11:38:47] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: animals cow
+[11:38:47] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[11:38:47] [Render thread/INFO]: animals cow: 4 found, cull [], breed [80, 81, 82, 83]
+[11:38:47] [Render thread/INFO]: FARMBOT_EVENT BRED type=cow id=80
+[11:38:47] [Render thread/INFO]: FARMBOT_EVENT BRED type=cow id=81
+[11:38:48] [Render thread/INFO]: FARMBOT_EVENT BRED type=cow id=82
+[11:38:48] [Render thread/INFO]: FARMBOT_EVENT BRED type=cow id=83
+[11:38:50] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE animals cow bred=4 killed=0
+[11:38:50] [Render thread/INFO]: FarmBot reply [console]: Done: animals cow - bred=4 killed=0
+[11:38:50] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: animals cow - bred=4 killed=0
+[11:38:50] [Render thread/INFO]: Restored original Baritone settings
+[11:38:50] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [The Parrots and the Bats]
+[11:38:50] [Render thread/INFO]: Loaded 23 advancements
+[11:38:58] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[11:38:58] [Render thread/INFO]: Command from console: stop
+[11:38:58] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[11:38:58] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[11:39:01] [Render thread/INFO]: Loaded 30 advancements
+[11:39:03] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb animals cow
+[11:39:03] [Render thread/INFO]: Command from console: animals cow
+[11:39:03] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED animals cow
+[11:39:03] [Render thread/INFO]: FarmBot reply [console]: Started: animals cow
+[11:39:03] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: animals cow
+[11:39:03] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[11:39:03] [Render thread/INFO]: animals cow: 8 found, cull [94, 95], breed [96, 97, 98, 99]
+[11:39:10] [Render thread/INFO]: Loaded 70 advancements
+[11:39:10] [Render thread/INFO]: FARMBOT_EVENT KILLED type=cow id=94
+[11:39:11] [Render thread/INFO]: Loaded 73 advancements
+[11:39:13] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:39:13] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:39:13] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:39:13] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:39:13] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[11:39:13] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[11:39:13] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[11:39:13] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[11:39:13] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 20ms
+[11:39:17] [Render thread/INFO]: FARMBOT_EVENT KILLED type=cow id=95
+[11:39:17] [Render thread/INFO]: FARMBOT_EVENT BRED type=cow id=96
+[11:39:17] [Render thread/INFO]: FARMBOT_EVENT BRED type=cow id=97
+[11:39:17] [Render thread/INFO]: FARMBOT_EVENT BRED type=cow id=98
+[11:39:17] [Render thread/INFO]: FARMBOT_EVENT BRED type=cow id=99
+[11:39:19] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE animals cow bred=4 killed=2
+[11:39:19] [Render thread/INFO]: FarmBot reply [console]: Done: animals cow - bred=4 killed=2
+[11:39:19] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: animals cow - bred=4 killed=2
+[11:39:19] [Render thread/INFO]: Restored original Baritone settings
+[11:39:31] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[11:39:31] [Render thread/INFO]: Command from console: stop
+[11:39:31] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[11:39:31] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

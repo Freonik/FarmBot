@@ -1,0 +1,14 @@
+Shard raid summary  (2026-12-19T11:41:41+00:00)
+commit: 73459cdd7c1068e61251105531c9774906560273  ref: main
+minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+render mode used: xvfb-egl  attempts: xvfb-egl: joined
+mods:
+  fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+  baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+  farmbot     OK          farmbot 0.1.0  [explicit] built from checked-out main (73459cd)
+
+S0 smoke .......................... PASS (31.7s)
+S22 raid farm ..................... PASS (257.3s) -- INFO e2e_tick3 (server ticks): 3/3 dead; arrivals spread 0.00s; all dead 0.30s after the last arrival, 0.30s after the first; max 1 deaths in one tick | INFO e2e_wave13 (server ticks): 13/13 dead; arrivals spread 3.05s; all dead 0.25s after the last arrival, 3.30s after the first; all evokers dead 0.85s after the first arrival; all witches dead 0.55s after the first arrival; max 1 deaths in one tick | optional not met: repeat: /FARMBOT_EVENT RAID_WON/ not seen within 150s
+LOG full client log scan (mixin/crash) .. PASS (0s)
+
+RESULT: PASS

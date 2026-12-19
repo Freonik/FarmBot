@@ -1,0 +1,16 @@
+Shard mine summary  (2026-12-19T11:39:15+00:00)
+commit: 73459cdd7c1068e61251105531c9774906560273  ref: main
+minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+render mode used: xvfb-egl  attempts: xvfb-egl: joined
+mods:
+  fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+  baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+  farmbot     OK          farmbot 0.1.0  [explicit] built from checked-out main (73459cd)
+
+S0 smoke .......................... PASS (31.8s)
+S1 mining ......................... PASS (18.4s)
+S13 ore layer ..................... PASS (46.8s)
+S16 cave mining ................... PASS (40.9s)
+LOG full client log scan (mixin/crash) .. PASS (0s)
+
+RESULT: PASS

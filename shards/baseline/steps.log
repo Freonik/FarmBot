@@ -1,0 +1,51 @@
+[11:36:27]   rcon> datapack list enabled
+           < There are 2 data pack(s) enabled: [vanilla (built-in)], [file/e2e (world)]
+[11:36:27]   rcon> scoreboard players get #t e2e_t
+           < #t has 6 [e2e_t]
+[11:36:27] tick timer datapack active
+[11:36:27] world init
+[11:36:28]   rcon> forceload add -32 -32 32 32
+           < Marked 25 chunks in minecraft:overworld from [-2, -2] to [2, 2] to be force loaded
+[11:36:28]   rcon> setworldspawn 0 -60 0
+           < Set the world spawn point to 0, -60, 0 [0.0, 0.0] in minecraft:overworld
+[11:36:28]   rcon> gamerule minecraft:advance_time false
+           < Game rule advance_time is now set to false
+[11:36:29]   rcon> gamerule minecraft:advance_weather false
+           < Game rule advance_weather is now set to false
+[11:36:29]   rcon> gamerule minecraft:spawn_mobs false
+           < Game rule spawn_mobs is now set to false
+[11:36:29]   rcon> gamerule minecraft:immediate_respawn true
+           < Game rule immediate_respawn is now set to true
+[11:36:29]   rcon> gamerule minecraft:spawn_phantoms false
+           < Game rule spawn_phantoms is now set to false
+[11:36:30]   rcon> time set noon
+           < Set minecraft:overworld to time marker minecraft:noon
+[11:36:30]   rcon> weather clear
+           < Set the weather to clear
+[11:36:30]   rcon> difficulty peaceful
+           < The difficulty did not change; it is already set to Peaceful
+[11:36:49] client attempt 1 (xvfb-egl): joined
+[11:36:49]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[11:36:49] === S0 smoke (timeout 120s, difficulty peaceful)
+[11:36:49]   check username
+[11:36:49]   check loader_version
+[11:36:49]   check mods_loaded
+[11:36:49]   (step skipped, requires ['farmbot-has-class:(?i)/mixin/[^/]*(MultiPlayerGameMode|GameMode)[^/]*\\.class$']): {"await_log": "FARMBOT_EVENT PROTECT_MIXIN_ACTIVE", "timeout": 30, "from": "begin", "fail_on": [], "requires": ["farmbot
+[11:36:49]   (step skipped, requires ['farmbot']): {"forbid_log": "FARMBOT_EVENT PROTECT_MIXIN_MISSING", "from": "begin", "requires": ["farmbot"]}
+[11:36:49]   await client log /Baritone world data dir: / (timeout 60s)
+[11:36:50]     matched: [11:36:49] [Render thread/INFO]: [STDOUT]: Baritone world data dir: /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384
+[11:36:50]   wait 30.0s
+[11:37:20]   check connected
+[11:37:20]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[11:37:20]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[11:37:21]   rcon> data get entity FarmBotTest Health
+           < FarmBotTest has the following entity data: 20.0f
+[11:37:21]   check mixin_clean
+[11:37:21]   check no_crash
+[11:37:21] === S0 smoke: PASS (31.8s)
+[11:37:21]   (step skipped, requires ['farmbot-has:MSG_IGNORED']): {"forbid_server_log": "<${BOT}> ", "from": "begin", "requires": ["farmbot-has:MSG_IGNORED"]}
+[11:37:21]   (step skipped, requires ['farmbot-has:MSG_IGNORED']): {"forbid_log": "FarmBot reply \\[(?!console\\]|Freonik\\])", "from": "begin", "requires": ["farmbot-has:MSG_IGNORED"]}
+[11:37:21]   (step skipped, requires ['farmbot-has:MSG_IGNORED']): {"forbid_log": "No player was found", "from": "begin", "requires": ["farmbot-has:MSG_IGNORED"]}

@@ -1,0 +1,17 @@
+Shard owner summary  (2026-12-19T11:40:47+00:00)
+commit: 73459cdd7c1068e61251105531c9774906560273  ref: main
+minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+render mode used: xvfb-egl  attempts: xvfb-egl: joined
+mods:
+  fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+  baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+  farmbot     OK          farmbot 0.1.0  [explicit] built from checked-out main (73459cd)
+
+S0 smoke .......................... PASS (31.8s)
+S7 tpa ............................ PASS (66.8s)
+S8 trade .......................... PASS (33.1s)
+S15 offer race + named accept ..... PASS (31.1s)
+S17 owner offline ................. PASS (33.1s)
+LOG full client log scan (mixin/crash) .. PASS (0s)
+
+RESULT: PASS

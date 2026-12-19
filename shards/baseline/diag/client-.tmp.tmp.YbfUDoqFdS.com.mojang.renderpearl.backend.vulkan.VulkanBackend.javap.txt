@@ -1,0 +1,1 @@
+Error: class not found: .tmp.tmp.YbfUDoqFdS.com.mojang.renderpearl.backend.vulkan.VulkanBackend

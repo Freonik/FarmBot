@@ -1,0 +1,7 @@
+headlessmc-application 3.0.0-RC9 on JVM (powered by Quarkus 3.40.1.2) started in 0.675s. 
+Profile prod activated. 
+Installed features: [cache, cdi, picocli, rest-client, rest-client-jackson, smallrye-context-propagation, vertx]
+name                        parent   type
+26.4                        -        release
+fabric-loader-0.20.1-26.4   26.4     release
+headlessmc-application stopped in 0.052s

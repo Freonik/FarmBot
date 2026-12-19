@@ -1,0 +1,6 @@
+{
+  "name": "mobfarm2",
+  "only": "S23d,S23e",
+  "owner": false,
+  "exclude": ""
+}

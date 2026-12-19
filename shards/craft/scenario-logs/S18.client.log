@@ -1,0 +1,44 @@
+[11:37:02] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[11:37:02] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[11:37:02] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[11:37:02] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[11:37:02] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[11:37:02] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[11:37:02] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[11:37:02] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[11:37:02] [Render thread/INFO]: Command from console: setmobspot clear
+[11:37:02] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[11:37:02] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[11:37:02] [Render thread/INFO]: Command from console: setmobchest clear
+[11:37:02] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[11:37:02] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[11:37:06] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[11:37:06] [Render thread/INFO]: Command from console: sethome
+[11:37:06] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[11:37:06] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[11:37:11] [Render thread/INFO]: Loaded 5 advancements
+[11:37:11] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb craft wooden_pickaxe 1
+[11:37:11] [Render thread/INFO]: Command from console: craft wooden_pickaxe 1
+[11:37:11] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED craft wooden_pickaxe 1
+[11:37:11] [Render thread/INFO]: FarmBot reply [console]: Started: craft wooden_pickaxe 1
+[11:37:11] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: craft wooden_pickaxe 1
+[11:37:11] [Render thread/INFO]: craft plan: oak_planks x1 -> crafting_table x1 -> oak_planks x2 -> stick x1 -> wooden_pickaxe x1
+[11:37:11] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[11:37:12] [Render thread/INFO]: Loaded 16 advancements
+[11:37:12] [Render thread/INFO]: craft: made 4 minecraft:oak_planks
+[11:37:12] [Render thread/INFO]: Loaded 19 advancements
+[11:37:12] [Render thread/INFO]: craft: made 1 minecraft:crafting_table
+[11:37:13] [Render thread/INFO]: craft: made 8 minecraft:oak_planks
+[11:37:13] [Render thread/INFO]: Loaded 27 advancements
+[11:37:13] [Render thread/INFO]: craft: made 4 minecraft:stick
+[11:37:14] [Render thread/INFO]: craft: placed a crafting table at -1, -60, 0
+[11:37:16] [Render thread/WARN]: craft minecraft:wooden_pickaxe: grid cell 5 holds nothing, expected 1 minecraft:stick - returning the grid items
+[11:37:20] [Render thread/INFO]: FARMBOT_EVENT CRAFT_FAILED item=wooden_pickaxe reason=grid_cell_5_holds_nothing,_expected_1_minecraft:stick
+[11:37:20] [Render thread/INFO]: FARMBOT_EVENT TASK_FAILED craft wooden_pickaxe 1 reason=grid cell 5 holds nothing, expected 1 minecraft:stick
+[11:37:20] [Render thread/INFO]: FarmBot reply [console]: Stopped: craft wooden_pickaxe 1 - grid cell 5 holds nothing, expected 1 minecraft:stick [picking the crafting table up]
+[11:37:20] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped: craft wooden_pickaxe 1 - grid cell 5 holds nothing, expected 1 minecraft:stick [picking the crafting table up]
+[11:37:20] [Render thread/INFO]: Restored original Baritone settings
+[11:37:21] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[11:37:21] [Render thread/INFO]: Command from console: stop
+[11:37:21] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[11:37:21] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

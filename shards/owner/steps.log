@@ -1,0 +1,328 @@
+[11:36:57]   rcon> datapack list enabled
+           < There are 2 data pack(s) enabled: [vanilla (built-in)], [file/e2e (world)]
+[11:36:57]   rcon> scoreboard players get #t e2e_t
+           < #t has 14 [e2e_t]
+[11:36:57] tick timer datapack active
+[11:36:57] world init
+[11:36:58]   rcon> forceload add -32 -32 32 32
+           < Marked 25 chunks in minecraft:overworld from [-2, -2] to [2, 2] to be force loaded
+[11:36:58]   rcon> setworldspawn 0 -60 0
+           < Set the world spawn point to 0, -60, 0 [0.0, 0.0] in minecraft:overworld
+[11:36:58]   rcon> gamerule minecraft:advance_time false
+           < Game rule advance_time is now set to false
+[11:36:59]   rcon> gamerule minecraft:advance_weather false
+           < Game rule advance_weather is now set to false
+[11:36:59]   rcon> gamerule minecraft:spawn_mobs false
+           < Game rule spawn_mobs is now set to false
+[11:36:59]   rcon> gamerule minecraft:immediate_respawn true
+           < Game rule immediate_respawn is now set to true
+[11:36:59]   rcon> gamerule minecraft:spawn_phantoms false
+           < Game rule spawn_phantoms is now set to false
+[11:37:00]   rcon> time set noon
+           < Set minecraft:overworld to time marker minecraft:noon
+[11:37:00]   rcon> weather clear
+           < Set the weather to clear
+[11:37:00]   rcon> difficulty peaceful
+           < The difficulty did not change; it is already set to Peaceful
+[11:37:19] client attempt 1 (xvfb-egl): joined
+[11:37:19]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[11:37:19] === S0 smoke (timeout 120s, difficulty peaceful)
+[11:37:19]   check username
+[11:37:19]   check loader_version
+[11:37:19]   check mods_loaded
+[11:37:19]   await client log /FARMBOT_EVENT PROTECT_MIXIN_ACTIVE/ (timeout 30s)
+[11:37:19]     matched: [11:37:19] [Render thread/INFO]: FARMBOT_EVENT PROTECT_MIXIN_ACTIVE
+[11:37:19]   forbid client log /FARMBOT_EVENT PROTECT_MIXIN_MISSING/
+[11:37:19]   await client log /Baritone world data dir: / (timeout 60s)
+[11:37:19]     matched: [11:37:19] [Render thread/INFO]: [STDOUT]: Baritone world data dir: /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384
+[11:37:19]   wait 30.0s
+[11:37:49]   check connected
+[11:37:50]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[11:37:50]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[11:37:50]   rcon> data get entity FarmBotTest Health
+           < FarmBotTest has the following entity data: 20.0f
+[11:37:50]   check mixin_clean
+[11:37:50]   check no_crash
+[11:37:51] === S0 smoke: PASS (31.8s)
+[11:37:51]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[11:37:51] === S7 tpa (timeout 480s, difficulty peaceful)
+[11:37:51]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[11:37:51]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[11:37:51]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[11:37:51]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[11:37:51]   wait 1.0s
+[11:37:52]   rcon> gamemode survival FarmBotTest
+           < 
+[11:37:53]   rcon> clear FarmBotTest
+           < No items were found on player FarmBotTest
+[11:37:53]   rcon> effect clear FarmBotTest
+           < Target has no effects to remove
+[11:37:53]   rcon> difficulty peaceful
+           < The difficulty did not change; it is already set to Peaceful
+[11:37:53]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[11:37:54]   rcon> fill -12 -63 -12 12 -62 12 minecraft:dirt
+           < No blocks were filled
+[11:37:54]   rcon> fill -12 -61 -12 12 -61 12 minecraft:grass_block
+           < No blocks were filled
+[11:37:54]   rcon> fill -12 -60 -12 12 -48 12 minecraft:air
+           < No blocks were filled
+[11:37:54]   rcon> tp FarmBotTest 0 -60 40
+           < Teleported FarmBotTest to 0.500000, -60.000000, 40.500000
+[11:37:54]   wait 1.0s
+[11:37:55]   chat (console)> tell FarmBotTest !fb sethome
+[11:37:55]   wait 2.0s
+[11:37:58]   rcon> tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[11:37:58]   rcon> time set noon
+           < Clock minecraft:overworld is already at time marker minecraft:noon
+[11:37:58]   rcon> weather clear
+           < Set the weather to clear
+[11:37:58]   rcon> effect give FarmBotTest minecraft:instant_health 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[11:37:59]   rcon> effect give FarmBotTest minecraft:saturation 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[11:37:59]   wait 2.0s
+[11:38:01]   owner client -> online
+[11:38:02]   owner: account select Freonik: rc=0 ) started in 0.897s. 
+Profile prod activated. 
+Installed features: [cache, cdi, picocli, rest-client, rest-client-jackson, smallrye-context-propagation, vertx]
+headlessmc-application stopped in 0.077s
+[11:38:21]   owner Freonik joined after 19s
+[11:38:24]   mark imp
+[11:38:24]   console> tellraw FarmBotTest [{text:"Hacker"},{text:" ti poslal žádost o teleport! "},{text:"[✔]",click_event:{action:"run_command",command:"/tpaccept Hacker"}},{text:" "},{text:"[✘]",click_event:{action:"run_command",command:"/tpdeny Hacker"}}]
+[11:38:24]   expect no client log /FARMBOT_EVENT TPA_ACCEPTED|Unknown or incomplete command/ for 10s
+[11:38:34]   mark spoof
+[11:38:34]   console> tellraw FarmBotTest [{text:"Mallory » Freonik ti poslal žádost o teleport! "},{text:"[✔]",click_event:{action:"run_command",command:"/tpaccept Freonik"}}]
+[11:38:34]   expect no client log /FARMBOT_EVENT TPA_ACCEPTED|Unknown or incomplete command/ for 10s
+[11:38:44]   mark color
+[11:38:44]   console> tellraw FarmBotTest [{text:"Freon",color:"red"},{text:"ik",color:"green"},{text:" ti poslal žádost o teleport! "},{text:"[✔]",click_event:{action:"run_command",command:"/tpaccept Freonik"}},{text:" "},{text:"[✘]",click_event:{action:"run_command",command:"/tpdeny Freonik"}}]
+[11:38:44]   expect no client log /FARMBOT_EVENT TPA_ACCEPTED|Unknown or incomplete command/ for 10s
+[11:38:54]   wait 3.0s
+[11:38:57]   mark ok
+[11:38:57]   console> tellraw FarmBotTest [{text:"Freonik"},{text:" ti poslal žádost o teleport! "},{text:"[✔]",click_event:{action:"run_command",command:"/tpaccept Freonik"}},{text:" "},{text:"[✘]",click_event:{action:"run_command",command:"/tpdeny Freonik"}}]
+[11:38:57]   await client log /FARMBOT_EVENT TPA_ACCEPTED/ (timeout 30s)
+[11:38:58]     matched: [11:38:57] [Render thread/INFO]: FARMBOT_EVENT TPA_ACCEPTED from=Freonik command=tpaccept_Freonik
+[11:38:58]   await client log /tpaccept\sFreonik<--\[HERE\]/ (timeout 15s)
+[11:38:58]     matched: [11:38:57] [Render thread/INFO]: [System] [CHAT] tpaccept Freonik<--[HERE]
+[11:38:58]   forbid client log /FARMBOT_EVENT TPA_ACCEPTED from=(Hacker|Mallory)|tpaccept\sHacker<--\[HERE\]/
+[11:38:58]   forbid client log /No player was found/
+[11:38:58]   chat (console)> tell FarmBotTest !fb stop
+[11:38:58]   wait 2.0s
+[11:39:00]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[11:39:00]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[11:39:00]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[11:39:00]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[11:39:00]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[11:39:00] === S7 tpa: PASS (66.8s)
+[11:39:00]   rcon> list
+           < There are 2 of a max of 4 players online: FarmBotTest, Freonik
+[11:39:00] === S8 trade (timeout 450s, difficulty peaceful)
+[11:39:00]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[11:39:00]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[11:39:00]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[11:39:00]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[11:39:00]   wait 1.0s
+[11:39:02]   rcon> gamemode survival FarmBotTest
+           < 
+[11:39:02]   rcon> clear FarmBotTest
+           < No items were found on player FarmBotTest
+[11:39:02]   rcon> effect clear FarmBotTest
+           < Target has no effects to remove
+[11:39:02]   rcon> difficulty peaceful
+           < The difficulty did not change; it is already set to Peaceful
+[11:39:03]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[11:39:03]   rcon> fill -12 -63 -12 12 -62 12 minecraft:dirt
+           < No blocks were filled
+[11:39:03]   rcon> fill -12 -61 -12 12 -61 12 minecraft:grass_block
+           < No blocks were filled
+[11:39:03]   rcon> fill -12 -60 -12 12 -48 12 minecraft:air
+           < No blocks were filled
+[11:39:04]   rcon> tp FarmBotTest 0 -60 40
+           < Teleported FarmBotTest to 0.500000, -60.000000, 40.500000
+[11:39:04]   wait 1.0s
+[11:39:05]   chat (console)> tell FarmBotTest !fb sethome
+[11:39:05]   wait 2.0s
+[11:39:07]   rcon> tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[11:39:07]   rcon> time set noon
+           < Clock minecraft:overworld is already at time marker minecraft:noon
+[11:39:08]   rcon> weather clear
+           < Set the weather to clear
+[11:39:08]   rcon> effect give FarmBotTest minecraft:instant_health 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[11:39:08]   rcon> effect give FarmBotTest minecraft:saturation 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[11:39:08]   wait 2.0s
+[11:39:10]   owner client -> online
+[11:39:10]   mark imp
+[11:39:10]   console> tellraw FarmBotTest {text:"Obchodování » Hráč Hacker chce s vámi obchodovat."}
+[11:39:10]   console> tellraw FarmBotTest [{text:"["},{text:"Přijmout",click_event:{action:"run_command",command:"/trade accept Hacker"}},{text:" | "},{text:"Odmítnout",click_event:{action:"run_command",command:"/trade deny Hacker"}},{text:"]"}]
+[11:39:10]   expect no client log /FARMBOT_EVENT TRADE_ACCEPTED|Unknown or incomplete command/ for 10s
+[11:39:20]   mark spoof
+[11:39:20]   console> tellraw FarmBotTest {text:"Mallory » Obchodování » Hráč Freonik chce s vámi obchodovat."}
+[11:39:20]   console> tellraw FarmBotTest [{text:"["},{text:"Přijmout",click_event:{action:"run_command",command:"/trade accept Freonik"}},{text:" | "},{text:"Odmítnout",click_event:{action:"run_command",command:"/trade deny Freonik"}},{text:"]"}]
+[11:39:20]   expect no client log /FARMBOT_EVENT TRADE_ACCEPTED|Unknown or incomplete command/ for 10s
+[11:39:30]   wait 3.0s
+[11:39:33]   mark ok
+[11:39:33]   console> tellraw FarmBotTest {text:"Obchodování » Hráč Freonik chce s vámi obchodovat."}
+[11:39:33]   console> tellraw FarmBotTest [{text:"["},{text:"Přijmout",click_event:{action:"run_command",command:"/trade accept Freonik"}},{text:" | "},{text:"Odmítnout",click_event:{action:"run_command",command:"/trade deny Freonik"}},{text:"]"}]
+[11:39:33]   await client log /FARMBOT_EVENT TRADE_ACCEPTED/ (timeout 30s)
+[11:39:34]     matched: [11:39:33] [Render thread/INFO]: FARMBOT_EVENT TRADE_ACCEPTED from=Freonik command=trade_accept_Freonik
+[11:39:34]   await client log /trade\saccept\sFreonik<--\[HERE\]/ (timeout 15s)
+[11:39:34]     matched: [11:39:33] [Render thread/INFO]: [System] [CHAT] trade accept Freonik<--[HERE]
+[11:39:34]   forbid client log /FARMBOT_EVENT TRADE_ACCEPTED from=(Hacker|Mallory)|trade\saccept\sHacker<--\[HERE\]/
+[11:39:34]   forbid client log /No player was found/
+[11:39:34]   chat (console)> tell FarmBotTest !fb stop
+[11:39:34]   wait 2.0s
+[11:39:36]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[11:39:36]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[11:39:36]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[11:39:36]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[11:39:36]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[11:39:36] === S8 trade: PASS (33.1s)
+[11:39:36]   rcon> list
+           < There are 2 of a max of 4 players online: FarmBotTest, Freonik
+[11:39:36] === S15 offer race + named accept (timeout 450s, difficulty peaceful)
+[11:39:36]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[11:39:36]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[11:39:36]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[11:39:36]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[11:39:36]   wait 1.0s
+[11:39:37]   rcon> gamemode survival FarmBotTest
+           < 
+[11:39:38]   rcon> clear FarmBotTest
+           < No items were found on player FarmBotTest
+[11:39:38]   rcon> effect clear FarmBotTest
+           < Target has no effects to remove
+[11:39:38]   rcon> difficulty peaceful
+           < The difficulty did not change; it is already set to Peaceful
+[11:39:38]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[11:39:39]   rcon> fill -12 -63 -12 12 -62 12 minecraft:dirt
+           < No blocks were filled
+[11:39:39]   rcon> fill -12 -61 -12 12 -61 12 minecraft:grass_block
+           < No blocks were filled
+[11:39:39]   rcon> fill -12 -60 -12 12 -48 12 minecraft:air
+           < No blocks were filled
+[11:39:39]   rcon> tp FarmBotTest 0 -60 40
+           < Teleported FarmBotTest to 0.500000, -60.000000, 40.500000
+[11:39:39]   wait 1.0s
+[11:39:40]   chat (console)> tell FarmBotTest !fb sethome
+[11:39:40]   wait 2.0s
+[11:39:43]   rcon> tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[11:39:43]   rcon> time set noon
+           < Clock minecraft:overworld is already at time marker minecraft:noon
+[11:39:43]   rcon> weather clear
+           < Set the weather to clear
+[11:39:44]   rcon> effect give FarmBotTest minecraft:instant_health 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[11:39:44]   rcon> effect give FarmBotTest minecraft:saturation 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[11:39:44]   wait 2.0s
+[11:39:46]   owner client -> online
+[11:39:46]   mark race
+[11:39:46]   console> tellraw FarmBotTest [{text:"Freonik"},{text:" ti poslal žádost o teleport! "},{text:"[✔]",click_event:{action:"run_command",command:"/tpaccept Freonik"}},{text:" "},{text:"[✘]",click_event:{action:"run_command",command:"/tpdeny Freonik"}}]
+[11:39:46]   console> tellraw FarmBotTest [{text:"Hacker"},{text:" ti poslal žádost o teleport! "},{text:"[✔]",click_event:{action:"run_command",command:"/tpaccept Hacker"}},{text:" "},{text:"[✘]",click_event:{action:"run_command",command:"/tpdeny Hacker"}}]
+[11:39:46]   await client log /FARMBOT_EVENT OUTGOING_BLOCKED.*reason=race/ (timeout 15s)
+[11:39:46]     matched: [11:39:46] [Render thread/INFO]: FARMBOT_EVENT OUTGOING_BLOCKED command=tpaccept_Freonik reason=race
+[11:39:46]   expect no client log /FARMBOT_EVENT TPA_ACCEPTED|Unknown or incomplete command/ for 10s
+[11:39:56]   wait 5.0s
+[11:40:01]   mark named
+[11:40:01]   console> tellraw FarmBotTest [{text:"Freonik"},{text:" ti poslal žádost o teleport! "},{text:"[✔]",click_event:{action:"run_command",command:"/tpaccept"}},{text:" "},{text:"[✘]",click_event:{action:"run_command",command:"/tpdeny"}}]
+[11:40:01]   await client log /FARMBOT_EVENT TPA_ACCEPTED/ (timeout 30s)
+[11:40:02]     matched: [11:40:01] [Render thread/INFO]: FARMBOT_EVENT TPA_ACCEPTED from=Freonik command=tpaccept_Freonik
+[11:40:02]   await client log /tpaccept\sFreonik<--\[HERE\]/ (timeout 15s)
+[11:40:02]     matched: [11:40:01] [Render thread/INFO]: [System] [CHAT] tpaccept Freonik<--[HERE]
+[11:40:02]   wait 5.0s
+[11:40:07]   mark tnamed
+[11:40:07]   console> tellraw FarmBotTest {text:"Obchodování » Hráč Freonik chce s vámi obchodovat."}
+[11:40:07]   console> tellraw FarmBotTest [{text:"["},{text:"Přijmout",click_event:{action:"run_command",command:"/trade accept"}},{text:" | "},{text:"Odmítnout",click_event:{action:"run_command",command:"/trade deny Freonik"}},{text:"]"}]
+[11:40:07]   await client log /FARMBOT_EVENT TRADE_ACCEPTED/ (timeout 30s)
+[11:40:07]     matched: [11:40:07] [Render thread/INFO]: FARMBOT_EVENT TRADE_ACCEPTED from=Freonik command=trade_accept_Freonik
+[11:40:07]   await client log /trade\saccept\sFreonik<--\[HERE\]/ (timeout 15s)
+[11:40:07]     matched: [11:40:07] [Render thread/INFO]: [System] [CHAT] trade accept Freonik<--[HERE]
+[11:40:07]   forbid client log /No player was found/
+[11:40:08]   chat (console)> tell FarmBotTest !fb stop
+[11:40:08]   wait 2.0s
+[11:40:10]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[11:40:10]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[11:40:10]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[11:40:10]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[11:40:10]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[11:40:10] === S15 offer race + named accept: PASS (31.1s)
+[11:40:10]   rcon> list
+           < There are 2 of a max of 4 players online: FarmBotTest, Freonik
+[11:40:10] === S17 owner offline (timeout 120s, difficulty peaceful)
+[11:40:10]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[11:40:10]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[11:40:10]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[11:40:10]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[11:40:10]   wait 1.0s
+[11:40:11]   rcon> gamemode survival FarmBotTest
+           < 
+[11:40:12]   rcon> clear FarmBotTest
+           < No items were found on player FarmBotTest
+[11:40:12]   rcon> effect clear FarmBotTest
+           < Target has no effects to remove
+[11:40:12]   rcon> difficulty peaceful
+           < The difficulty did not change; it is already set to Peaceful
+[11:40:12]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[11:40:13]   rcon> fill -12 -63 -12 12 -62 12 minecraft:dirt
+           < No blocks were filled
+[11:40:13]   rcon> fill -12 -61 -12 12 -61 12 minecraft:grass_block
+           < No blocks were filled
+[11:40:13]   rcon> fill -12 -60 -12 12 -48 12 minecraft:air
+           < No blocks were filled
+[11:40:13]   rcon> tp FarmBotTest 0 -60 40
+           < Teleported FarmBotTest to 0.500000, -60.000000, 40.500000
+[11:40:13]   wait 1.0s
+[11:40:14]   chat (console)> tell FarmBotTest !fb sethome
+[11:40:14]   wait 2.0s
+[11:40:17]   rcon> tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[11:40:17]   rcon> time set noon
+           < Clock minecraft:overworld is already at time marker minecraft:noon
+[11:40:17]   rcon> weather clear
+           < Set the weather to clear
+[11:40:17]   rcon> effect give FarmBotTest minecraft:instant_health 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[11:40:18]   rcon> effect give FarmBotTest minecraft:saturation 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[11:40:18]   wait 2.0s
+[11:40:20]   owner client -> offline
+[11:40:20]   owner Freonik offline
+[11:40:22]   mark t
+[11:40:22]   console> tellraw FarmBotTest [{text:"Freonik"},{text:" ti poslal žádost o teleport! "},{text:"[✔]",click_event:{action:"run_command",command:"/tpaccept Freonik"}}]
+[11:40:22]   await client log /FARMBOT_EVENT (OUTGOING_BLOCKED.*reason=owner_offline|MSG_IGNORED from=Freonik reason=owner_not_in_tab_list)/ (timeout 15s)
+[11:40:23]     matched: [11:40:22] [Render thread/INFO]: FARMBOT_EVENT MSG_IGNORED from=Freonik reason=owner_not_in_tab_list
+[11:40:23]   expect no client log /FARMBOT_EVENT TPA_ACCEPTED|Unknown or incomplete command/ for 10s
+[11:40:33]   mark r
+[11:40:33]   console> tellraw FarmBotTest {text:"Obchodování » Hráč Freonik chce s vámi obchodovat."}
+[11:40:33]   console> tellraw FarmBotTest [{text:"["},{text:"Přijmout",click_event:{action:"run_command",command:"/trade accept Freonik"}},{text:" | "},{text:"Odmítnout",click_event:{action:"run_command",command:"/trade deny Freonik"}},{text:"]"}]
+[11:40:33]   await client log /FARMBOT_EVENT (OUTGOING_BLOCKED.*reason=owner_offline|MSG_IGNORED from=Freonik reason=owner_not_in_tab_list)/ (timeout 15s)
+[11:40:33]     matched: [11:40:33] [Render thread/INFO]: FARMBOT_EVENT MSG_IGNORED from=Freonik reason=owner_not_in_tab_list
+[11:40:33]   expect no client log /FARMBOT_EVENT TRADE_ACCEPTED|Unknown or incomplete command/ for 10s
+[11:40:43]   forbid client log /No player was found/
+[11:40:43]   chat (console)> tell FarmBotTest !fb stop
+[11:40:43]   wait 2.0s
+[11:40:46]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[11:40:46]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[11:40:46]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[11:40:46]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[11:40:46]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[11:40:46] === S17 owner offline: PASS (33.1s)
+[11:40:46]   forbid server log /<FarmBotTest> /
+[11:40:46]   forbid client log /FarmBot reply \[(?!console\]|Freonik\])/
+[11:40:46]   forbid client log /No player was found/

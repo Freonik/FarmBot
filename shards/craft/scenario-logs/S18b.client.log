@@ -1,0 +1,111 @@
+[11:37:23] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[11:37:23] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[11:37:23] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[11:37:23] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[11:37:23] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[11:37:23] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[11:37:23] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[11:37:23] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[11:37:23] [Render thread/INFO]: Command from console: setmobspot clear
+[11:37:23] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[11:37:23] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[11:37:23] [Render thread/INFO]: Command from console: setmobchest clear
+[11:37:23] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[11:37:23] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[11:37:28] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[11:37:28] [Render thread/INFO]: Command from console: sethome
+[11:37:28] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[11:37:28] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[11:37:30] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:37:30] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:37:30] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:37:30] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:37:30] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[11:37:30] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[11:37:30] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[11:37:30] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[11:37:30] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 19ms
+[11:37:34] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[11:37:34] [Render thread/INFO]: Command from console: sethome
+[11:37:34] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 0 (minecraft:overworld)
+[11:37:34] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 0 (minecraft:overworld)
+[11:37:39] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb mine diamond_ore 3
+[11:37:39] [Render thread/INFO]: Command from console: mine diamond_ore 3
+[11:37:39] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED mine diamond_ore 3
+[11:37:39] [Render thread/INFO]: FARMBOT_EVENT TASK_FAILED mine diamond_ore 3 reason=no usable pickaxe left (need iron or better)
+[11:37:39] [Render thread/INFO]: FarmBot reply [console]: Stopped: mine diamond_ore 3 - no usable pickaxe left (need iron or better) [0/3 diamond]
+[11:37:39] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped: mine diamond_ore 3 - no usable pickaxe left (need iron or better) [0/3 diamond]
+[11:37:39] [Render thread/INFO]: FARMBOT_EVENT CRAFT_AUTO_REPLACE tool=pickaxe minTier=iron task=mine_diamond_ore_3
+[11:37:39] [Render thread/INFO]: FarmBot reply [console]: Auto-replace: crafting a new pickaxe from the inventory / home chests.
+[11:37:39] [Render thread/INFO]: [System] [CHAT] [FarmBot] Auto-replace: crafting a new pickaxe from the inventory / home chests.
+[11:37:39] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED craft replacement pickaxe (then mine diamond_ore 3)
+[11:37:39] [Render thread/INFO]: FarmBot reply [console]: Started: craft replacement pickaxe (then mine diamond_ore 3)
+[11:37:39] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: craft replacement pickaxe (then mine diamond_ore 3)
+[11:37:39] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[11:37:39] [Render thread/INFO]: FARMBOT_EVENT TOOL_RETIRED minecraft:diamond_pickaxe 12/1561 armor=false
+[11:37:39] [Render thread/INFO]: FarmBot notice: diamond pickaxe has 12/1561 durability left, stopping using it
+[11:37:39] [Render thread/INFO]: [System] [CHAT] [FarmBot] diamond pickaxe has 12/1561 durability left, stopping using it
+[11:37:40] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Acquire Hardware]
+[11:37:40] [Render thread/INFO]: Loaded 60 advancements
+[11:37:40] [Render thread/INFO]: craft plan: oak_planks x1 -> crafting_table x1 -> iron_pickaxe x1
+[11:37:40] [Render thread/INFO]: moved retired minecraft:air out of the hotbar
+[11:37:40] [Render thread/INFO]: FARMBOT_EVENT TOOL_RETIRED minecraft:diamond_pickaxe 12/1561 armor=false
+[11:37:40] [Render thread/INFO]: FarmBot notice: diamond pickaxe has 12/1561 durability left, stopping using it
+[11:37:40] [Render thread/INFO]: [System] [CHAT] [FarmBot] diamond pickaxe has 12/1561 durability left, stopping using it
+[11:37:41] [Render thread/INFO]: craft: made 4 minecraft:oak_planks
+[11:37:41] [Render thread/INFO]: craft: made 1 minecraft:crafting_table
+[11:37:41] [Render thread/INFO]: craft: placed a crafting table at -1, -60, 0
+[11:37:42] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Isn't It Iron Pick?]
+[11:37:42] [Render thread/INFO]: Loaded 64 advancements
+[11:37:42] [Render thread/INFO]: craft: made 1 minecraft:iron_pickaxe
+[11:37:42] [Render thread/INFO]: FARMBOT_EVENT CRAFT_DONE item=iron_pickaxe count=1 auto=true
+[11:37:42] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE craft replacement pickaxe (then mine diamond_ore 3) crafted 1 iron_pickaxe (; left the crafting table at -1, -60, 0 (home zone: FarmBot does not break blocks there))
+[11:37:42] [Render thread/INFO]: FarmBot reply [console]: Done: craft replacement pickaxe (then mine diamond_ore 3) - crafted 1 iron_pickaxe (; left the crafting table at -1, -60, 0 (home zone: FarmBot does not break blocks there))
+[11:37:42] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: craft replacement pickaxe (then mine diamond_ore 3) - crafted 1 iron_pickaxe (; left the crafting table at -1, -60, 0 (home zone: FarmBot does not break blocks there))
+[11:37:42] [Render thread/INFO]: FarmBot reply [console]: Replacement crafted - continuing: mine diamond_ore 3
+[11:37:42] [Render thread/INFO]: [System] [CHAT] [FarmBot] Replacement crafted - continuing: mine diamond_ore 3
+[11:37:42] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED mine diamond_ore 3
+[11:37:43] [Render thread/INFO]: [CHAT] [Baritone] Unable to mine when allowBreak is false and target block is not in allowBreakAnyway!
+[11:37:43] [Render thread/INFO]: FarmBot reply [console]: Started: mine diamond_ore 3
+[11:37:43] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: mine diamond_ore 3
+[11:37:43] [Render thread/INFO]: FarmBot reply [console]: mining diamond_ore (mode auto: nearby first, then caves, then strip mining), searching at Y -53
+[11:37:43] [Render thread/INFO]: [System] [CHAT] [FarmBot] mining diamond_ore (mode auto: nearby first, then caves, then strip mining), searching at Y -53
+[11:37:47] [Render thread/INFO]: auto: no known diamond_ore nearby, trying caves
+[11:37:48] [Render thread/INFO]: caves: 0 cave region(s) in Y -64..-37 within 96 blocks
+[11:37:48] [Render thread/INFO]: FarmBot reply [console]: No caves in the ore band - strip mining at Y -53
+[11:37:48] [Render thread/INFO]: [System] [CHAT] [FarmBot] No caves in the ore band - strip mining at Y -53
+[11:37:57] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Diamonds!]
+[11:37:57] [Render thread/INFO]: Loaded 76 advancements
+[11:37:59] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Stone Age]
+[11:37:59] [Render thread/INFO]: Loaded 91 advancements
+[11:38:00] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:38:00] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:38:00] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:38:00] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:38:00] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[11:38:00] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[11:38:00] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[11:38:00] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[11:38:00] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 26ms
+[11:38:02] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE mine diamond_ore 3 collected=4
+[11:38:02] [Render thread/INFO]: FarmBot reply [console]: Done: mine diamond_ore 3 - collected=4
+[11:38:02] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: mine diamond_ore 3 - collected=4
+[11:38:02] [Render thread/INFO]: Restored original Baritone settings
+[11:38:03] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[11:38:03] [Render thread/INFO]: Command from console: stop
+[11:38:03] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[11:38:03] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[11:38:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[11:38:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[11:38:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[11:38:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[11:38:05] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[11:38:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[11:38:05] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[11:38:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[11:38:05] [Render thread/INFO]: Command from console: setmobspot clear
+[11:38:05] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[11:38:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[11:38:05] [Render thread/INFO]: Command from console: setmobchest clear
+[11:38:05] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[11:38:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests

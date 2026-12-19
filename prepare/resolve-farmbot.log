@@ -1,0 +1,19 @@
+picked /tmp/e2e-work/farmbot-src/build/libs/farmbot-0.1.0.jar
+==> farmbot: OK [explicit] built from checked-out main (73459cd)
+516fc6e3945c76755384fc4430a9486851155dd7a487d7a763677e9e972cf2ee  /tmp/e2e-work/candidates/farmbot.jar
+{
+  "jar": "/tmp/e2e-work/candidates/farmbot.jar",
+  "valid": true,
+  "id": "farmbot",
+  "version": "0.1.0",
+  "minecraft": ">=26.4 <26.5",
+  "depends": [
+    "baritone-meteor",
+    "fabric-api",
+    "fabricloader",
+    "java",
+    "minecraft"
+  ],
+  "provides": [],
+  "environment": "client"
+}

@@ -1,0 +1,78 @@
+[11:38:02] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[11:38:02] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[11:38:02] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[11:38:02] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[11:38:02] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[11:38:02] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[11:38:02] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[11:38:02] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[11:38:02] [Render thread/INFO]: Command from console: setmobspot clear
+[11:38:02] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[11:38:02] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[11:38:02] [Render thread/INFO]: Command from console: setmobchest clear
+[11:38:02] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[11:38:02] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[11:38:07] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[11:38:07] [Render thread/INFO]: Command from console: sethome
+[11:38:07] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[11:38:07] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[11:38:13] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Suit Up]
+[11:38:13] [Render thread/INFO]: Loaded 26 advancements
+[11:38:14] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setxpspot
+[11:38:14] [Render thread/INFO]: Command from console: setxpspot
+[11:38:14] [Render thread/INFO]: FARMBOT_EVENT XP_SPOT_SET at=0,-60,0 dim=minecraft:overworld
+[11:38:14] [Render thread/INFO]: FarmBot reply [console]: XP spot set to 0 -60 0 (minecraft:overworld) - 'xp <levels>' now uses the mob farm here
+[11:38:14] [Render thread/INFO]: [System] [CHAT] [FarmBot] XP spot set to 0 -60 0 (minecraft:overworld) - 'xp <levels>' now uses the mob farm here
+[11:38:17] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb xp 1 mobfarm
+[11:38:17] [Render thread/INFO]: Command from console: xp 1 mobfarm
+[11:38:17] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED xp 1 mobfarm
+[11:38:17] [Render thread/INFO]: FARMBOT_EVENT XP_STARTED level=0 target=1 mode=mobfarm requested=mobfarm reason=requested
+[11:38:17] [Render thread/INFO]: FarmBot reply [console]: XP from the mob farm (requested): going to the xp spot 0 -60 0 (minecraft:overworld), level 0 (0%) of 1
+[11:38:17] [Render thread/INFO]: [System] [CHAT] [FarmBot] XP from the mob farm (requested): going to the xp spot 0 -60 0 (minecraft:overworld), level 0 (0%) of 1
+[11:38:17] [Render thread/INFO]: FarmBot reply [console]: Started: xp 1 mobfarm
+[11:38:17] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: xp 1 mobfarm
+[11:38:17] [Render thread/INFO]: FARMBOT_EVENT XP_AT_SPOT at=0,-60,0 dim=minecraft:overworld
+[11:38:17] [Render thread/INFO]: FarmBot reply [console]: At the xp spot, waiting for mobs (level 0 (0%) of 1).
+[11:38:17] [Render thread/INFO]: [System] [CHAT] [FarmBot] At the xp spot, waiting for mobs (level 0 (0%) of 1).
+[11:38:17] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[11:38:19] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:38:19] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:38:19] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:38:19] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:38:19] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[11:38:19] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[11:38:19] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[11:38:19] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[11:38:19] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 20ms
+[11:38:20] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=31 hp=20 weapon=iron_sword
+[11:38:21] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=31 hp=14 weapon=iron_sword
+[11:38:21] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=31 hp=10 weapon=iron_sword
+[11:38:22] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=31 hp=4 weapon=iron_sword
+[11:38:22] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Monster Hunter]
+[11:38:22] [Render thread/INFO]: Loaded 69 advancements
+[11:38:23] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=32 hp=19 weapon=iron_sword
+[11:38:23] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=32 hp=13 weapon=iron_sword
+[11:38:24] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=32 hp=9 weapon=iron_sword
+[11:38:24] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=32 hp=3 weapon=iron_sword
+[11:38:25] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=34 hp=17 weapon=iron_sword
+[11:38:25] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=34 hp=13 weapon=iron_sword
+[11:38:26] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=34 hp=8 weapon=iron_sword
+[11:38:26] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=34 hp=2 weapon=iron_sword
+[11:38:27] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=33 hp=19 weapon=iron_sword
+[11:38:27] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=33 hp=14 weapon=iron_sword
+[11:38:28] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=33 hp=9 weapon=iron_sword
+[11:38:29] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=33 hp=4 weapon=iron_sword
+[11:38:29] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=35 hp=17 weapon=iron_sword
+[11:38:30] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=35 hp=12 weapon=iron_sword
+[11:38:30] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=35 hp=7 weapon=iron_sword
+[11:38:31] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:zombie id=35 hp=1 weapon=iron_sword
+[11:38:31] [Render thread/INFO]: FARMBOT_EVENT XP_LEVEL level=2 target=1
+[11:38:31] [Render thread/INFO]: FARMBOT_EVENT XP_REACHED level=2 target=1 mode=mobfarm
+[11:38:31] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE xp 1 mobfarm reached level 2
+[11:38:31] [Render thread/INFO]: FarmBot reply [console]: Done: xp 1 mobfarm - reached level 2
+[11:38:31] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: xp 1 mobfarm - reached level 2
+[11:38:31] [Render thread/INFO]: Restored original Baritone settings
+[11:38:32] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[11:38:32] [Render thread/INFO]: Command from console: stop
+[11:38:32] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[11:38:32] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

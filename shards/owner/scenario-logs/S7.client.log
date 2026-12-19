@@ -1,0 +1,44 @@
+[11:37:51] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[11:37:51] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[11:37:51] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[11:37:51] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[11:37:51] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[11:37:51] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[11:37:51] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[11:37:51] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[11:37:51] [Render thread/INFO]: Command from console: setmobspot clear
+[11:37:51] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[11:37:51] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[11:37:51] [Render thread/INFO]: Command from console: setmobchest clear
+[11:37:51] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[11:37:51] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[11:37:55] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[11:37:55] [Render thread/INFO]: Command from console: sethome
+[11:37:55] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[11:37:55] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[11:38:19] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:38:19] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:38:19] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:38:19] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[11:38:19] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[11:38:19] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[11:38:19] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[11:38:19] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[11:38:19] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 33ms
+[11:38:21] [Render thread/INFO]: [System] [CHAT] Freonik joined the game
+[11:38:24] [Render thread/INFO]: Offer message TPA from Hacker: [Hacker] [ ti poslal žádost o teleport! ] [[✔] -> run_command:/tpaccept Hacker] [ ] [[✘] -> run_command:/tpdeny Hacker]
+[11:38:24] [Render thread/INFO]: FARMBOT_EVENT MSG_IGNORED from=Hacker reason=tpa_not_owner
+[11:38:24] [Render thread/INFO]: [System] [CHAT] Hacker ti poslal žádost o teleport! [✔] [✘]
+[11:38:34] [Render thread/INFO]: [System] [CHAT] Mallory » Freonik ti poslal žádost o teleport! [✔]
+[11:38:44] [Render thread/INFO]: Offer message TPA from Freonik: [Freon] [ik] [ ti poslal žádost o teleport! ] [[✔] -> run_command:/tpaccept Freonik] [ ] [[✘] -> run_command:/tpdeny Freonik]
+[11:38:44] [Render thread/INFO]: FARMBOT_EVENT MSG_IGNORED from=Freonik reason=tpa_not_owner
+[11:38:44] [Render thread/INFO]: [System] [CHAT] Freonik ti poslal žádost o teleport! [✔] [✘]
+[11:38:57] [Render thread/INFO]: Offer message TPA from Freonik: [Freonik] [ ti poslal žádost o teleport! ] [[✔] -> run_command:/tpaccept Freonik] [ ] [[✘] -> run_command:/tpdeny Freonik]
+[11:38:57] [Render thread/INFO]: [System] [CHAT] Freonik ti poslal žádost o teleport! [✔] [✘]
+[11:38:57] [Render thread/INFO]: FARMBOT_EVENT TPA_ACCEPTED from=Freonik command=tpaccept_Freonik
+[11:38:57] [Render thread/INFO]: [System] [CHAT] Unknown or incomplete command. See below for error
+[11:38:57] [Render thread/INFO]: [System] [CHAT] tpaccept Freonik<--[HERE]
+[11:38:58] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[11:38:58] [Render thread/INFO]: Command from console: stop
+[11:38:58] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[11:38:58] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

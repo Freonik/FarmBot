@@ -1,0 +1,98 @@
+::group::HeadlessMc 3.0.0-RC9
+HeadlessMc 3.0.0-RC9 from cache
+headlessmc-application 3.0.0-RC9 on JVM (powered by Quarkus 3.40.1.2) started in 2.508s. 
+Profile prod activated. 
+Installed features: [cache, cdi, picocli, rest-client, rest-client-jackson, smallrye-context-propagation, vertx]
+HeadlessMc 3.0.0-RC9
+headlessmc-application stopped in 0.046s
+headlessmc-application 3.0.0-RC9 on JVM (powered by Quarkus 3.40.1.2) started in 0.726s. 
+Profile prod activated. 
+Installed features: [cache, cdi, picocli, rest-client, rest-client-jackson, smallrye-context-propagation, vertx]
+------------------------------------------
+HeadlessMc - 3.0.0-RC9
+------------------------------------------
+Files:
+ - Data:   /tmp/e2e-work/HeadlessMC
+ - Config: /tmp/e2e-work/HeadlessMC
+ - State:  /tmp/e2e-work/HeadlessMC
+ - Cache:  /tmp/e2e-work/HeadlessMC/cache
+ - Mc:     /home/runner/.minecraft
+------------------------------------------
+Launch targets:
+ - jar: [client|server] <path/to/jar>
+ - packwiz: <pack.toml | directory> [client|server] [loader]
+ - profile: <profile-name>
+ - script: [client|server] <path/to/script>
+ - server: [server] [platform] <mc-version> [build]
+ - version: [client] [platform] <mc-version> [build]
+ - version-file: <path/to/version.json | id of an installed version>
+------------------------------------------
+Memory:
+ - Max:   3996.00 MB
+ - Total: 54.00 MB
+ - Used:  40.99 MB
+ - Free:  13.01 MB
+------------------------------------------
+headlessmc-application stopped in 0.041s
+::endgroup::
+::group::Offline account FarmBotTest (logged in last, so it is the last-used account)
+headlessmc-application 3.0.0-RC9 on JVM (powered by Quarkus 3.40.1.2) started in 0.760s. 
+Profile prod activated. 
+Installed features: [cache, cdi, picocli, rest-client, rest-client-jackson, smallrye-context-propagation, vertx]
+Enter the account name:Enter the account uuid (optional):Enter the account token (optional, hidden):Enter the account type (default: msa):Logged in to account FarmBotTest successfully!
+headlessmc-application stopped in 0.041s
+headlessmc-application 3.0.0-RC9 on JVM (powered by Quarkus 3.40.1.2) started in 0.751s. 
+Profile prod activated. 
+Installed features: [cache, cdi, picocli, rest-client, rest-client-jackson, smallrye-context-propagation, vertx]
+name          uuid                                   type   provider
+FarmBotTest   dfc7a4c6-1581-42e0-b3a2-29c24d023645   msa    offline
+headlessmc-application stopped in 0.044s
+::endgroup::
+::group::Fabric 0.20.1 for 26.4 (dry run downloads client, libraries, assets)
+headlessmc-application 3.0.0-RC9 on JVM (powered by Quarkus 3.40.1.2) started in 0.749s. 
+Profile prod activated. 
+Installed features: [cache, cdi, picocli, rest-client, rest-client-jackson, smallrye-context-propagation, vertx]
+Cache file does not exist: /tmp/e2e-work/HeadlessMC/cache/vanilla-versions.json
+Cache file does not exist: /tmp/e2e-work/HeadlessMC/cache/version-matches.json
+Cache file does not exist: /tmp/e2e-work/HeadlessMC/cache/version-matches.json
+Profile fabric-26.4-0.20.1 launches fabric/26.4/0.20.1 (/home/runner/.minecraft/versions/fabric-loader-0.20.1-26.4/fabric-loader-0.20.1-26.4.json)
+No account for a purchased copy of Minecraft found, forcing headless mode. Log in with a Microsoft account to launch with a GUI.
+log4j: patching library /home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar
+log4j: patching library /home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar
+log4j: patching library /home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-linux.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.4.3-mojang/lwjgl-jemalloc-3.4.3-mojang.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.4.3-mojang/lwjgl-jemalloc-3.4.3-mojang-natives-linux.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-openal/3.4.3-mojang/lwjgl-openal-3.4.3-mojang.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-openal/3.4.3-mojang/lwjgl-openal-3.4.3-mojang-natives-linux.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-opengl/3.4.3-mojang/lwjgl-opengl-3.4.3-mojang.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-opengl/3.4.3-mojang/lwjgl-opengl-3.4.3-mojang-natives-linux.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-sdl/3.4.3-mojang/lwjgl-sdl-3.4.3-mojang.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-sdl/3.4.3-mojang/lwjgl-sdl-3.4.3-mojang-natives-linux.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-shaderc/3.4.3-mojang/lwjgl-shaderc-3.4.3-mojang.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-shaderc/3.4.3-mojang/lwjgl-shaderc-3.4.3-mojang-natives-linux.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-spvc/3.4.3-mojang/lwjgl-spvc-3.4.3-mojang.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-spvc/3.4.3-mojang/lwjgl-spvc-3.4.3-mojang-natives-linux.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-stb/3.4.3-mojang/lwjgl-stb-3.4.3-mojang.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-stb/3.4.3-mojang/lwjgl-stb-3.4.3-mojang-natives-linux.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-vma/3.4.3-mojang/lwjgl-vma-3.4.3-mojang.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-vma/3.4.3-mojang/lwjgl-vma-3.4.3-mojang-natives-linux.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl-vulkan/3.4.3-mojang/lwjgl-vulkan-3.4.3-mojang.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang.jar
+lwjgl: patching library /home/runner/.minecraft/libraries/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang-natives-linux.jar
+Dry run: everything needed to launch mc-client-fabric/26.4/0.20.1 has been downloaded, not launching.
+headlessmc-application stopped in 0.035s
+headlessmc-application 3.0.0-RC9 on JVM (powered by Quarkus 3.40.1.2) started in 0.773s. 
+Profile prod activated. 
+Installed features: [cache, cdi, picocli, rest-client, rest-client-jackson, smallrye-context-propagation, vertx]
+name                        parent   type
+26.4                        -        release
+fabric-loader-0.20.1-26.4   26.4     release
+headlessmc-application stopped in 0.059s
+::endgroup::
+::group::Vanilla server 26.4
+java version required: 25
+server jar from cache
+/tmp/e2e-work/server.jar: OK
+::endgroup::
