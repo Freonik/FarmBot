@@ -56,11 +56,11 @@ public final class BreezeCommandParser {
 				if (rest.size() != 3) {
 					return Parsed.error("usage: setbreeze [x y z]");
 				}
-				Long x = signed(rest.get(0));
-				Long y = signed(rest.get(1));
-				Long z = signed(rest.get(2));
+				Long x = dev.farmbot.util.CoordParse.block(rest.get(0));
+				Long y = dev.farmbot.util.CoordParse.block(rest.get(1));
+				Long z = dev.farmbot.util.CoordParse.block(rest.get(2));
 				if (x == null || y == null || z == null) {
-					return Parsed.error("setbreeze: x y z must be whole numbers");
+					return Parsed.error("setbreeze: x y z must be numbers");
 				}
 				if (!BreezeConfig.validCoords(x, y, z)) {
 					return Parsed.error("setbreeze: coordinates out of range");
@@ -101,11 +101,4 @@ public final class BreezeCommandParser {
 		return Long.parseLong(s);
 	}
 
-	private static Long signed(String s) {
-		if (s.startsWith("-")) {
-			Long v = s.length() > 1 ? number(s.substring(1)) : null;
-			return v == null ? null : -v;
-		}
-		return number(s.startsWith("+") ? s.substring(1) : s);
-	}
 }

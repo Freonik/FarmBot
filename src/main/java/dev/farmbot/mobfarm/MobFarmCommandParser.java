@@ -141,20 +141,8 @@ public final class MobFarmCommandParser {
 	}
 
 	static Integer coord(String s, int maxAbs) {
-		if (s == null || s.isEmpty() || s.length() > 9) {
-			return null;
-		}
-		int start = s.charAt(0) == '-' ? 1 : 0;
-		if (start == s.length()) {
-			return null;
-		}
-		for (int i = start; i < s.length(); i++) {
-			if (s.charAt(i) < '0' || s.charAt(i) > '9') {
-				return null;
-			}
-		}
-		int v = Integer.parseInt(s);
-		return Math.abs(v) <= maxAbs ? v : null;
+		Long v = dev.farmbot.util.CoordParse.block(s);
+		return v != null && Math.abs(v) <= maxAbs ? (Integer) v.intValue() : null;
 	}
 
 	private static Parsed of(Kind k, int x, int y, int z) {

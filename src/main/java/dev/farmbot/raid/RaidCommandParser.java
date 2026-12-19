@@ -78,7 +78,7 @@ public final class RaidCommandParser {
 				}
 				if (w.length == 4) {
 					try {
-						return new Parsed(Kind.SET_KILL_AT, 0, 0, Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3]), null);
+						return new Parsed(Kind.SET_KILL_AT, 0, 0, dev.farmbot.util.CoordParse.blockOrThrow(w[1]), dev.farmbot.util.CoordParse.blockOrThrow(w[2]), dev.farmbot.util.CoordParse.blockOrThrow(w[3]), null);
 					} catch (NumberFormatException e) {
 						return Parsed.error("usage: setraidkill [x y z | clear]");
 					}
@@ -99,9 +99,9 @@ public final class RaidCommandParser {
 					return Parsed.error("usage: setraidspot [x y z]");
 				}
 				try {
-					int x = Integer.parseInt(w[1]);
-					int y = Integer.parseInt(w[2]);
-					int z = Integer.parseInt(w[3]);
+					int x = dev.farmbot.util.CoordParse.blockOrThrow(w[1]);
+					int y = dev.farmbot.util.CoordParse.blockOrThrow(w[2]);
+					int z = dev.farmbot.util.CoordParse.blockOrThrow(w[3]);
 					if (Math.abs(x) > 30_000_000 || Math.abs(z) > 30_000_000 || Math.abs(y) > 4096) {
 						return Parsed.error("coordinates out of range");
 					}
