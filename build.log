@@ -1,0 +1,667 @@
+Downloading https://services.gradle.org/distributions/gradle-9.8.0-bin.zip
+..............10%..............20%...............30%..............40%...............50%..............60%...............70%..............80%...............90%..............100%
+
+Welcome to Gradle 9.8.0!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.0/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.19.7
+
+> Task :compileJava
+> Task :processResources
+> Task :classes
+> Task :processIncludeJars
+> Task :jar
+> Task :compileTestJava
+> Task :assemble
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+
+> Task :test
+
+BreezeCommandParserTest > verb() PASSED
+
+BreezeCommandParserTest > setBreeze() PASSED
+
+BreezeCommandParserTest > breezeCount() PASSED
+
+BreezeCommandParserTest > notOurs() PASSED
+
+BreezeConfigTest > roundTrip() PASSED
+
+BreezeConfigTest > badValuesFallBackPerField() PASSED
+
+BreezeConfigTest > defaults() PASSED
+
+BreezeEventsTest > prefixedAndSingleLine() PASSED
+
+BreezeTargetingTest > eta() PASSED
+
+BreezeTargetingTest > nearestLandedFirst() PASSED
+
+BreezeTargetingTest > weaponChoiceNeverRetiredNeverBows() PASSED
+
+BreezeTargetingTest > onlyLivingBreezesInRange() PASSED
+
+DropEdgeTest > tallWallShieldsTheDropButLowWallDoesNot() PASSED
+
+DropEdgeTest > ledgeEdgeOfPlatform() PASSED
+
+DropEdgeTest > standableNeedsFloorAndHeadroomWithoutHazards() PASSED
+
+DropEdgeTest > flatFloorIsSafe() PASSED
+
+DropEdgeTest > unloadedCountsAsDrop() PASSED
+
+DropEdgeTest > holeWithinTwoBlocksIsADrop() PASSED
+
+DropEdgeTest > shallowDropOfThreeIsOk() PASSED
+
+EngagementPolicyTest > healthyArmedOnSafeGroundEngages() PASSED
+
+EngagementPolicyTest > armorRules() PASSED
+
+EngagementPolicyTest > deathsAndTimeEndTheRun() PASSED
+
+EngagementPolicyTest > lowHealthDoesNotFight() PASSED
+
+EngagementPolicyTest > edgeAndAirborne() PASSED
+
+EngagementPolicyTest > cooldownWaitOnlyIfConfiguredAndItFits() PASSED
+
+SpawnerEndAndRetreatTest > spawnerProblemsEndOnlyAfterThirtyQuietSeconds() PASSED
+
+SpawnerEndAndRetreatTest > retreatPicksTheSafeCellFarthestFromThreats() PASSED
+
+SpawnerEndAndRetreatTest > edgeAndAirborneComeBeforeLowHealth() PASSED
+
+SpawnerEndAndRetreatTest > breezesNearbyKeepTheRunGoingWhateverTheSpawnersShow() PASSED
+
+SpawnerEndAndRetreatTest > retreatTiesGoToTheCloserCell() PASSED
+
+SpawnerStatesTest > phaseMeaning() PASSED
+
+SpawnerStatesTest > situationOnlyCountsBreezeOrUnknownSpawners() PASSED
+
+SpawnerStatesTest > parsesAll26_4StateNames() PASSED
+
+SpawnerStatesTest > mobFromSpawnData() PASSED
+
+SpawnerStatesTest > cooldownEstimate() PASSED
+
+FarmBotConfigTest > resumeHealthMustExceedFleeHealth() PASSED
+
+FarmBotConfigTest > homeParsing() PASSED
+
+FarmBotConfigTest > missingFileGivesDefaults(Path) PASSED
+
+FarmBotConfigTest > badJsonGivesDefaults() PASSED
+
+FarmBotConfigTest > roundTripThroughFile(Path) PASSED
+
+FarmBotConfigTest > invalidOwnerNamesDropped() PASSED
+
+FarmBotConfigTest > missingFieldsKeepDefaults() PASSED
+
+FarmBotConfigTest > wrongTypesAndRangesFallBackPerField() PASSED
+
+CraftCommandTest > config() PASSED
+
+CraftCommandTest > parsesItemsAliasesAndCounts() PASSED
+
+CraftCommandTest > everyCraftableItemParses() PASSED
+
+CraftCommandTest > rejectsBadInput() PASSED
+
+CraftPlannerTest > autoReplaceSkipsTiersThatWouldRetireAtOnce() PASSED
+
+CraftPlannerTest > oneLogIsNotEnough() PASSED
+
+CraftPlannerTest > specificPlanksUseMatchingLogsOnly() PASSED
+
+CraftPlannerTest > mixedPlankTypesAndStoneVariants() PASSED
+
+CraftPlannerTest > bestToolRespectsMaxTier() PASSED
+
+CraftPlannerTest > misc() PASSED
+
+CraftPlannerTest > carriesATableWhenNoneIsNearby() PASSED
+
+CraftPlannerTest > usedListsWhatAWithdrawalMustProvide() PASSED
+
+CraftPlannerTest > sticksAndPlanksFit2x2() PASSED
+
+CraftPlannerTest > woodenPickaxeFromTwoLogs() PASSED
+
+CraftPlannerTest > gridIndex() PASSED
+
+CraftPlannerTest > bulkPlanksAndTorches() PASSED
+
+CraftPlannerTest > countZeroAndUnknown() PASSED
+
+CraftPlannerTest > ironPickaxeNeedsIngots() PASSED
+
+AnimalPlannerTest > onlyBabies() PASSED
+
+AnimalPlannerTest > breedsPairsKeepsMinimum() PASSED
+
+AnimalPlannerTest > respectsCooldownAndPrefersCullingRecentParents() PASSED
+
+AnimalPlannerTest > keepAtLeastTwo() PASSED
+
+AnimalPlannerTest > cullsOnlySurplusAdultsNeverBabiesNamedTamed() PASSED
+
+BlockAliasesTest > foreignNamespaceKept() PASSED
+
+BlockAliasesTest > iron() PASSED
+
+BlockAliasesTest > logs() PASSED
+
+BlockAliasesTest > unknownBlockPassesThroughWithoutDrops() PASSED
+
+BlockAliasesTest > singleOreIdsWithAndWithoutNamespace() PASSED
+
+BlockAliasesTest > diamondsAliasCoversBothOres() PASSED
+
+BlockAliasesTest > coalAndDebris() PASSED
+
+CavePlannerTest > chooseNearestUnvisitedPreferringBestY() PASSED
+
+CavePlannerTest > negativeCoordinatesCellCorrectly() PASSED
+
+CavePlannerTest > band() PASSED
+
+CavePlannerTest > twoSeparateCavesAndANoisePocket() PASSED
+
+CavePlannerTest > touchingCellsMerge() PASSED
+
+ChatLineParserTest > vanillaWhisper() PASSED
+
+ChatLineParserTest > unrecognised() PASSED
+
+ChatLineParserTest > stripPrefix() PASSED
+
+ChatLineParserTest > formattingCodesStripped() PASSED
+
+ChatLineParserTest > essentialsWhisper() PASSED
+
+ChatLineParserTest > console() PASSED
+
+ChatLineParserTest > anchoredSoNestedSpoofIsAttributedToRealSender() PASSED
+
+ChatLineParserTest > publicChat() PASSED
+
+ChatSanitizerTest > splitsLongWords() PASSED
+
+ChatSanitizerTest > shortStaysWhole() PASSED
+
+ChatSanitizerTest > removesIllegalCharacters() PASSED
+
+ChatSanitizerTest > splitsAtSpaces() PASSED
+
+ChatTrustTest > unsignedAndTextOnlyWithOptIn() PASSED
+
+ChatTrustTest > consoleOnlyFromServerTextAndWithAllowConsole() PASSED
+
+ChatTrustTest > signedPlayerChatAlwaysTrusted() PASSED
+
+CommandParserTest > follow() PASSED
+
+CommandParserTest > unknownAndEmpty() PASSED
+
+CommandParserTest > mineWithCount() PASSED
+
+CommandParserTest > mineErrors() PASSED
+
+CommandParserTest > mineDefaultsCountAndLowercases() PASSED
+
+CommandParserTest > wood() PASSED
+
+CommandParserTest > simpleCommands() PASSED
+
+CommandParserTest > describeRoundTrips() PASSED
+
+DepositPolicyTest > keepsEquipmentAndFood() PASSED
+
+DepositPolicyTest > depositsLoot() PASSED
+
+DepositPolicyTest > extraKeeps() PASSED
+
+DepositPolicyTest > keepsLargestThrowawayStack() PASSED
+
+EventsTest > format() PASSED
+
+FoodChooserTest > prefersGoodFoodOverBad() PASSED
+
+FoodChooserTest > shouldEat() PASSED
+
+FoodChooserTest > pufferfishAndChorusNever() PASSED
+
+FoodChooserTest > moddedFoodIsNormal() PASSED
+
+FoodChooserTest > goldenAppleBeforeRottenFleshWhenStarving() PASSED
+
+FoodChooserTest > emptyAndNull() PASSED
+
+FoodChooserTest > prefersHigherNutritionAndSaturation() PASSED
+
+FoodChooserTest > goldenAppleReserved() PASSED
+
+FoodChooserTest > badFoodOnlyWhenStarving() PASSED
+
+HomeZoneTest > noOverflowAtWorldEdge() PASSED
+
+HomeZoneTest > box() PASSED
+
+ItemRanksTest > pickaxes() PASSED
+
+ItemRanksTest > goodWeapon() PASSED
+
+ItemRanksTest > swordBeatsAxeOfSameMaterial() PASSED
+
+ItemRanksTest > armor() PASSED
+
+OfferFollowUpTest > bareTpaFollowUpIsSentNamed() PASSED
+
+OfferFollowUpTest > bareFollowUpNeedsNamedAccept() PASSED
+
+OfferFollowUpTest > buttonsOnlyVariants() PASSED
+
+OfferFollowUpTest > bareFollowUpOnlyFromButtonsOnlyMessage() PASSED
+
+OfferFollowUpTest > bareTradeFollowUpIsSentNamed() PASSED
+
+OfferFollowUpTest > namedTradeFollowUp() PASSED
+
+OfferFollowUpTest > followUpMustMatchPendingType() PASSED
+
+OfferFollowUpTest > followUpAcceptKeepsRaceCheck() PASSED
+
+OfferFollowUpTest > impostorAndTokenFollowUpsRejected() PASSED
+
+OfferFollowUpTest > sameLineDenyNotChosen() PASSED
+
+OfferFollowUpTest > denyButtonNeverChosen() PASSED
+
+OfferFollowUpTest > bareAcceptDetection() PASSED
+
+OfferFollowUpTest > commandTypes() PASSED
+
+OfferMatcherTest > notAnOffer() PASSED
+
+OfferMatcherTest > dangerousClickCommandsRefused() PASSED
+
+OfferMatcherTest > czechTpa() PASSED
+
+OfferMatcherTest > followUpOnlyNamedAccept() PASSED
+
+OfferMatcherTest > acceptTypes() PASSED
+
+OfferMatcherTest > freeFormPrefixNoLongerMatches() PASSED
+
+OfferMatcherTest > nameMustBeOneRunWithoutCodesAndExactCase() PASSED
+
+OfferMatcherTest > czechTrade() PASSED
+
+OfferMatcherTest > fallbackToSingleGuardApprovedCommand() PASSED
+
+OfferMatcherTest > otherPlayerNeverAccepted() PASSED
+
+OfferMatcherTest > playerChatCannotPose() PASSED
+
+OfferMatcherTest > essentialsEnglish() PASSED
+
+OreTableTest > underWater() PASSED
+
+OreTableTest > bestYInsideRange() PASSED
+
+OreTableTest > clamp() PASSED
+
+OreTableTest > everyOreAliasHasALayer() PASSED
+
+OreTableTest > diamondsDeepButAboveBedrock() PASSED
+
+OreTableTest > nonOres() PASSED
+
+OutgoingGuardTest > repliesOnlyToOwnerViaMsg() PASSED
+
+OutgoingGuardTest > publicChatNeverAllowed() PASSED
+
+OutgoingGuardTest > tokens() PASSED
+
+OutgoingGuardTest > everythingElseRefused() PASSED
+
+OutgoingGuardTest > acceptCommands() PASSED
+
+OwnerPolicyTest > configCanOnlyNarrow() PASSED
+
+OwnerPolicyTest > defaultIsFreonik() PASSED
+
+Phase2ParsingTest > keepOnePerGroup() PASSED
+
+Phase2ParsingTest > boxes() PASSED
+
+Phase2ParsingTest > crops() PASSED
+
+Phase2ParsingTest > newCommands() PASSED
+
+Phase2ParsingTest > mineModes() PASSED
+
+Phase2ParsingTest > pluginWhispers() PASSED
+
+Phase3IntegrationTest > featureCommandTypesRoundTrip() PASSED
+
+Phase3IntegrationTest > helpListsPhase3Commands() PASSED
+
+RateLimiterTest > firstCallAlwaysAllowedEvenAtTimeZero() PASSED
+
+RateLimiterTest > enforcesInterval() PASSED
+
+ReviewFixesTest > noSwordsWhenAsked() PASSED
+
+ReviewFixesTest > raceAgainstLaterRequest() PASSED
+
+ReviewFixesTest > acceptGate() PASSED
+
+ReviewFixesTest > namedAcceptRewrite() PASSED
+
+ReviewFixesTest > partnerCheck() PASSED
+
+ReviewFixesTest > baritoneThresholdMixedInventory() PASSED
+
+ReviewFixesTest > boxIndexing() PASSED
+
+ToolPolicyTest > absoluteVsPercentVsEnchanted() PASSED
+
+ToolPolicyTest > strictest() PASSED
+
+ToolPolicyTest > usableAtThreshold() PASSED
+
+ToolPolicyTest > weaponChoiceSkipsRetired() PASSED
+
+ToolPolicyTest > lowWarning() PASSED
+
+ToolStashAndStagesTest > retiredToolWithMoreUsesNeverBlocksHealthyTool() PASSED
+
+ToolStashAndStagesTest > bringBestHealthyToolIntoHotbar() PASSED
+
+ToolStashAndStagesTest > s14bWornDiamondFreshIron() PASSED
+
+ToolStashAndStagesTest > noRetiredTools() PASSED
+
+ToolStashAndStagesTest > stageOrder() PASSED
+
+EnderSafetyTest > idleLookIsTheGroundUnlessAnEndermanIsBelow() PASSED
+
+EnderSafetyTest > safeAimAvoidsOtherEndermen() PASSED
+
+EnderSafetyTest > staringAtTheEyes() PASSED
+
+EnderSafetyTest > viewVectorConvention() PASSED
+
+FarmZoneGuardTest > zoneAroundSpotAndChest() PASSED
+
+FarmZoneGuardTest > useItemGuard() PASSED
+
+FarmZoneGuardTest > breakGuard() PASSED
+
+FarmZoneGuardTest > useOnGuard() PASSED
+
+MobFarmCommandParserTest > config() PASSED
+
+MobFarmCommandParserTest > mainParserDoesNotKnowOurVerbs() PASSED
+
+MobFarmCommandParserTest > otherVerbsAreNotOurs() PASSED
+
+MobFarmCommandParserTest > start() PASSED
+
+MobFarmCommandParserTest > botCommandCarriesTheCanonicalLine() PASSED
+
+MobFarmCommandParserTest > spotAndChest() PASSED
+
+MobFarmCommandParserTest > badStart() PASSED
+
+MobFarmRulesTest > golemsAndVillagersNever() PASSED
+
+MobFarmRulesTest > plainHostilesAreAttacked() PASSED
+
+MobFarmRulesTest > flagsExclude() PASSED
+
+MobFarmRulesTest > piglinsOnlyWhenAggressiveEvenOnGoldFarms() PASSED
+
+MobFarmRulesTest > tallyAndTop() PASSED
+
+MobFarmRulesTest > zombifiedPiglins() PASSED
+
+MobFarmRulesTest > depositThreshold() PASSED
+
+MobFarmRulesTest > stopConditions() PASSED
+
+MobFarmRulesTest > passiveAnimalsAreNotTargets() PASSED
+
+MobFarmRulesTest > otherNeutralsOnlyWhenAggressive() PASSED
+
+MobFarmRulesTest > endermen() PASSED
+
+MobWeaponsTest > lootingNeverOverridesDurabilityOrSweep() PASSED
+
+MobWeaponsTest > withoutLootingSameAsToolPolicy() PASSED
+
+MobWeaponsTest > lootingPreferredWhenSimilar() PASSED
+
+MobWeaponsTest > similarity() PASSED
+
+FarmProtectionTest > guardDecision() PASSED
+
+FarmProtectionTest > containment() PASSED
+
+FarmProtectionTest > sharedRulesFromTheMobFarm() PASSED
+
+FarmProtectionTest > debugCommandsDoNotExistWithoutTheE2eProperty() PASSED
+
+FarmZonesTest > zonesComeFromTheConfigAndStayUntilUnset() PASSED
+
+FarmZonesTest > craftTableNeverNearAZone() PASSED
+
+FarmZonesTest > raidWithAnUnreadableBar() PASSED
+
+FarmZonesTest > mixinHandlerCheck() PASSED
+
+FarmZonesTest > spotValidation() PASSED
+
+FarmZonesTest > menuExceptionOnlyChestsAndBarrelsWithoutABlockInHand() PASSED
+
+RaidCombatLogicTest > meleeInReachFirstThenShieldWhileRecharging() PASSED
+
+RaidCombatLogicTest > chaseOnlyWithARadiusAndNotWhenHurtOrShotAt() PASSED
+
+RaidCombatLogicTest > totemSwap() PASSED
+
+RaidCombatLogicTest > eatOnlyWhenNobodyAimsOrIsInReach() PASSED
+
+RaidCombatLogicTest > shieldAgainstShootersFacingTheChargingOne() PASSED
+
+RaidCombatLogicTest > leaveTheFarmWhenUnarmoured() PASSED
+
+RaidHopperRegressionTest > sweepConditionsNeverHoldingDoNotBlockTheStrike() PASSED
+
+RaidHopperRegressionTest > hopperPillagersAreStruckQuickly() PASSED
+
+RaidHopperRegressionTest > stickyTargetAndGateDetails() PASSED
+
+RaidLogicTest > parserAndConfig() PASSED
+
+RaidLogicTest > bottleChoice() PASSED
+
+RaidLogicTest > fullCycle() PASSED
+
+RaidLogicTest > fightEnds() PASSED
+
+RaidLogicTest > settleWaitsForQuietAndUsesAnExistingOmen() PASSED
+
+RaidLogicTest > triggerTimeoutAndFailures() PASSED
+
+RaidLogicTest > targetsRaidersOnly() PASSED
+
+RaidLogicTest > raidBar() PASSED
+
+RaidLogicTest > stopConditions() PASSED
+
+RaidLogicTest > wavesDepositAndLoot() PASSED
+
+RaidStrikeNowTest > parserAndConfig() PASSED
+
+RaidStrikeNowTest > sweepVersusSpam() PASSED
+
+RaidStrikeNowTest > damageAtStrengthMatchesVanilla() PASSED
+
+RaidStrikeNowTest > oneHpRaiderAtLowStrengthStrikesHighHpWaits() PASSED
+
+RaidSweepTest > clusterTargetChoice() PASSED
+
+RaidSweepTest > vanillaSweepConditions() PASSED
+
+RaidSweepTest > sweepSwordPreference() PASSED
+
+RaidTargetPriorityTest > evokerFirstThenWitchThenTheRest() PASSED
+
+RaidTargetPriorityTest > hitsToKillAndDamage() PASSED
+
+RaidTargetPriorityTest > criticalHitTiming() PASSED
+
+RaidTargetPriorityTest > vexes() PASSED
+
+RaidTargetPriorityTest > weaponForOneTapping() PASSED
+
+RaidTargetPriorityTest > fewestHitsWithinAPriority() PASSED
+
+SmeltLogicTest > fuelPerLoad() PASSED
+
+SmeltLogicTest > burnTimes() PASSED
+
+SmeltLogicTest > adaptToRealFurnaceContents() PASSED
+
+SmeltLogicTest > configDefaultsAndValidation() PASSED
+
+SmeltLogicTest > moreTypesThanFurnacesTakesTheLargestFirst() PASSED
+
+SmeltLogicTest > parseCommand() PASSED
+
+SmeltLogicTest > notEnoughFuelShrinksTheLoad() PASSED
+
+SmeltLogicTest > incompatibleFurnacesAreNotUsed() PASSED
+
+SmeltLogicTest > eventFormat() PASSED
+
+SmeltLogicTest > neverBurnt() PASSED
+
+SmeltLogicTest > defaultSetIsRawOresAndFood() PASSED
+
+SmeltLogicTest > configRoundTripInsideFarmBotConfig() PASSED
+
+SmeltLogicTest > slotCapacityAndLeftovers() PASSED
+
+SmeltLogicTest > resolveWords() PASSED
+
+SmeltLogicTest > furnaceKinds() PASSED
+
+SmeltLogicTest > prefersBlastFurnaceAndSmokerAndSpreadsOverFurnaces() PASSED
+
+SmeltLogicTest > singleItemUsesTheFastestFurnace() PASSED
+
+SmeltLogicTest > fuelPatternsAndPreference() PASSED
+
+SmeltLogicTest > evenSplitOverEqualFurnaces() PASSED
+
+SmeltLogicTest > fuelAmounts() PASSED
+
+SmeltLogicTest > keepItemsLastStackIsNeverBurnt() PASSED
+
+OfferComponentTest > followUpTradeAndTpa() PASSED
+
+OfferComponentTest > inheritedClickEventsAreSeen() PASSED
+
+OfferComponentTest > raceFreonikThenMallory() PASSED
+
+OfferComponentTest > followUpRejections() PASSED
+
+OfferComponentTest > inlineTradeWithBareAccept() PASSED
+
+OfferComponentTest > inlineTpa() PASSED
+
+CoordParseTest > wholeAndDecimal() PASSED
+
+CoordParseTest > rejectsJunk() PASSED
+
+XpCommandParserTest > mainParserDoesNotKnowXpVerbs() PASSED
+
+XpCommandParserTest > badXpArguments() PASSED
+
+XpCommandParserTest > invalidXpConfigKeepsDefaults() PASSED
+
+XpCommandParserTest > otherVerbsAreNotOurs() PASSED
+
+XpCommandParserTest > xpWithLevelsAndMode() PASSED
+
+XpCommandParserTest > configSpotRoundTrip() PASSED
+
+XpCommandParserTest > setSpot() PASSED
+
+XpPlannerTest > onlySilkTouchPickaxeIsRefused() PASSED
+
+XpPlannerTest > levelText() PASSED
+
+XpPlannerTest > autoUsesMobFarmOnlyWhenSpotIsInThisDimension() PASSED
+
+XpPlannerTest > xpValuesAndTiersMatchTheGame() PASSED
+
+XpPlannerTest > densityIsZeroOutsideTheOreRange() PASSED
+
+XpPlannerTest > noXpOresInTheEndOrWithoutPickaxe() PASSED
+
+XpPlannerTest > stonePickaxeAddsLapisButNotIronTierOres() PASSED
+
+XpPlannerTest > noPickaxeIsNoTool() PASSED
+
+XpPlannerTest > retiredPlainPickaxeDoesNotCount() PASSED
+
+XpPlannerTest > targetLevelCompletion() PASSED
+
+XpPlannerTest > netherQuartzAndGold() PASSED
+
+XpPlannerTest > silkTouchPlusPlainPickaxeUsesThePlainOneManually() PASSED
+
+XpPlannerTest > emeraldNeverAnchors() PASSED
+
+XpPlannerTest > woodenPickaxeOnlyCoalInOverworld() PASSED
+
+XpPlannerTest > explicitModes() PASSED
+
+XpPlannerTest > ironPickaxeMinesEveryOverworldXpOreAnchoredAtDiamonds() PASSED
+
+XpPlannerTest > modeParsing() PASSED
+
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+> Task :build
+
+[Incubating] Problems report is available at: file:///home/runner/work/FarmBot/FarmBot/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 50s
+6 actionable tasks: 6 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.0/userguide/configuration_cache_enabling.html
