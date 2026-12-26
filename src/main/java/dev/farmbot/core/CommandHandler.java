@@ -35,9 +35,26 @@ public final class CommandHandler {
 		this.bot = bot;
 	}
 
-	/** Commas separate words like spaces, so "x, y, z" copied from a minimap works. */
+	/**
+	 * A comma between two digits is a decimal comma ("63,50" -> "63.50"); any other comma or semicolon
+	 * separates words like a space, so "x, y, z" copied from a minimap works too.
+	 */
 	static String normalize(String line) {
-		return line == null ? null : line.replace(',', ' ').replace(';', ' ').trim();
+		if (line == null) {
+			return null;
+		}
+		StringBuilder b = new StringBuilder(line.length());
+		for (int i = 0; i < line.length(); i++) {
+			char c = line.charAt(i);
+			if (c == ',' || c == ';') {
+				boolean decimal = c == ',' && i > 0 && i + 1 < line.length()
+						&& Character.isDigit(line.charAt(i - 1)) && Character.isDigit(line.charAt(i + 1));
+				b.append(decimal ? '.' : ' ');
+			} else {
+				b.append(c);
+			}
+		}
+		return b.toString().trim();
 	}
 
 	/** Parses and executes a command line (text after the prefix, or after "/farmbot"). */

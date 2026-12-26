@@ -14,6 +14,12 @@ class CommandNormalizeTest {
 		assertEquals(381427, p.x());
 		assertEquals(62, p.y());
 		assertEquals(-1232583, p.z());
-		assertEquals(RaidCommandParser.Kind.SET_SPOT_AT, RaidCommandParser.parse(CommandHandler.normalize("setraidspot 1,2,3")).kind());
+		var k = RaidCommandParser.parse(CommandHandler.normalize("setraidkill 381425 63,50 1232582"));
+		assertEquals(RaidCommandParser.Kind.SET_KILL_AT, k.kind());
+		assertEquals(63, k.y());
+		var m = RaidCommandParser.parse(CommandHandler.normalize("setraidspot 381425,7, 63,5, -2,5"));
+		assertEquals(381425, m.x());
+		assertEquals(63, m.y());
+		assertEquals(-3, m.z());
 	}
 }
