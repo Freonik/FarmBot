@@ -303,7 +303,7 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 		}
 		boolean inReach = false;
 		for (LivingEntity r : raiders) {
-			if (RaidWorld.isTarget(r) && p.isWithinEntityInteractionRange(r, 0.0) && p.hasLineOfSight(r)) {
+			if (RaidWorld.isTarget(r) && canHit(ctx, r)) {
 				inReach = true;
 				break;
 			}
@@ -678,6 +678,38 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 	private long lastDecisionLog = -1000;
 	private boolean eating;
 
+	/**
+	 * In melee reach and hittable: any part of its hitbox visible from my eyes (not just eye to eye - a raider
+	 * in the hole is often half hidden by a trapdoor or the rim), or standing in the kill cell (the server checks
+	 * reach only, so a hit there always lands).
+	 */
+	private boolean canHit(BotContext ctx, LivingEntity e) {
+		LocalPlayer p = ctx.player();
+		if (!p.isWithinEntityInteractionRange(e, 0.0)) {
+			return false;
+		}
+		RaidConfig.Pos k = ctx.cfg().raid.killCell;
+		if (k != null && k.dimension().equals(ctx.dimension())
+				&& e.getBoundingBox().intersects(new AABB(k.x() - 1, k.y(), k.z() - 1, k.x() + 2, k.y() + 3, k.z() + 2))) {
+			return true;
+		}
+		if (p.hasLineOfSight(e)) {
+			return true;
+		}
+		Vec3 eye = p.getEyePosition();
+		AABB b = e.getBoundingBox();
+		double cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
+		Vec3[] pts = {new Vec3(cx, b.minY + 0.1, cz), new Vec3(cx, (b.minY + b.maxY) / 2, cz), new Vec3(cx, b.maxY - 0.05, cz),
+				new Vec3(b.minX + 0.05, b.maxY - 0.05, b.minZ + 0.05), new Vec3(b.maxX - 0.05, b.maxY - 0.05, b.maxZ - 0.05)};
+		for (Vec3 pt : pts) {
+			if (p.level().clip(new net.minecraft.world.level.ClipContext(eye, pt, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+					net.minecraft.world.level.ClipContext.Fluid.NONE, p)).getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Idle in a fight: look at raid.killCell (hopper/hole), else where the last raider was hit. */
 	private void aimAtKillCell(BotContext ctx) {
 		RaidConfig.Pos k = ctx.cfg().raid.killCell;
@@ -838,7 +870,7 @@ public final class RaidTask extends WorkTask implements SpotHolder {
 		for (LivingEntity e : raiders) {
 			boolean vexAttacking = e instanceof net.minecraft.world.entity.monster.Vex v && (v.isCharging() || p.getLastHurtByMob() == v);
 			cands.add(new RaidCombatLogic.Target(e.getId(), kindOf(e), e.getHealth(), vexAttacking,
-					p.isWithinEntityInteractionRange(e, 0.0) && p.hasLineOfSight(e), RaidWorld.isTarget(e), e.distanceToSqr(p)));
+					canHit(ctx, e), RaidWorld.isTarget(e), e.distanceToSqr(p)));
 		}
 		int id = -1;
 		int sweepSlot = sweepingSwordSlot(ctx);
