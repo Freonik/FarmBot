@@ -220,6 +220,9 @@ public final class FarmBot {
 
 	public void onStartTick(Minecraft mc) {
 		try {
+			if (mc.options.pauseOnLostFocus) {
+				mc.options.pauseOnLostFocus = false; // alt-tab must not open the pause menu on the bot's client
+			}
 			UseKey.onStartTick(mc);
 		} catch (RuntimeException e) {
 			Log.error("start tick failed", e);

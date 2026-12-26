@@ -35,8 +35,15 @@ public final class UseKey {
 
 	/** Called from START_CLIENT_TICK, before vanilla processes key bindings. */
 	public static void onStartTick(Minecraft mc) {
-		if (held && (mc.player == null || !mc.player.isUsingItem())) {
+		if (!held) {
+			return;
+		}
+		if (mc.player == null || !mc.player.isUsingItem()) {
 			release(mc);
+		} else {
+			// opening chat/pause or alt-tabbing releases every key (KeyMapping.releaseAll); without this the
+			// next handleKeybinds sees "use" up and cancels the drink/eat/shield. Re-assert it every tick.
+			mc.options.keyUse.setDown(true);
 		}
 	}
 }
