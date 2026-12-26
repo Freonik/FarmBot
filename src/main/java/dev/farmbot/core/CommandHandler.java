@@ -35,8 +35,14 @@ public final class CommandHandler {
 		this.bot = bot;
 	}
 
+	/** Commas separate words like spaces, so "x, y, z" copied from a minimap works. */
+	static String normalize(String line) {
+		return line == null ? null : line.replace(',', ' ').replace(';', ' ').trim();
+	}
+
 	/** Parses and executes a command line (text after the prefix, or after "/farmbot"). */
 	public void handle(BotContext ctx, String line, ReplyTarget reply, String sender) {
+		line = normalize(line);
 		// breeze first: any other non-status command (craft, smelt, xp too) cancels a pending breeze restart
 		if (dev.farmbot.breeze.BreezeCommands.handle(ctx, line, reply, sender)) return; // breeze, setbreeze
 		if (dev.farmbot.craft.CraftFeature.handle(ctx, line, reply)) {

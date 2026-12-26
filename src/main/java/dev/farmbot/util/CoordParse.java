@@ -2,7 +2,7 @@ package dev.farmbot.util;
 
 /**
  * Parses one coordinate word typed in chat into a block coordinate. Accepts whole numbers and
- * decimals as F3 shows them ("123", "-5", "123.32", "-0.5", "12,7"); decimals are floored like
+ * decimals as F3 shows them ("123", "-5", "123.32", "-0.5"); decimals are floored like
  * Minecraft does (123.32 -> 123, -0.5 -> -1). Returns null for anything else. Minecraft-free.
  */
 public final class CoordParse {
@@ -13,7 +13,7 @@ public final class CoordParse {
 		if (s == null || s.isEmpty() || s.length() > 20) {
 			return null;
 		}
-		String t = s.replace(',', '.');
+		String t = s;
 		if (t.charAt(0) == '+') {
 			t = t.substring(1);
 			if (t.isEmpty() || t.charAt(0) == '-') {
