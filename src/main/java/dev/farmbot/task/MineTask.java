@@ -231,6 +231,49 @@ public final class MineTask extends WorkTask {
 		return null;
 	}
 
+	/** A running shulker round trip (stash loot / take a pickaxe or food), or null. */
+	private ShulkerSession shulker;
+	private long shulkerCooldownUntil;
+
+	private void startShulker(BotContext ctx, ShulkerSession s) {
+		BaritoneBridge.cancelAll();
+		shulker = s;
+	}
+
+	/** Runs the shulker session; true while it runs (the mining tick waits). */
+	private boolean shulkerTick(BotContext ctx) {
+		if (shulker == null) {
+			return false;
+		}
+		ShulkerSession.Result r = shulker.tick(ctx);
+		if (r == ShulkerSession.Result.RUNNING) {
+			return true;
+		}
+		if (r == ShulkerSession.Result.FAILED) {
+			shulkerCooldownUntil = ctx.tick() + 20 * 60;
+			ctx.chat().notifyOwners("Shulker: " + shulker.message());
+		}
+		shulker = null;
+		lastCount = InventoryUtil.count(ctx.player(), drops);
+		lastProgressTick = ctx.tick();
+		if (!caveActive && !webDirect) {
+			needReissue = true;
+		}
+		return false;
+	}
+
+	/** Out of food (none edible in the inventory) but a shulker holds some: take one stack out. */
+	private boolean restockFood(BotContext ctx) {
+		var p = ctx.player();
+		java.util.function.Predicate<ItemStack> food = st -> st.has(net.minecraft.core.component.DataComponents.FOOD)
+				&& dev.farmbot.logic.FoodChooser.edible(Ids.of(st));
+		if (InventoryUtil.find(p, food) >= 0 || dev.farmbot.util.Shulkers.holding(p, food) < 0 || InventoryUtil.freeSlots(p) == 0) {
+			return false;
+		}
+		startShulker(ctx, new ShulkerSession(ShulkerSession.Mode.TAKE, food, 1));
+		return true;
+	}
+
 	/** Y range Baritone may mine targets in (inclusive), or null for no limit. */
 	private int[] yRange;
 
@@ -300,6 +343,14 @@ public final class MineTask extends WorkTask {
 			return null;
 		}
 		int have = dev.farmbot.util.ToolGuard.bestUsablePickaxeTier(ctx);
+		if (have < need && ctx.cfg().useShulkers && shulker == null && InventoryUtil.freeSlots(ctx.player()) > 0) {
+			java.util.function.Predicate<ItemStack> pick = st -> ItemRanks.isPickaxe(Ids.of(st)) && ItemRanks.pickaxeTier(Ids.of(st)) >= need
+					&& dev.farmbot.util.ToolGuard.usable(st, ctx.cfg().toolLimits());
+			if (dev.farmbot.util.Shulkers.holding(ctx.player(), pick) >= 0) {
+				startShulker(ctx, new ShulkerSession(ShulkerSession.Mode.TAKE, pick, 1));
+				return TaskStatus.RUNNING;
+			}
+		}
 		if (have < need) {
 			return TaskStatus.failedNoTool(have == 0
 					? "no usable pickaxe left (need " + tierName(need) + " or better)"
@@ -328,6 +379,20 @@ public final class MineTask extends WorkTask {
 		lastCount = now;
 		if (webs) {
 			countWebs(ctx);
+		}
+		if (shulkerTick(ctx)) {
+			return TaskStatus.RUNNING;
+		}
+		if (ctx.cfg().useShulkers && !webs && !wood && ctx.tick() >= shulkerCooldownUntil && ctx.tick() % 10 == 5) {
+			var p = ctx.player();
+			if (InventoryUtil.freeSlots(p) <= dev.farmbot.logic.ShulkerPolicy.FREE_SLOTS_TRIGGER
+					&& dev.farmbot.util.Shulkers.forFill(p) >= 0 && dev.farmbot.util.Shulkers.hasStashable(ctx)) {
+				startShulker(ctx, new ShulkerSession(ShulkerSession.Mode.FILL, st -> dev.farmbot.util.Shulkers.stashable(ctx, st), 0));
+				return TaskStatus.RUNNING;
+			}
+			if (ctx.tick() % 200 == 5 && restockFood(ctx)) {
+				return TaskStatus.RUNNING;
+			}
 		}
 		if (ctx.cfg().dropJunk && !webs && ctx.tick() % 10 == 0) {
 			java.util.Set<String> keep = new java.util.HashSet<>();
@@ -639,6 +704,9 @@ public final class MineTask extends WorkTask {
 			caves.stop(ctx);
 		}
 		BaritoneBridge.cancelAll();
+		if (shulker != null && shulker.leftBehind(ctx) != null) {
+			ctx.chat().notifyOwners("Stopped while using a shulker box - it is still at " + shulker.leftBehind(ctx).toShortString());
+		}
 		if (yRange != null) {
 			BaritoneBridge.clearMiningYRange();
 		}

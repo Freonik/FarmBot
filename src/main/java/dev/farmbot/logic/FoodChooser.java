@@ -73,6 +73,12 @@ public final class FoodChooser {
 
 	enum Category { NORMAL, RESERVED, BAD, NEVER }
 
+	/** Food the bot would eat (not bad, not never-eat). */
+	public static boolean edible(String itemId) {
+		Category c = category(itemId);
+		return c == Category.NORMAL || c == Category.RESERVED;
+	}
+
 	static Category category(String itemId) {
 		String p = ItemRanks.path(itemId);
 		if (p.isEmpty()) {

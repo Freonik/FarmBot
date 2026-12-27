@@ -45,6 +45,8 @@ public final class FarmBotConfig {
 	public boolean autoArmor = true;
 	/** While mining: throw out netherrack, cobblestone, dirt, ... (keeps one stack for Baritone to build with). */
 	public boolean dropJunk = true;
+	/** While mining: put loot into an empty/partial shulker box from the inventory when it gets full, and take a pickaxe or food back out of one. */
+	public boolean useShulkers = true;
 	/** What the bot /msg's the owner: all (replies + notices), replies (only answers to commands), off (nothing). */
 	public String ownerMessages = "all";
 	public boolean autoDeposit = true;

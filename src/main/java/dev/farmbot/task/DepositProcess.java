@@ -390,6 +390,9 @@ public final class DepositProcess {
 	}
 
 	private static boolean keep(BotContext ctx, ItemStack stack) {
+		if (dev.farmbot.util.Shulkers.isEmptyShulker(stack)) {
+			return true; // empty boxes stay with the bot for stashing; full ones go into the chest
+		}
 		return DepositPolicy.keep(Ids.of(stack), stack.has(DataComponents.FOOD), ctx.cfg().keepItems);
 	}
 

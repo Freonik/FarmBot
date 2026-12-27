@@ -181,7 +181,10 @@ public final class TradeSession implements SurvivalModule {
 	private boolean matches(BotContext ctx, ItemStack s) {
 		String id = Ids.of(s);
 		if ("all".equals(giveItem)) {
-			return !DepositPolicy.keep(id, s.has(DataComponents.FOOD), ctx.cfg().keepItems);
+			return !dev.farmbot.util.Shulkers.isEmptyShulker(s) && !DepositPolicy.keep(id, s.has(DataComponents.FOOD), ctx.cfg().keepItems);
+		}
+		if (giveItem.equals("shulker") || giveItem.equals("shulkers") || giveItem.equals("full_shulkers")) {
+			return dev.farmbot.util.Shulkers.isShulker(s) && !dev.farmbot.util.Shulkers.isEmptyShulker(s);
 		}
 		String want = giveItem.contains(":") ? giveItem : "minecraft:" + giveItem;
 		return id.equals(want);

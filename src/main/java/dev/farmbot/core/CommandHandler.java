@@ -152,6 +152,7 @@ public final class CommandHandler {
 					start(ctx, new GoToTask(cmd, new BlockPos(h.x(), h.y(), h.z()), 0, "home"), reply);
 				}
 			}
+			case STASH -> start(ctx, new dev.farmbot.task.StashTask(cmd), reply);
 			case DEPOSIT -> {
 				if (ctx.cfg().home == null) {
 					ctx.chat().reply(reply, "No home set. Use sethome first (chests must be within "
