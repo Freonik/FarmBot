@@ -1,2 +1,0 @@
-net.minecraft.world.level.levelgen.structure.Structure
-net.minecraft.world.level.levelgen.structure.Structure$GenerationContext

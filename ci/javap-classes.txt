@@ -1,6 +1,8 @@
-net.minecraft.data.registries.VanillaRegistries
-net.minecraft.world.level.levelgen.RandomState
-net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator
-net.minecraft.world.level.LevelHeightAccessor
-net.minecraft.world.level.levelgen.NoiseGeneratorSettings
-net.minecraft.world.level.chunk.ChunkGenerator
+net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager
+net.minecraft.world.level.levelgen.structure.structures.EndCityPieces
+net.minecraft.world.level.levelgen.structure.structures.EndCityPieces$EndCityPiece
+net.minecraft.server.packs.repository.ServerPacksSource
+net.minecraft.server.packs.resources.MultiPackResourceManager
+net.minecraft.server.packs.VanillaPackResources
+net.minecraft.world.level.levelgen.structure.TemplateStructurePiece
+net.minecraft.world.level.levelgen.structure.StructurePiece
