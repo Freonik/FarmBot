@@ -1,3 +1,2 @@
-net.minecraft.world.level.levelgen.densityfunction.generator.EndIslandFunction
-net.minecraft.world.level.levelgen.densityfunction.generator.EndIslandFunction$Sampler
-net.minecraft.world.level.biome.TheEndBiomeSource
+net.minecraft.world.level.levelgen.RandomState$1NoiseWiringHelper
+net.minecraft.world.level.levelgen.RandomState
