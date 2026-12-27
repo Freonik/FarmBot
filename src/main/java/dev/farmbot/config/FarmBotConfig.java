@@ -43,6 +43,8 @@ public final class FarmBotConfig {
 	public double defendRadius = 5.0;
 	public boolean fightBack = true;
 	public boolean autoArmor = true;
+	/** While mining: throw out netherrack, cobblestone, dirt, ... (keeps one stack for Baritone to build with). */
+	public boolean dropJunk = true;
 	public boolean autoDeposit = true;
 	public int depositRadius = 10;
 	public int minToolDurability = 10;

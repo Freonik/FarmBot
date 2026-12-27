@@ -329,6 +329,15 @@ public final class MineTask extends WorkTask {
 		if (webs) {
 			countWebs(ctx);
 		}
+		if (ctx.cfg().dropJunk && !webs && ctx.tick() % 10 == 0) {
+			java.util.Set<String> keep = new java.util.HashSet<>();
+			for (Item it : drops) {
+				keep.add(Ids.of(it));
+			}
+			if (dev.farmbot.util.JunkDropper.dropOne(ctx, keep)) {
+				lastCount = InventoryUtil.count(ctx.player(), drops);
+			}
+		}
 		keepInBiome(ctx);
 		if (returningToBiome) {
 			if (ctx.tick() - issuedTick > 20 * 60) {
