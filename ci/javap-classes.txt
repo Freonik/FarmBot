@@ -1,0 +1,4 @@
+net.minecraft.world.item.component.ItemContainerContents
+net.minecraft.world.inventory.ShulkerBoxMenu
+net.minecraft.world.level.block.ShulkerBoxBlock
+net.minecraft.world.inventory.ContainerInput
