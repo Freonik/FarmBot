@@ -1,2 +1,2 @@
-net.minecraft.world.level.levelgen.RandomState$1NoiseWiringHelper
-net.minecraft.world.level.levelgen.RandomState
+net.minecraft.world.level.levelgen.RandomState$1
+net.minecraft.world.level.levelgen.RandomState$2
