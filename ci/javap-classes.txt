@@ -1,8 +1,0 @@
-net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager
-net.minecraft.world.level.levelgen.structure.structures.EndCityPieces
-net.minecraft.world.level.levelgen.structure.structures.EndCityPieces$EndCityPiece
-net.minecraft.server.packs.repository.ServerPacksSource
-net.minecraft.server.packs.resources.MultiPackResourceManager
-net.minecraft.server.packs.VanillaPackResources
-net.minecraft.world.level.levelgen.structure.TemplateStructurePiece
-net.minecraft.world.level.levelgen.structure.StructurePiece
