@@ -74,8 +74,7 @@ public final class EndTerrain {
 		if (templates == null) {
 			java.nio.file.Path tmp = java.nio.file.Files.createTempDirectory("farmbot-endcity");
 			var access = net.minecraft.world.level.storage.LevelStorageSource.createDefault(tmp).createAccess("t");
-			var rm = new net.minecraft.server.packs.resources.MultiPackResourceManager(net.minecraft.server.packs.PackType.SERVER_DATA,
-					java.util.List.of(net.minecraft.server.packs.repository.ServerPacksSource.createVanillaPackSource()));
+			var rm = net.minecraft.server.packs.repository.ServerPacksSource.createVanillaPackSource().asResourceManager();
 			templates = new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager(rm, access,
 					net.minecraft.util.datafix.DataFixers.getDataFixer(), net.minecraft.core.registries.BuiltInRegistries.BLOCK);
 		}
