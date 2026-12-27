@@ -40,8 +40,19 @@ public final class EndTerrain {
 
 	/** EndCityStructure's terrain test for a start chunk (rotation from the structure's own random). */
 	public boolean cityFits(int chunkX, int chunkZ) {
+		return lowestY(chunkX, chunkZ) >= 60;
+	}
+
+	/** The structure's random right after its rotation was drawn (what EndCityPieces continues with). */
+	WorldgenRandom cityRandom(int chunkX, int chunkZ) {
 		WorldgenRandom r = new WorldgenRandom(new LegacyRandomSource(0L));
 		r.setLargeFeatureSeed(seed, chunkX, chunkZ);
+		return r;
+	}
+
+	/** Lowest corner height of the city's 5x5 box (the city is built at this Y). */
+	public int lowestY(int chunkX, int chunkZ) {
+		WorldgenRandom r = cityRandom(chunkX, chunkZ);
 		Rotation rot = Rotation.getRandom(r);
 		int dx = 5, dz = 5;
 		if (rot == Rotation.CLOCKWISE_90) {
@@ -53,7 +64,32 @@ public final class EndTerrain {
 			dz = -5;
 		}
 		int x = chunkX * 16 + 7, z = chunkZ * 16 + 7;
-		int low = Math.min(Math.min(surface(x, z), surface(x, z + dz)), Math.min(surface(x + dx, z), surface(x + dx, z + dz)));
-		return low >= 60;
+		return Math.min(Math.min(surface(x, z), surface(x, z + dz)), Math.min(surface(x + dx, z), surface(x + dx, z + dz)));
+	}
+
+	private net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager templates;
+
+	/** Runs the vanilla EndCityPieces generator for the city (templates from the vanilla data pack): true if it has a ship. */
+	public synchronized boolean hasShip(int chunkX, int chunkZ, int lowestY) throws java.io.IOException {
+		if (templates == null) {
+			java.nio.file.Path tmp = java.nio.file.Files.createTempDirectory("farmbot-endcity");
+			var access = net.minecraft.world.level.storage.LevelStorageSource.createDefault(tmp).createAccess("t");
+			var rm = new net.minecraft.server.packs.resources.MultiPackResourceManager(net.minecraft.server.packs.PackType.SERVER_DATA,
+					java.util.List.of(net.minecraft.server.packs.repository.ServerPacksSource.createVanillaPackSource()));
+			templates = new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager(rm, access,
+					net.minecraft.util.datafix.DataFixers.getDataFixer(), net.minecraft.core.registries.BuiltInRegistries.BLOCK);
+		}
+		var ship = templates.getOrEmpty(net.minecraft.resources.Identifier.withDefaultNamespace("end_city/ship"));
+		WorldgenRandom r = cityRandom(chunkX, chunkZ);
+		Rotation rot = Rotation.getRandom(r);
+		java.util.List<net.minecraft.world.level.levelgen.structure.StructurePiece> pieces = new java.util.ArrayList<>();
+		net.minecraft.world.level.levelgen.structure.structures.EndCityPieces.startHouseTower(templates,
+				new net.minecraft.core.BlockPos(chunkX * 16 + 7, lowestY, chunkZ * 16 + 7), rot, pieces, r);
+		for (var p : pieces) {
+			if (p instanceof net.minecraft.world.level.levelgen.structure.TemplateStructurePiece tp && tp.template() == ship) {
+				return true;
+			}
+		}
+		return false;
 	}
 }
