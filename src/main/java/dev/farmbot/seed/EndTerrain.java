@@ -69,18 +69,46 @@ public final class EndTerrain {
 
 	private net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager templates;
 
+	static final String[] CITY_TEMPLATES = {"base_floor", "base_roof", "bridge_end", "bridge_gentle_stairs", "bridge_piece",
+			"bridge_steep_stairs", "fat_tower_base", "fat_tower_middle", "fat_tower_top", "second_floor_1", "second_floor_2",
+			"second_roof", "ship", "third_floor_1", "third_floor_2", "third_roof", "tower_base", "tower_floor", "tower_piece", "tower_top"};
+
+	/**
+	 * A template manager holding the vanilla end city templates, read straight from the Minecraft jar on the
+	 * class path (data/minecraft/structure/end_city/*.nbt) and upgraded like the server does.
+	 */
+	private static net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager loadTemplates() throws java.io.IOException {
+		java.nio.file.Path tmp = java.nio.file.Files.createTempDirectory("farmbot-endcity");
+		var access = net.minecraft.world.level.storage.LevelStorageSource.createDefault(tmp).createAccess("t");
+		var rm = new net.minecraft.server.packs.resources.MultiPackResourceManager(net.minecraft.server.packs.PackType.SERVER_DATA,
+				java.util.List.<net.minecraft.server.packs.PackResources>of());
+		var fixer = net.minecraft.util.datafix.DataFixers.getDataFixer();
+		var mgr = new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager(rm, access, fixer,
+				net.minecraft.core.registries.BuiltInRegistries.BLOCK);
+		ClassLoader cl = net.minecraft.world.level.block.Blocks.class.getClassLoader();
+		for (String name : CITY_TEMPLATES) {
+			try (java.io.InputStream in = cl.getResourceAsStream("data/minecraft/structure/end_city/" + name + ".nbt")) {
+				if (in == null) {
+					throw new java.io.IOException("end city template " + name + " not found in the Minecraft jar");
+				}
+				var tag = net.minecraft.nbt.NbtIo.readCompressed(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+				tag = net.minecraft.util.datafix.DataFixTypes.STRUCTURE.updateToCurrentVersion(fixer, tag, net.minecraft.nbt.NbtUtils.getDataVersion(tag, 500));
+				var t = net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.load(
+						net.minecraft.core.registries.BuiltInRegistries.BLOCK, tag);
+				mgr.store(net.minecraft.resources.Identifier.withDefaultNamespace("end_city/" + name), t);
+			}
+		}
+		return mgr;
+	}
+
 	/** Runs the vanilla EndCityPieces generator for the city (templates from the vanilla data pack): true if it has a ship. */
 	public synchronized boolean hasShip(int chunkX, int chunkZ, int lowestY) throws java.io.IOException {
 		if (templates == null) {
-			java.nio.file.Path tmp = java.nio.file.Files.createTempDirectory("farmbot-endcity");
-			var access = net.minecraft.world.level.storage.LevelStorageSource.createDefault(tmp).createAccess("t");
-			var rm = net.minecraft.server.packs.repository.ServerPacksSource.createVanillaPackSource().asResourceManager();
-			templates = new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager(rm, access,
-					net.minecraft.util.datafix.DataFixers.getDataFixer(), net.minecraft.core.registries.BuiltInRegistries.BLOCK);
+			templates = loadTemplates();
 		}
 		var ship = templates.getOrEmpty(net.minecraft.resources.Identifier.withDefaultNamespace("end_city/ship"));
 		if (ship.getSize().getX() == 0) {
-			throw new java.io.IOException("end city templates not found in the vanilla data pack");
+			throw new java.io.IOException("end city ship template is empty");
 		}
 		WorldgenRandom r = cityRandom(chunkX, chunkZ);
 		Rotation rot = Rotation.getRandom(r);
