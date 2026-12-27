@@ -16,6 +16,9 @@ on:
       step:
         description: 'Grid step (blocks)'
         default: '160'
+      ships:
+        description: 'Check this many nearest cities for a ship (0 = off)'
+        default: '0'
       mc_version:
         description: 'Minecraft version'
         default: '26.4'
@@ -46,7 +49,7 @@ jobs:
     - name: Locate
       run: |
         mkdir -p /tmp/out
-        python3 ci/seedcheck/locate.py /tmp/out/endcities.txt "${{ inputs.range }}" "${{ inputs.step }}" | tee /tmp/out/locate.log
+        python3 ci/seedcheck/locate.py /tmp/out/endcities.txt "${{ inputs.range }}" "${{ inputs.step }}" "${{ inputs.ships }}" | tee /tmp/out/locate.log
         echo "${{ inputs.seed }} ${{ inputs.range }} ${{ inputs.step }}" > /tmp/out/params.txt
     - name: Publish
       if: always()
