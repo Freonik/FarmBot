@@ -66,11 +66,15 @@ def main():
             r = send(2, f'execute in minecraft:the_end run forceload add {x - 112} {z - 112} {x + 112} {z + 112}')
             print('forceload', x, z, r[:160], flush=True)
             frames = shulkers = 0
-            for t in range(45):
+            for t in range(150):
                 time.sleep(2)
                 frames, rf = count('item_frame', x, z)
                 shulkers, rs = count('shulker', x, z)
-                if frames > 0 or (shulkers > 0 and t >= 8):
+                if t % 10 == 0:
+                    anything = send(2, f'execute in minecraft:the_end positioned {x} 100 {z} if entity @e[distance=..170]')
+                    loaded = send(2, f'execute in minecraft:the_end if loaded {x} 100 {z}')
+                    print('  t', t, 'loaded', loaded[:60], 'entities', anything[:60], flush=True)
+                if frames > 0 or (shulkers > 0 and t >= 15):
                     break
             print('ship', x, z, 'frames', frames, 'shulkers', shulkers, rf[:100], flush=True)
             f.write(f'{x} {z} {1 if frames > 0 else 0} {shulkers}\n')
