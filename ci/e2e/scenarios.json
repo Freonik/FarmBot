@@ -4012,6 +4012,154 @@
           "rcon": "gamerule minecraft:random_tick_speed 3"
         }
       ]
+    },
+    {
+      "id": "SH1",
+      "name": "stash into shulker",
+      "shard": "shulker",
+      "requires": [
+        "farmbot"
+      ],
+      "timeout": 150,
+      "_doc": "!fb stash: places the shulker box, moves diamonds and gold in (not the pickaxe, not netherrack), breaks it and picks it up.",
+      "steps": [
+        {
+          "rcon": "give ${BOT} minecraft:diamond_pickaxe 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:shulker_box 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:diamond 10"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:gold_ingot 5"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:netherrack 64"
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "stash"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TASK_DONE",
+          "timeout": 120,
+          "from": "m"
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:diamond 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "count_default": 0,
+          "max": 0
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:gold_ingot 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "count_default": 0,
+          "max": 0
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:netherrack 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 64
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:diamond_pickaxe 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 1
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:shulker_box 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 1,
+          "until": 10
+        },
+        {
+          "rcon": "execute if entity @e[type=minecraft:item]",
+          "count": "count: (?P<n>\\d+)",
+          "count_default": 0,
+          "max": 0,
+          "until": 10
+        },
+        {
+          "count_blocks": [
+            "${X-4}",
+            "${Y-1}",
+            "${Z-4}",
+            "${X+4}",
+            "${Y+1}",
+            "${Z+4}"
+          ],
+          "block": "#minecraft:shulker_boxes",
+          "max": 0
+        }
+      ]
+    },
+    {
+      "id": "SH2",
+      "name": "mining stashes into shulker when full",
+      "shard": "shulker",
+      "requires": [
+        "farmbot",
+        "baritone"
+      ],
+      "timeout": 300,
+      "_doc": "Inventory nearly full of gold: mining diamond ore first stashes the gold into the shulker box (27 stacks), then mines; the box is picked up again.",
+      "steps": [
+        {
+          "rcon": "give ${BOT} minecraft:diamond_pickaxe 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:shulker_box 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:gold_ingot 2048"
+        },
+        {
+          "rcon": "setblock ${X+3} ${Y-1} ${Z+2} minecraft:diamond_ore"
+        },
+        {
+          "rcon": "setblock ${X-3} ${Y-2} ${Z+3} minecraft:diamond_ore"
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "mine diamond_ore 2"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TASK_DONE",
+          "timeout": 240,
+          "from": "m"
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:diamond 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 2,
+          "until": 15
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:gold_ingot 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "count_default": 0,
+          "max": 400
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:shulker_box 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 1
+        },
+        {
+          "rcon": "execute if entity @e[type=minecraft:item]",
+          "count": "count: (?P<n>\\d+)",
+          "count_default": 0,
+          "max": 0,
+          "until": 10
+        }
+      ]
     }
   ]
 }
