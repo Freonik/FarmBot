@@ -47,6 +47,8 @@ public final class FarmBotConfig {
 	public boolean dropJunk = true;
 	/** While mining: put loot into an empty/partial shulker box from the inventory when it gets full, and take a pickaxe or food back out of one. */
 	public boolean useShulkers = true;
+	/** World seed for seed-based features (endcities); kept only in this local config. */
+	public String worldSeed = "";
 	/** What the bot /msg's the owner: all (replies + notices), replies (only answers to commands), off (nothing). */
 	public String ownerMessages = "all";
 	public boolean autoDeposit = true;
@@ -138,6 +140,10 @@ public final class FarmBotConfig {
 		c.defendRadius = r.number("defendRadius", c.defendRadius, 2, 8);
 		c.fightBack = r.bool("fightBack", c.fightBack);
 		c.autoArmor = r.bool("autoArmor", c.autoArmor);
+		c.dropJunk = r.bool("dropJunk", c.dropJunk);
+		c.useShulkers = r.bool("useShulkers", c.useShulkers);
+		c.ownerMessages = r.string("ownerMessages", c.ownerMessages, m -> m.equals("all") || m.equals("replies") || m.equals("off"));
+		c.worldSeed = r.string("worldSeed", c.worldSeed, m -> m.isEmpty() || m.matches("-?\\d{1,19}"));
 		c.autoDeposit = r.bool("autoDeposit", c.autoDeposit);
 		c.depositRadius = r.integer("depositRadius", c.depositRadius, 2, 32);
 		c.minToolDurability = r.integer("minToolDurability", c.minToolDurability, 1, 200);
@@ -194,6 +200,10 @@ public final class FarmBotConfig {
 		o.addProperty("defendRadius", defendRadius);
 		o.addProperty("fightBack", fightBack);
 		o.addProperty("autoArmor", autoArmor);
+		o.addProperty("dropJunk", dropJunk);
+		o.addProperty("useShulkers", useShulkers);
+		o.addProperty("ownerMessages", ownerMessages);
+		o.addProperty("worldSeed", worldSeed);
 		o.addProperty("autoDeposit", autoDeposit);
 		o.addProperty("depositRadius", depositRadius);
 		o.addProperty("minToolDurability", minToolDurability);
