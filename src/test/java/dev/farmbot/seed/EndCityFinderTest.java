@@ -103,6 +103,13 @@ class EndCityFinderTest {
 			}
 		}
 		System.out.println("ENDCITY_SHIPS ok=" + ok + " bad=" + bad);
+		int ships = 0, n = 0;
+		for (long k : truth()) {
+			int cx = (int) (k >> 32), cz = (int) k;
+			n++;
+			ships += terrain.hasShip(cx, cz, terrain.lowestY(cx, cz)) ? 1 : 0;
+		}
+		System.out.println("ENDCITY_SHIP_RATE " + ships + "/" + n);
 		assertEquals(0, bad, "ship prediction disagrees with the server");
 	}
 
