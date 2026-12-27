@@ -50,6 +50,34 @@ class EndCityFinderTest {
 	}
 
 	@Test
+	void exactWithTerrain() throws Exception {
+		net.minecraft.SharedConstants.tryDetectVersion();
+		net.minecraft.server.Bootstrap.bootStrap();
+		Set<Long> t = truth();
+		EndCityFinder f = new EndCityFinder(SEED);
+		EndTerrain terrain = new EndTerrain(SEED);
+		int tp = 0, fp = 0, fn = 0;
+		for (EndCityFinder.Candidate c : f.near(0, 0, 3700)) {
+			if (Math.abs(c.blockX()) > 3700 || Math.abs(c.blockZ()) > 3700) {
+				continue;
+			}
+			boolean real = t.contains(key(c.chunkX(), c.chunkZ()));
+			boolean fits = terrain.cityFits(c.chunkX(), c.chunkZ());
+			if (fits && real) {
+				tp++;
+			} else if (fits) {
+				fp++;
+				System.out.println("ENDCITY_FP " + c);
+			} else if (real) {
+				fn++;
+				System.out.println("ENDCITY_FN " + c);
+			}
+		}
+		System.out.println("ENDCITY_EXACT tp=" + tp + " fp=" + fp + " fn=" + fn);
+		assertEquals(0, fp + fn, "terrain test disagrees with the server");
+	}
+
+	@Test
 	void precisionReport() throws Exception {
 		Set<Long> t = truth();
 		EndCityFinder f = new EndCityFinder(SEED);
