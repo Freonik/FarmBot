@@ -316,6 +316,31 @@ public final class BaritoneBridge {
 		}
 	}
 
+	/** Baritone only mines target blocks with lo <= y <= hi (its min setting is relative to the world bottom). */
+	public static void setMiningYRange(int lo, int hi, int worldMinY) {
+		try {
+			if (available()) {
+				Settings s = BaritoneAPI.getSettings();
+				set(s.minYLevelWhileMining, Math.max(0, lo - worldMinY));
+				set(s.maxYLevelWhileMining, hi);
+			}
+		} catch (Throwable t) {
+			fail("setMiningYRange", t);
+		}
+	}
+
+	public static void clearMiningYRange() {
+		try {
+			if (available()) {
+				Settings s = BaritoneAPI.getSettings();
+				restore(s.minYLevelWhileMining);
+				restore(s.maxYLevelWhileMining);
+			}
+		} catch (Throwable t) {
+			fail("clearMiningYRange", t);
+		}
+	}
+
 	public static void clearMiningLayer() {
 		try {
 			if (available()) {

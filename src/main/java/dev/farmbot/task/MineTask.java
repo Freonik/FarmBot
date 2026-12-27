@@ -157,6 +157,7 @@ public final class MineTask extends WorkTask {
 		if (where != null) {
 			return where;
 		}
+		applyYRange(ctx);
 		if (webs) {
 			cobwebItem = Ids.item("minecraft:cobweb").orElse(null);
 			stringItem = Ids.item("minecraft:string").orElse(null);
@@ -228,6 +229,29 @@ public final class MineTask extends WorkTask {
 		lastInBiome = pos.immutable();
 		BaritoneBridge.setMiningLayer(layerY);
 		return null;
+	}
+
+	/** Y range Baritone may mine targets in (inclusive), or null for no limit. */
+	private int[] yRange;
+
+	/** Default band for ancient debris (x-ray style digging between Y 10 and 20); else only "mine ... y10-20". */
+	static int[] yRangeFor(BotCommand command, String oreKey) {
+		if (command.hasYRange()) {
+			return new int[] {command.minY(), command.maxY()};
+		}
+		return "ancient_debris".equals(oreKey) ? new int[] {10, 20} : null;
+	}
+
+	private void applyYRange(BotContext ctx) {
+		yRange = yRangeFor(command, layer == null ? null : layer.ore());
+		if (yRange == null) {
+			return;
+		}
+		BaritoneBridge.setMiningYRange(yRange[0], yRange[1], ctx.level().getMinY());
+		if (layer != null) {
+			layerY = Math.max(yRange[0], Math.min(yRange[1], layerY));
+			BaritoneBridge.setMiningLayer(layerY);
+		}
 	}
 
 	private BlockPos lastInBiome;
@@ -606,6 +630,9 @@ public final class MineTask extends WorkTask {
 			caves.stop(ctx);
 		}
 		BaritoneBridge.cancelAll();
+		if (yRange != null) {
+			BaritoneBridge.clearMiningYRange();
+		}
 		if (layer != null) {
 			BaritoneBridge.clearMiningLayer();
 		}

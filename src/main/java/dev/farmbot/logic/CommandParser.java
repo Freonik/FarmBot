@@ -33,7 +33,7 @@ public final class CommandParser {
 		}
 	}
 
-	public static final String USAGE = "Commands: mine <block|alias> [count] [caves|strip|auto], wood [count], farm [loops], setfield [radius], "
+	public static final String USAGE = "Commands: mine <block|alias> [count] [caves|strip|auto] [y10-20], wood [count], farm [loops], setfield [radius], "
 			+ "animals [type], setpen [radius], webs [count], give <item|all> [count], stop, pause, resume, status, "
 			+ "sethome, home, deposit, follow <player>, come, hud, help, craft <item> [count], smelt [item|all] [count], "
 			+ "xp <levels> [ores|mobfarm|auto], setxpspot [clear], breeze [rods], setbreeze [x y z], raid [raids|<minutes>m], setraidspot [x y z | clear], setraidchest [clear], setraidkill [x y z | clear], "
@@ -55,7 +55,7 @@ public final class CommandParser {
 				if (rest.isEmpty()) {
 					return Result.fail("usage: mine <block_id|alias> [count]");
 				}
-				if (rest.size() > 3) {
+				if (rest.size() > 4) {
 					return Result.fail("too many arguments. usage: " + MINE_USAGE);
 				}
 				String block = rest.get(0).toLowerCase(Locale.ROOT);
@@ -65,10 +65,18 @@ public final class CommandParser {
 				int count = DEFAULT_MINE_COUNT;
 				String mode = "";
 				boolean haveCount = false;
+				int[] yr = null;
 				for (String arg : rest.subList(1, rest.size())) {
 					String a = arg.toLowerCase(Locale.ROOT);
 					if (MINE_MODES.contains(a) && mode.isEmpty()) {
 						mode = a;
+						continue;
+					}
+					if (yr == null && a.startsWith("y") && a.length() > 1) {
+						yr = parseYRange(a.substring(1));
+						if (yr == null) {
+							return Result.fail("bad Y range '" + arg + "' - use e.g. y10-20 (or y-60..-50)");
+						}
 						continue;
 					}
 					Integer c = haveCount ? null : parseCount(arg);
@@ -78,7 +86,8 @@ public final class CommandParser {
 					count = c;
 					haveCount = true;
 				}
-				return Result.ok(new BotCommand(BotCommand.Type.MINE, block, count, mode));
+				return Result.ok(yr == null ? new BotCommand(BotCommand.Type.MINE, block, count, mode)
+						: new BotCommand(BotCommand.Type.MINE, block, count, mode, yr[0], yr[1]));
 			}
 			case "wood":
 			case "logs":
@@ -183,7 +192,22 @@ public final class CommandParser {
 
 	public static final int MAX_AREA_RADIUS = 64;
 	public static final java.util.Set<String> MINE_MODES = java.util.Set.of("caves", "strip", "auto");
-	static final String MINE_USAGE = "mine <block_id|alias> [count] [caves|strip|auto]";
+	static final String MINE_USAGE = "mine <block_id|alias> [count] [caves|strip|auto] [y<min>-<max>]";
+
+	/** "10-20", "10..20", "-60..-50", "-60--50" -> {min, max} within -2048..2048, max - min <= 512; else null. */
+	static int[] parseYRange(String s) {
+		java.util.regex.Matcher m = java.util.regex.Pattern.compile("(-?\\d{1,4})(?:\\.\\.|-)(-?\\d{1,4})").matcher(s);
+		if (!m.matches()) {
+			return null;
+		}
+		int a = Integer.parseInt(m.group(1));
+		int b = Integer.parseInt(m.group(2));
+		int lo = Math.min(a, b), hi = Math.max(a, b);
+		if (lo < -2048 || hi > 2048 || hi - lo > 512) {
+			return null;
+		}
+		return new int[] {lo, hi};
+	}
 	public static final int MAX_LOOPS = 1000;
 	public static final int DEFAULT_WEB_COUNT = 16;
 	public static final java.util.Set<String> ANIMAL_TYPES = java.util.Set.of("cow", "sheep", "pig", "chicken", "all");

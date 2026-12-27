@@ -10,9 +10,21 @@ import java.util.Objects;
  *               line for {@link Type#SMELT}/{@link Type#XP}/{@link Type#BREEZE}/{@link Type#RAID}/{@link Type#MOBFARM}, otherwise empty
  * @param count  requested amount for MINE/WOOD (always >= 1), otherwise 0
  */
-public record BotCommand(Type type, String target, int count, String mode) {
+public record BotCommand(Type type, String target, int count, String mode, int minY, int maxY) {
+	/** minY/maxY value meaning "no Y range given". */
+	public static final int NO_Y = Integer.MIN_VALUE;
+
 	public BotCommand(Type type, String target, int count) {
 		this(type, target, count, "");
+	}
+
+	public BotCommand(Type type, String target, int count, String mode) {
+		this(type, target, count, mode, NO_Y, NO_Y);
+	}
+
+	/** A Y range was given (mine ... y10-20). */
+	public boolean hasYRange() {
+		return minY != NO_Y && maxY != NO_Y;
 	}
 
 	public enum Type {
@@ -42,7 +54,7 @@ public record BotCommand(Type type, String target, int count, String mode) {
 	/** Canonical text form, e.g. "mine diamonds 5" (used for logs and resume-after-death). */
 	public String describe() {
 		return switch (type) {
-			case MINE -> "mine " + target + " " + count + (mode.isEmpty() ? "" : " " + mode);
+			case MINE -> "mine " + target + " " + count + (mode.isEmpty() ? "" : " " + mode) + (hasYRange() ? " y" + minY + ".." + maxY : "");
 			case WOOD -> "wood " + count;
 			case FOLLOW -> "follow " + target;
 			case FARM -> "farm " + count;
