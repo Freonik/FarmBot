@@ -4160,6 +4160,44 @@
           "until": 10
         }
       ]
+    },
+    {
+      "id": "SE1",
+      "name": "end cities from seed",
+      "shard": "shulker",
+      "requires": [
+        "farmbot"
+      ],
+      "timeout": 180,
+      "_doc": "seed (test seed 20261227, public) + endcities 3 from outside the End (around 0 0): the nearest real city is chunk 65,-33 (block 1047 -521, no ship), checked against /locate and generated chunks in the SeedCheck workflow.",
+      "steps": [
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "seed 20261227"
+        },
+        {
+          "await_log": "Seed saved",
+          "timeout": 20,
+          "from": "m"
+        },
+        {
+          "chat": "endcities 3"
+        },
+        {
+          "await_log": "End Cities: 1047 \\d+ -521 \\(",
+          "timeout": 150,
+          "from": "m"
+        },
+        {
+          "forbid_log": "End City search failed",
+          "from": "m"
+        },
+        {
+          "chat": "seed clear"
+        }
+      ]
     }
   ]
 }

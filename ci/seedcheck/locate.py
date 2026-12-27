@@ -58,7 +58,7 @@ def main():
     # ship check: generate the city's chunks, then count item frames (only the ship has one) and shulkers (city loaded)
     def count(sel, x, z):
         r = send(2, f'execute in minecraft:the_end positioned {x} 100 {z} if entity @e[type=minecraft:{sel},distance=..170]')
-        m = re.search(r'count: (\d+)', r)
+        m = re.search(r'count: (\d+)', r, re.I)
         return int(m.group(1)) if m else 0, r
     near = sorted(found, key=lambda p: p[0] * p[0] + p[1] * p[1])
     with open(out.replace('.txt', '-ships.txt'), 'w') as f:

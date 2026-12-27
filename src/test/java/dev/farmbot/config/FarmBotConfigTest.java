@@ -101,4 +101,19 @@ class FarmBotConfigTest {
 		assertTrue(warnings.isEmpty());
 		assertNotNull(FarmBotConfig.load(null, warnings::add));
 	}
+
+	@Test
+	void newFieldsRoundTrip() {
+		FarmBotConfig c = parse("{\"owners\":[\"Freonik\"]}");
+		c.dropJunk = false;
+		c.useShulkers = false;
+		c.ownerMessages = "off";
+		c.worldSeed = "-42";
+		FarmBotConfig d = parse(c.toJson());
+		assertFalse(d.dropJunk);
+		assertFalse(d.useShulkers);
+		assertEquals("off", d.ownerMessages);
+		assertEquals("-42", d.worldSeed);
+		assertEquals("all", parse("{\"ownerMessages\":\"nope\"}").ownerMessages);
+	}
 }

@@ -92,6 +92,9 @@ public final class CommandHandler {
 		if (handleMsgs(ctx, line, reply)) {
 			return;
 		}
+		if (dev.farmbot.seed.SeedCommands.handle(ctx, line, reply)) {
+			return;
+		}
 		// breeze first: any other non-status command (craft, smelt, xp too) cancels a pending breeze restart
 		if (dev.farmbot.breeze.BreezeCommands.handle(ctx, line, reply, sender)) return; // breeze, setbreeze
 		if (dev.farmbot.craft.CraftFeature.handle(ctx, line, reply)) {
