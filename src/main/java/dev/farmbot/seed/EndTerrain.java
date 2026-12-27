@@ -79,6 +79,9 @@ public final class EndTerrain {
 					net.minecraft.util.datafix.DataFixers.getDataFixer(), net.minecraft.core.registries.BuiltInRegistries.BLOCK);
 		}
 		var ship = templates.getOrEmpty(net.minecraft.resources.Identifier.withDefaultNamespace("end_city/ship"));
+		if (ship.getSize().getX() == 0) {
+			throw new java.io.IOException("end city templates not found in the vanilla data pack");
+		}
 		WorldgenRandom r = cityRandom(chunkX, chunkZ);
 		Rotation rot = Rotation.getRandom(r);
 		java.util.List<net.minecraft.world.level.levelgen.structure.StructurePiece> pieces = new java.util.ArrayList<>();
