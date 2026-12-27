@@ -1,0 +1,34 @@
+14 cities in 1s
+forceload 1040 -528 Marked 225 chunks in minecraft:the_end from [58, -40] to [72, -26] to be force loaded
+  t 0 loaded Test passed entities Test passed. Count: 6
+  t 10 loaded Test passed entities Test passed. Count: 6
+  t 20 loaded Test passed entities Test passed. Count: 6
+  t 30 loaded Test passed entities Test passed. Count: 6
+  t 40 loaded Test passed entities Test passed. Count: 6
+  t 50 loaded Test passed entities Test passed. Count: 6
+  t 60 loaded Test passed entities Test passed. Count: 6
+  t 70 loaded Test passed entities Test passed. Count: 6
+  t 80 loaded Test passed entities Test passed. Count: 6
+  t 90 loaded Test passed entities Test passed. Count: 6
+  t 100 loaded Test passed entities Test passed. Count: 6
+  t 110 loaded Test passed entities Test passed. Count: 6
+  t 120 loaded Test passed entities Test passed. Count: 6
+  t 130 loaded Test passed entities Test passed. Count: 6
+  t 140 loaded Test passed entities Test passed. Count: 6
+ship 1040 -528 frames 0 shulkers 0 Test failed
+forceload 1328 -208 Marked 225 chunks in minecraft:the_end from [76, -20] to [90, -6] to be force loaded
+  t 0 loaded Test failed entities Test passed. Count: 3
+  t 10 loaded Test failed entities Test passed. Count: 3
+  t 20 loaded Test failed entities Test passed. Count: 3
+  t 30 loaded Test failed entities Test passed. Count: 3
+  t 40 loaded Test failed entities Test passed. Count: 3
+  t 50 loaded Test failed entities Test passed. Count: 3
+  t 60 loaded Test failed entities Test passed. Count: 3
+  t 70 loaded Test failed entities Test passed. Count: 3
+  t 80 loaded Test failed entities Test passed. Count: 3
+  t 90 loaded Test failed entities Test passed. Count: 3
+  t 100 loaded Test failed entities Test passed. Count: 3
+  t 110 loaded Test failed entities Test passed. Count: 3
+  t 120 loaded Test failed entities Test passed. Count: 3
+  t 130 loaded Test failed entities Test passed. Count: 3
+  t 140 loaded Test failed entities Test passed. Count: 3
