@@ -1,0 +1,42 @@
+[20:34:55] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[20:34:55] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[20:34:55] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[20:34:55] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[20:34:55] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[20:34:55] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[20:34:55] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[20:34:55] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[20:34:55] [Render thread/INFO]: Command from console: setmobspot clear
+[20:34:55] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[20:34:55] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[20:34:55] [Render thread/INFO]: Command from console: setmobchest clear
+[20:34:55] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[20:34:55] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[20:35:00] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[20:35:00] [Render thread/INFO]: Command from console: sethome
+[20:35:00] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[20:35:00] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[20:35:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb seed 20261227
+[20:35:05] [Render thread/INFO]: FarmBot reply [console]: Seed saved
+[20:35:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Seed saved
+[20:35:05] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[20:35:05] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[20:35:05] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[20:35:05] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[20:35:05] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[20:35:05] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[20:35:05] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[20:35:05] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[20:35:05] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 17ms
+[20:35:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb endcities 3
+[20:35:05] [Render thread/INFO]: FarmBot reply [console]: Computing End Cities near 0 0 (I am not in the End)...
+[20:35:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Computing End Cities near 0 0 (I am not in the End)...
+[20:35:06] [Render thread/INFO]: FarmBot reply [console]: End Cities: 1047 61 -521 (1169m), 1335 62 -201 (1350m), 1623 61 -281 SHIP (1647m)
+[20:35:06] [Render thread/INFO]: [System] [CHAT] [FarmBot] End Cities: 1047 61 -521 (1169m), 1335 62 -201 (1350m), 1623 61 -281 SHIP (1647m)
+[20:35:06] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb seed clear
+[20:35:06] [Render thread/INFO]: FarmBot reply [console]: Seed cleared
+[20:35:06] [Render thread/INFO]: [System] [CHAT] [FarmBot] Seed cleared
+[20:35:06] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[20:35:06] [Render thread/INFO]: Command from console: stop
+[20:35:06] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[20:35:06] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
