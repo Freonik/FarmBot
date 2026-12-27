@@ -1,3 +1,0 @@
-data/minecraft/worldgen/density_function/end/base_3d_noise.json
-data/minecraft/worldgen/density_function/end/sloped_cheese.json
-data/minecraft/tags/worldgen/biome/has_structure/end_city.json

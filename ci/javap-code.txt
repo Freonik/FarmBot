@@ -1,2 +1,0 @@
-net.minecraft.world.level.levelgen.RandomState$1
-net.minecraft.world.level.levelgen.RandomState$2
