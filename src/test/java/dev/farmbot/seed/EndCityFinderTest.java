@@ -78,6 +78,35 @@ class EndCityFinderTest {
 	}
 
 	@Test
+	void shipsMatchServer() throws Exception {
+		net.minecraft.SharedConstants.tryDetectVersion();
+		net.minecraft.server.Bootstrap.bootStrap();
+		EndTerrain terrain = new EndTerrain(SEED);
+		int ok = 0, bad = 0;
+		try (var r = new BufferedReader(new InputStreamReader(
+				EndCityFinderTest.class.getResourceAsStream("/endcity/seed-20261227-ships.txt"), StandardCharsets.UTF_8))) {
+			String line;
+			while ((line = r.readLine()) != null) {
+				String[] w = line.trim().split("\\s+");
+				if (w.length < 3) {
+					continue;
+				}
+				int cx = Math.floorDiv(Integer.parseInt(w[0]), 16), cz = Math.floorDiv(Integer.parseInt(w[1]), 16);
+				boolean real = w[2].equals("1");
+				boolean predicted = terrain.hasShip(cx, cz, terrain.lowestY(cx, cz));
+				if (real == predicted) {
+					ok++;
+				} else {
+					bad++;
+					System.out.println("ENDCITY_SHIP_MISMATCH chunk " + cx + "," + cz + " server=" + real + " predicted=" + predicted);
+				}
+			}
+		}
+		System.out.println("ENDCITY_SHIPS ok=" + ok + " bad=" + bad);
+		assertEquals(0, bad, "ship prediction disagrees with the server");
+	}
+
+	@Test
 	void precisionReport() throws Exception {
 		Set<Long> t = truth();
 		EndCityFinder f = new EndCityFinder(SEED);
