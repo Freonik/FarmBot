@@ -86,6 +86,8 @@ class EndCityFinderTest {
 		System.out.println("ENDCITY_RES ship.nbt=" + rm.getResource(net.minecraft.resources.Identifier.withDefaultNamespace("structure/end_city/ship.nbt")).isPresent()
 				+ " ns=" + rm.getNamespaces() + " any=" + rm.listResources("structure", id -> true).size()
 				+ " wg=" + rm.listResources("worldgen", id -> true).size());
+		System.out.println("ENDCITY_CL ship=" + EndCityFinderTest.class.getClassLoader().getResource("data/minecraft/structure/end_city/ship.nbt")
+				+ " mark=" + EndCityFinderTest.class.getClassLoader().getResource("data/.mcassetsroot"));
 		int ok = 0, bad = 0;
 		try (var r = new BufferedReader(new InputStreamReader(
 				EndCityFinderTest.class.getResourceAsStream("/endcity/seed-20261227-ships.txt"), StandardCharsets.UTF_8))) {

@@ -1,0 +1,5 @@
+net.minecraft.util.datafix.DataFixTypes
+net.minecraft.nbt.NbtIo
+net.minecraft.nbt.NbtUtils
+net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate
+net.minecraft.nbt.NbtAccounter
