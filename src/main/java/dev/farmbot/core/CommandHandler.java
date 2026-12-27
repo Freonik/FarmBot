@@ -35,6 +35,35 @@ public final class CommandHandler {
 		this.bot = bot;
 	}
 
+	/** {@code msgs [all|replies|off]}: what the bot sends to the owner by /msg. */
+	private boolean handleMsgs(BotContext ctx, String line, ReplyTarget reply) {
+		String[] w = line.trim().toLowerCase(Locale.ROOT).split("\\s+");
+		if (w.length == 0 || !(w[0].equals("msgs") || w[0].equals("mute") || w[0].equals("unmute"))) {
+			return false;
+		}
+		String mode = switch (w[0]) {
+			case "mute" -> w.length > 1 && w[1].equals("all") ? "off" : "replies";
+			case "unmute" -> "all";
+			default -> w.length > 1 ? w[1] : null;
+		};
+		if (mode == null) {
+			ctx.chat().replyAlways(reply, "Messages: " + ctx.cfg().ownerMessages + " (msgs all|replies|off)");
+			return true;
+		}
+		if (!mode.equals("all") && !mode.equals("replies") && !mode.equals("off")) {
+			ctx.chat().replyAlways(reply, "usage: msgs all|replies|off");
+			return true;
+		}
+		ctx.cfg().ownerMessages = mode;
+		boolean saved = bot.saveConfig();
+		ctx.chat().replyAlways(reply, "Messages set to " + mode + switch (mode) {
+			case "off" -> " - I will not /msg you at all (msgs all to undo)";
+			case "replies" -> " - only answers to your commands";
+			default -> " - answers and notices";
+		} + (saved ? "" : " (WARNING: could not save config)"));
+		return true;
+	}
+
 	/**
 	 * A comma between two digits is a decimal comma ("63,50" -> "63.50"); any other comma or semicolon
 	 * separates words like a space, so "x, y, z" copied from a minimap works too.
@@ -60,6 +89,9 @@ public final class CommandHandler {
 	/** Parses and executes a command line (text after the prefix, or after "/farmbot"). */
 	public void handle(BotContext ctx, String line, ReplyTarget reply, String sender) {
 		line = normalize(line);
+		if (handleMsgs(ctx, line, reply)) {
+			return;
+		}
 		// breeze first: any other non-status command (craft, smelt, xp too) cancels a pending breeze restart
 		if (dev.farmbot.breeze.BreezeCommands.handle(ctx, line, reply, sender)) return; // breeze, setbreeze
 		if (dev.farmbot.craft.CraftFeature.handle(ctx, line, reply)) {

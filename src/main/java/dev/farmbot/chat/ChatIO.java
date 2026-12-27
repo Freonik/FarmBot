@@ -171,6 +171,16 @@ public final class ChatIO {
 	/** Sends a reply: whisper to the owner (rate limited, guarded) or local chat. Always logged. */
 	public void reply(ReplyTarget target, String text) {
 		Log.info("FarmBot reply [" + target.label() + "]: " + text);
+		if (target.whisperTo() == null || "off".equals(config.get().ownerMessages)) {
+			local(text);
+			return;
+		}
+		whisperOwner(text);
+	}
+
+	/** Like {@link #reply} but ignores ownerMessages (used to confirm the msgs setting itself). */
+	public void replyAlways(ReplyTarget target, String text) {
+		Log.info("FarmBot reply [" + target.label() + "]: " + text);
 		if (target.whisperTo() == null) {
 			local(text);
 			return;
@@ -182,6 +192,9 @@ public final class ChatIO {
 	public void notifyOwners(String text) {
 		Log.info("FarmBot notice: " + text);
 		local(text);
+		if (!"all".equals(config.get().ownerMessages)) {
+			return;
+		}
 		ClientPacketListener conn = Minecraft.getInstance().getConnection();
 		if (conn == null || !config.get().isOwner(OwnerPolicy.OWNER) || conn.getPlayerInfoIgnoreCase(OwnerPolicy.OWNER) == null) {
 			return;
