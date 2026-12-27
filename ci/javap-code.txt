@@ -1,0 +1,6 @@
+net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement
+net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType
+net.minecraft.world.level.levelgen.WorldgenRandom
+net.minecraft.world.level.levelgen.structure.structures.EndCityStructure
+net.minecraft.world.level.levelgen.DensityFunctions$EndIslandDensityFunction
+net.minecraft.world.level.levelgen.structure.placement.StructurePlacement

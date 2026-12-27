@@ -60,6 +60,11 @@ jobs:
             echo "===== $c" >> /tmp/out/javap.txt; javap -cp "$CP" -p "$c" >> /tmp/out/javap.txt 2>&1 || true
           done < ci/javap-classes.txt
         fi
+        if [ -f ci/jar-files.txt ]; then
+          while read -r f; do [ -z "$f" ] && continue
+            echo "===== FILE $f" >> /tmp/out/jar-files.txt; unzip -p /tmp/client.jar "$f" >> /tmp/out/jar-files.txt 2>&1 || true; echo >> /tmp/out/jar-files.txt
+          done < ci/jar-files.txt
+        fi
         if [ -f ci/javap-code.txt ]; then
           while read -r c; do [ -z "$c" ] && continue
             echo "===== CODE $c" >> /tmp/out/javap-code.txt; javap -cp "$CP" -p -c "$c" >> /tmp/out/javap-code.txt 2>&1 || true
