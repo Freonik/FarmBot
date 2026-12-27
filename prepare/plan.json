@@ -1,0 +1,1 @@
+[{"name": "mine", "only": "S1", "owner": false, "exclude": ""}, {"name": "craft", "only": "S18", "owner": false, "exclude": ""}, {"name": "shulker", "only": "SH1,SH2", "owner": false, "exclude": ""}, {"name": "baseline", "only": "S0", "owner": false, "exclude": "farmbot"}]

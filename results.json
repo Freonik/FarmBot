@@ -1,0 +1,127 @@
+{
+  "result": "PASS",
+  "plan": [
+    {
+      "name": "mine",
+      "only": "S1",
+      "owner": false,
+      "exclude": ""
+    },
+    {
+      "name": "craft",
+      "only": "S18",
+      "owner": false,
+      "exclude": ""
+    },
+    {
+      "name": "shulker",
+      "only": "SH1,SH2",
+      "owner": false,
+      "exclude": ""
+    },
+    {
+      "name": "baseline",
+      "only": "S0",
+      "owner": false,
+      "exclude": "farmbot"
+    }
+  ],
+  "results": [
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.5,
+      "shard": "mine"
+    },
+    {
+      "id": "S1",
+      "name": "mining",
+      "status": "PASS",
+      "reason": "",
+      "duration": 17.9,
+      "shard": "mine"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "mine"
+    },
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.6,
+      "shard": "craft"
+    },
+    {
+      "id": "S18",
+      "name": "craft",
+      "status": "PASS",
+      "reason": "",
+      "duration": 18.4,
+      "shard": "craft"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "craft"
+    },
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.0,
+      "shard": "shulker"
+    },
+    {
+      "id": "SH1",
+      "name": "stash into shulker",
+      "status": "PASS",
+      "reason": "",
+      "duration": 75.4,
+      "shard": "shulker"
+    },
+    {
+      "id": "SH2",
+      "name": "mining stashes into shulker when full",
+      "status": "PASS",
+      "reason": "",
+      "duration": 23.3,
+      "shard": "shulker"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "shulker"
+    },
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.6,
+      "shard": "baseline"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "baseline"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+[18:51:35] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[18:51:35] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[18:51:35] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[18:51:35] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[18:51:35] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[18:51:35] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[18:51:35] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[18:51:35] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[18:51:35] [Render thread/INFO]: Command from console: setmobspot clear
+[18:51:35] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[18:51:35] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[18:51:35] [Render thread/INFO]: Command from console: setmobchest clear
+[18:51:35] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[18:51:35] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[18:51:40] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[18:51:40] [Render thread/INFO]: Command from console: sethome
+[18:51:40] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[18:51:40] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[18:51:46] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb mine diamond_ore 2
+[18:51:46] [Render thread/INFO]: Command from console: mine diamond_ore 2
+[18:51:46] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED mine diamond_ore 2
+[18:51:47] [Render thread/INFO]: FarmBot reply [console]: Started: mine diamond_ore 2
+[18:51:47] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: mine diamond_ore 2
+[18:51:47] [Render thread/INFO]: FarmBot reply [console]: mining diamond_ore (mode auto: nearby first, then caves, then strip mining), searching at Y -53
+[18:51:47] [Render thread/INFO]: [System] [CHAT] [FarmBot] mining diamond_ore (mode auto: nearby first, then caves, then strip mining), searching at Y -53
+[18:51:47] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[18:51:49] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Diamonds!]
+[18:51:49] [Render thread/INFO]: Loaded 22 advancements
+[18:51:53] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE mine diamond_ore 2 collected=2
+[18:51:53] [Render thread/INFO]: FarmBot reply [console]: Done: mine diamond_ore 2 - collected=2
+[18:51:53] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: mine diamond_ore 2 - collected=2
+[18:51:53] [Render thread/INFO]: Restored original Baritone settings
+[18:51:53] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[18:51:54] [Render thread/INFO]: Command from console: stop
+[18:51:54] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[18:51:54] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
