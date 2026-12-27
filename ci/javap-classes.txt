@@ -1,0 +1,6 @@
+net.minecraft.data.registries.VanillaRegistries
+net.minecraft.world.level.levelgen.RandomState
+net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator
+net.minecraft.world.level.LevelHeightAccessor
+net.minecraft.world.level.levelgen.NoiseGeneratorSettings
+net.minecraft.world.level.chunk.ChunkGenerator
