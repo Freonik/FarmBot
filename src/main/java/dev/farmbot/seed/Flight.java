@@ -306,7 +306,7 @@ public final class Flight {
 					if (ctx.tick() - lastRocket > 20) {
 						rocket(ctx);
 					}
-				} else if (above > hd * 0.47 + 3 && !outOfRockets || above > hd * 0.7 + 3) {
+				} else if (above > hd * 0.2 + 3 && !outOfRockets || above > hd * 0.5 + 3) {
 					// too high for a ~20 degree final: spiral down around the spot (radius ORBIT)
 					double ang = Math.atan2(p.getZ() - lz, p.getX() - lx);
 					if (hd > ORBIT + 10) {
@@ -320,13 +320,13 @@ public final class Flight {
 						p.setXRot(22f);
 					}
 				} else {
-					// final approach on the glide slope
+					// final approach: a shallow glide (sinking ~0.2 blocks/tick) onto the spot
 					yawTo(p, lx, lz);
-					float pitch = (float) Math.toDegrees(Math.atan2(above, Math.max(3, hd))) + 2f;
-					p.setXRot(Math.max(5f, Math.min(28f, pitch)));
+					float pitch = (float) Math.toDegrees(Math.atan2(above, Math.max(3, hd)));
+					p.setXRot(Math.max(3f, Math.min(12f, pitch)));
 				}
-				if (above < 4 && v.y < -0.3) {
-					p.setXRot(-8f); // flare: touch down slowly (no fall damage while sinking slower than 0.5)
+				if (above < 3 && (v.y < -0.25 || v.length() > 0.9)) {
+					p.setXRot(-6f); // flare: touch down slowly (no fall damage while sinking slower than 0.5)
 				}
 				if (inPhase > 20 * 120) {
 					return fail("could not land near " + tx + " " + tz);
