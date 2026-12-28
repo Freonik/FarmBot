@@ -432,9 +432,6 @@ public final class ElytraTask extends WorkTask {
 		phase(ctx, Phase.STASH);
 		return TaskStatus.RUNNING;
 	}
-		}
-		return TaskStatus.RUNNING;
-	}
 
 	private boolean insideShip(BlockPos q) {
 		return q.getX() >= city.minX() && q.getX() <= city.maxX() && q.getY() >= city.minY() && q.getY() <= city.maxY()
