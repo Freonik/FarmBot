@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * walks / bridges (Baritone, no parkour) to the ship. Phase 2 stops at the ship.
  */
 public final class ElytraTask extends WorkTask {
-	private enum Phase { COMPUTE, GATEWAY_FIND, GATEWAY_APPROACH, GATEWAY_THROW, TRAVEL, CLIMB, BOARD }
+	private enum Phase { COMPUTE, GATEWAY_FIND, GATEWAY_APPROACH, GATEWAY_THROW, TRAVEL, CLIMB, BOARD, LOOT }
 
 	/** Within this many blocks of 0 0 the bot is on the main island (outer islands start at ~1000). */
 	static final double MAIN_ISLAND = 700;
@@ -49,6 +49,7 @@ public final class ElytraTask extends WorkTask {
 	private BlockPos side;
 	private BlockPos deck;
 	private float[] aim;
+	private ShipLooter looter;
 
 	public ElytraTask(BotCommand command) {
 		super(command);
@@ -268,7 +269,10 @@ public final class ElytraTask extends WorkTask {
 				double d = p.position().distanceTo(Vec3.atBottomCenterOf(deck));
 				if (d < 1.5 || (insideShip(p.blockPosition()) && p.onGround())) {
 					BaritoneBridge.cancelAll();
-					return TaskStatus.done("At the End City ship " + city.shipX() + " " + city.shipY() + " " + city.shipZ());
+					ctx.chat().notifyOwners("On the ship at " + city.shipX() + " " + city.shipY() + " " + city.shipZ() + " - getting the elytra");
+					looter = new ShipLooter(city);
+					phase(ctx, Phase.LOOT);
+					return TaskStatus.RUNNING;
 				}
 				TaskStatus stuck = progress(ctx, d);
 				if (stuck != null) {
@@ -278,6 +282,13 @@ public final class ElytraTask extends WorkTask {
 					BaritoneBridge.goTo(deck);
 					lastIssue = ctx.tick();
 				}
+			}
+			case LOOT -> {
+				return switch (looter.tick(ctx)) {
+					case RUNNING -> TaskStatus.RUNNING;
+					case DONE -> TaskStatus.done(looter.message());
+					case FAILED -> TaskStatus.failed(looter.message());
+				};
 			}
 		}
 		return TaskStatus.RUNNING;
@@ -386,6 +397,9 @@ public final class ElytraTask extends WorkTask {
 	@Override
 	public void stop(BotContext ctx) {
 		BaritoneBridge.cancelAll();
+		if (ctx.player() != null && ctx.player().containerMenu != ctx.player().inventoryMenu) {
+			ctx.player().closeContainer();
+		}
 		BaritoneBridge.setVoidSafe(false);
 	}
 
@@ -396,6 +410,7 @@ public final class ElytraTask extends WorkTask {
 			case GATEWAY_FIND, GATEWAY_APPROACH, GATEWAY_THROW -> "elytra: going through an end gateway";
 			case TRAVEL -> "elytra: travelling to the ship at " + city.shipX() + " " + city.shipZ();
 			case CLIMB, BOARD -> "elytra: climbing onto the ship";
+			case LOOT -> "elytra: taking the elytra and the loot";
 		};
 	}
 }

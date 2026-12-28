@@ -1,0 +1,241 @@
+package dev.farmbot.seed;
+
+import dev.farmbot.core.BotContext;
+import dev.farmbot.core.Log;
+import dev.farmbot.util.BaritoneBridge;
+import dev.farmbot.util.InventoryUtil;
+import dev.farmbot.util.Look;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * On an End City ship: knock the elytra out of its item frame, pick it up, then empty the ship's chests
+ * into the inventory. Driven by {@link #tick}. Client thread only.
+ */
+final class ShipLooter {
+	enum Result { RUNNING, DONE, FAILED }
+
+	private enum Phase { FIND_FRAME, GO_FRAME, HIT_FRAME, PICKUP, NEXT_CHEST, GO_CHEST, OPEN_CHEST, TAKE, CLOSE }
+
+	private static final int STEP_TIMEOUT = 20 * 60;
+
+	private final AABB area;
+	private Phase phase = Phase.FIND_FRAME;
+	private long phaseStart = -1;
+	private long lastIssue;
+	private long lastClick;
+	private boolean clicked;
+	private ItemFrame frame;
+	private int elytraBefore;
+	private boolean gotElytra;
+	private final List<BlockPos> chests = new ArrayList<>();
+	private boolean chestsListed;
+	private BlockPos chest;
+	private int stacks;
+	private boolean inventoryFull;
+	private String message = "";
+
+	ShipLooter(EndCitySeed.City city) {
+		this.area = new AABB(city.minX(), city.minY(), city.minZ(), city.maxX() + 1, city.maxY() + 1, city.maxZ() + 1).inflate(3);
+	}
+
+	String message() {
+		return message;
+	}
+
+	boolean gotElytra() {
+		return gotElytra;
+	}
+
+	private void phase(BotContext ctx, Phase p) {
+		phase = p;
+		phaseStart = ctx.tick();
+		clicked = false;
+		lastIssue = 0;
+	}
+
+	Result tick(BotContext ctx) {
+		LocalPlayer p = ctx.player();
+		if (phaseStart < 0) {
+			phaseStart = ctx.tick();
+		}
+		long inPhase = ctx.tick() - phaseStart;
+		switch (phase) {
+			case FIND_FRAME -> {
+				List<ItemFrame> frames = ctx.level().getEntitiesOfClass(ItemFrame.class, area, f -> f.isAlive() && f.getItem().is(Items.ELYTRA));
+				if (!frames.isEmpty()) {
+					frame = frames.get(0);
+					phase(ctx, Phase.GO_FRAME);
+				} else if (!droppedElytra(ctx).isEmpty()) {
+					elytraBefore = InventoryUtil.count(p, Set.of(Items.ELYTRA));
+					phase(ctx, Phase.PICKUP);
+				} else if (inPhase > 20 * 10) {
+					message = "no elytra on this ship (already taken?)";
+					phase(ctx, Phase.NEXT_CHEST);
+				}
+			}
+			case GO_FRAME -> {
+				if (!frame.isAlive() || !frame.getItem().is(Items.ELYTRA)) {
+					phase(ctx, Phase.FIND_FRAME);
+					return Result.RUNNING;
+				}
+				if (p.isWithinEntityInteractionRange(frame, -0.3) && p.hasLineOfSight(frame)) {
+					BaritoneBridge.cancelAll();
+					phase(ctx, Phase.HIT_FRAME);
+				} else if (inPhase > STEP_TIMEOUT) {
+					return fail("could not get to the elytra item frame at " + frame.blockPosition().toShortString());
+				} else if (!BaritoneBridge.isGoalActive() || ctx.tick() - lastIssue > 20 * 20) {
+					BaritoneBridge.goNear(frame.blockPosition(), 1);
+					lastIssue = ctx.tick();
+				}
+			}
+			case HIT_FRAME -> {
+				Look.at(p, frame.position());
+				if (!frame.isAlive() || !frame.getItem().is(Items.ELYTRA)) {
+					elytraBefore = InventoryUtil.count(p, Set.of(Items.ELYTRA));
+					phase(ctx, Phase.PICKUP);
+				} else if (inPhase >= 2 && (!clicked || inPhase % 20 == 0)) {
+					clicked = true;
+					elytraBefore = InventoryUtil.count(p, Set.of(Items.ELYTRA));
+					ctx.mc().gameMode.attack(p, frame);
+					p.swing(InteractionHand.MAIN_HAND);
+				} else if (inPhase > 20 * 10) {
+					phase(ctx, Phase.GO_FRAME);
+				}
+			}
+			case PICKUP -> {
+				if (InventoryUtil.count(p, Set.of(Items.ELYTRA)) > elytraBefore) {
+					gotElytra = true;
+					BaritoneBridge.cancelAll();
+					Log.info("ship: got the elytra");
+					phase(ctx, Phase.NEXT_CHEST);
+				} else if (inPhase > 20 * 30) {
+					return fail("the elytra dropped but I could not pick it up");
+				} else {
+					List<ItemEntity> items = droppedElytra(ctx);
+					if (!items.isEmpty() && (!BaritoneBridge.isGoalActive() || ctx.tick() - lastIssue > 20 * 5)) {
+						BaritoneBridge.goNear(items.get(0).blockPosition(), 0);
+						lastIssue = ctx.tick();
+					}
+				}
+			}
+			case NEXT_CHEST -> {
+				if (!chestsListed) {
+					listChests(ctx);
+					chestsListed = true;
+				}
+				if (chests.isEmpty() || inventoryFull) {
+					BaritoneBridge.cancelAll();
+					message = (gotElytra ? "Got the elytra" : (message.isEmpty() ? "No elytra" : message))
+							+ ", looted " + stacks + " stack" + (stacks == 1 ? "" : "s") + " from the ship's chests"
+							+ (inventoryFull ? " (inventory full - some loot left)" : "");
+					return Result.DONE;
+				}
+				chest = chests.remove(0);
+				phase(ctx, Phase.GO_CHEST);
+			}
+			case GO_CHEST -> {
+				if (!(ctx.level().getBlockState(chest).getBlock() instanceof ChestBlock)) {
+					phase(ctx, Phase.NEXT_CHEST);
+				} else if (p.isWithinBlockInteractionRange(chest, -0.5) && !BaritoneBridge.isPathing()) {
+					BaritoneBridge.cancelAll();
+					phase(ctx, Phase.OPEN_CHEST);
+				} else if (inPhase > STEP_TIMEOUT) {
+					Log.warn("ship: could not reach the chest at " + chest.toShortString());
+					phase(ctx, Phase.NEXT_CHEST);
+				} else if (!BaritoneBridge.isGoalActive() || ctx.tick() - lastIssue > 20 * 20) {
+					BaritoneBridge.goAdjacent(chest);
+					lastIssue = ctx.tick();
+				}
+			}
+			case OPEN_CHEST -> {
+				if (p.containerMenu instanceof ChestMenu) {
+					lastClick = ctx.tick();
+					phase(ctx, Phase.TAKE);
+				} else if (!clicked || inPhase % 40 == 0) {
+					clicked = true;
+					Look.at(p, Vec3.atCenterOf(chest));
+					ctx.mc().gameMode.useItemOn(p, InteractionHand.MAIN_HAND,
+							new BlockHitResult(Vec3.atCenterOf(chest).add(0, 0.5, 0), Direction.UP, chest, false));
+				} else if (inPhase > 20 * 8) {
+					Log.warn("ship: the chest at " + chest.toShortString() + " did not open");
+					phase(ctx, Phase.NEXT_CHEST);
+				}
+			}
+			case TAKE -> {
+				if (!(p.containerMenu instanceof ChestMenu menu)) {
+					phase(ctx, Phase.NEXT_CHEST);
+					return Result.RUNNING;
+				}
+				if (ctx.tick() - lastClick < 2 || !menu.getCarried().isEmpty()) {
+					return Result.RUNNING;
+				}
+				Slot next = null;
+				for (Slot s : menu.slots) {
+					if (s.index < menu.getRowCount() * 9 && s.hasItem()) {
+						next = s;
+						break;
+					}
+				}
+				if (next == null) {
+					phase(ctx, Phase.CLOSE);
+					return Result.RUNNING;
+				}
+				int before = next.getItem().getCount();
+				ctx.mc().gameMode.handleContainerInput(menu.containerId, next.index, 0, ContainerInput.QUICK_MOVE, p);
+				lastClick = ctx.tick();
+				int after = next.hasItem() ? next.getItem().getCount() : 0;
+				if (after >= before) {
+					inventoryFull = true;
+					phase(ctx, Phase.CLOSE);
+				} else {
+					stacks++;
+				}
+			}
+			case CLOSE -> {
+				if (p.containerMenu != p.inventoryMenu) {
+					p.closeContainer();
+				}
+				phase(ctx, Phase.NEXT_CHEST);
+			}
+		}
+		return Result.RUNNING;
+	}
+
+	private List<ItemEntity> droppedElytra(BotContext ctx) {
+		return ctx.level().getEntitiesOfClass(ItemEntity.class, area, e -> e.isAlive() && e.getItem().is(Items.ELYTRA));
+	}
+
+	private void listChests(BotContext ctx) {
+		BlockPos.betweenClosedStream(BlockPos.containing(area.minX, area.minY, area.minZ), BlockPos.containing(area.maxX, area.maxY, area.maxZ))
+				.filter(q -> ctx.level().getBlockState(q).getBlock() instanceof ChestBlock)
+				.map(BlockPos::immutable)
+				.forEach(chests::add);
+		Vec3 me = ctx.player().position();
+		chests.sort(Comparator.comparingDouble(q -> q.distToCenterSqr(me)));
+		Log.info("ship: " + chests.size() + " chest(s)");
+	}
+
+	private Result fail(String why) {
+		BaritoneBridge.cancelAll();
+		message = why;
+		Log.warn("ship: " + why);
+		return Result.FAILED;
+	}
+}

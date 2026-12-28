@@ -4201,13 +4201,13 @@
     },
     {
       "id": "EL1",
-      "name": "elytra: travel to the nearest ship city",
+      "name": "elytra: to the nearest ship, take the elytra and loot",
       "shard": "end",
       "requires": [
         "farmbot",
         "baritone"
       ],
-      "timeout": 420,
+      "timeout": 560,
       "_doc": "Server seed 20261227 (public test seed; generate-structures=false, so the city is placed with /place structure, which builds the same city as worldgen). Bot dropped onto the End City at chunk 101,-18 (has a ship per SeedCheck); elytra must walk/bridge to the ship.",
       "steps": [
         {
@@ -4270,9 +4270,14 @@
           "from": "go"
         },
         {
-          "await_log": "At the End City ship",
-          "timeout": 330,
+          "await_log": "FARMBOT_EVENT TASK_DONE elytra Got the elytra, looted [1-9]",
+          "timeout": 420,
           "from": "go"
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:elytra 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 1
         },
         {
           "forbid_log": "FARMBOT_EVENT DEATH",
