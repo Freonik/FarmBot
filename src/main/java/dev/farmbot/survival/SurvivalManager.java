@@ -60,8 +60,8 @@ public final class SurvivalManager {
 	public boolean decide(BotContext ctx) {
 		pending = null;
 		pendingBlock = false;
-		if (!enabled) {
-			return false;
+		if (!enabled || dev.farmbot.seed.Flight.active) {
+			return false; // nothing takes over mid-air
 		}
 		for (SurvivalModule m : modules) {
 			if (isDisabled(m, ctx)) {

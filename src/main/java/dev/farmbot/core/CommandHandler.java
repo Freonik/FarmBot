@@ -157,6 +157,7 @@ public final class CommandHandler {
 			}
 			case STASH -> start(ctx, new dev.farmbot.task.StashTask(cmd), reply);
 			case ELYTRA -> start(ctx, new dev.farmbot.seed.ElytraTask(cmd), reply);
+			case FLY -> start(ctx, new dev.farmbot.seed.FlyTask(cmd), reply);
 			case DEPOSIT -> {
 				if (ctx.cfg().home == null) {
 					ctx.chat().reply(reply, "No home set. Use sethome first (chests must be within "

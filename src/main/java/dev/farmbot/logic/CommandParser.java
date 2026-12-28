@@ -37,7 +37,7 @@ public final class CommandParser {
 			+ "animals [type], setpen [radius], webs [count], give <item|all> [count], stop, pause, resume, status, "
 			+ "sethome, home, deposit, follow <player>, come, hud, help, craft <item> [count], smelt [item|all] [count], "
 			+ "xp <levels> [ores|mobfarm|auto], setxpspot [clear], breeze [rods], setbreeze [x y z], raid [raids|<minutes>m], setraidspot [x y z | clear], setraidchest [clear], setraidkill [x y z | clear], "
-			+ "mobfarm [minutes | <item> <count>], setmobspot [x y z | clear], setmobchest [clear], msgs [all|replies|off], stash, seed <number>, endcities [n], elytra";
+			+ "mobfarm [minutes | <item> <count>], setmobspot [x y z | clear], setmobchest [clear], msgs [all|replies|off], stash, seed <number>, endcities [n], elytra, fly <x> <z>";
 
 	public static Result parse(String input) {
 		if (input == null) {
@@ -154,6 +154,17 @@ public final class CommandParser {
 					count = c;
 				}
 				return Result.ok(new BotCommand(BotCommand.Type.GIVE, item, count));
+			}
+			case "fly": {
+				if (rest.size() != 2) {
+					return Result.fail("usage: fly <x> <z>");
+				}
+				Long x = dev.farmbot.util.CoordParse.block(rest.get(0));
+				Long z = dev.farmbot.util.CoordParse.block(rest.get(1));
+				if (x == null || z == null || Math.abs(x) > 29_000_000 || Math.abs(z) > 29_000_000) {
+					return Result.fail("usage: fly <x> <z> (numbers)");
+				}
+				return Result.ok(new BotCommand(BotCommand.Type.FLY, x + " " + z, 0));
 			}
 			case "follow": {
 				if (rest.size() != 1) {

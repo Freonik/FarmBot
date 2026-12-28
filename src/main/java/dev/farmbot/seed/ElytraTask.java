@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * walks / bridges (Baritone, no parkour) to the ship. Phase 2 stops at the ship.
  */
 public final class ElytraTask extends WorkTask {
-	private enum Phase { COMPUTE, GATEWAY_FIND, GATEWAY_APPROACH, GATEWAY_THROW, TRAVEL, CLIMB, BOARD, LOOT }
+	private enum Phase { COMPUTE, GATEWAY_FIND, GATEWAY_APPROACH, GATEWAY_THROW, TRAVEL, FLY, CLIMB, BOARD, LOOT }
 
 	/** Within this many blocks of 0 0 the bot is on the main island (outer islands start at ~1000). */
 	static final double MAIN_ISLAND = 700;
@@ -50,6 +50,8 @@ public final class ElytraTask extends WorkTask {
 	private BlockPos deck;
 	private float[] aim;
 	private ShipLooter looter;
+	private Flight flight;
+	private boolean flown;
 
 	public ElytraTask(BotCommand command) {
 		super(command);
@@ -219,6 +221,14 @@ public final class ElytraTask extends WorkTask {
 					side = sideColumn(p);
 				}
 				double d = Math.sqrt(horizDistSq(p, side.getX(), side.getZ()));
+				if (!flown && d > 150 && Flight.cannotFly(p, d) == null) {
+					flown = true; // one flight; the rest is walked
+					BaritoneBridge.cancelAll();
+					flight = new Flight(city.x(), city.z(), Math.max(170, city.maxY() + 25));
+					ctx.chat().notifyOwners("Flying to the city (" + (int) d + "m)");
+					phase(ctx, Phase.FLY);
+					return TaskStatus.RUNNING;
+				}
 				warnBlocks(ctx);
 				if (d < 2.5 && !BaritoneBridge.isPathing()) {
 					BaritoneBridge.cancelAll();
@@ -233,6 +243,22 @@ public final class ElytraTask extends WorkTask {
 				if (!BaritoneBridge.isGoalActive() || ctx.tick() - lastIssue > 20 * 60) {
 					BaritoneBridge.goXZ(side.getX(), side.getZ());
 					lastIssue = ctx.tick();
+				}
+			}
+			case FLY -> {
+				switch (flight.tick(ctx)) {
+					case RUNNING -> {
+						return TaskStatus.RUNNING;
+					}
+					case DONE -> {
+						ctx.chat().notifyOwners("Flight done, " + flight.message());
+						resetProgress();
+						lastIssue = 0;
+						phase(ctx, Phase.TRAVEL);
+					}
+					case FAILED -> {
+						return TaskStatus.failed("flight failed: " + flight.message());
+					}
 				}
 			}
 			case CLIMB -> {
@@ -397,6 +423,9 @@ public final class ElytraTask extends WorkTask {
 	@Override
 	public void stop(BotContext ctx) {
 		BaritoneBridge.cancelAll();
+		if (flight != null) {
+			flight.stop();
+		}
 		if (ctx.player() != null && ctx.player().containerMenu != ctx.player().inventoryMenu) {
 			ctx.player().closeContainer();
 		}
@@ -409,6 +438,7 @@ public final class ElytraTask extends WorkTask {
 			case COMPUTE -> "elytra: finding the nearest ship";
 			case GATEWAY_FIND, GATEWAY_APPROACH, GATEWAY_THROW -> "elytra: going through an end gateway";
 			case TRAVEL -> "elytra: travelling to the ship at " + city.shipX() + " " + city.shipZ();
+			case FLY -> "elytra: flying to the city";
 			case CLIMB, BOARD -> "elytra: climbing onto the ship";
 			case LOOT -> "elytra: taking the elytra and the loot";
 		};
