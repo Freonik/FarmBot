@@ -1,0 +1,1 @@
+Error: class not found: .tmp.tmp.FJQq9gLhqh.net.minecraft.client.gui.screens.options.VideoSettingsScreen

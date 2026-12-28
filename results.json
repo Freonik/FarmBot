@@ -1,0 +1,67 @@
+{
+  "result": "PASS",
+  "plan": [
+    {
+      "name": "shulker",
+      "only": "SH1,TO1",
+      "owner": false,
+      "exclude": ""
+    },
+    {
+      "name": "baseline",
+      "only": "S0",
+      "owner": false,
+      "exclude": "farmbot"
+    }
+  ],
+  "results": [
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.0,
+      "shard": "shulker"
+    },
+    {
+      "id": "SH1",
+      "name": "stash into shulker",
+      "status": "PASS",
+      "reason": "",
+      "duration": 75.5,
+      "shard": "shulker"
+    },
+    {
+      "id": "TO1",
+      "name": "totem in the offhand, refilled after it pops",
+      "status": "PASS",
+      "reason": "",
+      "duration": 12.8,
+      "shard": "shulker"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "shulker"
+    },
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.9,
+      "shard": "baseline"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "baseline"
+    }
+  ]
+}
