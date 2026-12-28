@@ -4344,10 +4344,12 @@
           "from": "go"
         },
         {
+          "wait": 20
+        },
+        {
           "count_log": "Going to the End City ship at",
           "from": "go",
-          "min": 2,
-          "until": 60
+          "min": 2
         },
         {
           "forbid_log": "FARMBOT_EVENT DEATH",
