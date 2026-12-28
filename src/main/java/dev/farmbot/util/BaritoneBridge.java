@@ -142,6 +142,16 @@ public final class BaritoneBridge {
 		}
 		try {
 			Settings s = BaritoneAPI.getSettings();
+			// cheap blocks Baritone may build with (pillars, bridges): vanilla list + what the End / deep caves give
+			java.util.List<net.minecraft.world.item.Item> throwaway = new ArrayList<>(s.acceptableThrowawayItems.value);
+			for (var it : java.util.List.of(net.minecraft.world.item.Items.END_STONE, net.minecraft.world.item.Items.COBBLED_DEEPSLATE,
+					net.minecraft.world.item.Items.BLACKSTONE, net.minecraft.world.item.Items.ANDESITE, net.minecraft.world.item.Items.DIORITE,
+					net.minecraft.world.item.Items.GRANITE, net.minecraft.world.item.Items.TUFF)) {
+				if (!throwaway.contains(it)) {
+					throwaway.add(it);
+				}
+			}
+			set(s.acceptableThrowawayItems, throwaway);
 			appliedThreshold = cfg.minToolDurability;
 			// Never use a tool down to its last uses; Baritone then switches to another tool.
 			set(s.itemSaver, true);
