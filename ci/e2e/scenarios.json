@@ -4512,6 +4512,93 @@
           "max": 1
         }
       ]
+    },
+    {
+      "id": "EL4",
+      "name": "fly: over a wall, land beside a tower, no totem used",
+      "shard": "end",
+      "requires": [
+        "farmbot",
+        "baritone"
+      ],
+      "timeout": 480,
+      "_doc": "Like EL3 but an obsidian wall up to Y 200 crosses the route and a 100-block tower stands on the target column; the bot must climb over, pick open ground and land without crashing (both totems unused).",
+      "steps": [
+        {
+          "rcon": "give ${BOT} minecraft:elytra[enchantments={\"minecraft:mending\":1,\"minecraft:unbreaking\":3}] 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:shulker_box[container=[{slot:0,item:{id:\"minecraft:firework_rocket\",count:64}},{slot:1,item:{id:\"minecraft:firework_rocket\",count:64}}]] 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:totem_of_undying 2"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:cooked_beef 16"
+        },
+        {
+          "rcon": "execute in minecraft:the_end run forceload add 1530 -340 1550 -220"
+        },
+        {
+          "rcon": "execute in minecraft:the_end run forceload add 1610 -295 1635 -270"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "rcon": "execute in minecraft:the_end run fill 1540 60 -330 1540 200 -230 minecraft:obsidian"
+        },
+        {
+          "rcon": "execute in minecraft:the_end run fill 1621 40 -283 1625 160 -279 minecraft:obsidian"
+        },
+        {
+          "rcon": "execute in minecraft:the_end run forceload remove 1530 -340 1550 -220"
+        },
+        {
+          "rcon": "execute in minecraft:the_end run forceload remove 1610 -295 1635 -270"
+        },
+        {
+          "rcon": "execute in minecraft:the_end run tp ${BOT} 30 75 0"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "rcon": "kill @e[type=minecraft:ender_dragon]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "mark": "go"
+        },
+        {
+          "chat": "fly 1623 -281"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TASK_DONE fly Flew to 1623 -281, landed at",
+          "timeout": 360,
+          "from": "go"
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT DEATH",
+          "from": "go"
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:totem_of_undying 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 2
+        },
+        {
+          "chat": "stop"
+        },
+        {
+          "rcon": "execute in minecraft:overworld run tp ${BOT} ${X} ${Y} ${Z}"
+        },
+        {
+          "wait": 3
+        }
+      ]
     }
   ]
 }

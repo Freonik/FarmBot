@@ -35,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Flight {
 	public enum Result { RUNNING, DONE, FAILED }
 
-	private enum Phase { RESTOCK, EQUIP, TAKEOFF, CRUISE, LAND, UNEQUIP }
+	private enum Phase { RESTOCK, EQUIP, TAKEOFF, CLIMB, CRUISE, LAND, UNEQUIP }
 
 	/** Survival modules stay out while this is set (no eating or fleeing mid-air). */
 	public static volatile boolean active;
@@ -54,6 +54,7 @@ public final class Flight {
 	private int jumpTicks;
 	private int takeoffTries;
 	private BlockPos landing;
+	private int climbTo;
 	private String message = "";
 
 	public Flight(int targetX, int targetZ, int cruiseY) {
@@ -188,11 +189,12 @@ public final class Flight {
 			}
 			case TAKEOFF -> {
 				if (p.isFallFlying()) {
-					phase(ctx, Phase.CRUISE);
+					climbTo = Math.max(cruiseY - 15, (int) p.getY() + 30);
+					phase(ctx, Phase.CLIMB);
 					rocket(ctx);
 					return Result.RUNNING;
 				}
-				aim(p, -30f);
+				p.setXRot(-80f);
 				if (p.onGround()) {
 					jumpTicks = 0;
 					p.jumpFromGround();
@@ -209,6 +211,25 @@ public final class Flight {
 					phase(ctx, Phase.TAKEOFF);
 				}
 			}
+			case CLIMB -> {
+				// straight up first: no buildings or cliffs in the way while still slow and low
+				if (!p.isFallFlying()) {
+					phase(ctx, Phase.TAKEOFF);
+					return Result.RUNNING;
+				}
+				if (p.getY() >= climbTo || inPhase > 20 * 25) {
+					phase(ctx, Phase.CRUISE);
+					return Result.RUNNING;
+				}
+				boolean roof = blockedAlong(ctx, p, new Vec3(0, 1, 0), 8);
+				p.setXRot(roof ? -30f : -80f); // something overhead: angle out from under it
+				if (roof) {
+					yawTo(p, tx + 0.5, tz + 0.5);
+				}
+				if (ctx.tick() - lastRocket > 22 && !rocket(ctx)) {
+					return fail("out of rockets in the air");
+				}
+			}
 			case CRUISE -> {
 				if (!p.isFallFlying()) {
 					// knocked out of the glide (bumped into something): on the ground start again, in the air re-open the elytra
@@ -222,15 +243,16 @@ public final class Flight {
 					phase(ctx, Phase.LAND);
 					return Result.RUNNING;
 				}
-				double dy = cruiseY - p.getY();
+				int safeY = Math.max(cruiseY, terrainAhead(ctx, p, 64) + 25);
+				double dy = safeY - p.getY();
 				float pitch = (float) Math.max(-40, Math.min(20, -dy * 1.2));
 				boolean blocked = obstacleAhead(ctx, p);
 				if (blocked) {
-					pitch = -50f;
+					pitch = -60f;
 				}
 				aim(p, pitch);
 				double speed = p.getDeltaMovement().length();
-				if (ctx.tick() - lastRocket > 25 && (speed < 1.5 || dy > 15 || blocked)) {
+				if (ctx.tick() - lastRocket > (blocked ? 8 : 25) && (speed < 1.5 || dy > 15 || blocked)) {
 					if (!rocket(ctx)) {
 						return fail("out of rockets in the air");
 					}
@@ -242,30 +264,46 @@ public final class Flight {
 					return Result.RUNNING;
 				}
 				if (landing == null || ctx.tick() % 20 == 0) {
-					landing = findLanding(ctx);
+					BlockPos l = findLanding(ctx);
+					if (l != null) {
+						landing = l;
+					}
+				}
+				if (obstacleAhead(ctx, p)) {
+					aim(p, -60f); // a wall: climb away from it
+					if (ctx.tick() - lastRocket > 8 && !rocket(ctx)) {
+						return fail("out of rockets in the air");
+					}
+					return Result.RUNNING;
 				}
 				if (landing == null) {
-					// nothing solid in sight yet: keep the height, circle in toward the target
+					// nothing safe in sight yet: keep the height, fly on toward the target
 					aim(p, (float) Math.max(-30, Math.min(10, -(cruiseY - p.getY()) * 1.2)));
 					if (ctx.tick() - lastRocket > 30 && p.getDeltaMovement().length() < 1.0 && !rocket(ctx)) {
 						return fail("out of rockets in the air");
 					}
 					if (inPhase > 20 * 60) {
-						return fail("found no ground to land on near " + tx + " " + tz);
+						return fail("found no safe ground to land on near " + tx + " " + tz);
 					}
 					return Result.RUNNING;
 				}
 				double hd = Math.hypot(landing.getX() + 0.5 - p.getX(), landing.getZ() + 0.5 - p.getZ());
 				double above = p.getY() - (landing.getY() + 1);
-				float pitch = (float) Math.toDegrees(Math.atan2(above, Math.max(4, hd))) + 3f;
-				pitch = Math.max(4f, Math.min(45f, pitch));
-				if (above < 8 && p.getDeltaMovement().length() > 0.9) {
-					pitch = -12f; // flare: bleed speed before touching down
-				}
+				Vec3 v = p.getDeltaMovement();
+				double hspeed = Math.hypot(v.x, v.z);
 				yawTo(p, landing.getX() + 0.5, landing.getZ() + 0.5);
-				p.setXRot(pitch);
-				if (above < -2 && ctx.tick() - lastRocket > 25 && !rocket(ctx)) {
-					return fail("out of rockets in the air"); // below the landing spot: climb
+				if (above < -1) {
+					p.setXRot(-40f); // under the spot: climb
+					if (ctx.tick() - lastRocket > 20 && !rocket(ctx)) {
+						return fail("out of rockets in the air");
+					}
+				} else if (hd > 14) {
+					// glide in, keeping well above the spot until close
+					float pitch = (float) Math.toDegrees(Math.atan2(above - 10, hd)) + 2f;
+					p.setXRot(Math.max(-10f, Math.min(30f, pitch)));
+				} else {
+					// over the spot: nose up, bleed speed and sink slowly (no fall damage below 0.5 blocks/tick)
+					p.setXRot(hspeed > 0.35 ? -55f : (v.y < -0.45 ? -50f : -20f));
 				}
 			}
 			case UNEQUIP -> {
@@ -327,24 +365,59 @@ public final class Flight {
 		gm.handleContainerInput(id, from, 0, ContainerInput.PICKUP, p);
 	}
 
-	/** A block within 14 blocks along the flight direction. */
+	/** A block within 40 blocks along the flight direction (body centre, head and feet). */
 	private static boolean obstacleAhead(BotContext ctx, LocalPlayer p) {
 		Vec3 v = p.getDeltaMovement();
 		if (v.lengthSqr() < 0.01) {
 			return false;
 		}
-		Vec3 from = p.position().add(0, 0.5, 0);
-		Vec3 to = from.add(v.normalize().scale(14));
-		return ctx.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() != HitResult.Type.MISS;
+		double len = Math.max(20, Math.min(40, v.length() * 25));
+		return blockedAlong(ctx, p, v.normalize(), len);
 	}
 
-	/** Solid ground nearest to the target column (loaded chunks only), or null. */
+	private static boolean blockedAlong(BotContext ctx, LocalPlayer p, Vec3 dir, double len) {
+		for (double off : new double[] {-0.4, 0.5, 1.4}) {
+			Vec3 from = p.position().add(0, off + 0.4, 0);
+			Vec3 to = from.add(dir.scale(len));
+			if (ctx.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() != HitResult.Type.MISS) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Highest block top under the next {@code ahead} blocks of the flight line (loaded chunks). */
+	private int terrainAhead(BotContext ctx, LocalPlayer p, int ahead) {
+		var level = ctx.level();
+		double dx = tx + 0.5 - p.getX(), dz = tz + 0.5 - p.getZ();
+		double len = Math.hypot(dx, dz);
+		if (len < 1) {
+			return level.getMinY();
+		}
+		int best = level.getMinY();
+		for (int i = 0; i <= ahead; i += 4) {
+			for (int side = -4; side <= 4; side += 4) {
+				int x = (int) Math.floor(p.getX() + dx / len * i - dz / len * side);
+				int z = (int) Math.floor(p.getZ() + dz / len * i + dx / len * side);
+				if (level.hasChunk(x >> 4, z >> 4)) {
+					best = Math.max(best, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z));
+				}
+			}
+		}
+		return best;
+	}
+
+	/**
+	 * Flat open ground nearest to the target column (loaded chunks only), or null: a solid top block whose
+	 * neighbours within 3 blocks are at most 1 block higher (no walls, towers or trees to glide into) and
+	 * nothing taller than 6 blocks above it within 6 blocks.
+	 */
 	private BlockPos findLanding(BotContext ctx) {
 		var level = ctx.level();
 		BlockPos best = null;
 		double bestD = Double.MAX_VALUE;
-		for (int dx = -32; dx <= 32; dx += 2) {
-			for (int dz = -32; dz <= 32; dz += 2) {
+		for (int dx = -48; dx <= 48; dx += 2) {
+			for (int dz = -48; dz <= 48; dz += 2) {
 				int x = tx + dx, z = tz + dz;
 				if (!level.hasChunk(x >> 4, z >> 4)) {
 					continue;
@@ -358,6 +431,9 @@ public final class Flight {
 				if (!st.isFaceSturdy(level, q, net.minecraft.core.Direction.UP) || !st.getFluidState().isEmpty()) {
 					continue;
 				}
+				if (!open(level, x, z, top)) {
+					continue;
+				}
 				double d = dx * dx + dz * dz;
 				if (d < bestD) {
 					bestD = d;
@@ -366,5 +442,22 @@ public final class Flight {
 			}
 		}
 		return best;
+	}
+
+	private static boolean open(net.minecraft.world.level.Level level, int x, int z, int top) {
+		for (int ox = -6; ox <= 6; ox++) {
+			for (int oz = -6; oz <= 6; oz++) {
+				int cx = x + ox, cz = z + oz;
+				if (!level.hasChunk(cx >> 4, cz >> 4)) {
+					return false;
+				}
+				int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING, cx, cz) - 1;
+				int limit = Math.abs(ox) <= 3 && Math.abs(oz) <= 3 ? top + 1 : top + 6;
+				if (h > limit) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 }
