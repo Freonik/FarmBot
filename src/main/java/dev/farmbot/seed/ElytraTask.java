@@ -6,7 +6,6 @@ import dev.farmbot.logic.BotCommand;
 import dev.farmbot.task.TaskStatus;
 import dev.farmbot.task.WorkTask;
 import dev.farmbot.util.BaritoneBridge;
-import dev.farmbot.util.Ids;
 import dev.farmbot.util.InventoryUtil;
 import dev.farmbot.util.Look;
 import java.util.ArrayList;
@@ -239,15 +238,7 @@ public final class ElytraTask extends WorkTask {
 		if (warnedBlocks) {
 			return;
 		}
-		Set<String> ok = BaritoneBridge.throwawayItems();
-		LocalPlayer p = ctx.player();
-		int n = 0;
-		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
-			var s = InventoryUtil.get(p, i);
-			if (!s.isEmpty() && ok.contains(Ids.of(s))) {
-				n += s.getCount();
-			}
-		}
+		int n = InventoryUtil.count(ctx.player(), BaritoneBridge.throwawayItems());
 		if (n < THROWAWAY_WARN) {
 			warnedBlocks = true;
 			ctx.chat().notifyOwners("Only " + n + " blocks to bridge with - over the void I may get stuck (give me end stone / cobble)");
