@@ -1,0 +1,67 @@
+{
+  "result": "PASS",
+  "plan": [
+    {
+      "name": "end",
+      "only": "EL3,EL4",
+      "owner": false,
+      "exclude": ""
+    },
+    {
+      "name": "baseline",
+      "only": "S0",
+      "owner": false,
+      "exclude": "farmbot"
+    }
+  ],
+  "results": [
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 32.1,
+      "shard": "end"
+    },
+    {
+      "id": "EL3",
+      "name": "fly: main island to an outer island with rockets from a shulker",
+      "status": "PASS",
+      "reason": "",
+      "duration": 108.8,
+      "shard": "end"
+    },
+    {
+      "id": "EL4",
+      "name": "fly: over a wall, land beside a tower, no totem used",
+      "status": "PASS",
+      "reason": "",
+      "duration": 134.1,
+      "shard": "end"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "end"
+    },
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.5,
+      "shard": "baseline"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "baseline"
+    }
+  ]
+}

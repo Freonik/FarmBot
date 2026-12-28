@@ -1,0 +1,1 @@
+[{"name": "end", "only": "EL3,EL4", "owner": false, "exclude": ""}, {"name": "baseline", "only": "S0", "owner": false, "exclude": "farmbot"}]
