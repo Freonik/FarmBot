@@ -41,6 +41,8 @@ public final class Flight {
 	public static volatile boolean active;
 
 	static final int MIN_DURABILITY = 40;
+	/** Radius of the descending spiral above the landing spot. */
+	static final double ORBIT = 22;
 	private static final double BLOCKS_PER_ROCKET = 35;
 	private static final int TAKEOFF_TIMEOUT = 20 * 8;
 
@@ -55,7 +57,6 @@ public final class Flight {
 	private int takeoffTries;
 	private BlockPos landing;
 	private int climbTo;
-	private boolean goingAround;
 	/** Rockets ran out: land wherever possible (nearest safe ground in sight, no go-arounds). */
 	private boolean outOfRockets;
 	private String message = "";
@@ -273,9 +274,10 @@ public final class Flight {
 					}
 				}
 				if (p.getY() - (landing == null ? p.getY() : landing.getY() + 1) > 3 && wallAhead(ctx, p)) {
-					aim(p, -60f); // a wall (not the ground we are gliding down to): climb away from it
-					if (ctx.tick() - lastRocket > 8 && !rocket(ctx)) {
-						return fail("out of rockets in the air");
+					p.setYRot(p.getYRot() + 50f); // a wall (not the ground below): turn away from it, keep height
+					p.setXRot(-15f);
+					if (ctx.tick() - lastRocket > 15 && p.getDeltaMovement().length() < 0.8) {
+						rocket(ctx);
 					}
 					return Result.RUNNING;
 				}
@@ -290,39 +292,43 @@ public final class Flight {
 					}
 					return Result.RUNNING;
 				}
-				double hd = Math.hypot(landing.getX() + 0.5 - p.getX(), landing.getZ() + 0.5 - p.getZ());
+				double lx = landing.getX() + 0.5, lz = landing.getZ() + 0.5;
+				double hd = Math.hypot(lx - p.getX(), lz - p.getZ());
 				double above = p.getY() - (landing.getY() + 1);
 				Vec3 v = p.getDeltaMovement();
+				if (ctx.tick() % 40 == 0) {
+					Log.info(String.format(java.util.Locale.ROOT, "flight: land spot=%s hd=%.1f above=%.1f v=%.2f vy=%.2f",
+							landing.toShortString(), hd, above, v.length(), v.y));
+				}
 				if (above < -1) {
-					yawTo(p, landing.getX() + 0.5, landing.getZ() + 0.5);
-					p.setXRot(-40f); // under the spot: climb
-					if (ctx.tick() - lastRocket > 20 && !rocket(ctx)) {
-						return fail("out of rockets in the air");
+					yawTo(p, lx, lz);
+					p.setXRot(-35f); // below the spot: climb
+					if (ctx.tick() - lastRocket > 20) {
+						rocket(ctx);
 					}
-					return Result.RUNNING;
-				}
-				// too steep to glide down onto the spot (overhead): fly out, then come back on a ~35 degree slope
-				if (!goingAround && !outOfRockets && above > 6 && hd < above * 0.8) {
-					goingAround = true;
-				} else if (goingAround && hd > above * 1.4 + 8) {
-					goingAround = false;
-				}
-				if (goingAround) {
-					yawTo(p, 2 * p.getX() - (landing.getX() + 0.5), 2 * p.getZ() - (landing.getZ() + 0.5));
-					p.setXRot(2f);
-					if (ctx.tick() - lastRocket > 30 && v.length() < 0.6 && !rocket(ctx)) {
-						return fail("out of rockets in the air");
+				} else if (above > hd * 0.47 + 3 && !outOfRockets || above > hd * 0.7 + 3) {
+					// too high for a ~20 degree final: spiral down around the spot (radius ORBIT)
+					double ang = Math.atan2(p.getZ() - lz, p.getX() - lx);
+					if (hd > ORBIT + 10) {
+						yawTo(p, lx, lz);
+						p.setXRot(8f);
+					} else {
+						double tangent = ang + Math.PI / 2;
+						double yaw = Math.toDegrees(Math.atan2(Math.sin(tangent), Math.cos(tangent))) - 90.0;
+						yaw += Math.max(-30, Math.min(30, (hd - ORBIT) * 2.5)); // pull in when wide, out when tight
+						p.setYRot((float) yaw);
+						p.setXRot(22f);
 					}
-					return Result.RUNNING;
+				} else {
+					// final approach on the glide slope
+					yawTo(p, lx, lz);
+					float pitch = (float) Math.toDegrees(Math.atan2(above, Math.max(3, hd))) + 2f;
+					p.setXRot(Math.max(5f, Math.min(28f, pitch)));
 				}
-				yawTo(p, landing.getX() + 0.5, landing.getZ() + 0.5);
-				float pitch = (float) Math.toDegrees(Math.atan2(above, Math.max(3, hd))) + 3f;
-				pitch = Math.max(4f, Math.min(45f, pitch));
-				if (above < 7 && v.length() > 0.8) {
-					pitch = -12f; // flare: bleed speed before touching down
+				if (above < 4 && v.y < -0.3) {
+					p.setXRot(-8f); // flare: touch down slowly (no fall damage while sinking slower than 0.5)
 				}
-				p.setXRot(pitch);
-				if (inPhase > 20 * 90) {
+				if (inPhase > 20 * 120) {
 					return fail("could not land near " + tx + " " + tz);
 				}
 			}
@@ -454,6 +460,7 @@ public final class Flight {
 		var level = ctx.level();
 		BlockPos best = null;
 		double bestD = Double.MAX_VALUE;
+		boolean bestClear = false;
 		int cx = outOfRockets ? ctx.player().getBlockX() : tx, cz = outOfRockets ? ctx.player().getBlockZ() : tz;
 		for (int dx = -48; dx <= 48; dx += 2) {
 			for (int dz = -48; dz <= 48; dz += 2) {
@@ -470,17 +477,39 @@ public final class Flight {
 				if (!st.isFaceSturdy(level, q, net.minecraft.core.Direction.UP) || !st.getFluidState().isEmpty()) {
 					continue;
 				}
+				double d = dx * dx + dz * dz;
+				if (d >= bestD && bestClear) {
+					continue;
+				}
 				if (!open(level, x, z, top)) {
 					continue;
 				}
-				double d = dx * dx + dz * dz;
-				if (d < bestD) {
+				boolean clear = clearCircle(level, x, z, top);
+				if ((clear && !bestClear) || (clear == bestClear && d < bestD)) {
 					bestD = d;
 					best = q;
+					bestClear = clear;
 				}
 			}
 		}
 		return best;
+	}
+
+	/** Nothing more than 5 above the spot within the spiral (samples every 4 blocks out to ORBIT + 4). */
+	private static boolean clearCircle(net.minecraft.world.level.Level level, int x, int z, int top) {
+		int r = (int) ORBIT + 4;
+		for (int ox = -r; ox <= r; ox += 4) {
+			for (int oz = -r; oz <= r; oz += 4) {
+				int cx = x + ox, cz = z + oz;
+				if (ox * ox + oz * oz > r * r) {
+					continue;
+				}
+				if (level.hasChunk(cx >> 4, cz >> 4) && level.getHeight(Heightmap.Types.MOTION_BLOCKING, cx, cz) - 1 > top + 5) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	private static boolean open(net.minecraft.world.level.Level level, int x, int z, int top) {

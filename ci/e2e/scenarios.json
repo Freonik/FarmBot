@@ -4416,9 +4416,6 @@
           "rcon": "give ${BOT} minecraft:cooked_beef 16"
         },
         {
-          "rcon": "effect give ${BOT} minecraft:resistance 900 4 true"
-        },
-        {
           "rcon": "execute in minecraft:the_end run tp ${BOT} 30 75 0"
         },
         {
@@ -4445,6 +4442,12 @@
           "await_log": "FARMBOT_EVENT TASK_DONE fly Flew to 1623 -281, landed at",
           "timeout": 300,
           "from": "go"
+        },
+        {
+          "rcon": "data get entity ${BOT} Health",
+          "count": "data: (?P<n>\\d+)",
+          "min": 18,
+          "_doc": "no landing damage"
         },
         {
           "forbid_log": "FARMBOT_EVENT DEATH",
@@ -4580,6 +4583,12 @@
           "timeout": 360,
           "from": "go",
           "_doc": "landed on the ground (Y < 140), not on the 160 high tower"
+        },
+        {
+          "rcon": "data get entity ${BOT} Health",
+          "count": "data: (?P<n>\\d+)",
+          "min": 18,
+          "_doc": "no landing damage"
         },
         {
           "forbid_log": "FARMBOT_EVENT DEATH",
