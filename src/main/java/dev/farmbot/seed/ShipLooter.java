@@ -114,7 +114,7 @@ final class ShipLooter {
 					clicked = true;
 					elytraBefore = InventoryUtil.count(p, Set.of(Items.ELYTRA));
 					ctx.mc().gameMode.attack(p, frame);
-					p.swing(InteractionHand.MAIN_HAND);
+					p.swing(InteractionHand.MAIN_HAND, p.getMainHandItem().getAttackAnimation(), false);
 				} else if (inPhase > 20 * 10) {
 					phase(ctx, Phase.GO_FRAME);
 				}
