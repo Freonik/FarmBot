@@ -4407,7 +4407,7 @@
           "rcon": "give ${BOT} minecraft:elytra[enchantments={\"minecraft:mending\":1,\"minecraft:unbreaking\":3}] 1"
         },
         {
-          "rcon": "give ${BOT} minecraft:shulker_box[container=[{slot:0,item:{id:\"minecraft:firework_rocket\",count:64}},{slot:1,item:{id:\"minecraft:firework_rocket\",count:64}}]] 1"
+          "rcon": "give ${BOT} minecraft:shulker_box[container=[{slot:0,item:{id:\"minecraft:firework_rocket\",count:64}},{slot:1,item:{id:\"minecraft:firework_rocket\",count:64}},{slot:2,item:{id:\"minecraft:firework_rocket\",count:64}}]] 1"
         },
         {
           "rcon": "give ${BOT} minecraft:diamond_chestplate 1"
@@ -4528,7 +4528,7 @@
           "rcon": "give ${BOT} minecraft:elytra[enchantments={\"minecraft:mending\":1,\"minecraft:unbreaking\":3}] 1"
         },
         {
-          "rcon": "give ${BOT} minecraft:shulker_box[container=[{slot:0,item:{id:\"minecraft:firework_rocket\",count:64}},{slot:1,item:{id:\"minecraft:firework_rocket\",count:64}}]] 1"
+          "rcon": "give ${BOT} minecraft:shulker_box[container=[{slot:0,item:{id:\"minecraft:firework_rocket\",count:64}},{slot:1,item:{id:\"minecraft:firework_rocket\",count:64}},{slot:2,item:{id:\"minecraft:firework_rocket\",count:64}}]] 1"
         },
         {
           "rcon": "give ${BOT} minecraft:totem_of_undying 2"
