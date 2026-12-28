@@ -4277,6 +4277,16 @@
         {
           "forbid_log": "FARMBOT_EVENT DEATH",
           "from": "m"
+        },
+        {
+          "chat": "stop"
+        },
+        {
+          "rcon": "execute in minecraft:overworld run tp ${BOT} ${X} ${Y} ${Z}",
+          "_doc": "back to the overworld before the next setup clears slow falling"
+        },
+        {
+          "wait": 3
         }
       ]
     },
@@ -4354,6 +4364,16 @@
         {
           "forbid_log": "FARMBOT_EVENT DEATH",
           "from": "m"
+        },
+        {
+          "chat": "stop"
+        },
+        {
+          "rcon": "execute in minecraft:overworld run tp ${BOT} ${X} ${Y} ${Z}",
+          "_doc": "back to the overworld before the next setup clears slow falling"
+        },
+        {
+          "wait": 3
         }
       ]
     }
