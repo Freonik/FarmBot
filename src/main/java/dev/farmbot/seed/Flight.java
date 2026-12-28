@@ -56,6 +56,8 @@ public final class Flight {
 	private BlockPos landing;
 	private int climbTo;
 	private boolean goingAround;
+	/** Rockets ran out: land wherever possible (nearest safe ground in sight, no go-arounds). */
+	private boolean outOfRockets;
 	private String message = "";
 
 	public Flight(int targetX, int targetZ, int cruiseY) {
@@ -82,7 +84,7 @@ public final class Flight {
 	}
 
 	public static int rocketsNeeded(double distance) {
-		return (int) Math.ceil(distance / BLOCKS_PER_ROCKET) + 12;
+		return (int) Math.ceil(distance / BLOCKS_PER_ROCKET * 1.5) + 24; // climbs, detours and the landing cost extra
 	}
 
 	private static final Predicate<ItemStack> ROCKET = s -> s.is(Items.FIREWORK_ROCKET);
@@ -270,8 +272,8 @@ public final class Flight {
 						landing = l;
 					}
 				}
-				if (obstacleAhead(ctx, p)) {
-					aim(p, -60f); // a wall: climb away from it
+				if (p.getY() - (landing == null ? p.getY() : landing.getY() + 1) > 3 && wallAhead(ctx, p)) {
+					aim(p, -60f); // a wall (not the ground we are gliding down to): climb away from it
 					if (ctx.tick() - lastRocket > 8 && !rocket(ctx)) {
 						return fail("out of rockets in the air");
 					}
@@ -300,7 +302,7 @@ public final class Flight {
 					return Result.RUNNING;
 				}
 				// too steep to glide down onto the spot (overhead): fly out, then come back on a ~35 degree slope
-				if (!goingAround && above > 6 && hd < above * 0.8) {
+				if (!goingAround && !outOfRockets && above > 6 && hd < above * 0.8) {
 					goingAround = true;
 				} else if (goingAround && hd > above * 1.4 + 8) {
 					goingAround = false;
@@ -353,12 +355,20 @@ public final class Flight {
 		p.setYRot((float) (Math.toDegrees(Math.atan2(z - p.getZ(), x - p.getX())) - 90.0));
 	}
 
-	/** Uses one rocket from the hotbar/inventory; false when none is left. */
+	/** Uses one rocket from the hotbar/inventory; when none is left the flight turns into a glide down (true). */
 	private boolean rocket(BotContext ctx) {
 		LocalPlayer p = ctx.player();
 		int slot = InventoryUtil.find(p, ROCKET);
 		if (slot < 0) {
-			return false;
+			if (!outOfRockets) {
+				outOfRockets = true;
+				Log.warn("flight: out of rockets - gliding down");
+				ctx.chat().notifyOwners("Out of rockets in the air - gliding down at " + p.blockPosition().toShortString());
+				phase = Phase.LAND;
+				phaseStart = ctx.tick();
+				landing = null;
+			}
+			return true;
 		}
 		if (InventoryUtil.select(ctx.mc(), p, slot) < 0 || !p.getMainHandItem().is(Items.FIREWORK_ROCKET)) {
 			return true; // try again next tick
@@ -391,6 +401,16 @@ public final class Flight {
 		}
 		double len = Math.max(20, Math.min(40, v.length() * 25));
 		return blockedAlong(ctx, p, v.normalize(), len);
+	}
+
+	/** A wall within 14 blocks straight ahead (horizontal only, so the ground below does not count). */
+	private static boolean wallAhead(BotContext ctx, LocalPlayer p) {
+		Vec3 v = p.getDeltaMovement();
+		Vec3 h = new Vec3(v.x, 0, v.z);
+		if (h.lengthSqr() < 0.01) {
+			return false;
+		}
+		return blockedAlong(ctx, p, h.normalize(), 14);
 	}
 
 	private static boolean blockedAlong(BotContext ctx, LocalPlayer p, Vec3 dir, double len) {
@@ -434,9 +454,10 @@ public final class Flight {
 		var level = ctx.level();
 		BlockPos best = null;
 		double bestD = Double.MAX_VALUE;
+		int cx = outOfRockets ? ctx.player().getBlockX() : tx, cz = outOfRockets ? ctx.player().getBlockZ() : tz;
 		for (int dx = -48; dx <= 48; dx += 2) {
 			for (int dz = -48; dz <= 48; dz += 2) {
-				int x = tx + dx, z = tz + dz;
+				int x = cx + dx, z = cz + dz;
 				if (!level.hasChunk(x >> 4, z >> 4)) {
 					continue;
 				}
