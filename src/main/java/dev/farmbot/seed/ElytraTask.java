@@ -64,6 +64,20 @@ public final class ElytraTask extends WorkTask {
 		return out;
 	}
 
+	private void computeTarget(BotContext ctx, long seed) {
+		LocalPlayer p = ctx.player();
+		double x = p.getX(), z = p.getZ();
+		EndCitySeed ec = SeedCommands.forSeed(seed);
+		target = CompletableFuture.supplyAsync(() -> {
+			try {
+				List<EndCitySeed.City> c = ec.nearest(x, z, SEARCH, 1, true);
+				return c.isEmpty() ? null : c.get(0);
+			} catch (Exception e) {
+				throw new RuntimeException(e);
+			}
+		});
+	}
+
 	private void phase(BotContext ctx, Phase p) {
 		phase = p;
 		phaseStart = ctx.tick();
@@ -79,17 +93,7 @@ public final class ElytraTask extends WorkTask {
 		if (seed == null) {
 			return TaskStatus.failed("No seed set (seed <number>)");
 		}
-		LocalPlayer p = ctx.player();
-		double x = p.getX(), z = p.getZ();
-		EndCitySeed ec = SeedCommands.forSeed(seed);
-		target = CompletableFuture.supplyAsync(() -> {
-			try {
-				List<EndCitySeed.City> c = ec.nearest(x, z, SEARCH, 1, true);
-				return c.isEmpty() ? null : c.get(0);
-			} catch (Exception e) {
-				throw new RuntimeException(e);
-			}
-		});
+		computeTarget(ctx, seed);
 		BaritoneBridge.setVoidSafe(true);
 		phase(ctx, Phase.COMPUTE);
 		return TaskStatus.RUNNING;
@@ -172,7 +176,13 @@ public final class ElytraTask extends WorkTask {
 			case GATEWAY_THROW -> {
 				if (Math.hypot(p.getX(), p.getZ()) > MAIN_ISLAND) {
 					ctx.chat().notifyOwners("Through the gateway, now at " + p.blockPosition().toShortString());
-					phase(ctx, Phase.TRAVEL);
+					BaritoneBridge.cancelAll();
+					Long seed = SeedCommands.seed(ctx);
+					if (seed == null) {
+						return TaskStatus.failed("seed was cleared");
+					}
+					computeTarget(ctx, seed); // the nearest ship from out here
+					phase(ctx, Phase.COMPUTE);
 					return TaskStatus.RUNNING;
 				}
 				if (aim != null) {
