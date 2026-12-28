@@ -1,0 +1,16 @@
+Shard end summary  (2026-12-28T10:40:26+00:00)
+commit: 8b87b7d31425ed8d9be88deacf0cebb155f7b951  ref: outward
+minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+render mode used: xvfb-egl  attempts: xvfb-egl: joined
+mods:
+  fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+  baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+  farmbot     OK          farmbot 0.1.0  [explicit] built from checked-out outward (8b87b7d)
+
+S0 smoke .......................... PASS (31.6s)
+EL1 elytra: to the nearest ship, take the elytra and loot .. PASS (187.9s)
+EL2 elytra: through an end gateway .. PASS (100.9s)
+EL3 fly: main island to an outer island with rockets from a shulker .. PASS (97.6s)
+LOG full client log scan (mixin/crash) .. PASS (0s)
+
+RESULT: PASS
