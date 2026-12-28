@@ -37,7 +37,7 @@ public final class CommandParser {
 			+ "animals [type], setpen [radius], webs [count], give <item|all> [count], stop, pause, resume, status, "
 			+ "sethome, home, deposit, follow <player>, come, hud, help, craft <item> [count], smelt [item|all] [count], "
 			+ "xp <levels> [ores|mobfarm|auto], setxpspot [clear], breeze [rods], setbreeze [x y z], raid [raids|<minutes>m], setraidspot [x y z | clear], setraidchest [clear], setraidkill [x y z | clear], "
-			+ "mobfarm [minutes | <item> <count>], setmobspot [x y z | clear], setmobchest [clear], msgs [all|replies|off], stash, seed <number>, endcities [n]";
+			+ "mobfarm [minutes | <item> <count>], setmobspot [x y z | clear], setmobchest [clear], msgs [all|replies|off], stash, seed <number>, endcities [n], elytra";
 
 	public static Result parse(String input) {
 		if (input == null) {
@@ -180,6 +180,7 @@ public final class CommandParser {
 			case "help", "?" -> BotCommand.Type.HELP;
 			case "hud" -> BotCommand.Type.HUD;
 			case "stash", "shulker" -> BotCommand.Type.STASH;
+			case "elytra" -> BotCommand.Type.ELYTRA;
 			default -> null;
 		};
 		if (simple == null) {

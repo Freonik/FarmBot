@@ -615,6 +615,32 @@ public final class BaritoneBridge {
 		return goal(new GoalBlock(pos));
 	}
 
+	/** Long trip to an x/z column (Baritone plans it in segments as chunks load). */
+	public static boolean goXZ(int x, int z) {
+		return goal(new baritone.api.pathing.goals.GoalXZ(x, z));
+	}
+
+	/** No parkour jumps (over the End void a missed jump is death); bridging stays allowed. */
+	public static void setVoidSafe(boolean on) {
+		try {
+			if (!available()) {
+				return;
+			}
+			Settings s = BaritoneAPI.getSettings();
+			if (on) {
+				set(s.allowParkour, false);
+				set(s.allowParkourPlace, false);
+				set(s.allowPlace, true);
+			} else {
+				restore(s.allowParkour);
+				restore(s.allowParkourPlace);
+				restore(s.allowPlace);
+			}
+		} catch (Throwable t) {
+			fail("setVoidSafe", t);
+		}
+	}
+
 	public static boolean goNear(BlockPos pos, int range) {
 		return goal(new GoalNear(pos, range));
 	}

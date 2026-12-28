@@ -102,7 +102,12 @@ public final class EndTerrain {
 	}
 
 	/** Runs the vanilla EndCityPieces generator for the city (templates from the vanilla data pack): true if it has a ship. */
-	public synchronized boolean hasShip(int chunkX, int chunkZ, int lowestY) throws java.io.IOException {
+	public boolean hasShip(int chunkX, int chunkZ, int lowestY) throws java.io.IOException {
+		return shipBox(chunkX, chunkZ, lowestY) != null;
+	}
+
+	/** The ship piece's bounding box (world coordinates), or null if the city has no ship. */
+	public synchronized net.minecraft.world.level.levelgen.structure.BoundingBox shipBox(int chunkX, int chunkZ, int lowestY) throws java.io.IOException {
 		if (templates == null) {
 			templates = loadTemplates();
 		}
@@ -117,9 +122,9 @@ public final class EndTerrain {
 				new net.minecraft.core.BlockPos(chunkX * 16 + 7, lowestY, chunkZ * 16 + 7), rot, pieces, r);
 		for (var p : pieces) {
 			if (p instanceof net.minecraft.world.level.levelgen.structure.TemplateStructurePiece tp && tp.template() == ship) {
-				return true;
+				return tp.getBoundingBox();
 			}
 		}
-		return false;
+		return null;
 	}
 }

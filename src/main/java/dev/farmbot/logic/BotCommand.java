@@ -30,7 +30,7 @@ public record BotCommand(Type type, String target, int count, String mode, int m
 	public enum Type {
 		MINE, WOOD, STOP, PAUSE, RESUME, STATUS, SETHOME, HOME, DEPOSIT, FOLLOW, COME, HELP, HUD,
 		SETFIELD, FARM, SETPEN, ANIMALS, WEBS, GIVE,
-		CRAFT, SMELT, XP, BREEZE, RAID, MOBFARM, STASH
+		CRAFT, SMELT, XP, BREEZE, RAID, MOBFARM, STASH, ELYTRA
 	}
 
 	public BotCommand {
@@ -46,7 +46,7 @@ public record BotCommand(Type type, String target, int count, String mode, int m
 	/** True for commands that start a long-running work task. */
 	public boolean isWork() {
 		return switch (type) {
-			case MINE, WOOD, HOME, DEPOSIT, FOLLOW, COME, FARM, ANIMALS, WEBS, CRAFT, SMELT, XP, BREEZE, RAID, MOBFARM, STASH -> true;
+			case MINE, WOOD, HOME, DEPOSIT, FOLLOW, COME, FARM, ANIMALS, WEBS, CRAFT, SMELT, XP, BREEZE, RAID, MOBFARM, STASH, ELYTRA -> true;
 			default -> false;
 		};
 	}
