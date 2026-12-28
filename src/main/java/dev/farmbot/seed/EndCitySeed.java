@@ -8,7 +8,9 @@ import java.util.concurrent.ConcurrentHashMap;
 /** End Cities of one seed: placement + biome ({@link EndCityFinder}), terrain and ship ({@link EndTerrain}). Thread safe, cached. */
 public final class EndCitySeed {
 	/** A real End City (start block at y = the city's base), with or without a ship. */
-	public record City(int chunkX, int chunkZ, int x, int y, int z, boolean ship, int shipX, int shipY, int shipZ) {
+	/** shipX/Y/Z: middle of the ship's floor; box: the ship piece's bounds (all 0 without a ship). */
+	public record City(int chunkX, int chunkZ, int x, int y, int z, boolean ship, int shipX, int shipY, int shipZ,
+			int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
 		public double distSq(double px, double pz) {
 			double dx = x - px, dz = z - pz;
 			return dx * dx + dz * dz;
@@ -20,7 +22,7 @@ public final class EndCitySeed {
 	private EndTerrain terrain;
 	/** chunk key -> city, or NONE when the terrain rules it out. */
 	private final Map<Long, City> checked = new ConcurrentHashMap<>();
-	private static final City NONE = new City(0, 0, 0, 0, 0, false, 0, 0, 0);
+	private static final City NONE = new City(0, 0, 0, 0, 0, false, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
 	public EndCitySeed(long seed) {
 		this.seed = seed;
@@ -49,9 +51,10 @@ public final class EndCitySeed {
 				hit = NONE;
 			} else {
 				var box = t.shipBox(c.chunkX(), c.chunkZ(), y);
-				hit = box == null ? new City(c.chunkX(), c.chunkZ(), c.blockX(), y, c.blockZ(), false, 0, 0, 0)
+				hit = box == null ? new City(c.chunkX(), c.chunkZ(), c.blockX(), y, c.blockZ(), false, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 						: new City(c.chunkX(), c.chunkZ(), c.blockX(), y, c.blockZ(), true,
-								(box.minX() + box.maxX()) / 2, box.minY(), (box.minZ() + box.maxZ()) / 2);
+								(box.minX() + box.maxX()) / 2, box.minY(), (box.minZ() + box.maxZ()) / 2,
+								box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
 			}
 			checked.put(key, hit);
 		}

@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * walks / bridges (Baritone, no parkour) to the ship. Phase 2 stops at the ship.
  */
 public final class ElytraTask extends WorkTask {
-	private enum Phase { COMPUTE, GATEWAY_FIND, GATEWAY_APPROACH, GATEWAY_THROW, TRAVEL, NEAR_SHIP }
+	private enum Phase { COMPUTE, GATEWAY_FIND, GATEWAY_APPROACH, GATEWAY_THROW, TRAVEL, CLIMB, BOARD }
 
 	/** Within this many blocks of 0 0 the bot is on the main island (outer islands start at ~1000). */
 	static final double MAIN_ISLAND = 700;
@@ -45,6 +45,10 @@ public final class ElytraTask extends WorkTask {
 	private double bestDist = Double.MAX_VALUE;
 	private long bestDistTick;
 	private boolean warnedBlocks;
+	/** Column beside the ship to pillar up in, and the deck spot to step onto. */
+	private BlockPos side;
+	private BlockPos deck;
+	private float[] aim;
 
 	public ElytraTask(BotCommand command) {
 		super(command);
@@ -149,13 +153,19 @@ public final class ElytraTask extends WorkTask {
 			}
 			case GATEWAY_APPROACH -> {
 				double d = p.getEyePosition().distanceTo(Vec3.atCenterOf(gateway));
-				if (d < 5.0 && !BaritoneBridge.isPathing()) {
-					BaritoneBridge.cancelAll();
-					phase(ctx, Phase.GATEWAY_THROW);
-				} else if (!BaritoneBridge.isGoalActive() && ctx.tick() - lastIssue > 40) {
-					BaritoneBridge.goNear(gateway, 2);
+				if (d < 12.0 && p.onGround() && ctx.tick() % 10 == 0) {
+					aim = PearlAim.solve(ctx.level(), p, Vec3.atCenterOf(gateway));
+					if (aim != null) {
+						BaritoneBridge.cancelAll();
+						phase(ctx, Phase.GATEWAY_THROW);
+						return TaskStatus.RUNNING;
+					}
+				}
+				if (!BaritoneBridge.isGoalActive() && ctx.tick() - lastIssue > 40) {
+					// closer each time nothing could be thrown from where Baritone stopped
+					BaritoneBridge.goNear(gateway, d < 9 ? 3 : 7);
 					lastIssue = ctx.tick();
-				} else if (inPhase > 20 * 120) {
+				} else if (inPhase > 20 * 180) {
 					return TaskStatus.failed("could not get to the end gateway at " + gateway.toShortString());
 				}
 			}
@@ -165,32 +175,44 @@ public final class ElytraTask extends WorkTask {
 					phase(ctx, Phase.TRAVEL);
 					return TaskStatus.RUNNING;
 				}
+				if (aim != null) {
+					p.setYRot(aim[0]);
+					p.setXRot(aim[1]);
+				}
 				if (ctx.tick() - lastThrow < 20 * 4) {
-					Look.at(p, Vec3.atCenterOf(gateway));
 					return TaskStatus.RUNNING;
 				}
 				if (pearlsThrown >= 4) {
 					return TaskStatus.failed("4 ender pearls did not get me through the gateway");
 				}
+				aim = PearlAim.solve(ctx.level(), p, Vec3.atCenterOf(gateway));
+				if (aim == null) {
+					phase(ctx, Phase.GATEWAY_APPROACH); // moved (knockback?) - find a new spot
+					return TaskStatus.RUNNING;
+				}
 				int slot = InventoryUtil.find(p, s -> s.is(Items.ENDER_PEARL));
 				if (slot < 0) {
 					return TaskStatus.failed("out of ender pearls");
 				}
-				Look.at(p, Vec3.atCenterOf(gateway));
+				p.setYRot(aim[0]);
+				p.setXRot(aim[1]);
 				if (InventoryUtil.select(ctx.mc(), p, slot) >= 0 && p.getMainHandItem().is(Items.ENDER_PEARL)
-						&& !p.getCooldowns().isOnCooldown(p.getMainHandItem()) && inPhase > 2) {
+						&& !p.getCooldowns().isOnCooldown(p.getMainHandItem()) && inPhase > 3) {
 					ctx.mc().gameMode.useItem(p, InteractionHand.MAIN_HAND);
 					pearlsThrown++;
 					lastThrow = ctx.tick();
 				}
 			}
 			case TRAVEL -> {
-				double d = Math.sqrt(horizDistSq(p, city.shipX(), city.shipZ()));
+				if (side == null) {
+					side = sideColumn(p);
+				}
+				double d = Math.sqrt(horizDistSq(p, side.getX(), side.getZ()));
 				warnBlocks(ctx);
-				if (d < 40) {
-					BaritoneBridge.goNear(new BlockPos(city.shipX(), city.shipY() + 3, city.shipZ()), 4);
-					lastIssue = ctx.tick();
-					phase(ctx, Phase.NEAR_SHIP);
+				if (d < 2.5 && !BaritoneBridge.isPathing()) {
+					BaritoneBridge.cancelAll();
+					resetProgress();
+					phase(ctx, Phase.CLIMB);
 					return TaskStatus.RUNNING;
 				}
 				TaskStatus stuck = progress(ctx, d);
@@ -198,13 +220,43 @@ public final class ElytraTask extends WorkTask {
 					return stuck;
 				}
 				if (!BaritoneBridge.isGoalActive() || ctx.tick() - lastIssue > 20 * 60) {
-					BaritoneBridge.goXZ(city.shipX(), city.shipZ());
+					BaritoneBridge.goXZ(side.getX(), side.getZ());
 					lastIssue = ctx.tick();
 				}
 			}
-			case NEAR_SHIP -> {
-				double d = p.position().distanceTo(new Vec3(city.shipX() + 0.5, city.shipY() + 3, city.shipZ() + 0.5));
-				if (d < 7.5) {
+			case CLIMB -> {
+				// pillar straight up beside the hull to deck height, then step over
+				if (deck == null) {
+					deck = findDeck(ctx);
+				}
+				int topY = deck != null ? deck.getY() : city.minY() + 6;
+				BlockPos goal = new BlockPos(side.getX(), topY, side.getZ());
+				double d = p.position().distanceTo(Vec3.atBottomCenterOf(goal));
+				if (d < 1.5) {
+					if (deck == null) {
+						deck = findDeck(ctx);
+						if (deck == null) {
+							return TaskStatus.failed("I am beside the ship but cannot see its deck");
+						}
+						return TaskStatus.RUNNING;
+					}
+					BaritoneBridge.cancelAll();
+					resetProgress();
+					phase(ctx, Phase.BOARD);
+					return TaskStatus.RUNNING;
+				}
+				TaskStatus stuck = progress(ctx, d);
+				if (stuck != null) {
+					return stuck;
+				}
+				if (!BaritoneBridge.isGoalActive() || ctx.tick() - lastIssue > 20 * 45) {
+					BaritoneBridge.goTo(goal);
+					lastIssue = ctx.tick();
+				}
+			}
+			case BOARD -> {
+				double d = p.position().distanceTo(Vec3.atBottomCenterOf(deck));
+				if (d < 1.5 || (insideShip(p.blockPosition()) && p.onGround())) {
 					BaritoneBridge.cancelAll();
 					return TaskStatus.done("At the End City ship " + city.shipX() + " " + city.shipY() + " " + city.shipZ());
 				}
@@ -212,13 +264,74 @@ public final class ElytraTask extends WorkTask {
 				if (stuck != null) {
 					return stuck;
 				}
-				if (!BaritoneBridge.isGoalActive() || ctx.tick() - lastIssue > 20 * 45) {
-					BaritoneBridge.goNear(new BlockPos(city.shipX(), city.shipY() + 3, city.shipZ()), 4);
+				if (!BaritoneBridge.isGoalActive() || ctx.tick() - lastIssue > 20 * 30) {
+					BaritoneBridge.goTo(deck);
 					lastIssue = ctx.tick();
 				}
 			}
 		}
 		return TaskStatus.RUNNING;
+	}
+
+	private boolean insideShip(BlockPos q) {
+		return q.getX() >= city.minX() && q.getX() <= city.maxX() && q.getY() >= city.minY() && q.getY() <= city.maxY()
+				&& q.getZ() >= city.minZ() && q.getZ() <= city.maxZ();
+	}
+
+	/** The air column 3 blocks off the ship's long side that faces the bot (the ship floats; nothing is below it). */
+	BlockPos sideColumn(LocalPlayer p) {
+		int cx = (city.minX() + city.maxX()) / 2, cz = (city.minZ() + city.maxZ()) / 2;
+		if (city.maxX() - city.minX() >= city.maxZ() - city.minZ()) {
+			int z = p.getZ() > cz ? city.maxZ() + 3 : city.minZ() - 3;
+			return new BlockPos(cx, city.minY(), z);
+		}
+		int x = p.getX() > cx ? city.maxX() + 3 : city.minX() - 3;
+		return new BlockPos(x, city.minY(), cz);
+	}
+
+	/** The lowest spot on the ship one can stand on (solid below, two air above) nearest to the side column. */
+	private BlockPos findDeck(BotContext ctx) {
+		var level = ctx.level();
+		BlockPos best = null;
+		double bestScore = Double.MAX_VALUE;
+		for (int x = city.minX(); x <= city.maxX(); x++) {
+			for (int z = city.minZ(); z <= city.maxZ(); z++) {
+				for (int y = city.minY() + 2; y <= city.maxY() - 1; y++) {
+					BlockPos q = new BlockPos(x, y, z);
+					if (!level.isLoaded(q)) {
+						return null;
+					}
+					if (level.getBlockState(q.below()).isFaceSturdy(level, q.below(), net.minecraft.core.Direction.UP)
+							&& level.getBlockState(q).getCollisionShape(level, q).isEmpty()
+							&& level.getBlockState(q.above()).getCollisionShape(level, q.above()).isEmpty()
+							&& openAbove(level, q, city.maxY())) {
+						double score = y * 4 + Math.sqrt(q.distSqr(new BlockPos(side.getX(), y, side.getZ())));
+						if (score < bestScore) {
+							bestScore = score;
+							best = q;
+						}
+						break; // lowest in this column
+					}
+				}
+			}
+		}
+		return best;
+	}
+
+	/** Nothing solid above (the open deck, not a room inside the hull). */
+	private static boolean openAbove(net.minecraft.world.level.Level level, BlockPos q, int maxY) {
+		for (int y = q.getY() + 2; y <= maxY; y++) {
+			BlockPos u = new BlockPos(q.getX(), y, q.getZ());
+			if (!level.getBlockState(u).getCollisionShape(level, u).isEmpty()) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private void resetProgress() {
+		bestDist = Double.MAX_VALUE;
+		bestDistTick = 0;
 	}
 
 	/** Fails when the distance has not shrunk by 6 blocks in 2 minutes. */
@@ -271,7 +384,8 @@ public final class ElytraTask extends WorkTask {
 		return switch (phase) {
 			case COMPUTE -> "elytra: finding the nearest ship";
 			case GATEWAY_FIND, GATEWAY_APPROACH, GATEWAY_THROW -> "elytra: going through an end gateway";
-			case TRAVEL, NEAR_SHIP -> "elytra: travelling to the ship at " + city.shipX() + " " + city.shipZ();
+			case TRAVEL -> "elytra: travelling to the ship at " + city.shipX() + " " + city.shipZ();
+			case CLIMB, BOARD -> "elytra: climbing onto the ship";
 		};
 	}
 }
