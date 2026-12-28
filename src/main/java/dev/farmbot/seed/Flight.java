@@ -55,6 +55,7 @@ public final class Flight {
 	private int takeoffTries;
 	private BlockPos landing;
 	private int climbTo;
+	private boolean goingAround;
 	private String message = "";
 
 	public Flight(int targetX, int targetZ, int cruiseY) {
@@ -290,20 +291,37 @@ public final class Flight {
 				double hd = Math.hypot(landing.getX() + 0.5 - p.getX(), landing.getZ() + 0.5 - p.getZ());
 				double above = p.getY() - (landing.getY() + 1);
 				Vec3 v = p.getDeltaMovement();
-				double hspeed = Math.hypot(v.x, v.z);
-				yawTo(p, landing.getX() + 0.5, landing.getZ() + 0.5);
 				if (above < -1) {
+					yawTo(p, landing.getX() + 0.5, landing.getZ() + 0.5);
 					p.setXRot(-40f); // under the spot: climb
 					if (ctx.tick() - lastRocket > 20 && !rocket(ctx)) {
 						return fail("out of rockets in the air");
 					}
-				} else if (hd > 14) {
-					// glide in, keeping well above the spot until close
-					float pitch = (float) Math.toDegrees(Math.atan2(above - 10, hd)) + 2f;
-					p.setXRot(Math.max(-10f, Math.min(30f, pitch)));
-				} else {
-					// over the spot: nose up, bleed speed and sink slowly (no fall damage below 0.5 blocks/tick)
-					p.setXRot(hspeed > 0.35 ? -55f : (v.y < -0.45 ? -50f : -20f));
+					return Result.RUNNING;
+				}
+				// too steep to glide down onto the spot (overhead): fly out, then come back on a ~35 degree slope
+				if (!goingAround && above > 6 && hd < above * 0.8) {
+					goingAround = true;
+				} else if (goingAround && hd > above * 1.4 + 8) {
+					goingAround = false;
+				}
+				if (goingAround) {
+					yawTo(p, 2 * p.getX() - (landing.getX() + 0.5), 2 * p.getZ() - (landing.getZ() + 0.5));
+					p.setXRot(2f);
+					if (ctx.tick() - lastRocket > 30 && v.length() < 0.6 && !rocket(ctx)) {
+						return fail("out of rockets in the air");
+					}
+					return Result.RUNNING;
+				}
+				yawTo(p, landing.getX() + 0.5, landing.getZ() + 0.5);
+				float pitch = (float) Math.toDegrees(Math.atan2(above, Math.max(3, hd))) + 3f;
+				pitch = Math.max(4f, Math.min(45f, pitch));
+				if (above < 7 && v.length() > 0.8) {
+					pitch = -12f; // flare: bleed speed before touching down
+				}
+				p.setXRot(pitch);
+				if (inPhase > 20 * 90) {
+					return fail("could not land near " + tx + " " + tz);
 				}
 			}
 			case UNEQUIP -> {
