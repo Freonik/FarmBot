@@ -1,0 +1,220 @@
+[08:02:22]   rcon> datapack list enabled
+           < There are 2 data pack(s) enabled: [vanilla (built-in)], [file/e2e (world)]
+[08:02:22]   rcon> scoreboard players get #t e2e_t
+           < #t has 14 [e2e_t]
+[08:02:22] tick timer datapack active
+[08:02:22] world init
+[08:02:23]   rcon> forceload add -32 -32 32 32
+           < Marked 25 chunks in minecraft:overworld from [-2, -2] to [2, 2] to be force loaded
+[08:02:23]   rcon> setworldspawn 0 -60 0
+           < Set the world spawn point to 0, -60, 0 [0.0, 0.0] in minecraft:overworld
+[08:02:24]   rcon> gamerule minecraft:advance_time false
+           < Game rule advance_time is now set to false
+[08:02:24]   rcon> gamerule minecraft:advance_weather false
+           < Game rule advance_weather is now set to false
+[08:02:24]   rcon> gamerule minecraft:spawn_mobs false
+           < Game rule spawn_mobs is now set to false
+[08:02:24]   rcon> gamerule minecraft:immediate_respawn true
+           < Game rule immediate_respawn is now set to true
+[08:02:25]   rcon> gamerule minecraft:spawn_phantoms false
+           < Game rule spawn_phantoms is now set to false
+[08:02:25]   rcon> time set noon
+           < Set minecraft:overworld to time marker minecraft:noon
+[08:02:25]   rcon> weather clear
+           < Set the weather to clear
+[08:02:25]   rcon> difficulty peaceful
+           < The difficulty did not change; it is already set to Peaceful
+[08:02:46] client attempt 1 (xvfb-egl): joined
+[08:02:46]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[08:02:46] === S0 smoke (timeout 120s, difficulty peaceful)
+[08:02:46]   check username
+[08:02:46]   check loader_version
+[08:02:46]   check mods_loaded
+[08:02:46]   await client log /FARMBOT_EVENT PROTECT_MIXIN_ACTIVE/ (timeout 30s)
+[08:02:46]     matched: [08:02:46] [Render thread/INFO]: FARMBOT_EVENT PROTECT_MIXIN_ACTIVE
+[08:02:46]   forbid client log /FARMBOT_EVENT PROTECT_MIXIN_MISSING/
+[08:02:46]   await client log /Baritone world data dir: / (timeout 60s)
+[08:02:47]     matched: [08:02:47] [Render thread/INFO]: [STDOUT]: Baritone world data dir: /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384
+[08:02:47]   wait 30.0s
+[08:03:17]   check connected
+[08:03:17]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[08:03:17]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[08:03:18]   rcon> data get entity FarmBotTest Health
+           < FarmBotTest has the following entity data: 20.0f
+[08:03:18]   check mixin_clean
+[08:03:18]   check no_crash
+[08:03:18] === S0 smoke: PASS (31.7s)
+[08:03:19]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[08:03:19] === EL1 elytra: travel to the nearest ship city (timeout 420s, difficulty peaceful)
+[08:03:19]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[08:03:19]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[08:03:19]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[08:03:19]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[08:03:19]   wait 1.0s
+[08:03:20]   rcon> gamemode survival FarmBotTest
+           < 
+[08:03:20]   rcon> clear FarmBotTest
+           < No items were found on player FarmBotTest
+[08:03:20]   rcon> effect clear FarmBotTest
+           < Target has no effects to remove
+[08:03:21]   rcon> difficulty peaceful
+           < The difficulty did not change; it is already set to Peaceful
+[08:03:21]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[08:03:21]   rcon> fill -12 -63 -12 12 -62 12 minecraft:dirt
+           < No blocks were filled
+[08:03:21]   rcon> fill -12 -61 -12 12 -61 12 minecraft:grass_block
+           < No blocks were filled
+[08:03:22]   rcon> fill -12 -60 -12 12 -48 12 minecraft:air
+           < No blocks were filled
+[08:03:22]   rcon> tp FarmBotTest 0 -60 40
+           < Teleported FarmBotTest to 0.500000, -60.000000, 40.500000
+[08:03:22]   wait 1.0s
+[08:03:23]   chat (console)> tell FarmBotTest !fb sethome
+[08:03:23]   wait 2.0s
+[08:03:25]   rcon> tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[08:03:25]   rcon> time set noon
+           < Clock minecraft:overworld is already at time marker minecraft:noon
+[08:03:26]   rcon> weather clear
+           < Set the weather to clear
+[08:03:26]   rcon> effect give FarmBotTest minecraft:instant_health 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[08:03:26]   rcon> effect give FarmBotTest minecraft:saturation 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[08:03:26]   wait 2.0s
+[08:03:28]   rcon> give FarmBotTest minecraft:end_stone 256
+           < Gave 256 [End Stone] to FarmBotTest
+[08:03:29]   rcon> give FarmBotTest minecraft:cooked_beef 32
+           < Gave 32 [Steak] to FarmBotTest
+[08:03:29]   rcon> give FarmBotTest minecraft:diamond_pickaxe 1
+           < Gave 1 [Diamond Pickaxe] to FarmBotTest
+[08:03:29]   rcon> effect give FarmBotTest minecraft:resistance 900 4 true
+           < Applied 1 effect(s) to FarmBotTest
+[08:03:29]   rcon> effect give FarmBotTest minecraft:slow_falling 900 0 true
+           < Applied 1 effect(s) to FarmBotTest
+[08:03:29]   mark m
+[08:03:29]   chat (console)> tell FarmBotTest !fb seed 20261227
+[08:03:29]   await client log /Seed saved/ (timeout 20s)
+[08:03:30]     matched: [08:03:29] [Render thread/INFO]: FarmBot reply [console]: Seed saved
+[08:03:32]   rcon> execute in minecraft:the_end run forceload add 1543 -361 1703 -201
+           < Marked 121 chunks in minecraft:the_end from [96, -23] to [106, -13] to be force loaded
+[08:03:32]   wait 25.0s
+[08:03:57]   rcon> execute in minecraft:the_end run place structure minecraft:end_city 1623 61 -281
+           < Generated structure "minecraft:end_city" at 1623, 61, -281
+[08:03:58]   rcon> execute in minecraft:the_end run forceload remove 1543 -361 1703 -201
+           < Unmarked 121 chunks in minecraft:the_end from [96, -23] to [106, -13] for force loading
+[08:03:58]   rcon> execute in minecraft:the_end run tp FarmBotTest 1623 110 -281
+           < Teleported FarmBotTest to 1623.500000, 110.000000, -280.500000
+[08:03:58]   wait 8.0s
+[08:04:06]   rcon> kill @e[type=minecraft:ender_dragon]
+           < No entity was found
+[08:04:06]   mark go
+[08:04:06]   chat (console)> tell FarmBotTest !fb elytra
+[08:04:06]   await client log /Going to the End City ship at/ (timeout 60s)
+[08:04:07]     matched: [08:04:07] [Render thread/INFO]: FarmBot notice: Going to the End City ship at 1622 120 -377 (96m)
+[08:04:07]   await client log /At the End City ship/ (timeout 330s)
+[08:06:02]     matched: [08:06:01] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE elytra At the End City ship 1622 120 -377
+[08:06:02]   forbid client log /FARMBOT_EVENT DEATH/
+[08:06:02]   chat (console)> tell FarmBotTest !fb stop
+[08:06:02]   rcon> execute in minecraft:overworld run tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[08:06:02]   wait 3.0s
+[08:06:05]   chat (console)> tell FarmBotTest !fb stop
+[08:06:05]   wait 2.0s
+[08:06:08]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[08:06:08]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[08:06:08]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[08:06:08]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[08:06:08]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[08:06:08] === EL1 elytra: travel to the nearest ship city: PASS (166.6s)
+[08:06:08]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[08:06:08] === EL2 elytra: through an end gateway (timeout 420s, difficulty peaceful)
+[08:06:08]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[08:06:08]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[08:06:08]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[08:06:08]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[08:06:08]   wait 1.0s
+[08:06:09]   rcon> gamemode survival FarmBotTest
+           < 
+[08:06:09]   rcon> clear FarmBotTest
+           < Removed 239 item(s) from player FarmBotTest
+[08:06:10]   rcon> effect clear FarmBotTest
+           < Removed every effect from FarmBotTest
+[08:06:10]   rcon> difficulty peaceful
+           < The difficulty did not change; it is already set to Peaceful
+[08:06:10]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[08:06:10]   rcon> fill -12 -63 -12 12 -62 12 minecraft:dirt
+           < No blocks were filled
+[08:06:11]   rcon> fill -12 -61 -12 12 -61 12 minecraft:grass_block
+           < No blocks were filled
+[08:06:11]   rcon> fill -12 -60 -12 12 -48 12 minecraft:air
+           < No blocks were filled
+[08:06:11]   rcon> tp FarmBotTest 0 -60 40
+           < Teleported FarmBotTest to 0.500000, -60.000000, 40.500000
+[08:06:11]   wait 1.0s
+[08:06:12]   chat (console)> tell FarmBotTest !fb sethome
+[08:06:12]   wait 2.0s
+[08:06:14]   rcon> tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[08:06:15]   rcon> time set noon
+           < Clock minecraft:overworld is already at time marker minecraft:noon
+[08:06:15]   rcon> weather clear
+           < Set the weather to clear
+[08:06:15]   rcon> effect give FarmBotTest minecraft:instant_health 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[08:06:15]   rcon> effect give FarmBotTest minecraft:saturation 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[08:06:15]   wait 2.0s
+[08:06:18]   rcon> give FarmBotTest minecraft:end_stone 256
+           < Gave 256 [End Stone] to FarmBotTest
+[08:06:18]   rcon> give FarmBotTest minecraft:cooked_beef 32
+           < Gave 32 [Steak] to FarmBotTest
+[08:06:18]   rcon> give FarmBotTest minecraft:diamond_pickaxe 1
+           < Gave 1 [Diamond Pickaxe] to FarmBotTest
+[08:06:18]   rcon> effect give FarmBotTest minecraft:resistance 900 4 true
+           < Applied 1 effect(s) to FarmBotTest
+[08:06:19]   rcon> effect give FarmBotTest minecraft:slow_falling 900 0 true
+           < Applied 1 effect(s) to FarmBotTest
+[08:06:19]   rcon> give FarmBotTest minecraft:ender_pearl 8
+           < Gave 8 [Ender Pearl] to FarmBotTest
+[08:06:19]   mark m
+[08:06:19]   chat (console)> tell FarmBotTest !fb seed 20261227
+[08:06:19]   await client log /Seed saved/ (timeout 20s)
+[08:06:19]     matched: [08:06:19] [Render thread/INFO]: FarmBot reply [console]: Seed saved
+[08:06:20]   rcon> execute in minecraft:the_end run tp FarmBotTest 30 75 0
+           < Teleported FarmBotTest to 30.500000, 75.000000, 0.500000
+[08:06:20]   wait 8.0s
+[08:06:28]   rcon> kill @e[type=minecraft:ender_dragon]
+           < Killed Ender Dragon
+[08:06:28]   wait 25.0s
+[08:06:53]   mark go
+[08:06:53]   chat (console)> tell FarmBotTest !fb elytra
+[08:06:53]   await client log /Through the gateway, now at/ (timeout 330s)
+[08:07:25]     matched: [08:07:25] [Render thread/INFO]: FarmBot notice: Through the gateway, now at -323, 60, 980
+[08:07:25]   wait 20.0s
+[08:07:45]   count client log /Going to the End City ship at/ = 4
+[08:07:45]   forbid client log /FARMBOT_EVENT DEATH/
+[08:07:45]   chat (console)> tell FarmBotTest !fb stop
+[08:07:46]   rcon> execute in minecraft:overworld run tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[08:07:46]   wait 3.0s
+[08:07:49]   chat (console)> tell FarmBotTest !fb stop
+[08:07:49]   wait 2.0s
+[08:07:51]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[08:07:51]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[08:07:51]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[08:07:51]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[08:07:51]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[08:07:51] === EL2 elytra: through an end gateway: PASS (100.9s)
+[08:07:51]   forbid server log /<FarmBotTest> /
+[08:07:51]   forbid client log /FarmBot reply \[(?!console\]|Freonik\])/
+[08:07:51]   forbid client log /No player was found/
