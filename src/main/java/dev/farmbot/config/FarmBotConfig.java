@@ -43,6 +43,8 @@ public final class FarmBotConfig {
 	public double defendRadius = 5.0;
 	public boolean fightBack = true;
 	public boolean autoArmor = true;
+	/** Keep a totem of undying in the offhand (see TotemKeeper). */
+	public boolean autoTotem = true;
 	/** While mining: throw out netherrack, cobblestone, dirt, ... (keeps one stack for Baritone to build with). */
 	public boolean dropJunk = true;
 	/** While mining: put loot into an empty/partial shulker box from the inventory when it gets full, and take a pickaxe or food back out of one. */
@@ -142,6 +144,7 @@ public final class FarmBotConfig {
 		c.defendRadius = r.number("defendRadius", c.defendRadius, 2, 8);
 		c.fightBack = r.bool("fightBack", c.fightBack);
 		c.autoArmor = r.bool("autoArmor", c.autoArmor);
+		c.autoTotem = r.bool("autoTotem", c.autoTotem);
 		c.dropJunk = r.bool("dropJunk", c.dropJunk);
 		c.useShulkers = r.bool("useShulkers", c.useShulkers);
 		c.ownerMessages = r.string("ownerMessages", c.ownerMessages, m -> m.equals("all") || m.equals("replies") || m.equals("off"));
@@ -203,6 +206,7 @@ public final class FarmBotConfig {
 		o.addProperty("defendRadius", defendRadius);
 		o.addProperty("fightBack", fightBack);
 		o.addProperty("autoArmor", autoArmor);
+		o.addProperty("autoTotem", autoTotem);
 		o.addProperty("dropJunk", dropJunk);
 		o.addProperty("useShulkers", useShulkers);
 		o.addProperty("ownerMessages", ownerMessages);

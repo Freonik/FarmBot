@@ -4465,6 +4465,53 @@
           "wait": 3
         }
       ]
+    },
+    {
+      "id": "TO1",
+      "name": "totem in the offhand, refilled after it pops",
+      "shard": "shulker",
+      "requires": [
+        "farmbot"
+      ],
+      "timeout": 120,
+      "steps": [
+        {
+          "rcon": "give ${BOT} minecraft:totem_of_undying 2"
+        },
+        {
+          "rcon": "execute if items entity ${BOT} weapon.offhand minecraft:totem_of_undying",
+          "count": "(?i)count: (?P<n>\\d+)",
+          "count_default": 0,
+          "min": 1,
+          "until": 10
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "rcon": "damage ${BOT} 60 minecraft:generic"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT DEATH",
+          "from": "m"
+        },
+        {
+          "rcon": "execute if items entity ${BOT} weapon.offhand minecraft:totem_of_undying",
+          "count": "(?i)count: (?P<n>\\d+)",
+          "count_default": 0,
+          "min": 1,
+          "until": 10
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:totem_of_undying 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 1,
+          "max": 1
+        }
+      ]
     }
   ]
 }

@@ -58,6 +58,11 @@ public final class SurvivalManager {
 	 * @return true if the work task must be (or stay) suspended
 	 */
 	public boolean decide(BotContext ctx) {
+		try {
+			TotemKeeper.tick(ctx); // always, before anything else (also mid-air and during fights)
+		} catch (RuntimeException | LinkageError e) {
+			dev.farmbot.core.Log.error("totem keeper failed", e);
+		}
 		pending = null;
 		pendingBlock = false;
 		if (!enabled || dev.farmbot.seed.Flight.active) {
