@@ -1,0 +1,6 @@
+net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket
+net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket$Action
+net.minecraft.world.entity.player.Player
+net.minecraft.world.item.enchantment.ItemEnchantments
+net.minecraft.world.item.enchantment.Enchantments
+net.minecraft.world.entity.projectile.FireworkRocketEntity
