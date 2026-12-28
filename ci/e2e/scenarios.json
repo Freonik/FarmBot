@@ -4576,9 +4576,10 @@
           "chat": "fly 1623 -281"
         },
         {
-          "await_log": "FARMBOT_EVENT TASK_DONE fly Flew to 1623 -281, landed at",
+          "await_log": "FARMBOT_EVENT TASK_DONE fly Flew to 1623 -281, landed at -?\\d+, ([6-9]\\d|1[0-3]\\d), ",
           "timeout": 360,
-          "from": "go"
+          "from": "go",
+          "_doc": "landed on the ground (Y < 140), not on the 160 high tower"
         },
         {
           "forbid_log": "FARMBOT_EVENT DEATH",

@@ -447,8 +447,8 @@ public final class Flight {
 
 	/**
 	 * Flat open ground nearest to the target column (loaded chunks only), or null: a solid top block whose
-	 * neighbours within 3 blocks are at most 1 block higher (no walls, towers or trees to glide into) and
-	 * nothing taller than 6 blocks above it within 6 blocks.
+	 * neighbours within 3 blocks are within 1 up / 2 down, and within 6 blocks nothing 6 higher or 4 lower
+	 * (no walls or towers to glide into, no pillar tops or island edges to get stuck on).
 	 */
 	private BlockPos findLanding(BotContext ctx) {
 		var level = ctx.level();
@@ -491,9 +491,12 @@ public final class Flight {
 					return false;
 				}
 				int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING, cx, cz) - 1;
-				int limit = Math.abs(ox) <= 3 && Math.abs(oz) <= 3 ? top + 1 : top + 6;
-				if (h > limit) {
-					return false;
+				boolean near = Math.abs(ox) <= 3 && Math.abs(oz) <= 3;
+				if (h > (near ? top + 1 : top + 6)) {
+					return false; // a wall or tower right beside it
+				}
+				if (h < top - (near ? 2 : 4)) {
+					return false; // the top of a pillar / tower or an island edge, not open ground
 				}
 			}
 		}
