@@ -4198,6 +4198,156 @@
           "chat": "seed clear"
         }
       ]
+    },
+    {
+      "id": "EL1",
+      "name": "elytra: travel to the nearest ship city",
+      "shard": "end",
+      "requires": [
+        "farmbot",
+        "baritone"
+      ],
+      "timeout": 420,
+      "_doc": "Server seed 20261227 (public test seed; generate-structures=false, so the city is placed with /place structure, which builds the same city as worldgen). Bot dropped onto the End City at chunk 101,-18 (has a ship per SeedCheck); elytra must walk/bridge to the ship.",
+      "steps": [
+        {
+          "rcon": "give ${BOT} minecraft:end_stone 256"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:cooked_beef 32"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:diamond_pickaxe 1"
+        },
+        {
+          "rcon": "effect give ${BOT} minecraft:resistance 900 4 true"
+        },
+        {
+          "rcon": "effect give ${BOT} minecraft:slow_falling 900 0 true"
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "seed 20261227"
+        },
+        {
+          "await_log": "Seed saved",
+          "timeout": 20,
+          "from": "m"
+        },
+        {
+          "rcon": "execute in minecraft:the_end run forceload add 1543 -361 1703 -201"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "rcon": "execute in minecraft:the_end run place structure minecraft:end_city 1623 61 -281",
+          "expect": "Generated structure"
+        },
+        {
+          "rcon": "execute in minecraft:the_end run forceload remove 1543 -361 1703 -201"
+        },
+        {
+          "rcon": "execute in minecraft:the_end run tp ${BOT} 1623 110 -281"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "rcon": "kill @e[type=minecraft:ender_dragon]"
+        },
+        {
+          "mark": "go"
+        },
+        {
+          "chat": "elytra"
+        },
+        {
+          "await_log": "Going to the End City ship at",
+          "timeout": 60,
+          "from": "go"
+        },
+        {
+          "await_log": "At the End City ship",
+          "timeout": 330,
+          "from": "go"
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT DEATH",
+          "from": "m"
+        }
+      ]
+    },
+    {
+      "id": "EL2",
+      "name": "elytra: through an end gateway",
+      "shard": "end",
+      "requires": [
+        "farmbot",
+        "baritone"
+      ],
+      "timeout": 420,
+      "_doc": "Main island: the dragon is killed (vanilla spawns one exit gateway at a random one of the 20 spots); elytra finds it, throws a pearl and arrives on the outer islands.",
+      "steps": [
+        {
+          "rcon": "give ${BOT} minecraft:end_stone 256"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:cooked_beef 32"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:diamond_pickaxe 1"
+        },
+        {
+          "rcon": "effect give ${BOT} minecraft:resistance 900 4 true"
+        },
+        {
+          "rcon": "effect give ${BOT} minecraft:slow_falling 900 0 true"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:ender_pearl 8"
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "seed 20261227"
+        },
+        {
+          "await_log": "Seed saved",
+          "timeout": 20,
+          "from": "m"
+        },
+        {
+          "rcon": "execute in minecraft:the_end run tp ${BOT} 30 75 0"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "rcon": "kill @e[type=minecraft:ender_dragon]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "mark": "go"
+        },
+        {
+          "chat": "elytra"
+        },
+        {
+          "await_log": "Through the gateway, now at",
+          "timeout": 330,
+          "from": "go"
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT DEATH",
+          "from": "m"
+        }
+      ]
     }
   ]
 }
