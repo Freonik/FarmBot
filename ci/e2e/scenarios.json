@@ -2640,6 +2640,13 @@
           "wait": 3
         },
         {
+          "rcon": "kill @e[type=minecraft:item]",
+          "_doc": "drops still falling would land in the hopper after its reset"
+        },
+        {
+          "wait": 1.5
+        },
+        {
           "rcon": "data merge block ${X+1} ${Y-1} ${Z} {Items:[],TransferCooldown:0}",
           "_doc": "the hopper legitimately collects the drops: reset its contents before the block-for-block comparison"
         },
