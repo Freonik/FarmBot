@@ -125,7 +125,10 @@ public final class ElytraTask extends WorkTask {
 				}
 				ctx.chat().notifyOwners("Going to the End City ship at " + city.shipX() + " " + city.shipY() + " " + city.shipZ()
 						+ " (" + (int) Math.sqrt(horizDistSq(p, city.shipX(), city.shipZ())) + "m)");
-				if (Math.hypot(p.getX(), p.getZ()) < MAIN_ISLAND) {
+				double far = Math.sqrt(horizDistSq(p, city.x(), city.z()));
+				if (Math.hypot(p.getX(), p.getZ()) < MAIN_ISLAND && Flight.cannotFly(p, far) == null) {
+					phase(ctx, Phase.TRAVEL); // fly straight over the void, no gateway needed
+				} else if (Math.hypot(p.getX(), p.getZ()) < MAIN_ISLAND) {
 					if (InventoryUtil.count(p, Set.of(Items.ENDER_PEARL)) == 0) {
 						return TaskStatus.failed("I need ender pearls to go through an end gateway");
 					}

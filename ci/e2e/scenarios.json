@@ -4381,6 +4381,83 @@
           "wait": 3
         }
       ]
+    },
+    {
+      "id": "EL3",
+      "name": "fly: main island to an outer island with rockets from a shulker",
+      "shard": "end",
+      "requires": [
+        "farmbot",
+        "baritone"
+      ],
+      "timeout": 420,
+      "_doc": "Only the Mending+Unbreaking elytra may be worn; rockets come out of the shulker box; ~1650 blocks over the void to the city column 1623 -281 (terrain >= 60 there by the end city rule).",
+      "steps": [
+        {
+          "rcon": "give ${BOT} minecraft:elytra 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:elytra[enchantments={\"minecraft:mending\":1,\"minecraft:unbreaking\":3}] 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:shulker_box[container=[{slot:0,item:{id:\"minecraft:firework_rocket\",count:64}},{slot:1,item:{id:\"minecraft:firework_rocket\",count:64}}]] 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:diamond_chestplate 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:cooked_beef 16"
+        },
+        {
+          "rcon": "effect give ${BOT} minecraft:resistance 900 4 true"
+        },
+        {
+          "rcon": "execute in minecraft:the_end run tp ${BOT} 30 75 0"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "rcon": "kill @e[type=minecraft:ender_dragon]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "mark": "go"
+        },
+        {
+          "chat": "fly 1623 -281"
+        },
+        {
+          "await_log": "flight: CRUISE",
+          "timeout": 90,
+          "from": "go"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TASK_DONE fly Flew to 1623 -281, landed at",
+          "timeout": 300,
+          "from": "go"
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT DEATH",
+          "from": "go"
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:elytra 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 2
+        },
+        {
+          "chat": "stop"
+        },
+        {
+          "rcon": "execute in minecraft:overworld run tp ${BOT} ${X} ${Y} ${Z}"
+        },
+        {
+          "wait": 3
+        }
+      ]
     }
   ]
 }
