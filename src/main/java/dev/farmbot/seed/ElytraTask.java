@@ -70,15 +70,51 @@ public final class ElytraTask extends WorkTask {
 	private void computeTarget(BotContext ctx, long seed) {
 		LocalPlayer p = ctx.player();
 		double x = p.getX(), z = p.getZ();
+		int minRadius = command.count();
+		Set<String> visited = Set.copyOf(ctx.cfg().endCitiesVisited);
 		EndCitySeed ec = SeedCommands.forSeed(seed);
 		target = CompletableFuture.supplyAsync(() -> {
 			try {
-				List<EndCitySeed.City> c = ec.nearest(x, z, SEARCH, 1, true);
-				return c.isEmpty() ? null : c.get(0);
+				return pick(ec.nearest(x, z, SEARCH, 40, true), x, z, minRadius, visited);
 			} catch (Exception e) {
 				throw new RuntimeException(e);
 			}
 		});
+	}
+
+	static String key(EndCitySeed.City c) {
+		return c.chunkX() + "," + c.chunkZ();
+	}
+
+	/**
+	 * The city to go to: not visited, at least minRadius from the centre, not further in than the bot
+	 * (the cities near the centre are looted first); among those the shortest trip, with each block
+	 * further out counting as half a block less trip.
+	 */
+	static EndCitySeed.City pick(List<EndCitySeed.City> ships, double x, double z, int minRadius, Set<String> visited) {
+		double r0 = Math.hypot(x, z);
+		EndCitySeed.City best = null;
+		double bestScore = Double.MAX_VALUE;
+		for (EndCitySeed.City c : ships) {
+			double r = Math.hypot(c.x(), c.z());
+			if (visited.contains(key(c)) || r < minRadius || r < r0 - 150) {
+				continue;
+			}
+			double score = Math.sqrt(c.distSq(x, z)) - 0.5 * (r - r0);
+			if (score < bestScore) {
+				bestScore = score;
+				best = c;
+			}
+		}
+		return best;
+	}
+
+	private void markVisited(BotContext ctx) {
+		String k = key(city);
+		if (!ctx.cfg().endCitiesVisited.contains(k)) {
+			ctx.cfg().endCitiesVisited.add(k);
+			ctx.bot().saveConfig();
+		}
 	}
 
 	private void phase(BotContext ctx, Phase p) {
@@ -121,7 +157,8 @@ public final class ElytraTask extends WorkTask {
 					return TaskStatus.failed("End City search failed: " + e.getCause());
 				}
 				if (city == null) {
-					return TaskStatus.failed("no End City with a ship within " + SEARCH + " blocks");
+					return TaskStatus.failed("no unvisited End City with a ship within " + SEARCH + " blocks"
+							+ (command.count() > 0 ? " (at least " + command.count() + " from the centre)" : "") + " - fly further out and try again");
 				}
 				ctx.chat().notifyOwners("Going to the End City ship at " + city.shipX() + " " + city.shipY() + " " + city.shipZ()
 						+ " (" + (int) Math.sqrt(horizDistSq(p, city.shipX(), city.shipZ())) + "m)");
@@ -313,7 +350,11 @@ public final class ElytraTask extends WorkTask {
 				}
 			}
 			case LOOT -> {
-				return switch (looter.tick(ctx)) {
+				ShipLooter.Result r = looter.tick(ctx);
+				if (r != ShipLooter.Result.RUNNING) {
+					markVisited(ctx); // looted, or nothing there: do not come back
+				}
+				return switch (r) {
 					case RUNNING -> TaskStatus.RUNNING;
 					case DONE -> TaskStatus.done(looter.message());
 					case FAILED -> TaskStatus.failed(looter.message());

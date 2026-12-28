@@ -37,7 +37,7 @@ public final class CommandParser {
 			+ "animals [type], setpen [radius], webs [count], give <item|all> [count], stop, pause, resume, status, "
 			+ "sethome, home, deposit, follow <player>, come, hud, help, craft <item> [count], smelt [item|all] [count], "
 			+ "xp <levels> [ores|mobfarm|auto], setxpspot [clear], breeze [rods], setbreeze [x y z], raid [raids|<minutes>m], setraidspot [x y z | clear], setraidchest [clear], setraidkill [x y z | clear], "
-			+ "mobfarm [minutes | <item> <count>], setmobspot [x y z | clear], setmobchest [clear], msgs [all|replies|off], stash, seed <number>, endcities [n], elytra, fly <x> <z>";
+			+ "mobfarm [minutes | <item> <count>], setmobspot [x y z | clear], setmobchest [clear], msgs [all|replies|off], stash, seed <number>, endcities [n], elytra [min distance], fly <x> <z>";
 
 	public static Result parse(String input) {
 		if (input == null) {
@@ -155,6 +155,20 @@ public final class CommandParser {
 				}
 				return Result.ok(new BotCommand(BotCommand.Type.GIVE, item, count));
 			}
+			case "elytra": {
+				if (rest.size() > 1) {
+					return Result.fail("usage: elytra [min distance from the End centre]");
+				}
+				int min = 0;
+				if (rest.size() == 1) {
+					Long v = dev.farmbot.util.CoordParse.block(rest.get(0));
+					if (v == null || v < 0 || v > 29_000_000) {
+						return Result.fail("usage: elytra [min distance from the End centre, e.g. 5000]");
+					}
+					min = v.intValue();
+				}
+				return Result.ok(new BotCommand(BotCommand.Type.ELYTRA, "", min));
+			}
 			case "fly": {
 				if (rest.size() != 2) {
 					return Result.fail("usage: fly <x> <z>");
@@ -191,7 +205,6 @@ public final class CommandParser {
 			case "help", "?" -> BotCommand.Type.HELP;
 			case "hud" -> BotCommand.Type.HUD;
 			case "stash", "shulker" -> BotCommand.Type.STASH;
-			case "elytra" -> BotCommand.Type.ELYTRA;
 			default -> null;
 		};
 		if (simple == null) {

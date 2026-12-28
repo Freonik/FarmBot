@@ -46,6 +46,12 @@ public final class SeedCommands {
 			}
 			return true;
 		}
+		if ((verb.equals("endcities") || verb.equals("endcity")) && w.length > 1 && w[1].equalsIgnoreCase("reset")) {
+			int n = ctx.cfg().endCitiesVisited.size();
+			ctx.cfg().endCitiesVisited.clear();
+			ctx.chat().reply(reply, "Forgot " + n + " visited End Cities" + saved(ctx));
+			return true;
+		}
 		if (verb.equals("endcities") || verb.equals("endcity")) {
 			int n = 5;
 			if (w.length > 1) {
