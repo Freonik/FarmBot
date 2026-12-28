@@ -59,6 +59,10 @@ final class ShipLooter {
 		return message;
 	}
 
+	int stacks() {
+		return stacks;
+	}
+
 	boolean gotElytra() {
 		return gotElytra;
 	}

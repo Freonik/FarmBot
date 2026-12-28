@@ -37,7 +37,7 @@ public final class CommandParser {
 			+ "animals [type], setpen [radius], webs [count], give <item|all> [count], stop, pause, resume, status, "
 			+ "sethome, home, deposit, follow <player>, come, hud, help, craft <item> [count], smelt [item|all] [count], "
 			+ "xp <levels> [ores|mobfarm|auto], setxpspot [clear], breeze [rods], setbreeze [x y z], raid [raids|<minutes>m], setraidspot [x y z | clear], setraidchest [clear], setraidkill [x y z | clear], "
-			+ "mobfarm [minutes | <item> <count>], setmobspot [x y z | clear], setmobchest [clear], msgs [all|replies|off], stash, seed <number>, endcities [n], elytra [min distance], fly <x> <z>";
+			+ "mobfarm [minutes | <item> <count>], setmobspot [x y z | clear], setmobchest [clear], msgs [all|replies|off], stash, seed <number>, endcities [n], elytra [ships] [min <distance>], fly <x> <z>";
 
 	public static Result parse(String input) {
 		if (input == null) {
@@ -156,18 +156,26 @@ public final class CommandParser {
 				return Result.ok(new BotCommand(BotCommand.Type.GIVE, item, count));
 			}
 			case "elytra": {
-				if (rest.size() > 1) {
-					return Result.fail("usage: elytra [min distance from the End centre]");
-				}
+				// elytra [ships] [min <distance from the End centre>]
+				int ships = 1;
 				int min = 0;
-				if (rest.size() == 1) {
-					Long v = dev.farmbot.util.CoordParse.block(rest.get(0));
-					if (v == null || v < 0 || v > 29_000_000) {
-						return Result.fail("usage: elytra [min distance from the End centre, e.g. 5000]");
+				for (int i = 0; i < rest.size(); i++) {
+					String a = rest.get(i).toLowerCase(Locale.ROOT);
+					if (a.equals("min") && i + 1 < rest.size()) {
+						Long v = dev.farmbot.util.CoordParse.block(rest.get(++i));
+						if (v == null || v < 0 || v > 29_000_000) {
+							return Result.fail("usage: elytra [ships] [min <distance from the End centre>]");
+						}
+						min = v.intValue();
+					} else {
+						Integer c = parseCount(a);
+						if (c == null || c > 100) {
+							return Result.fail("usage: elytra [ships 1-100] [min <distance from the End centre>]");
+						}
+						ships = c;
 					}
-					min = v.intValue();
 				}
-				return Result.ok(new BotCommand(BotCommand.Type.ELYTRA, "", min));
+				return Result.ok(new BotCommand(BotCommand.Type.ELYTRA, Integer.toString(min), ships));
 			}
 			case "fly": {
 				if (rest.size() != 2) {

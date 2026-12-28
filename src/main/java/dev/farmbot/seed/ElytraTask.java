@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * walks / bridges (Baritone, no parkour) to the ship. Phase 2 stops at the ship.
  */
 public final class ElytraTask extends WorkTask {
-	private enum Phase { COMPUTE, GATEWAY_FIND, GATEWAY_APPROACH, GATEWAY_THROW, TRAVEL, FLY, CLIMB, BOARD, LOOT }
+	private enum Phase { COMPUTE, GATEWAY_FIND, GATEWAY_APPROACH, GATEWAY_THROW, TRAVEL, FLY, CLIMB, BOARD, LOOT, STASH }
 
 	/** Within this many blocks of 0 0 the bot is on the main island (outer islands start at ~1000). */
 	static final double MAIN_ISLAND = 700;
@@ -52,6 +52,11 @@ public final class ElytraTask extends WorkTask {
 	private ShipLooter looter;
 	private Flight flight;
 	private boolean flown;
+	/** Series: ships done, elytras and loot stacks so far. */
+	private int shipsDone;
+	private int elytras;
+	private int lootStacks;
+	private dev.farmbot.task.ShulkerSession stash;
 
 	public ElytraTask(BotCommand command) {
 		super(command);
@@ -70,7 +75,7 @@ public final class ElytraTask extends WorkTask {
 	private void computeTarget(BotContext ctx, long seed) {
 		LocalPlayer p = ctx.player();
 		double x = p.getX(), z = p.getZ();
-		int minRadius = command.count();
+		int minRadius = minRadius();
 		Set<String> visited = Set.copyOf(ctx.cfg().endCitiesVisited);
 		EndCitySeed ec = SeedCommands.forSeed(seed);
 		target = CompletableFuture.supplyAsync(() -> {
@@ -146,6 +151,21 @@ public final class ElytraTask extends WorkTask {
 		}
 		long inPhase = ctx.tick() - phaseStart;
 		switch (phase) {
+			case STASH -> {
+				if (stash != null) {
+					if (stash.tick(ctx) == dev.farmbot.task.ShulkerSession.Result.RUNNING) {
+						return TaskStatus.RUNNING;
+					}
+					stash = null;
+				} else if (ctx.cfg().useShulkers && InventoryUtil.freeSlots(p) <= 6 && dev.farmbot.util.Shulkers.forFill(p) >= 0
+						&& dev.farmbot.util.Shulkers.hasStashable(ctx)) {
+					stash = new dev.farmbot.task.ShulkerSession(dev.farmbot.task.ShulkerSession.Mode.FILL,
+							st -> dev.farmbot.util.Shulkers.stashable(ctx, st) && !st.is(Items.FIREWORK_ROCKET) && !st.is(Items.ELYTRA)
+									&& !st.is(Items.ENDER_PEARL), 0);
+					return TaskStatus.RUNNING;
+				}
+				phase(ctx, Phase.COMPUTE);
+			}
 			case COMPUTE -> {
 				if (!target.isDone()) {
 					return TaskStatus.RUNNING;
@@ -158,7 +178,8 @@ public final class ElytraTask extends WorkTask {
 				}
 				if (city == null) {
 					return TaskStatus.failed("no unvisited End City with a ship within " + SEARCH + " blocks"
-							+ (command.count() > 0 ? " (at least " + command.count() + " from the centre)" : "") + " - fly further out and try again");
+							+ (minRadius() > 0 ? " (at least " + minRadius() + " from the centre)" : "") + " - fly further out and try again"
+							+ summary(true));
 				}
 				ctx.chat().notifyOwners("Going to the End City ship at " + city.shipX() + " " + city.shipY() + " " + city.shipZ()
 						+ " (" + (int) Math.sqrt(horizDistSq(p, city.shipX(), city.shipZ())) + "m)");
@@ -351,15 +372,66 @@ public final class ElytraTask extends WorkTask {
 			}
 			case LOOT -> {
 				ShipLooter.Result r = looter.tick(ctx);
-				if (r != ShipLooter.Result.RUNNING) {
-					markVisited(ctx); // looted, or nothing there: do not come back
+				if (r == ShipLooter.Result.RUNNING) {
+					return TaskStatus.RUNNING;
 				}
-				return switch (r) {
-					case RUNNING -> TaskStatus.RUNNING;
-					case DONE -> TaskStatus.done(looter.message());
-					case FAILED -> TaskStatus.failed(looter.message());
-				};
+				markVisited(ctx); // looted, or nothing there: do not come back
+				shipsDone++;
+				elytras += looter.gotElytra() ? 1 : 0;
+				lootStacks += looter.stacks();
+				ctx.chat().notifyOwners("Ship " + shipsDone + "/" + ships() + ": " + looter.message());
+				return nextShip(ctx);
 			}
+		}
+		return TaskStatus.RUNNING;
+	}
+
+	private int ships() {
+		return Math.max(1, command.count());
+	}
+
+	private int minRadius() {
+		try {
+			return Integer.parseInt(command.target());
+		} catch (NumberFormatException e) {
+			return 0;
+		}
+	}
+
+	private String summary(boolean partial) {
+		if (shipsDone == 0) {
+			return "";
+		}
+		return (partial ? " | so far: " : "") + shipsDone + " ship" + (shipsDone == 1 ? "" : "s") + ", " + elytras + " elytra"
+				+ (elytras == 1 ? "" : "s") + ", " + lootStacks + " loot stacks";
+	}
+
+	/** After a ship (or giving one up): the next one, or done. */
+	private TaskStatus nextShip(BotContext ctx) {
+		if (shipsDone >= ships()) {
+			return TaskStatus.done("Done: " + summary(false));
+		}
+		LocalPlayer p = ctx.player();
+		if (InventoryUtil.freeSlots(p) < 3 && dev.farmbot.util.Shulkers.forFill(p) < 0) {
+			return TaskStatus.done("Inventory full, stopping: " + summary(false));
+		}
+		Long seed = SeedCommands.seed(ctx);
+		if (seed == null) {
+			return TaskStatus.failed("seed was cleared" + summary(true));
+		}
+		city = null;
+		side = null;
+		deck = null;
+		looter = null;
+		flight = null;
+		flown = false;
+		warnedBlocks = false;
+		resetProgress();
+		BaritoneBridge.cancelAll();
+		computeTarget(ctx, seed);
+		phase(ctx, Phase.STASH);
+		return TaskStatus.RUNNING;
+	}
 		}
 		return TaskStatus.RUNNING;
 	}
@@ -425,7 +497,7 @@ public final class ElytraTask extends WorkTask {
 		bestDistTick = 0;
 	}
 
-	/** Fails when the distance has not shrunk by 6 blocks in 2 minutes. */
+	/** Fails (or in a series skips the city) when the distance has not shrunk by 6 blocks in 2 minutes. */
 	private TaskStatus progress(BotContext ctx, double d) {
 		if (d < bestDist - 6) {
 			bestDist = d;
@@ -433,7 +505,14 @@ public final class ElytraTask extends WorkTask {
 		} else if (bestDistTick == 0) {
 			bestDistTick = ctx.tick();
 		} else if (ctx.tick() - bestDistTick > 20 * 120) {
-			return TaskStatus.failed("stuck " + (int) d + " blocks from the ship (" + ctx.player().blockPosition().toShortString() + ")");
+			String why = "stuck " + (int) d + " blocks from the ship (" + ctx.player().blockPosition().toShortString() + ")";
+			if (ships() > 1 && shipsDone + 1 < ships()) {
+				markVisited(ctx);
+				shipsDone++;
+				ctx.chat().notifyOwners("Ship " + shipsDone + "/" + ships() + ": gave up, " + why);
+				return nextShip(ctx);
+			}
+			return TaskStatus.failed(why + summary(true));
 		}
 		return null;
 	}
@@ -479,12 +558,13 @@ public final class ElytraTask extends WorkTask {
 	@Override
 	public String progress() {
 		return switch (phase) {
-			case COMPUTE -> "elytra: finding the nearest ship";
+			case COMPUTE -> "elytra: finding the next ship (" + (shipsDone + 1) + "/" + ships() + ")";
 			case GATEWAY_FIND, GATEWAY_APPROACH, GATEWAY_THROW -> "elytra: going through an end gateway";
 			case TRAVEL -> "elytra: travelling to the ship at " + city.shipX() + " " + city.shipZ();
 			case FLY -> "elytra: flying to the city";
 			case CLIMB, BOARD -> "elytra: climbing onto the ship";
 			case LOOT -> "elytra: taking the elytra and the loot";
+			case STASH -> "elytra: packing loot into a shulker box";
 		};
 	}
 }

@@ -30,4 +30,16 @@ class MineYRangeTest {
 		assertNull(CommandParser.parse("mine diamonds yabc").command());
 		assertNull(CommandParser.parse("mine diamonds y1-9999").command());
 	}
+
+	@Test
+	void elytraArgs() {
+		BotCommand a = CommandParser.parse("elytra").command();
+		assertEquals(1, a.count());
+		assertEquals("0", a.target());
+		BotCommand b = CommandParser.parse("elytra 5 min 10000").command();
+		assertEquals(5, b.count());
+		assertEquals("10000", b.target());
+		assertEquals("3000", CommandParser.parse("elytra min 3000").command().target());
+		assertNull(CommandParser.parse("elytra 500").command());
+	}
 }

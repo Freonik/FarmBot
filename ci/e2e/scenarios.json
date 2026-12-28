@@ -4277,7 +4277,7 @@
           "from": "go"
         },
         {
-          "await_log": "FARMBOT_EVENT TASK_DONE elytra Got the elytra, looted [1-9]",
+          "await_log": "FARMBOT_EVENT TASK_DONE elytra Done: 1 ship, 1 elytra, [1-9]",
           "timeout": 420,
           "from": "go"
         },
