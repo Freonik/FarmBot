@@ -1,0 +1,1 @@
+Error: class not found: .tmp.tmp.7eZBHVwvCI.net.minecraft.client.Minecraft
