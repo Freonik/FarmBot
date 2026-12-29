@@ -336,6 +336,11 @@ public final class Flight {
 					if (ctx.tick() - lastRocket > 20) {
 						rocket(ctx);
 					}
+				} else if (slowFalling(p)) {
+					// slow falling: the glide barely sinks and a landing cannot hurt - head straight down onto the spot
+					yawTo(p, lx, lz);
+					float pitch = (float) Math.toDegrees(Math.atan2(above, Math.max(2, hd))) + 5f;
+					p.setXRot(Math.max(10f, Math.min(60f, pitch)));
 				} else if (above > hd * 0.2 + 3 && !outOfRockets || above > hd * 0.5 + 3) {
 					// too high for a ~20 degree final: spiral down around the spot (radius ORBIT)
 					double ang = Math.atan2(p.getZ() - lz, p.getX() - lx);
@@ -355,10 +360,10 @@ public final class Flight {
 					float pitch = (float) Math.toDegrees(Math.atan2(above, Math.max(3, hd)));
 					p.setXRot(Math.max(3f, Math.min(12f, pitch)));
 				}
-				if (above < 3 && (v.y < -0.25 || v.length() > 0.9)) {
+				if (above < 3 && !slowFalling(p) && (v.y < -0.25 || v.length() > 0.9)) {
 					p.setXRot(-6f); // flare: touch down slowly (no fall damage while sinking slower than 0.5)
 				}
-				if (inPhase > 20 * 120) {
+				if (inPhase > 20 * 240) {
 					return fail("could not land near " + tx + " " + tz);
 				}
 			}
@@ -437,6 +442,10 @@ public final class Flight {
 		}
 		double len = Math.max(20, Math.min(40, v.length() * 25));
 		return blockedAlong(ctx, p, v.normalize(), len);
+	}
+
+	private static boolean slowFalling(LocalPlayer p) {
+		return p.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING);
 	}
 
 	/** Nothing above the 3x3 columns around feet (the heightmap is at or below the feet), loaded chunks only. */
