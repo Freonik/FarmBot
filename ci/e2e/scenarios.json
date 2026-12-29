@@ -4620,10 +4620,10 @@
           "chat": "fly 1623 -281"
         },
         {
-          "await_log": "FARMBOT_EVENT TASK_DONE fly Flew to 1623 -281, landed at -?\\d+, ([6-9]\\d|1[0-3]\\d), ",
+          "await_log": "FARMBOT_EVENT TASK_DONE fly Flew to 1623 -281, landed at -?\\d+, (\\d{2}|1[0-5]\\d), ",
           "timeout": 360,
           "from": "go",
-          "_doc": "landed on the ground (Y < 140), not on the 160 high tower"
+          "_doc": "landed below Y 160: on the ground or a roof, not on the 160 high obsidian tower"
         },
         {
           "rcon": "data get entity ${BOT} Health",

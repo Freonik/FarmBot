@@ -355,6 +355,19 @@ public final class ShulkerSession {
 				|| below.getBlock() instanceof BaseEntityBlock || below.getMenuProvider(level, q.below()) != null) {
 			return false;
 		}
+		// a real floor around it, not a ledge: the box drops where it stood when broken and must not fall off
+		int floor = 0;
+		for (int ox = -1; ox <= 1; ox++) {
+			for (int oz = -1; oz <= 1; oz++) {
+				BlockPos f = q.below().offset(ox, 0, oz);
+				if (level.getBlockState(f).isFaceSturdy(level, f, Direction.UP)) {
+					floor++;
+				}
+			}
+		}
+		if (floor < 8) {
+			return false;
+		}
 		if (dev.farmbot.protect.FarmProtection.nearAny(dev.farmbot.protect.FarmProtection.zones(), ctx.dimension(),
 				q.getX() + 0.5, q.getY(), q.getZ() + 0.5)) {
 			return false;

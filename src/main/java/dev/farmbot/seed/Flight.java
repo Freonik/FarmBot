@@ -35,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Flight {
 	public enum Result { RUNNING, DONE, FAILED }
 
-	private enum Phase { RESTOCK, OPEN_SKY, EQUIP, TAKEOFF, CLIMB, CRUISE, LAND, UNEQUIP }
+	private enum Phase { OPEN_SKY, RESTOCK, EQUIP, TAKEOFF, CLIMB, CRUISE, LAND, UNEQUIP }
 
 	/** Survival modules stay out while this is set (no eating or fleeing mid-air). */
 	public static volatile boolean active;
@@ -49,7 +49,7 @@ public final class Flight {
 	private final int tx;
 	private final int tz;
 	private final int cruiseY;
-	private Phase phase = Phase.RESTOCK;
+	private Phase phase = Phase.OPEN_SKY;
 	private long phaseStart = -1;
 	private long lastRocket = -1000;
 	private ShulkerSession restock;
@@ -165,13 +165,13 @@ public final class Flight {
 				if (inInv < need) {
 					return fail("only " + inInv + " rockets, " + need + " needed for " + (int) dist + " blocks");
 				}
-				phase(ctx, Phase.OPEN_SKY);
+				phase(ctx, Phase.EQUIP);
 			}
 			case OPEN_SKY -> {
 				// never take off under a roof (inside a ship, a house, a cave): walk out to open sky first
 				if (openSky(ctx, p.blockPosition())) {
 					BaritoneBridge.cancelAll();
-					phase(ctx, Phase.EQUIP);
+					phase(ctx, Phase.RESTOCK);
 					return Result.RUNNING;
 				}
 				if (skySpot == null || ctx.tick() % 100 == 0) {
