@@ -376,7 +376,10 @@ public final class Flight {
 				}
 			}
 			case UNEQUIP -> {
-				if (!p.onGround()) {
+				if (!p.onGround() && !solidBelow(ctx, p)) {
+					if (inPhase < 10) {
+						return Result.RUNNING; // a bounce on touchdown: wait for it to settle
+					}
 					phase(ctx, Phase.TAKEOFF); // not on solid ground after all: keep the elytra, fly on
 					return Result.RUNNING;
 				}
@@ -454,6 +457,11 @@ public final class Flight {
 		}
 		double len = Math.max(20, Math.min(40, v.length() * 25));
 		return blockedAlong(ctx, p, v.normalize(), len);
+	}
+
+	/** Something solid within 0.6 blocks under the feet. */
+	private static boolean solidBelow(BotContext ctx, LocalPlayer p) {
+		return !ctx.level().noCollision(p, p.getBoundingBox().move(0, -0.6, 0));
 	}
 
 	private static boolean slowFalling(LocalPlayer p) {

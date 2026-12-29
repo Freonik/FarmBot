@@ -54,6 +54,7 @@ final class ShipLooter {
 	private boolean gotHead;
 	private boolean headTried;
 	private BlockPos headPos;
+	private int headBreaks;
 	private int headsBefore;
 
 	ShipLooter(EndCitySeed.City city) {
@@ -252,6 +253,7 @@ final class ShipLooter {
 					ctx.mc().gameMode.stopDestroyBlock();
 					Log.info("ship: dragon head broken");
 					phase(ctx, Phase.HEAD_PICKUP);
+					headBreaks++;
 				} else if (inPhase > 20 * 6) {
 					ctx.mc().gameMode.stopDestroyBlock();
 					Log.warn("ship: could not break the dragon head");
@@ -268,6 +270,12 @@ final class ShipLooter {
 				}
 			}
 			case HEAD_PICKUP -> {
+				if (isHead(ctx, headPos) && headBreaks < 4) {
+					Log.info("ship: the server put the dragon head back - breaking it again");
+					head = headPos;
+					phase(ctx, Phase.HEAD_GO);
+					return Result.RUNNING;
+				}
 				if (InventoryUtil.count(p, Set.of(Items.DRAGON_HEAD)) > headsBefore) {
 					gotHead = true;
 					BaritoneBridge.cancelAll();
