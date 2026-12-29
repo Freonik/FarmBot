@@ -58,6 +58,23 @@ final class ShipLooter {
 	private int resumes;
 	private int stashRounds;
 	private dev.farmbot.task.ShulkerSession stash;
+	private Phase afterStash = Phase.NEXT_CHEST;
+
+	/** Full inventory: pack loot into an empty shulker box, then go on with {@code then}. */
+	private boolean startStash(BotContext ctx, Phase then) {
+		LocalPlayer p = ctx.player();
+		if (!ctx.cfg().useShulkers || stashRounds >= 6 || dev.farmbot.util.Shulkers.forFill(p) < 0
+				|| !dev.farmbot.util.Shulkers.hasTripStashable(ctx)) {
+			return false;
+		}
+		stashRounds++;
+		afterStash = then;
+		stash = new dev.farmbot.task.ShulkerSession(dev.farmbot.task.ShulkerSession.Mode.FILL,
+				st -> dev.farmbot.util.Shulkers.tripStashable(ctx, st), 0);
+		BaritoneBridge.cancelAll();
+		phase(ctx, Phase.STASH);
+		return true;
+	}
 	private int headsBefore;
 
 	ShipLooter(EndCitySeed.City city) {
@@ -101,6 +118,10 @@ final class ShipLooter {
 		long inPhase = ctx.tick() - phaseStart;
 		switch (phase) {
 			case FIND_FRAME -> {
+				if (InventoryUtil.freeSlots(p) == 0 && startStash(ctx, Phase.FIND_FRAME)) {
+					Log.info("ship: inventory full - making room for the elytra first");
+					return Result.RUNNING;
+				}
 				List<ItemFrame> frames = ctx.level().getEntitiesOfClass(ItemFrame.class, area, f -> f.isAlive() && f.getItem().is(Items.ELYTRA));
 				if (!frames.isEmpty()) {
 					frame = frames.get(0);
@@ -240,15 +261,9 @@ final class ShipLooter {
 				int after = next.hasItem() ? next.getItem().getCount() : 0;
 				if (after >= before) {
 					p.closeContainer();
-					if (ctx.cfg().useShulkers && stashRounds < 6 && dev.farmbot.util.Shulkers.forFill(p) >= 0
-							&& dev.farmbot.util.Shulkers.hasTripStashable(ctx)) {
+					if (startStash(ctx, Phase.NEXT_CHEST)) {
 						// inventory full: pack the loot into a shulker box, then come back to this chest
-						stashRounds++;
 						chests.add(0, chest);
-						stash = new dev.farmbot.task.ShulkerSession(dev.farmbot.task.ShulkerSession.Mode.FILL,
-								st -> dev.farmbot.util.Shulkers.tripStashable(ctx, st), 0);
-						BaritoneBridge.cancelAll();
-						phase(ctx, Phase.STASH);
 						return Result.RUNNING;
 					}
 					inventoryFull = true;
@@ -266,9 +281,11 @@ final class ShipLooter {
 					Log.warn("ship: could not make room (" + stash.message() + ")");
 					inventoryFull = true;
 					chests.clear();
+					stashRounds = 6; // no more tries
+					afterStash = afterStash == Phase.FIND_FRAME ? Phase.FIND_FRAME : Phase.NEXT_CHEST;
 				}
 				stash = null;
-				phase(ctx, Phase.NEXT_CHEST);
+				phase(ctx, afterStash);
 			}
 			case HEAD_GO -> {
 				// carefully along the deck to the bow (Baritone: no parkour, no falls over the void)
