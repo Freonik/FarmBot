@@ -249,21 +249,27 @@ final class ShipLooter {
 				}
 			}
 			case HEAD_SUPPORT -> {
-				// the head sits on the bow over open air: put a block under it first, or its drop falls off the ship
-				BlockPos under = head.below();
-				if (!ctx.level().getBlockState(under).getCollisionShape(ctx.level(), under).isEmpty()) {
+				// the head sits on the bow over open air: a small 3x3 platform under it first, or its drop falls off the ship
+				BlockPos next = null;
+				for (int ox = -1; ox <= 1 && next == null; ox++) {
+					for (int oz = -1; oz <= 1 && next == null; oz++) {
+						BlockPos c = head.below().offset(ox, 0, oz);
+						if (ctx.level().getBlockState(c).isAir() && !p.getBoundingBox().intersects(new AABB(c))
+								&& p.isWithinBlockInteractionRange(c, -0.3) && supportFace(ctx, c) != null) {
+							next = c;
+						}
+					}
+				}
+				if (next == null || inPhase > 20 * 8) {
 					phase(ctx, Phase.HEAD_BREAK);
-				} else if (inPhase > 20 * 4) {
-					Log.warn("ship: could not put a block under the dragon head - breaking it anyway");
-					phase(ctx, Phase.HEAD_BREAK);
-				} else if (inPhase % 10 == 1) {
+				} else if (inPhase % 4 == 1) {
 					int slot = InventoryUtil.find(p, st -> BaritoneBridge.throwawayItems().contains(st.getItem()));
 					if (slot < 0) {
 						phase(ctx, Phase.HEAD_BREAK);
 					} else if (InventoryUtil.select(ctx.mc(), p, slot) >= 0) {
-						Look.at(p, Vec3.atCenterOf(under));
-						ctx.mc().gameMode.useItemOn(p, InteractionHand.MAIN_HAND,
-								new BlockHitResult(Vec3.atCenterOf(head).add(0, -0.25, 0), Direction.DOWN, head, false));
+						BlockHitResult hit = supportFace(ctx, next);
+						Look.at(p, hit.getLocation());
+						ctx.mc().gameMode.useItemOn(p, InteractionHand.MAIN_HAND, hit);
 					}
 				}
 			}
@@ -337,6 +343,20 @@ final class ShipLooter {
 
 	private List<ItemEntity> droppedElytra(BotContext ctx) {
 		return ctx.level().getEntitiesOfClass(ItemEntity.class, area, e -> e.isAlive() && e.getItem().is(Items.ELYTRA));
+	}
+
+	/** A click on a solid neighbour's face that places a block into {@code cell}, or null. */
+	private static BlockHitResult supportFace(BotContext ctx, BlockPos cell) {
+		for (Direction d : Direction.values()) {
+			BlockPos n = cell.relative(d);
+			var st = ctx.level().getBlockState(n);
+			if (!st.isAir() && !st.getCollisionShape(ctx.level(), n).isEmpty() && !isHead(ctx, n)) {
+				Direction face = d.getOpposite();
+				Vec3 at = Vec3.atCenterOf(n).add(face.getStepX() * 0.5, face.getStepY() * 0.5, face.getStepZ() * 0.5);
+				return new BlockHitResult(at, face, n, false);
+			}
+		}
+		return null;
 	}
 
 	private static boolean isHead(BotContext ctx, BlockPos q) {
