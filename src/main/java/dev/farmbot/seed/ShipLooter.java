@@ -325,8 +325,8 @@ final class ShipLooter {
 						if (ctx.tick() % 40 == 0) {
 							Log.info("ship: dragon head item at " + it.position() + " onGround=" + it.onGround());
 						}
-						// it lies where the head was (on the bow): step onto / next to that block
-						BaritoneBridge.goNear(it.blockPosition(), 1);
+						// it lies where the head was (now on the little platform): walk right onto that block
+						BaritoneBridge.goTo(it.blockPosition());
 						lastIssue = ctx.tick();
 					}
 				}
