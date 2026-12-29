@@ -169,7 +169,7 @@ public final class Flight {
 			}
 			case OPEN_SKY -> {
 				// never take off under a roof (inside a ship, a house, a cave): walk out to open sky first
-				if (openSky(ctx, p.blockPosition())) {
+				if (openSky(ctx, p.blockPosition()) && p.onGround() && fullFloor(ctx, p.blockPosition())) {
 					BaritoneBridge.cancelAll();
 					phase(ctx, Phase.RESTOCK);
 					return Result.RUNNING;
@@ -304,21 +304,6 @@ public final class Flight {
 						landing = l;
 					}
 				}
-				if (ctx.tick() < wallTurnUntil) {
-					p.setYRot(wallYaw); // turning away from a wall: hold the new heading for a second
-					p.setXRot(5f);
-					return Result.RUNNING;
-				}
-				Vec3 hv = p.getDeltaMovement();
-				if (Math.hypot(hv.x, hv.z) > 0.5 && p.getY() - (landing == null ? p.getY() : landing.getY() + 1) > 3 && wallAhead(ctx, p)) {
-					wallYaw = p.getYRot() + 70f; // a wall (not the ground below): turn away once, keep height
-					wallTurnUntil = ctx.tick() + 20;
-					Log.info("flight: wall ahead while landing at " + p.blockPosition().toShortString() + ", turning");
-					if (p.getDeltaMovement().length() < 0.8) {
-						rocket(ctx);
-					}
-					return Result.RUNNING;
-				}
 				if (landing == null) {
 					// nothing safe in sight yet: keep the height, fly on toward the target
 					aim(p, (float) Math.max(-30, Math.min(10, -(cruiseY - p.getY()) * 1.2)));
@@ -344,6 +329,21 @@ public final class Flight {
 					}
 					if (ctx.tick() % 40 == 0) {
 						Log.info("flight: climbing over " + pathTop + " on the way to the landing spot");
+					}
+					return Result.RUNNING;
+				}
+				if (ctx.tick() < wallTurnUntil) {
+					p.setYRot(wallYaw); // turning away from a wall: hold the new heading for a second
+					p.setXRot(5f);
+					return Result.RUNNING;
+				}
+				Vec3 hv = p.getDeltaMovement();
+				if (Math.hypot(hv.x, hv.z) > 0.5 && p.getY() - (landing == null ? p.getY() : landing.getY() + 1) > 3 && wallAhead(ctx, p)) {
+					wallYaw = p.getYRot() + 70f; // a wall (not the ground below): turn away once, keep height
+					wallTurnUntil = ctx.tick() + 20;
+					Log.info("flight: wall ahead while landing at " + p.blockPosition().toShortString() + ", turning");
+					if (p.getDeltaMovement().length() < 0.8) {
+						rocket(ctx);
 					}
 					return Result.RUNNING;
 				}
@@ -496,6 +496,20 @@ public final class Flight {
 		return p.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING);
 	}
 
+	/** A solid 5x5 floor under the feet: room to put a shulker box down and to take off (not a narrow bow or ledge). */
+	static boolean fullFloor(BotContext ctx, BlockPos feet) {
+		var level = ctx.level();
+		for (int ox = -2; ox <= 2; ox++) {
+			for (int oz = -2; oz <= 2; oz++) {
+				BlockPos f = feet.below().offset(ox, 0, oz);
+				if (!level.getBlockState(f).isFaceSturdy(level, f, net.minecraft.core.Direction.UP)) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
 	/** Nothing above the 3x3 columns around feet (the heightmap is at or below the feet), loaded chunks only. */
 	static boolean openSky(BotContext ctx, BlockPos feet) {
 		var level = ctx.level();
@@ -528,7 +542,7 @@ public final class Flight {
 				BlockPos feet = new BlockPos(x, top, z);
 				BlockPos below = feet.below();
 				if (!level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)
-						|| !level.getBlockState(below).getFluidState().isEmpty() || !openSky(ctx, feet)) {
+						|| !level.getBlockState(below).getFluidState().isEmpty() || !openSky(ctx, feet) || !fullFloor(ctx, feet)) {
 					continue;
 				}
 				double d = feet.distSqr(from);
