@@ -4602,6 +4602,10 @@
           "rcon": "execute in minecraft:the_end run forceload remove 1610 -295 1635 -270"
         },
         {
+          "rcon": "effect give ${BOT} minecraft:slow_falling 9 0 true",
+          "_doc": "the drop onto the main island after the teleport is not part of the test (gone before the flight starts)"
+        },
+        {
           "rcon": "execute in minecraft:the_end run tp ${BOT} 30 75 0"
         },
         {
