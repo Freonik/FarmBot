@@ -1,0 +1,19 @@
+picked /tmp/e2e-work/farmbot-src/build/libs/farmbot-0.1.0.jar
+==> farmbot: OK [explicit] built from checked-out deck-landing (3edc04f)
+b611f15f045a0929357cf174aa74a0a42368b6363de2d3c22e20e5d38eceab12  /tmp/e2e-work/candidates/farmbot.jar
+{
+  "jar": "/tmp/e2e-work/candidates/farmbot.jar",
+  "valid": true,
+  "id": "farmbot",
+  "version": "0.1.0",
+  "minecraft": ">=26.4 <26.5",
+  "depends": [
+    "baritone-meteor",
+    "fabric-api",
+    "fabricloader",
+    "java",
+    "minecraft"
+  ],
+  "provides": [],
+  "environment": "client"
+}

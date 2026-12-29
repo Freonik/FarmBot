@@ -1,0 +1,96 @@
+[16:44:49] [ServerMain/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[16:44:49] [ServerMain/INFO]: Found new data pack file/e2e, loading it automatically
+[16:44:50] [Worker-Main-3/INFO]: No existing world data, creating new world
+[16:44:50] [Worker-Main-3/ERROR]: No key layers in MapLike[{}]
+[16:44:52] [Worker-Main-3/INFO]: Loaded 1919 advancements
+[16:44:52] [Server thread/INFO]: Starting minecraft server version 26.4
+[16:44:52] [Server thread/INFO]: Loading properties
+[16:44:52] [Server thread/INFO]: Default game type: SURVIVAL
+[16:44:52] [Server thread/INFO]: Starting Minecraft server on *:25565
+[16:44:52] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[16:44:52] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[16:44:52] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[16:44:52] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[16:44:52] [Server thread/INFO]: Preparing level "e2e-world"
+[16:44:52] [Server thread/INFO]: Selecting global world spawn...
+[16:44:53] [Server thread/INFO]: Loading 0 persistent chunks...
+[16:44:53] [Server thread/INFO]: Preparing spawn area: 100%
+[16:44:53] [Server thread/INFO]: Time elapsed: 497 ms
+[16:44:53] [Server thread/INFO]: Done (0.649s)! For help, type "help"
+[16:44:53] [Server thread/INFO]: Starting remote control listener
+[16:44:53] [Server thread/INFO]: Thread RCON Listener started
+[16:44:53] [Server thread/INFO]: RCON running on 0.0.0.0:25575
+[16:44:53] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:overworld
+[16:44:53] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:the_nether
+[16:44:53] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:the_end
+[16:44:53] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[16:45:25] [Server thread/INFO]: FarmBotTest[IP hidden] logged in with entity id 1 at (0.5, -60.0, 7.5)
+[16:45:25] [Server thread/INFO]: System chat: FarmBotTest joined the game
+[16:45:59] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidspot clear
+[16:45:59] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidchest clear
+[16:45:59] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobspot clear
+[16:45:59] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobchest clear
+[16:46:03] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb sethome
+[16:46:10] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb seed 20261227
+[16:46:12] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2014ms or 40 ticks behind
+[16:46:39] [Server thread/INFO]: System chat: FarmBotTest has made the advancement [The End?]
+[16:46:42] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:46:47] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb elytra
+[16:47:01] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:47:15] [Server thread/INFO]: System chat: FarmBotTest has made the advancement [Monster Hunter]
+[16:47:17] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:47:28] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:47:39] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:47:54] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:48:05] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:48:17] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:48:27] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:48:47] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:49:05] [Server thread/INFO]: System chat: FarmBotTest has reached the goal [Sky's the Limit]
+[16:49:05] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:49:05] [Server thread/INFO]: System chat: FarmBotTest has made the advancement [Diamonds!]
+[16:49:05] [Server thread/INFO]: System chat: FarmBotTest has made the advancement [Acquire Hardware]
+[16:49:06] [Server thread/INFO]: System chat: FarmBotTest has made the advancement [Suit Up]
+[16:49:06] [Server thread/INFO]: System chat: FarmBotTest has made the advancement [Cover Me with Diamonds]
+[16:49:21] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:49:22] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb fly 1400 -281
+[16:50:01] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb stop
+[16:50:05] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb stop
+[16:50:07] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidspot clear
+[16:50:07] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidchest clear
+[16:50:07] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobspot clear
+[16:50:07] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobchest clear
+[16:50:07] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidspot clear
+[16:50:07] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidchest clear
+[16:50:08] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobspot clear
+[16:50:08] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobchest clear
+[16:50:12] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb sethome
+[16:50:19] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb seed 20261227
+[16:50:20] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb endcities reset
+[16:50:47] [Server thread/INFO]: Scanning for legacy world dragon fight...
+[16:50:47] [Server thread/INFO]: Found that the dragon has not yet been killed in this world.
+[16:50:49] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:50:59] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb elytra
+[16:52:27] [Server thread/INFO]: System chat: FarmBotTest has reached the goal [Postmortal]
+[16:52:29] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:52:51] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:53:01] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:53:12] [Server thread/INFO]: Player FarmBotTest standing on air - force-sending blocks below
+[16:53:15] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb stop
+[16:53:18] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb stop
+[16:53:21] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidspot clear
+[16:53:21] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidchest clear
+[16:53:21] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobspot clear
+[16:53:21] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobchest clear
+[16:53:21] [Server thread/INFO]: FarmBotTest lost connection: Disconnected
+[16:53:21] [Server thread/INFO]: System chat: FarmBotTest left the game
+[16:53:22] [Server thread/INFO]: System chat: Stopping the server
+[16:53:22] [Server thread/INFO]: Stopping server
+[16:53:22] [Server thread/INFO]: Saving players
+[16:53:22] [Server thread/INFO]: Saving worlds
+[16:53:22] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:overworld
+[16:53:22] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:the_nether
+[16:53:22] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:the_end
+[16:53:22] [Server thread/INFO]: Thread RCON Listener stopped
+[16:53:22] [RCON Client /127.0.0.1 #2/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[16:53:22] [Server thread/INFO]: Thread RCON Client /127.0.0.1 stopped
