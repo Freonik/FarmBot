@@ -4727,7 +4727,7 @@
     },
     {
       "id": "EL5",
-      "name": "elytra: fly from the main island and land straight on the ship's deck",
+      "name": "elytra: full inventory, rockets from the shulker, land straight on the ship's deck",
       "shard": "end",
       "requires": [
         "farmbot",
@@ -4752,6 +4752,14 @@
         },
         {
           "rcon": "give ${BOT} minecraft:totem_of_undying 2"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:shulker_box 2",
+          "_doc": "empty boxes for the loot"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:gold_ingot 1664",
+          "_doc": "26 stacks: the inventory is (almost) full, rockets only in the shulker box"
         },
         {
           "mark": "m"
