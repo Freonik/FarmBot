@@ -59,6 +59,8 @@ public final class Flight {
 	private int climbTo;
 	private BlockPos skySpot;
 	private BlockPos avoid;
+	/** Spiral radius for the current landing spot (narrower when something stands near it). */
+	private double orbit = ORBIT;
 	private int restockMoves;
 	private long wallTurnUntil;
 	private float wallYaw;
@@ -315,6 +317,7 @@ public final class Flight {
 					BlockPos l = findLanding(ctx);
 					if (l != null) {
 						landing = l;
+						orbit = orbitFor(ctx.level(), l);
 					}
 				}
 				if (landing == null) {
@@ -361,7 +364,7 @@ public final class Flight {
 					return Result.RUNNING;
 				}
 				if (ctx.tick() % 40 == 0) {
-					Log.info(String.format(java.util.Locale.ROOT, "flight: land spot=%s hd=%.1f above=%.1f v=%.2f vy=%.2f flying=%s pitch=%.0f",
+					Log.info(String.format(java.util.Locale.ROOT, "flight: land orbit=" + (int) orbit + " spot=%s hd=%.1f above=%.1f v=%.2f vy=%.2f flying=%s pitch=%.0f",
 							landing.toShortString(), hd, above, v.length(), v.y, p.isFallFlying(), p.getXRot()));
 				}
 				if (above < -1) {
@@ -378,13 +381,13 @@ public final class Flight {
 				} else if (above > hd * 0.2 + 3 && !outOfRockets || above > hd * 0.5 + 3) {
 					// too high for a ~20 degree final: spiral down around the spot (radius ORBIT)
 					double ang = Math.atan2(p.getZ() - lz, p.getX() - lx);
-					if (hd > ORBIT + 10) {
+					if (hd > orbit + 10) {
 						yawTo(p, lx, lz);
 						p.setXRot(8f);
 					} else {
 						double tangent = ang + Math.PI / 2;
 						double yaw = Math.toDegrees(Math.atan2(Math.sin(tangent), Math.cos(tangent))) - 90.0;
-						yaw += Math.max(-30, Math.min(30, (hd - ORBIT) * 2.5)); // pull in when wide, out when tight
+						yaw += Math.max(-30, Math.min(30, (hd - orbit) * 2.5)); // pull in when wide, out when tight
 						p.setYRot((float) yaw);
 						p.setXRot(22f);
 					}
@@ -660,9 +663,22 @@ public final class Flight {
 
 	/** Nothing more than 5 above the spot within the spiral (samples every 4 blocks out to ORBIT + 4). */
 	private static boolean clearCircle(net.minecraft.world.level.Level level, int x, int z, int top) {
-		int r = (int) ORBIT + 4;
-		for (int ox = -r; ox <= r; ox += 4) {
-			for (int oz = -r; oz <= r; oz += 4) {
+		return clearCircle(level, x, z, top, (int) ORBIT + 4);
+	}
+
+	/** The widest spiral radius (22, 16, 12 or 8) with nothing more than 5 above the spot inside it. */
+	private static double orbitFor(net.minecraft.world.level.Level level, BlockPos spot) {
+		for (int r : new int[] {22, 16, 12, 8}) {
+			if (clearCircle(level, spot.getX(), spot.getZ(), spot.getY(), r + 4)) {
+				return r;
+			}
+		}
+		return 6;
+	}
+
+	private static boolean clearCircle(net.minecraft.world.level.Level level, int x, int z, int top, int r) {
+		for (int ox = -r; ox <= r; ox += 2) {
+			for (int oz = -r; oz <= r; oz += 2) {
 				int cx = x + ox, cz = z + oz;
 				if (ox * ox + oz * oz > r * r) {
 					continue;
