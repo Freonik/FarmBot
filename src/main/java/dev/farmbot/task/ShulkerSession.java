@@ -257,8 +257,8 @@ public final class ShulkerSession {
 	/** One quick-move click; false when there is nothing more to move (or no room). */
 	private boolean transferOne(BotContext ctx, ShulkerBoxMenu menu) {
 		LocalPlayer p = ctx.player();
-		if (mode == Mode.TAKE && moved >= takeLimit) {
-			return false;
+		if (mode == Mode.TAKE && (moved >= takeLimit || InventoryUtil.freeSlots(p) <= 1)) {
+			return false; // always keep one slot free: the box itself has to fit back in when it is picked up
 		}
 		for (Slot slot : menu.slots) {
 			boolean playerSlot = slot.container instanceof Inventory;
