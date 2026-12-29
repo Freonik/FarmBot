@@ -1,0 +1,14 @@
+Shard protect summary  (2026-12-29T14:58:30+00:00)
+commit: 2956d578b9b9e4103fc08266b6c7fdabac9b252d  ref: bisect-2956d57
+minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+render mode used: xvfb-egl  attempts: xvfb-egl: joined
+mods:
+  fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+  baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+  farmbot     OK          farmbot 0.1.0  [explicit] built from checked-out bisect-2956d57 (2956d57)
+
+S0 smoke .......................... PASS (31.5s)
+S24 farm protection ............... PASS (29.7s)
+LOG full client log scan (mixin/crash) .. PASS (0s)
+
+RESULT: PASS
