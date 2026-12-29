@@ -1,0 +1,6 @@
+{
+  "name": "shulker",
+  "only": "SH1,SH2,TO1,SHD1",
+  "owner": false,
+  "exclude": ""
+}

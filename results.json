@@ -1,0 +1,137 @@
+{
+  "result": "PASS",
+  "plan": [
+    {
+      "name": "shulker",
+      "only": "SH1,SH2,TO1,SHD1",
+      "owner": false,
+      "exclude": ""
+    },
+    {
+      "name": "end",
+      "only": "EL1,EL2,EL3,EL4",
+      "owner": false,
+      "exclude": ""
+    },
+    {
+      "name": "baseline",
+      "only": "S0",
+      "owner": false,
+      "exclude": "farmbot"
+    }
+  ],
+  "results": [
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.7,
+      "shard": "shulker"
+    },
+    {
+      "id": "SH1",
+      "name": "stash into shulker",
+      "status": "PASS",
+      "reason": "",
+      "duration": 75.5,
+      "shard": "shulker"
+    },
+    {
+      "id": "SH2",
+      "name": "mining stashes into shulker when full",
+      "status": "PASS",
+      "reason": "",
+      "duration": 23.3,
+      "shard": "shulker"
+    },
+    {
+      "id": "TO1",
+      "name": "totem in the offhand, refilled after it pops",
+      "status": "PASS",
+      "reason": "",
+      "duration": 12.8,
+      "shard": "shulker"
+    },
+    {
+      "id": "SHD1",
+      "name": "shield up against shulker bullets",
+      "status": "PASS",
+      "reason": "",
+      "duration": 26.1,
+      "shard": "shulker"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "shulker"
+    },
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.1,
+      "shard": "end"
+    },
+    {
+      "id": "EL1",
+      "name": "elytra: to the nearest ship, take the elytra and loot",
+      "status": "PASS",
+      "reason": "",
+      "duration": 235.1,
+      "shard": "end"
+    },
+    {
+      "id": "EL2",
+      "name": "elytra: through an end gateway",
+      "status": "PASS",
+      "reason": "",
+      "duration": 100.4,
+      "shard": "end"
+    },
+    {
+      "id": "EL3",
+      "name": "fly: main island to an outer island with rockets from a shulker",
+      "status": "PASS",
+      "reason": "",
+      "duration": 92.1,
+      "shard": "end"
+    },
+    {
+      "id": "EL4",
+      "name": "fly: over a wall, land beside a tower, no totem used",
+      "status": "PASS",
+      "reason": "",
+      "duration": 120.7,
+      "shard": "end"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "end"
+    },
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.7,
+      "shard": "baseline"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "baseline"
+    }
+  ]
+}

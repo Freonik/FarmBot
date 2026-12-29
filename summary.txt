@@ -1,0 +1,61 @@
+FarmBot E2E summary (sharded)  (2026-12-29T14:11:19+00:00)
+commit: c3bc19c4d8ab1c58777a7952f5da78c86f2255b1  ref: head-platform
+
+[shard shulker] scenarios: S0 SH1,SH2,TO1,SHD1
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     OK          farmbot 0.1.0  [explicit] built from checked-out head-platform (c3bc19c)
+  S0 smoke .......................... PASS (31.7s)
+  SH1 stash into shulker ............ PASS (75.5s)
+  SH2 mining stashes into shulker when full .. PASS (23.3s)
+  TO1 totem in the offhand, refilled after it pops .. PASS (12.8s)
+  SHD1 shield up against shulker bullets .. PASS (26.1s)
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+[shard end] scenarios: S0 EL1,EL2,EL3,EL4
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     OK          farmbot 0.1.0  [explicit] built from checked-out head-platform (c3bc19c)
+  S0 smoke .......................... PASS (31.1s)
+  EL1 elytra: to the nearest ship, take the elytra and loot .. PASS (235.1s)
+  EL2 elytra: through an end gateway .. PASS (100.4s)
+  EL3 fly: main island to an outer island with rockets from a shulker .. PASS (92.1s)
+  EL4 fly: over a wall, land beside a tower, no totem used .. PASS (120.7s)
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+[shard baseline] scenarios: S0 (without farmbot)
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     UNAVAILABLE -   [auto] excluded for this run (--exclude)
+  S0 smoke .......................... PASS (31.7s)
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+Scenario table (S0 and LOG once per shard):
+  S0@shulker         PASS     smoke
+  SH1                PASS     stash into shulker
+  SH2                PASS     mining stashes into shulker when full
+  TO1                PASS     totem in the offhand, refilled after it pops
+  SHD1               PASS     shield up against shulker bullets
+  LOG@shulker        PASS     full client log scan (mixin/crash)
+  S0@end             PASS     smoke
+  EL1                PASS     elytra: to the nearest ship, take the elytra and loot
+  EL2                PASS     elytra: through an end gateway
+  EL3                PASS     fly: main island to an outer island with rockets from a shulker
+  EL4                PASS     fly: over a wall, land beside a tower, no totem used
+  LOG@end            PASS     full client log scan (mixin/crash)
+  S0@baseline        PASS     smoke
+  LOG@baseline       PASS     full client log scan (mixin/crash)
+
+RESULT: PASS

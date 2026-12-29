@@ -1,0 +1,1 @@
+[{"name": "shulker", "only": "SH1,SH2,TO1,SHD1", "owner": false, "exclude": ""}, {"name": "end", "only": "EL1,EL2,EL3,EL4", "owner": false, "exclude": ""}, {"name": "baseline", "only": "S0", "owner": false, "exclude": "farmbot"}]

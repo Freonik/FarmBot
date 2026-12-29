@@ -1,0 +1,45 @@
+[14:04:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[14:04:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[14:04:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[14:04:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[14:04:05] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[14:04:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[14:04:05] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[14:04:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[14:04:05] [Render thread/INFO]: Command from console: setmobspot clear
+[14:04:05] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[14:04:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[14:04:05] [Render thread/INFO]: Command from console: setmobchest clear
+[14:04:05] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[14:04:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[14:04:09] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[14:04:09] [Render thread/INFO]: Command from console: sethome
+[14:04:09] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[14:04:09] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[14:04:14] [Render thread/INFO]: totem: moved a totem into the offhand
+[14:04:18] [Render thread/INFO]: totem: shield into the offhand (shulkers near)
+[14:04:18] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[14:04:19] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=54 hp=30 weapon=diamond_sword
+[14:04:20] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=54 hp=25 weapon=diamond_sword
+[14:04:20] [Render thread/INFO]: shield: raised against a shulker bullet
+[14:04:20] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=54 hp=19 weapon=diamond_sword
+[14:04:21] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=54 hp=12 weapon=diamond_sword
+[14:04:21] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Not Today, Thank You]
+[14:04:21] [Render thread/INFO]: Loaded 59 advancements
+[14:04:21] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=54 hp=11 weapon=diamond_sword
+[14:04:22] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=54 hp=8 weapon=diamond_sword
+[14:04:22] [Render thread/INFO]: Restored original Baritone settings
+[14:04:29] [Render thread/INFO]: shield: raised against a shulker bullet
+[14:04:31] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[14:04:31] [Render thread/INFO]: Command from console: stop
+[14:04:31] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[14:04:31] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[14:04:33] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[14:04:33] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[14:04:33] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[14:04:33] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[14:04:33] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[14:04:33] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[14:04:33] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[14:04:33] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[14:04:33] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 19ms
