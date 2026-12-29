@@ -1,0 +1,1 @@
+Error: class not found: .tmp.tmp.seaIXEnwRx.net.minecraft.util.datafix.fixes.OptionsForceDefaultGraphicsApiFix
