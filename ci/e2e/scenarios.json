@@ -4287,6 +4287,12 @@
           "min": 1
         },
         {
+          "rcon": "clear ${BOT} minecraft:dragon_head 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "min": 1,
+          "_doc": "the head from the ship's bow"
+        },
+        {
           "rcon": "give ${BOT} minecraft:elytra[enchantments={\"minecraft:mending\":1,\"minecraft:unbreaking\":3}] 1"
         },
         {
@@ -4642,6 +4648,72 @@
         },
         {
           "wait": 3
+        }
+      ]
+    },
+    {
+      "id": "SHD1",
+      "name": "shield up against shulker bullets",
+      "shard": "shulker",
+      "requires": [
+        "farmbot"
+      ],
+      "timeout": 150,
+      "steps": [
+        {
+          "rcon": "give ${BOT} minecraft:shield 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:totem_of_undying 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:diamond_sword 1"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "rcon": "difficulty easy"
+        },
+        {
+          "rcon": "fill ${X+5} ${Y-1} ${Z-1} ${X+7} ${Y+1} ${Z+1} minecraft:air"
+        },
+        {
+          "rcon": "summon minecraft:shulker ${X+6} ${Y} ${Z} {NoAI:0b,Health:1000f,Attributes:[{id:\"minecraft:max_health\",base:1000}]}"
+        },
+        {
+          "await_log": "totem: shield into the offhand",
+          "timeout": 30,
+          "from": "m"
+        },
+        {
+          "await_log": "shield: raised against a shulker bullet",
+          "timeout": 60,
+          "from": "m"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "rcon": "kill @e[type=minecraft:shulker]"
+        },
+        {
+          "rcon": "kill @e[type=minecraft:shulker_bullet]"
+        },
+        {
+          "rcon": "difficulty peaceful"
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT DEATH",
+          "from": "m"
+        },
+        {
+          "rcon": "data get entity ${BOT} Health",
+          "count": "data: (?P<n>\\d+)",
+          "min": 10
         }
       ]
     }
