@@ -335,11 +335,17 @@ public final class Flight {
 				if (!goodElytra(p.getItemBySlot(EquipmentSlot.CHEST)) && InventoryUtil.remainingDurability(p.getItemBySlot(EquipmentSlot.CHEST)) < 12) {
 					swapElytraMidAir(ctx);
 				}
-				if (dist < 90) {
+				BlockPos deck = fixedLanding != null && dist < 400 ? fixedDeck(ctx) : null;
+				if (dist < (deck != null ? 45 : 90)) {
+					landRockets = 0;
 					phase(ctx, Phase.LAND);
 					return Result.RUNNING;
 				}
 				int safeY = Math.max(cruiseY, terrainAhead(ctx, p, 64) + 25);
+				if (deck != null) {
+					// descend on the way in: arrive ~15 degrees above the deck, no circling over the city
+					safeY = Math.max(terrainAhead(ctx, p, 64) + 12, deck.getY() + 1 + (int) (dist * 0.27) + 4);
+				}
 				double dy = safeY - p.getY();
 				float pitch = (float) Math.max(-40, Math.min(20, -dy * 1.2));
 				boolean blocked = obstacleAhead(ctx, p);
@@ -356,6 +362,7 @@ public final class Flight {
 			}
 			case LAND -> {
 				if (p.onGround()) {
+					Log.info("flight: touched down after " + inPhase / 20 + " s of landing, " + landRockets + " rockets used landing");
 					phase(ctx, Phase.UNEQUIP);
 					return Result.RUNNING;
 				}
@@ -435,6 +442,11 @@ public final class Flight {
 					yawTo(p, lx, lz);
 					float pitch = (float) Math.toDegrees(Math.atan2(above, Math.max(2, hd))) + 5f;
 					p.setXRot(Math.max(10f, Math.min(60f, pitch)));
+				} else if (fixedLanding != null && !outOfRockets && above <= hd * 0.6 + 4) {
+					// fixed spot (a ship's deck): straight in, no circling - a glide of up to ~30 degrees
+					yawTo(p, lx, lz);
+					float pitch = (float) Math.toDegrees(Math.atan2(above, Math.max(3, hd)));
+					p.setXRot(Math.max(3f, Math.min(30f, pitch)));
 				} else if (above > hd * 0.2 + 3 && !outOfRockets || above > hd * 0.5 + 3) {
 					// too high for a ~20 degree final: spiral down around the spot (radius ORBIT)
 					double ang = Math.atan2(p.getZ() - lz, p.getX() - lx);
@@ -497,8 +509,23 @@ public final class Flight {
 		p.setYRot((float) (Math.toDegrees(Math.atan2(z - p.getZ(), x - p.getX())) - 90.0));
 	}
 
+	private int landRockets;
+	private long deckAt = -1000;
+	private BlockPos deckCache;
+
+	private BlockPos fixedDeck(BotContext ctx) {
+		if (ctx.tick() - deckAt >= 40) {
+			deckAt = ctx.tick();
+			deckCache = fixedLanding.get();
+		}
+		return deckCache;
+	}
+
 	/** Uses one rocket from the hotbar/inventory; when none is left the flight turns into a glide down (true). */
 	private boolean rocket(BotContext ctx) {
+		if (phase == Phase.LAND) {
+			landRockets++;
+		}
 		LocalPlayer p = ctx.player();
 		int slot = InventoryUtil.find(p, ROCKET);
 		if (slot < 0) {
