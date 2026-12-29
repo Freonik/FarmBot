@@ -53,6 +53,7 @@ final class ShipLooter {
 	private BlockPos head;
 	private boolean gotHead;
 	private boolean headTried;
+	private BlockPos headPos;
 	private int headsBefore;
 
 	ShipLooter(EndCitySeed.City city) {
@@ -151,7 +152,9 @@ final class ShipLooter {
 				if ((chests.isEmpty() || inventoryFull) && head == null && !headTried) {
 					headTried = true;
 					head = findHead(ctx);
+					Log.info("ship: dragon head " + (head == null ? "not found" : "at " + head.toShortString()) + ", free slots " + InventoryUtil.freeSlots(p));
 					if (head != null && InventoryUtil.freeSlots(p) > 0) {
+						headPos = head;
 						phase(ctx, Phase.HEAD_GO);
 						return Result.RUNNING;
 					}
@@ -233,6 +236,7 @@ final class ShipLooter {
 				} else if (p.isWithinBlockInteractionRange(head, -0.5) && p.onGround() && !BaritoneBridge.isPathing()) {
 					BaritoneBridge.cancelAll();
 					headsBefore = InventoryUtil.count(p, Set.of(Items.DRAGON_HEAD));
+					Log.info("ship: at the dragon head, breaking it (I am at " + p.blockPosition().toShortString() + ")");
 					phase(ctx, Phase.HEAD_BREAK);
 				} else if (inPhase > STEP_TIMEOUT) {
 					Log.warn("ship: could not reach the dragon head at " + head.toShortString());
@@ -246,6 +250,7 @@ final class ShipLooter {
 			case HEAD_BREAK -> {
 				if (!isHead(ctx, head)) {
 					ctx.mc().gameMode.stopDestroyBlock();
+					Log.info("ship: dragon head broken");
 					phase(ctx, Phase.HEAD_PICKUP);
 				} else if (inPhase > 20 * 6) {
 					ctx.mc().gameMode.stopDestroyBlock();
@@ -275,8 +280,13 @@ final class ShipLooter {
 					head = null;
 					phase(ctx, Phase.NEXT_CHEST);
 				} else {
-					List<ItemEntity> items = ctx.level().getEntitiesOfClass(ItemEntity.class, area.inflate(4),
+					List<ItemEntity> items = ctx.level().getEntitiesOfClass(ItemEntity.class, new AABB(headPos).inflate(12),
 							e -> e.isAlive() && e.getItem().is(Items.DRAGON_HEAD));
+					if (inPhase % 40 == 0) {
+						Log.info("ship: looking for the dropped head near " + headPos.toShortString() + ": " + items.size() + " item(s), any items "
+								+ ctx.level().getEntitiesOfClass(ItemEntity.class, new AABB(headPos).inflate(12), e -> true).stream()
+										.map(e -> e.getItem().getItem() + "@" + e.blockPosition().toShortString()).toList());
+					}
 					if (!items.isEmpty() && (!BaritoneBridge.isGoalActive() || ctx.tick() - lastIssue > 20 * 4)) {
 						ItemEntity it = items.get(0);
 						if (ctx.tick() % 40 == 0) {
