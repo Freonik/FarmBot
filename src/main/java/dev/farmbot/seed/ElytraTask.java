@@ -31,6 +31,8 @@ public final class ElytraTask extends WorkTask {
 	static final double MAIN_ISLAND = 700;
 	private static final int SEARCH = 4000;
 	private static final int THROWAWAY_WARN = 96;
+	/** Longer trips are flown, never walked or bridged. */
+	static final double WALK_MAX = 300;
 
 	private Phase phase = Phase.COMPUTE;
 	private long phaseStart;
@@ -77,14 +79,27 @@ public final class ElytraTask extends WorkTask {
 		double x = p.getX(), z = p.getZ();
 		int minRadius = minRadius();
 		Set<String> visited = Set.copyOf(ctx.cfg().endCitiesVisited);
+		// with an elytra the next ship must be within the rockets' range (walking over the void is no option)
+		boolean canFly = Flight.goodElytra(p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST))
+				|| InventoryUtil.find(p, Flight::goodElytra) >= 0;
+		double range = canFly ? Flight.range(p) : Double.MAX_VALUE;
 		EndCitySeed ec = SeedCommands.forSeed(seed);
 		target = CompletableFuture.supplyAsync(() -> {
 			try {
-				return pick(ec.nearest(x, z, SEARCH, 40, true), x, z, minRadius, visited);
+				List<EndCitySeed.City> all = ec.nearest(x, z, SEARCH, 40, true);
+				EndCitySeed.City inRange = pick(all.stream().filter(c -> Math.sqrt(c.distSq(x, z)) <= Math.max(range, WALK_MAX)).toList(),
+						x, z, minRadius, visited);
+				return inRange != null ? inRange : pick(all, x, z, minRadius, visited);
 			} catch (Exception e) {
 				throw new RuntimeException(e);
 			}
 		});
+	}
+
+	/** Carries a usable elytra (worn or in the inventory). */
+	private static boolean canFlyAtAll(LocalPlayer p) {
+		return Flight.goodElytra(p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST))
+				|| InventoryUtil.find(p, Flight::goodElytra) >= 0;
 	}
 
 	static String key(EndCitySeed.City c) {
@@ -283,7 +298,12 @@ public final class ElytraTask extends WorkTask {
 				}
 				double d = Math.sqrt(horizDistSq(p, side.getX(), side.getZ()));
 				double flyDist = Math.sqrt(horizDistSq(p, city.shipX(), city.shipZ()));
-				if (!flown && d > 150 && Flight.cannotFly(p, flyDist) == null) {
+				String noFly = Flight.cannotFly(p, flyDist);
+				if (!flown && d > WALK_MAX && noFly != null && canFlyAtAll(p)) {
+					return TaskStatus.failed("cannot fly to the ship " + (int) flyDist + " blocks away (" + noFly
+							+ ") - too far to walk over the void" + summary(true));
+				}
+				if (!flown && d > 150 && noFly == null) {
 					flown = true; // one flight; the rest is walked
 					BaritoneBridge.cancelAll();
 					// straight onto the ship's open deck (found once its chunks are loaded), not next to the city
@@ -329,6 +349,11 @@ public final class ElytraTask extends WorkTask {
 						}
 					}
 					case FAILED -> {
+						double left = Math.sqrt(horizDistSq(p, city.shipX(), city.shipZ()));
+						if (left > WALK_MAX && !p.isFallFlying() && p.onGround()) {
+							return TaskStatus.failed("not flying (" + flight.message() + ") and " + (int) left
+									+ " blocks is too far to walk over the void - give me more rockets" + summary(true));
+						}
 						if (flight.notEnoughRockets() || !p.isFallFlying() && p.onGround() && !Flight.active) {
 							// still on the ground: walk / bridge instead of giving up
 							ctx.chat().notifyOwners("Not flying (" + flight.message() + ") - walking to the ship instead");

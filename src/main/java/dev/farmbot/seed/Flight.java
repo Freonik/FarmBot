@@ -43,7 +43,7 @@ public final class Flight {
 	static final int MIN_DURABILITY = 40;
 	/** Radius of the descending spiral above the landing spot. */
 	static final double ORBIT = 22;
-	private static final double BLOCKS_PER_ROCKET = 35;
+	private static final double BLOCKS_PER_ROCKET = 45;
 	private static final int TAKEOFF_TIMEOUT = 20 * 8;
 
 	private final int tx;
@@ -109,8 +109,13 @@ public final class Flight {
 		return mending && unbreaking;
 	}
 
+	/** How far the rockets carried (inventory + shulker boxes) can fly. */
+	public static double range(LocalPlayer p) {
+		return Math.max(0, (rocketsAvailable(p) - 12) * BLOCKS_PER_ROCKET);
+	}
+
 	public static int rocketsNeeded(double distance) {
-		return (int) Math.ceil(distance / BLOCKS_PER_ROCKET * 1.5) + 24; // climbs, detours and the landing cost extra
+		return (int) Math.ceil(distance / BLOCKS_PER_ROCKET) + 12; // + climbs, detours and the landing
 	}
 
 	private static final Predicate<ItemStack> ROCKET = s -> s.is(Items.FIREWORK_ROCKET);

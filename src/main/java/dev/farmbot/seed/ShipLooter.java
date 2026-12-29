@@ -180,7 +180,8 @@ final class ShipLooter {
 					message = (gotElytra ? "Got the elytra" : (message.isEmpty() ? "No elytra" : message))
 							+ ", looted " + stacks + " stack" + (stacks == 1 ? "" : "s") + " from the ship's chests"
 							+ (gotHead ? " + the dragon head" : "")
-							+ (inventoryFull ? " (inventory full - some loot left)" : "");
+							+ (inventoryFull ? " (inventory full - some loot left" + (dev.farmbot.util.Shulkers.forFill(ctx.player()) < 0
+									? ", no empty shulker box left)" : ")") : "");
 					return Result.DONE;
 				}
 				chest = chests.remove(0);
