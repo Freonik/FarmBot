@@ -26,12 +26,31 @@ public final class TotemKeeper {
 			return;
 		}
 		ItemStack off = p.getOffhandItem();
-		if (off.is(Items.TOTEM_OF_UNDYING) || ctx.tick() - lastSwap < 5 || !InventoryUtil.canClick(p)) {
+		if (ctx.tick() - lastSwap < 5 || !InventoryUtil.canClick(p) || ShieldGuard.isUp()) {
+			return;
+		}
+		// shulkers around and healthy on the ground: the shield blocks their bullets (no levitation), so it goes first
+		boolean wantShield = ctx.cfg().autoShield && ShieldGuard.shulkersNear(ctx) && p.getHealth() > 12
+				&& !p.isFallFlying() && !dev.farmbot.seed.Flight.active;
+		if (wantShield) {
+			if (off.is(Items.SHIELD)) {
+				return;
+			}
+			int shield = ShieldGuard.shieldSlot(ctx);
+			if (shield >= 0 && shield != InventoryUtil.OFFHAND_INDEX) {
+				ctx.mc().gameMode.handleContainerInput(p.inventoryMenu.containerId, InventoryUtil.menuSlot(shield),
+						InventoryUtil.OFFHAND_INDEX, ContainerInput.SWAP, p);
+				lastSwap = ctx.tick();
+				Log.info("totem: shield into the offhand (shulkers near)");
+				return;
+			}
+		}
+		if (off.is(Items.TOTEM_OF_UNDYING)) {
 			return;
 		}
 		boolean danger = off.isEmpty() || p.getHealth() <= 12 || p.isFallFlying() || dev.farmbot.seed.Flight.active
-				|| ctx.dimension().equals("minecraft:the_end");
-		if (!danger && off.is(Items.SHIELD)) {
+				|| ctx.dimension().equals("minecraft:the_end") && !wantShield;
+		if ((!danger || wantShield) && off.is(Items.SHIELD)) {
 			return;
 		}
 		if (!danger && !off.isEmpty()) {

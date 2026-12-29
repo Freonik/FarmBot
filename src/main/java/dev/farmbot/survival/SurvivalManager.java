@@ -59,6 +59,7 @@ public final class SurvivalManager {
 	 */
 	public boolean decide(BotContext ctx) {
 		try {
+			ShieldGuard.tick(ctx); // shulker bullets: shield up
 			TotemKeeper.tick(ctx); // always, before anything else (also mid-air and during fights)
 		} catch (RuntimeException | LinkageError e) {
 			dev.farmbot.core.Log.error("totem keeper failed", e);

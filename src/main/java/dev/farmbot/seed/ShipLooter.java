@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 final class ShipLooter {
 	enum Result { RUNNING, DONE, FAILED }
 
-	private enum Phase { FIND_FRAME, GO_FRAME, HIT_FRAME, PICKUP, NEXT_CHEST, GO_CHEST, OPEN_CHEST, TAKE, CLOSE }
+	private enum Phase { FIND_FRAME, GO_FRAME, HIT_FRAME, PICKUP, NEXT_CHEST, GO_CHEST, OPEN_CHEST, TAKE, CLOSE, HEAD_GO, HEAD_BREAK, HEAD_PICKUP }
 
 	private static final int STEP_TIMEOUT = 20 * 60;
 
@@ -50,6 +50,10 @@ final class ShipLooter {
 	private int stacks;
 	private boolean inventoryFull;
 	private String message = "";
+	private BlockPos head;
+	private boolean gotHead;
+	private boolean headTried;
+	private int headsBefore;
 
 	ShipLooter(EndCitySeed.City city) {
 		this.area = new AABB(city.minX(), city.minY(), city.minZ(), city.maxX() + 1, city.maxY() + 1, city.maxZ() + 1).inflate(3);
@@ -144,10 +148,20 @@ final class ShipLooter {
 					listChests(ctx);
 					chestsListed = true;
 				}
+				if ((chests.isEmpty() || inventoryFull) && head == null && !headTried) {
+					headTried = true;
+					head = findHead(ctx);
+					if (head != null && InventoryUtil.freeSlots(p) > 0) {
+						phase(ctx, Phase.HEAD_GO);
+						return Result.RUNNING;
+					}
+					head = null;
+				}
 				if (chests.isEmpty() || inventoryFull) {
 					BaritoneBridge.cancelAll();
 					message = (gotElytra ? "Got the elytra" : (message.isEmpty() ? "No elytra" : message))
 							+ ", looted " + stacks + " stack" + (stacks == 1 ? "" : "s") + " from the ship's chests"
+							+ (gotHead ? " + the dragon head" : "")
 							+ (inventoryFull ? " (inventory full - some loot left)" : "");
 					return Result.DONE;
 				}
@@ -212,6 +226,63 @@ final class ShipLooter {
 					stacks++;
 				}
 			}
+			case HEAD_GO -> {
+				// carefully along the deck to the bow (Baritone: no parkour, no falls over the void)
+				if (!isHead(ctx, head)) {
+					phase(ctx, Phase.HEAD_PICKUP);
+				} else if (p.isWithinBlockInteractionRange(head, -0.5) && p.onGround() && !BaritoneBridge.isPathing()) {
+					BaritoneBridge.cancelAll();
+					headsBefore = InventoryUtil.count(p, Set.of(Items.DRAGON_HEAD));
+					phase(ctx, Phase.HEAD_BREAK);
+				} else if (inPhase > STEP_TIMEOUT) {
+					Log.warn("ship: could not reach the dragon head at " + head.toShortString());
+					head = null;
+					phase(ctx, Phase.NEXT_CHEST);
+				} else if (!BaritoneBridge.isGoalActive() || ctx.tick() - lastIssue > 20 * 20) {
+					BaritoneBridge.goAdjacent(head);
+					lastIssue = ctx.tick();
+				}
+			}
+			case HEAD_BREAK -> {
+				if (!isHead(ctx, head)) {
+					ctx.mc().gameMode.stopDestroyBlock();
+					phase(ctx, Phase.HEAD_PICKUP);
+				} else if (inPhase > 20 * 6) {
+					ctx.mc().gameMode.stopDestroyBlock();
+					Log.warn("ship: could not break the dragon head");
+					head = null;
+					phase(ctx, Phase.NEXT_CHEST);
+				} else {
+					Look.at(p, Vec3.atCenterOf(head));
+					Direction face = Direction.getApproximateNearest(p.getEyePosition().subtract(Vec3.atCenterOf(head)));
+					if (inPhase == 1) {
+						ctx.mc().gameMode.startDestroyBlock(head, face);
+					} else if (inPhase > 1) {
+						ctx.mc().gameMode.continueDestroyBlock(head, face);
+					}
+				}
+			}
+			case HEAD_PICKUP -> {
+				if (InventoryUtil.count(p, Set.of(Items.DRAGON_HEAD)) > headsBefore) {
+					gotHead = true;
+					BaritoneBridge.cancelAll();
+					Log.info("ship: got the dragon head");
+					head = null;
+					phase(ctx, Phase.NEXT_CHEST);
+				} else if (inPhase > 20 * 20) {
+					Log.warn("ship: the dragon head dropped but was not picked up (fell off the ship?)");
+					BaritoneBridge.cancelAll();
+					head = null;
+					phase(ctx, Phase.NEXT_CHEST);
+				} else {
+					List<ItemEntity> items = ctx.level().getEntitiesOfClass(ItemEntity.class, area.inflate(4),
+							e -> e.isAlive() && e.getItem().is(Items.DRAGON_HEAD));
+					if (!items.isEmpty() && items.get(0).onGround() && (!BaritoneBridge.isGoalActive() || ctx.tick() - lastIssue > 20 * 5)) {
+						BaritoneBridge.goNear(items.get(0).blockPosition(), 0);
+						lastIssue = ctx.tick();
+					}
+				}
+			}
 			case CLOSE -> {
 				if (p.containerMenu != p.inventoryMenu) {
 					p.closeContainer();
@@ -224,6 +295,16 @@ final class ShipLooter {
 
 	private List<ItemEntity> droppedElytra(BotContext ctx) {
 		return ctx.level().getEntitiesOfClass(ItemEntity.class, area, e -> e.isAlive() && e.getItem().is(Items.ELYTRA));
+	}
+
+	private static boolean isHead(BotContext ctx, BlockPos q) {
+		var b = ctx.level().getBlockState(q).getBlock();
+		return b == net.minecraft.world.level.block.Blocks.DRAGON_HEAD || b == net.minecraft.world.level.block.Blocks.DRAGON_WALL_HEAD;
+	}
+
+	private BlockPos findHead(BotContext ctx) {
+		return BlockPos.betweenClosedStream(BlockPos.containing(area.minX, area.minY, area.minZ), BlockPos.containing(area.maxX, area.maxY, area.maxZ))
+				.filter(q -> isHead(ctx, q)).map(BlockPos::immutable).findFirst().orElse(null);
 	}
 
 	private void listChests(BotContext ctx) {

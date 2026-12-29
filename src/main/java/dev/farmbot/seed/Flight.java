@@ -58,6 +58,8 @@ public final class Flight {
 	private BlockPos landing;
 	private int climbTo;
 	private BlockPos skySpot;
+	private long wallTurnUntil;
+	private float wallYaw;
 	/** Rockets ran out: land wherever possible (nearest safe ground in sight, no go-arounds). */
 	private boolean outOfRockets;
 	private String message = "";
@@ -294,10 +296,17 @@ public final class Flight {
 						landing = l;
 					}
 				}
-				if (p.getY() - (landing == null ? p.getY() : landing.getY() + 1) > 3 && wallAhead(ctx, p)) {
-					p.setYRot(p.getYRot() + 50f); // a wall (not the ground below): turn away from it, keep height
-					p.setXRot(-15f);
-					if (ctx.tick() - lastRocket > 15 && p.getDeltaMovement().length() < 0.8) {
+				if (ctx.tick() < wallTurnUntil) {
+					p.setYRot(wallYaw); // turning away from a wall: hold the new heading for a second
+					p.setXRot(5f);
+					return Result.RUNNING;
+				}
+				Vec3 hv = p.getDeltaMovement();
+				if (Math.hypot(hv.x, hv.z) > 0.5 && p.getY() - (landing == null ? p.getY() : landing.getY() + 1) > 3 && wallAhead(ctx, p)) {
+					wallYaw = p.getYRot() + 70f; // a wall (not the ground below): turn away once, keep height
+					wallTurnUntil = ctx.tick() + 20;
+					Log.info("flight: wall ahead while landing at " + p.blockPosition().toShortString() + ", turning");
+					if (p.getDeltaMovement().length() < 0.8) {
 						rocket(ctx);
 					}
 					return Result.RUNNING;
@@ -318,8 +327,8 @@ public final class Flight {
 				double above = p.getY() - (landing.getY() + 1);
 				Vec3 v = p.getDeltaMovement();
 				if (ctx.tick() % 40 == 0) {
-					Log.info(String.format(java.util.Locale.ROOT, "flight: land spot=%s hd=%.1f above=%.1f v=%.2f vy=%.2f",
-							landing.toShortString(), hd, above, v.length(), v.y));
+					Log.info(String.format(java.util.Locale.ROOT, "flight: land spot=%s hd=%.1f above=%.1f v=%.2f vy=%.2f flying=%s pitch=%.0f",
+							landing.toShortString(), hd, above, v.length(), v.y, p.isFallFlying(), p.getXRot()));
 				}
 				if (above < -1) {
 					yawTo(p, lx, lz);
