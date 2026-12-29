@@ -1052,18 +1052,26 @@ class Session:
                 if "Test passed" in again:
                     log(f"  snapshot {name}: transient difference, identical on re-check")
                     return
-            # locate the differences (bounded): compare cell by cell
+            # locate the differences: whole layers first, then rows, then cells (few rcon calls)
             diffs, t_end = [], now() + float(step.get("diff_seconds", 60))
             assert self.rcon is not None
+
+            def same(ax, ay, az, bx, by, bz):
+                rx, ry, rz = ref[0] + ax - x1, ref[1] + ay - y1, ref[2] + az - z1
+                return "Test passed" in self.rcon.command(f"execute if blocks {ax} {ay} {az} {bx} {by} {bz} {rx} {ry} {rz} all")
             for y in range(y1, y2 + 1):
+                if now() > t_end or len(diffs) >= 20 or same(x1, y, z1, x2, y, z2):
+                    continue
                 for x in range(x1, x2 + 1):
+                    if now() > t_end or len(diffs) >= 20 or same(x, y, z1, x, y, z2):
+                        continue
                     for z in range(z1, z2 + 1):
-                        if now() > t_end or len(diffs) >= 20:
-                            break
-                        rx, ry, rz = ref[0] + x - x1, ref[1] + y - y1, ref[2] + z - z1
-                        o = self.rcon.command(f"execute if blocks {x} {y} {z} {x} {y} {z} {rx} {ry} {rz} all")
-                        if "Test passed" not in o:
+                        if not same(x, y, z, x, y, z):
                             diffs.append(f"{x} {y} {z}")
+            for d in diffs[:5]:
+                bx, by, bz = (int(v) for v in d.split())
+                log(f"  diff {d}: now {self.rcon.command(f'data get block {bx} {by} {bz}')[:160]!r} "
+                    f"was {self.rcon.command(f'data get block {ref[0] + bx - x1} {ref[1] + by - y1} {ref[2] + bz - z1}')[:160]!r}")
             raise StepFailure(f"structure {name!r} changed (blocks broken/placed/altered): {out.strip()[:120]}; "
                               f"differing cells: {', '.join(diffs) or 'not located in time'}")
         elif "any_of" in step:
