@@ -228,6 +228,12 @@ public final class Flight {
 					gm.handleContainerInput(id, from, 0, ContainerInput.PICKUP, p);
 				}
 				if (inPhase > 100) {
+					ItemStack worn = p.getItemBySlot(EquipmentSlot.CHEST);
+					for (var e : worn.getEnchantments().keySet()) {
+						if (e.is(Enchantments.BINDING_CURSE)) {
+							return fail("my chestplate has Curse of Binding - it cannot come off for the elytra");
+						}
+					}
 					return fail("could not put the elytra on");
 				}
 			}

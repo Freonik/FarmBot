@@ -51,8 +51,8 @@ public final class ArmorModule implements SurvivalModule {
 			int bestScore = wornScore;
 			for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
 				ItemStack s = InventoryUtil.get(p, i);
-				if (s.isEmpty() || ItemRanks.armorSlot(Ids.of(s)) != slot || InventoryUtil.remainingDurability(s) <= 1) {
-					continue;
+				if (s.isEmpty() || ItemRanks.armorSlot(Ids.of(s)) != slot || InventoryUtil.remainingDurability(s) <= 1 || binding(s)) {
+					continue; // loot armour can carry Curse of Binding: it could never come off again (no elytra)
 				}
 				int score = ItemRanks.armorScore(Ids.of(s));
 				if (score > bestScore) {
@@ -86,5 +86,14 @@ public final class ArmorModule implements SurvivalModule {
 			case LEGS -> EquipmentSlot.LEGS;
 			case FEET -> EquipmentSlot.FEET;
 		};
+	}
+
+	static boolean binding(ItemStack s) {
+		for (var e : s.getEnchantments().keySet()) {
+			if (e.is(net.minecraft.world.item.enchantment.Enchantments.BINDING_CURSE)) {
+				return true;
+			}
+		}
+		return false;
 	}
 }
