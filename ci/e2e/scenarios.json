@@ -4214,7 +4214,7 @@
         "farmbot",
         "baritone"
       ],
-      "timeout": 560,
+      "timeout": 900,
       "_doc": "Server seed 20261227 (public test seed; generate-structures=false, so the city is placed with /place structure, which builds the same city as worldgen). Bot dropped onto the End City at chunk 101,-18 (has a ship per SeedCheck); elytra must walk/bridge to the ship.",
       "steps": [
         {
@@ -4285,6 +4285,41 @@
           "rcon": "clear ${BOT} minecraft:elytra 0",
           "count": "Found (?P<n>\\d+) matching",
           "min": 1
+        },
+        {
+          "rcon": "give ${BOT} minecraft:elytra[enchantments={\"minecraft:mending\":1,\"minecraft:unbreaking\":3}] 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:shulker_box[container=[{slot:0,item:{id:\"minecraft:firework_rocket\",count:64}},{slot:1,item:{id:\"minecraft:firework_rocket\",count:64}}]] 1"
+        },
+        {
+          "mark": "fly"
+        },
+        {
+          "chat": "fly 1400 -281",
+          "_doc": "take off from where the loot ended (inside the ship, next to the chests): must walk out to open sky first"
+        },
+        {
+          "await_log": "flight: EQUIP",
+          "timeout": 120,
+          "from": "fly"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TASK_DONE fly Flew to 1400 -281, landed at",
+          "timeout": 240,
+          "from": "fly"
+        },
+        {
+          "rcon": "data get entity ${BOT} Health",
+          "count": "data: (?P<n>\\d+)",
+          "min": 16
+        },
+        {
+          "rcon": "clear ${BOT} minecraft:totem_of_undying 0",
+          "count": "Found (?P<n>\\d+) matching",
+          "count_default": 0,
+          "max": 0,
+          "_doc": "none given, none used (sanity)"
         },
         {
           "forbid_log": "FARMBOT_EVENT DEATH",

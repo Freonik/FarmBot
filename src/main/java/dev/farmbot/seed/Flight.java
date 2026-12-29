@@ -35,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Flight {
 	public enum Result { RUNNING, DONE, FAILED }
 
-	private enum Phase { RESTOCK, EQUIP, TAKEOFF, CLIMB, CRUISE, LAND, UNEQUIP }
+	private enum Phase { RESTOCK, OPEN_SKY, EQUIP, TAKEOFF, CLIMB, CRUISE, LAND, UNEQUIP }
 
 	/** Survival modules stay out while this is set (no eating or fleeing mid-air). */
 	public static volatile boolean active;
@@ -57,6 +57,7 @@ public final class Flight {
 	private int takeoffTries;
 	private BlockPos landing;
 	private int climbTo;
+	private BlockPos skySpot;
 	/** Rockets ran out: land wherever possible (nearest safe ground in sight, no go-arounds). */
 	private boolean outOfRockets;
 	private String message = "";
@@ -162,7 +163,27 @@ public final class Flight {
 				if (inInv < need) {
 					return fail("only " + inInv + " rockets, " + need + " needed for " + (int) dist + " blocks");
 				}
-				phase(ctx, Phase.EQUIP);
+				phase(ctx, Phase.OPEN_SKY);
+			}
+			case OPEN_SKY -> {
+				// never take off under a roof (inside a ship, a house, a cave): walk out to open sky first
+				if (openSky(ctx, p.blockPosition())) {
+					BaritoneBridge.cancelAll();
+					phase(ctx, Phase.EQUIP);
+					return Result.RUNNING;
+				}
+				if (skySpot == null || ctx.tick() % 100 == 0) {
+					skySpot = findOpenSky(ctx, p.blockPosition());
+					if (skySpot == null) {
+						return inPhase > 20 * 10 ? fail("no open sky nearby to take off from") : Result.RUNNING;
+					}
+					BaritoneBridge.goTo(skySpot);
+				} else if (!BaritoneBridge.isGoalActive()) {
+					BaritoneBridge.goTo(skySpot);
+				}
+				if (inPhase > 20 * 90) {
+					return fail("could not get out to open sky (at " + p.blockPosition().toShortString() + ")");
+				}
 			}
 			case EQUIP -> {
 				if (goodElytra(p.getItemBySlot(EquipmentSlot.CHEST))) {
@@ -407,6 +428,51 @@ public final class Flight {
 		}
 		double len = Math.max(20, Math.min(40, v.length() * 25));
 		return blockedAlong(ctx, p, v.normalize(), len);
+	}
+
+	/** Nothing above the 3x3 columns around feet (the heightmap is at or below the feet), loaded chunks only. */
+	static boolean openSky(BotContext ctx, BlockPos feet) {
+		var level = ctx.level();
+		for (int ox = -1; ox <= 1; ox++) {
+			for (int oz = -1; oz <= 1; oz++) {
+				int x = feet.getX() + ox, z = feet.getZ() + oz;
+				if (!level.hasChunk(x >> 4, z >> 4) || level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) > feet.getY()) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/** The nearest standable spot under open sky within 24 blocks (tops of the heightmap), or null. */
+	private static BlockPos findOpenSky(BotContext ctx, BlockPos from) {
+		var level = ctx.level();
+		BlockPos best = null;
+		double bestD = Double.MAX_VALUE;
+		for (int dx = -24; dx <= 24; dx++) {
+			for (int dz = -24; dz <= 24; dz++) {
+				int x = from.getX() + dx, z = from.getZ() + dz;
+				if (!level.hasChunk(x >> 4, z >> 4)) {
+					continue;
+				}
+				int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+				if (top <= level.getMinY() + 1) {
+					continue;
+				}
+				BlockPos feet = new BlockPos(x, top, z);
+				BlockPos below = feet.below();
+				if (!level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)
+						|| !level.getBlockState(below).getFluidState().isEmpty() || !openSky(ctx, feet)) {
+					continue;
+				}
+				double d = feet.distSqr(from);
+				if (d < bestD) {
+					bestD = d;
+					best = feet;
+				}
+			}
+		}
+		return best;
 	}
 
 	/** A wall within 14 blocks straight ahead (horizontal only, so the ground below does not count). */
