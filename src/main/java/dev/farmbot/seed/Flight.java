@@ -221,6 +221,8 @@ public final class Flight {
 					int chest = InventoryMenu.ARMOR_SLOT_START + ItemRanks.ArmorSlot.CHEST.ordinal();
 					int id = p.inventoryMenu.containerId;
 					var gm = ctx.mc().gameMode;
+					Log.info("flight: equip try: chest=" + p.getItemBySlot(EquipmentSlot.CHEST).getItem() + " slot " + slot + "=" + InventoryUtil.get(p, slot).getItem()
+							+ " carried=" + p.inventoryMenu.getCarried().getItem() + " menu=" + p.containerMenu.getClass().getSimpleName());
 					gm.handleContainerInput(id, from, 0, ContainerInput.PICKUP, p);
 					gm.handleContainerInput(id, chest, 0, ContainerInput.PICKUP, p);
 					gm.handleContainerInput(id, from, 0, ContainerInput.PICKUP, p);
