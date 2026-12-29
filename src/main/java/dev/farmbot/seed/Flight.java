@@ -329,7 +329,7 @@ public final class Flight {
 			case CRUISE -> {
 				if (!p.isFallFlying()) {
 					// knocked out of the glide (bumped into something): on the ground start again, in the air re-open the elytra
-					phase(ctx, p.onGround() && dist < 48 ? Phase.UNEQUIP : Phase.TAKEOFF);
+					phase(ctx, p.onGround() && dist < 48 ? Phase.UNEQUIP : dist < 80 ? Phase.LAND : Phase.TAKEOFF);
 					return Result.RUNNING;
 				}
 				if (!goodElytra(p.getItemBySlot(EquipmentSlot.CHEST)) && InventoryUtil.remainingDurability(p.getItemBySlot(EquipmentSlot.CHEST)) < 12) {
@@ -478,7 +478,8 @@ public final class Flight {
 					if (inPhase < 10) {
 						return Result.RUNNING; // a bounce on touchdown: wait for it to settle
 					}
-					phase(ctx, Phase.TAKEOFF); // not on solid ground after all: keep the elytra, fly on
+					// not on solid ground after all: keep the elytra; near the spot glide back in (no rocket into the ship)
+					phase(ctx, dist < 80 ? Phase.LAND : Phase.TAKEOFF);
 					return Result.RUNNING;
 				}
 				active = false;
