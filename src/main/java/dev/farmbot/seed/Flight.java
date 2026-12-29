@@ -62,6 +62,13 @@ public final class Flight {
 	/** Spiral radius for the current landing spot (narrower when something stands near it). */
 	private double orbit = ORBIT;
 	private int restockMoves;
+	private boolean madeRoom;
+	private boolean notEnoughRockets;
+
+	/** The flight never started: too few rockets (the trip can still be walked). */
+	public boolean notEnoughRockets() {
+		return notEnoughRockets;
+	}
 	private long wallTurnUntil;
 	private float wallYaw;
 	/** Rockets ran out: land wherever possible (nearest safe ground in sight, no go-arounds). */
@@ -181,12 +188,21 @@ public final class Flight {
 					}
 				}
 				int need = rocketsNeeded(dist);
+				if (inInv < need && InventoryUtil.freeSlots(p) == 0 && Shulkers.holding(p, ROCKET) >= 0 && !madeRoom
+						&& Shulkers.forFill(p) >= 0 && Shulkers.hasTripStashable(ctx)) {
+					// full inventory: pack loot into a shulker box first so the rockets have somewhere to go
+					madeRoom = true;
+					BaritoneBridge.cancelAll();
+					restock = new ShulkerSession(ShulkerSession.Mode.FILL, st -> Shulkers.tripStashable(ctx, st), 0);
+					return Result.RUNNING;
+				}
 				if (inInv < need && InventoryUtil.freeSlots(p) > 0 && Shulkers.holding(p, ROCKET) >= 0) {
 					BaritoneBridge.cancelAll();
 					restock = new ShulkerSession(ShulkerSession.Mode.TAKE, ROCKET, Math.max(1, (need - inInv + 63) / 64));
 					return Result.RUNNING;
 				}
 				if (inInv < need) {
+					notEnoughRockets = true;
 					return fail("only " + inInv + " rockets, " + need + " needed for " + (int) dist + " blocks");
 				}
 				phase(ctx, Phase.EQUIP);

@@ -282,7 +282,8 @@ public final class ElytraTask extends WorkTask {
 					side = sideColumn(p);
 				}
 				double d = Math.sqrt(horizDistSq(p, side.getX(), side.getZ()));
-				if (!flown && d > 150 && Flight.cannotFly(p, d) == null) {
+				double flyDist = Math.sqrt(horizDistSq(p, city.shipX(), city.shipZ()));
+				if (!flown && d > 150 && Flight.cannotFly(p, flyDist) == null) {
 					flown = true; // one flight; the rest is walked
 					BaritoneBridge.cancelAll();
 					// straight onto the ship's open deck (found once its chunks are loaded), not next to the city
@@ -328,7 +329,15 @@ public final class ElytraTask extends WorkTask {
 						}
 					}
 					case FAILED -> {
-						return TaskStatus.failed("flight failed: " + flight.message());
+						if (flight.notEnoughRockets() || !p.isFallFlying() && p.onGround() && !Flight.active) {
+							// still on the ground: walk / bridge instead of giving up
+							ctx.chat().notifyOwners("Not flying (" + flight.message() + ") - walking to the ship instead");
+							resetProgress();
+							lastIssue = 0;
+							phase(ctx, Phase.TRAVEL);
+							return TaskStatus.RUNNING;
+						}
+						return TaskStatus.failed("flight failed: " + flight.message() + summary(true));
 					}
 				}
 			}

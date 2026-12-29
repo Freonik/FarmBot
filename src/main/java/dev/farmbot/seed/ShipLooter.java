@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 final class ShipLooter {
 	enum Result { RUNNING, DONE, FAILED }
 
-	private enum Phase { FIND_FRAME, GO_FRAME, HIT_FRAME, PICKUP, NEXT_CHEST, GO_CHEST, OPEN_CHEST, TAKE, CLOSE, HEAD_GO, HEAD_SUPPORT, HEAD_BREAK, HEAD_PICKUP }
+	private enum Phase { FIND_FRAME, GO_FRAME, HIT_FRAME, PICKUP, NEXT_CHEST, GO_CHEST, OPEN_CHEST, TAKE, CLOSE, STASH, HEAD_GO, HEAD_SUPPORT, HEAD_BREAK, HEAD_PICKUP }
 
 	private static final int STEP_TIMEOUT = 20 * 60;
 
@@ -56,6 +56,8 @@ final class ShipLooter {
 	private BlockPos headPos;
 	private int headBreaks;
 	private int resumes;
+	private int stashRounds;
+	private dev.farmbot.task.ShulkerSession stash;
 	private int headsBefore;
 
 	ShipLooter(EndCitySeed.City city) {
@@ -236,11 +238,36 @@ final class ShipLooter {
 				lastClick = ctx.tick();
 				int after = next.hasItem() ? next.getItem().getCount() : 0;
 				if (after >= before) {
+					p.closeContainer();
+					if (ctx.cfg().useShulkers && stashRounds < 6 && dev.farmbot.util.Shulkers.forFill(p) >= 0
+							&& dev.farmbot.util.Shulkers.hasTripStashable(ctx)) {
+						// inventory full: pack the loot into a shulker box, then come back to this chest
+						stashRounds++;
+						chests.add(0, chest);
+						stash = new dev.farmbot.task.ShulkerSession(dev.farmbot.task.ShulkerSession.Mode.FILL,
+								st -> dev.farmbot.util.Shulkers.tripStashable(ctx, st), 0);
+						BaritoneBridge.cancelAll();
+						phase(ctx, Phase.STASH);
+						return Result.RUNNING;
+					}
 					inventoryFull = true;
-					phase(ctx, Phase.CLOSE);
+					phase(ctx, Phase.NEXT_CHEST);
 				} else {
 					stacks++;
 				}
+			}
+			case STASH -> {
+				var r = stash.tick(ctx);
+				if (r == dev.farmbot.task.ShulkerSession.Result.RUNNING) {
+					return Result.RUNNING;
+				}
+				if (r == dev.farmbot.task.ShulkerSession.Result.FAILED || stash.moved() == 0) {
+					Log.warn("ship: could not make room (" + stash.message() + ")");
+					inventoryFull = true;
+					chests.clear();
+				}
+				stash = null;
+				phase(ctx, Phase.NEXT_CHEST);
 			}
 			case HEAD_GO -> {
 				// carefully along the deck to the bow (Baritone: no parkour, no falls over the void)

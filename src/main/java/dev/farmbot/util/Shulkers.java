@@ -39,6 +39,23 @@ public final class Shulkers {
 		return !s.isEmpty() && dev.farmbot.logic.ShulkerPolicy.stash(Ids.of(s), s.has(DataComponents.FOOD), ctx.cfg().keepItems);
 	}
 
+	/** Stashable on an End trip: also keeps rockets, elytras, ender pearls, shields and totems out. */
+	public static boolean tripStashable(dev.farmbot.core.BotContext ctx, ItemStack s) {
+		return stashable(ctx, s) && !s.is(net.minecraft.world.item.Items.FIREWORK_ROCKET) && !s.is(net.minecraft.world.item.Items.ELYTRA)
+				&& !s.is(net.minecraft.world.item.Items.ENDER_PEARL) && !s.is(net.minecraft.world.item.Items.SHIELD)
+				&& !s.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING);
+	}
+
+	public static boolean hasTripStashable(dev.farmbot.core.BotContext ctx) {
+		LocalPlayer p = ctx.player();
+		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
+			if (tripStashable(ctx, InventoryUtil.get(p, i))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public static boolean hasStashable(dev.farmbot.core.BotContext ctx) {
 		LocalPlayer p = ctx.player();
 		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
