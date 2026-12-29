@@ -1,0 +1,89 @@
+{
+  "result": "PASS",
+  "plan": [
+    {
+      "name": "mine",
+      "only": "S16",
+      "owner": false,
+      "exclude": ""
+    },
+    {
+      "name": "protect",
+      "only": "S24",
+      "owner": false,
+      "exclude": ""
+    },
+    {
+      "name": "baseline",
+      "only": "S0",
+      "owner": false,
+      "exclude": "farmbot"
+    }
+  ],
+  "results": [
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.6,
+      "shard": "mine"
+    },
+    {
+      "id": "S16",
+      "name": "cave mining",
+      "status": "PASS",
+      "reason": "",
+      "duration": 39.1,
+      "shard": "mine"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "mine"
+    },
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 32.0,
+      "shard": "protect"
+    },
+    {
+      "id": "S24",
+      "name": "farm protection",
+      "status": "PASS",
+      "reason": "",
+      "duration": 30.0,
+      "shard": "protect"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "protect"
+    },
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.0,
+      "shard": "baseline"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "baseline"
+    }
+  ]
+}

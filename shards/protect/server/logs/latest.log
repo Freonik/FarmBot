@@ -1,0 +1,57 @@
+[15:36:43] [ServerMain/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[15:36:43] [ServerMain/INFO]: Found new data pack file/e2e, loading it automatically
+[15:36:44] [Worker-Main-2/INFO]: No existing world data, creating new world
+[15:36:44] [Worker-Main-2/ERROR]: No key layers in MapLike[{}]
+[15:36:45] [Worker-Main-2/INFO]: Loaded 1919 advancements
+[15:36:45] [Server thread/INFO]: Starting minecraft server version 26.4
+[15:36:45] [Server thread/INFO]: Loading properties
+[15:36:45] [Server thread/INFO]: Default game type: SURVIVAL
+[15:36:45] [Server thread/INFO]: Starting Minecraft server on *:25565
+[15:36:46] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[15:36:46] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[15:36:46] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[15:36:46] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[15:36:46] [Server thread/INFO]: Preparing level "e2e-world"
+[15:36:46] [Server thread/INFO]: Selecting global world spawn...
+[15:36:46] [Server thread/INFO]: Loading 0 persistent chunks...
+[15:36:46] [Server thread/INFO]: Preparing spawn area: 100%
+[15:36:46] [Server thread/INFO]: Time elapsed: 441 ms
+[15:36:46] [Server thread/INFO]: Done (0.575s)! For help, type "help"
+[15:36:46] [Server thread/INFO]: Starting remote control listener
+[15:36:46] [Server thread/INFO]: Thread RCON Listener started
+[15:36:46] [Server thread/INFO]: RCON running on 0.0.0.0:25575
+[15:36:46] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:overworld
+[15:36:46] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:the_end
+[15:36:46] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:the_nether
+[15:36:47] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[15:37:16] [Server thread/INFO]: FarmBotTest[IP hidden] logged in with entity id 1 at (-8.5, -60.0, 8.5)
+[15:37:16] [Server thread/INFO]: System chat: FarmBotTest joined the game
+[15:37:49] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidspot clear
+[15:37:49] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidchest clear
+[15:37:49] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobspot clear
+[15:37:49] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobchest clear
+[15:37:54] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb sethome
+[15:38:00] [Server thread/INFO]: System chat: FarmBotTest has made the advancement [Stone Age]
+[15:38:03] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb debug zone 0 -60 0 6 raid
+[15:38:06] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb debug break 2 -60 0
+[15:38:07] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb debug place 2 -60 2
+[15:38:10] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb debug break 10 -60 0
+[15:38:18] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb debug place 10 -60 2
+[15:38:19] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb debug zone clear
+[15:38:19] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb stop
+[15:38:22] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidspot clear
+[15:38:22] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidchest clear
+[15:38:22] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobspot clear
+[15:38:22] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobchest clear
+[15:38:22] [Server thread/INFO]: FarmBotTest lost connection: Disconnected
+[15:38:22] [Server thread/INFO]: System chat: FarmBotTest left the game
+[15:38:23] [Server thread/INFO]: System chat: Stopping the server
+[15:38:23] [Server thread/INFO]: Stopping server
+[15:38:23] [Server thread/INFO]: Saving players
+[15:38:23] [Server thread/INFO]: Saving worlds
+[15:38:23] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:overworld
+[15:38:23] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:the_end
+[15:38:23] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:the_nether
+[15:38:23] [Server thread/INFO]: Thread RCON Listener stopped
+[15:38:23] [RCON Client /127.0.0.1 #2/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[15:38:23] [Server thread/INFO]: Thread RCON Client /127.0.0.1 stopped
