@@ -1,0 +1,19 @@
+picked /tmp/e2e-work/farmbot-src/build/libs/farmbot-0.1.0.jar
+==> farmbot: OK [explicit] built from checked-out bisect-ccf070a (ccf070a)
+4d1f6fda3049f2a4a91532bd98d58cb24187f8020e212f01c3a4b2301a826b0b  /tmp/e2e-work/candidates/farmbot.jar
+{
+  "jar": "/tmp/e2e-work/candidates/farmbot.jar",
+  "valid": true,
+  "id": "farmbot",
+  "version": "0.1.0",
+  "minecraft": ">=26.4 <26.5",
+  "depends": [
+    "baritone-meteor",
+    "fabric-api",
+    "fabricloader",
+    "java",
+    "minecraft"
+  ],
+  "provides": [],
+  "environment": "client"
+}
