@@ -29,6 +29,11 @@ public final class Threats {
 		if (!(e instanceof Enemy) || !(e instanceof LivingEntity le) || !le.isAlive() || e.isRemoved()) {
 			return false;
 		}
+		if (e instanceof net.minecraft.world.entity.monster.Shulker) {
+			// shulkers never move and hide in their shells: chasing them all over an End City never ends.
+			// Their bullets are blocked with the shield (ShieldGuard); only one right next to the bot is fought.
+			return self != null && e.distanceToSqr(self) <= 16;
+		}
 		if (neutralUntilProvoked(e)) {
 			boolean aggressive = e instanceof Mob m && m.isAggressive();
 			return aggressive || (self != null && self.getLastHurtByMob() == e);

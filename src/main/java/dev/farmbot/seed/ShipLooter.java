@@ -55,6 +55,7 @@ final class ShipLooter {
 	private boolean headTried;
 	private BlockPos headPos;
 	private int headBreaks;
+	private int resumes;
 	private int headsBefore;
 
 	ShipLooter(EndCitySeed.City city) {
@@ -63,7 +64,11 @@ final class ShipLooter {
 
 	/** After a pause (a fight, eating): the current step's timers start again. */
 	void resume(BotContext ctx) {
-		phaseStart = ctx.tick();
+		// the pause does not count, but repeated pauses must not keep a step alive for ever
+		resumes++;
+		if (resumes <= 20) {
+			phaseStart = ctx.tick();
+		}
 		lastIssue = 0;
 	}
 
