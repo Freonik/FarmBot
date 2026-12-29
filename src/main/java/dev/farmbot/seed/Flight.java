@@ -491,7 +491,7 @@ public final class Flight {
 		double dx = x - p.getX(), dz = z - p.getZ();
 		double len = Math.hypot(dx, dz);
 		int best = level.getMinY();
-		for (double i = 2; i < len - 4; i += 2) {
+		for (double i = 0.5; i < len - 4; i += 0.7) { // fine steps: a 1-block wall must not slip between samples
 			int bx = (int) Math.floor(p.getX() + dx / len * i), bz = (int) Math.floor(p.getZ() + dz / len * i);
 			if (level.hasChunk(bx >> 4, bz >> 4)) {
 				best = Math.max(best, level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz));
