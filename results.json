@@ -1,0 +1,67 @@
+{
+  "result": "PASS",
+  "plan": [
+    {
+      "name": "end",
+      "only": "EL1,EL5",
+      "owner": false,
+      "exclude": ""
+    },
+    {
+      "name": "baseline",
+      "only": "S0",
+      "owner": false,
+      "exclude": "farmbot"
+    }
+  ],
+  "results": [
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.6,
+      "shard": "end"
+    },
+    {
+      "id": "EL1",
+      "name": "elytra: to the nearest ship, take the elytra and loot",
+      "status": "PASS",
+      "reason": "",
+      "duration": 234.8,
+      "shard": "end"
+    },
+    {
+      "id": "EL5",
+      "name": "elytra: full inventory, rockets from the shulker, land straight on the ship's deck",
+      "status": "PASS",
+      "reason": "",
+      "duration": 164.6,
+      "shard": "end"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "end"
+    },
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.0,
+      "shard": "baseline"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "baseline"
+    }
+  ]
+}

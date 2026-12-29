@@ -1,0 +1,36 @@
+FarmBot E2E summary (sharded)  (2026-12-29T18:14:22+00:00)
+commit: cf0e73588eafe4c3fcf561b6d44bc40efa47aae5  ref: rocket-range
+
+[shard end] scenarios: S0 EL1,EL5
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     OK          farmbot 0.1.0  [explicit] built from checked-out rocket-range (cf0e735)
+  S0 smoke .......................... PASS (31.6s)
+  EL1 elytra: to the nearest ship, take the elytra and loot .. PASS (234.8s)
+  EL5 elytra: full inventory, rockets from the shulker, land straight on the ship's deck .. PASS (164.6s)
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+[shard baseline] scenarios: S0 (without farmbot)
+  minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)
+  render mode used: xvfb-egl  attempts: xvfb-egl: joined
+  mods:
+    fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)
+    baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar
+    farmbot     UNAVAILABLE -   [auto] excluded for this run (--exclude)
+  S0 smoke .......................... PASS (31.0s)
+  LOG full client log scan (mixin/crash) .. PASS (0s)
+  shard result: PASS
+
+Scenario table (S0 and LOG once per shard):
+  S0@end             PASS     smoke
+  EL1                PASS     elytra: to the nearest ship, take the elytra and loot
+  EL5                PASS     elytra: full inventory, rockets from the shulker, land straight on the ship's deck
+  LOG@end            PASS     full client log scan (mixin/crash)
+  S0@baseline        PASS     smoke
+  LOG@baseline       PASS     full client log scan (mixin/crash)
+
+RESULT: PASS
