@@ -96,6 +96,19 @@ public final class Flight {
 		return message;
 	}
 
+	private static volatile String lastMessage = "";
+
+	public static String lastMessage() {
+		return lastMessage;
+	}
+
+	/** Mid-air rescue: skip taking off from the ground, open the elytra right away and land on {@code ground}. */
+	public static Flight rescue(int x, int z, int cruiseY, BlockPos ground) {
+		Flight f = new Flight(x, z, cruiseY, () -> ground);
+		f.phase = Phase.EQUIP;
+		return f;
+	}
+
 	/** An elytra worth wearing: Mending and Unbreaking, and not nearly broken. */
 	public static boolean goodElytra(ItemStack s) {
 		if (!s.is(Items.ELYTRA) || InventoryUtil.remainingDurability(s) < MIN_DURABILITY) {
@@ -154,6 +167,7 @@ public final class Flight {
 
 	private Result fail(String why) {
 		active = false;
+		lastMessage = why;
 		message = why;
 		Log.warn("flight: " + why);
 		return Result.FAILED;

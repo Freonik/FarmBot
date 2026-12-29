@@ -66,6 +66,13 @@ public final class SurvivalManager {
 		}
 		pending = null;
 		pendingBlock = false;
+		try {
+			if (VoidRescue.tick(ctx)) {
+				return true; // falling into the void: the elytra rescue flies, the task waits
+			}
+		} catch (RuntimeException | LinkageError e) {
+			dev.farmbot.core.Log.error("void rescue failed", e);
+		}
 		if (!enabled || dev.farmbot.seed.Flight.active) {
 			return false; // nothing takes over mid-air
 		}
@@ -202,6 +209,9 @@ public final class SurvivalManager {
 	public String describe() {
 		if (!enabled) {
 			return "PAUSED (automation off)";
+		}
+		if (VoidRescue.rescuing()) {
+			return "void rescue (elytra)";
 		}
 		return active == null ? "idle" : active.describe();
 	}
