@@ -117,7 +117,9 @@ public final class BaritoneBridge {
 	 */
 	public static boolean isProtectedBlock(Block b) {
 		return isProtectedContainer(b) || b instanceof net.minecraft.world.level.block.TrialSpawnerBlock
-				|| b instanceof net.minecraft.world.level.block.VaultBlock;
+				|| b instanceof net.minecraft.world.level.block.VaultBlock
+				// the End City ship's dragon head: taken on purpose, never mined away while walking past it
+				|| b == net.minecraft.world.level.block.Blocks.DRAGON_HEAD || b == net.minecraft.world.level.block.Blocks.DRAGON_WALL_HEAD;
 	}
 
 	/** Every container block (all ChestBlock subclasses incl. copper chests, barrels, ender chests, shulker boxes). */

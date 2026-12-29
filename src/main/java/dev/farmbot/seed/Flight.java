@@ -334,6 +334,19 @@ public final class Flight {
 				double hd = Math.hypot(lx - p.getX(), lz - p.getZ());
 				double above = p.getY() - (landing.getY() + 1);
 				Vec3 v = p.getDeltaMovement();
+				// something between me and the spot (a wall, a tower): get above it first
+				int pathTop = topAlong(ctx, p, lx, lz);
+				if (hd > 6 && p.getY() < pathTop + 5) {
+					yawTo(p, lx, lz);
+					p.setXRot(-35f);
+					if (ctx.tick() - lastRocket > 18 && v.length() < 1.2) {
+						rocket(ctx);
+					}
+					if (ctx.tick() % 40 == 0) {
+						Log.info("flight: climbing over " + pathTop + " on the way to the landing spot");
+					}
+					return Result.RUNNING;
+				}
 				if (ctx.tick() % 40 == 0) {
 					Log.info(String.format(java.util.Locale.ROOT, "flight: land spot=%s hd=%.1f above=%.1f v=%.2f vy=%.2f flying=%s pitch=%.0f",
 							landing.toShortString(), hd, above, v.length(), v.y, p.isFallFlying(), p.getXRot()));
@@ -457,6 +470,21 @@ public final class Flight {
 		}
 		double len = Math.max(20, Math.min(40, v.length() * 25));
 		return blockedAlong(ctx, p, v.normalize(), len);
+	}
+
+	/** Highest block top on the line from here to (x, z), loaded chunks only. */
+	private static int topAlong(BotContext ctx, LocalPlayer p, double x, double z) {
+		var level = ctx.level();
+		double dx = x - p.getX(), dz = z - p.getZ();
+		double len = Math.hypot(dx, dz);
+		int best = level.getMinY();
+		for (double i = 2; i < len - 4; i += 2) {
+			int bx = (int) Math.floor(p.getX() + dx / len * i), bz = (int) Math.floor(p.getZ() + dz / len * i);
+			if (level.hasChunk(bx >> 4, bz >> 4)) {
+				best = Math.max(best, level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz));
+			}
+		}
+		return best;
 	}
 
 	/** Something solid within 0.6 blocks under the feet. */
