@@ -1050,7 +1050,7 @@ class Session:
                 time.sleep(1.5)
                 again = self.rcon_cmd(f"execute if blocks {x1} {y1} {z1} {x2} {y2} {z2} {ref[0]} {ref[1]} {ref[2]} all")
                 if "Test passed" in again:
-                    self.log(f"  snapshot {name}: transient difference, identical on re-check")
+                    log(f"  snapshot {name}: transient difference, identical on re-check")
                     return
             # locate the differences (bounded): compare cell by cell
             diffs, t_end = [], now() + float(step.get("diff_seconds", 60))
