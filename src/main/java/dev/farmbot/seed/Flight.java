@@ -58,6 +58,8 @@ public final class Flight {
 	private BlockPos landing;
 	private int climbTo;
 	private BlockPos skySpot;
+	private BlockPos avoid;
+	private int restockMoves;
 	private long wallTurnUntil;
 	private float wallYaw;
 	/** Rockets ran out: land wherever possible (nearest safe ground in sight, no go-arounds). */
@@ -151,9 +153,18 @@ public final class Flight {
 					if (r == ShulkerSession.Result.RUNNING) {
 						return Result.RUNNING;
 					}
+					String why = restock.message();
 					restock = null;
 					if (r == ShulkerSession.Result.FAILED) {
-						return fail("taking rockets out of the shulker box failed");
+						if (why.startsWith("no free spot") && restockMoves < 3) {
+							restockMoves++;
+							avoid = p.blockPosition(); // no room for the box here: find another open spot first
+							skySpot = null;
+							Log.info("flight: no room for the rocket shulker here - moving");
+							phase(ctx, Phase.OPEN_SKY);
+							return Result.RUNNING;
+						}
+						return fail("taking rockets out of the shulker box failed: " + why);
 					}
 				}
 				int need = rocketsNeeded(dist);
@@ -169,14 +180,15 @@ public final class Flight {
 			}
 			case OPEN_SKY -> {
 				// never take off under a roof (inside a ship, a house, a cave): walk out to open sky first
-				boolean here = openSky(ctx, p.blockPosition()) && p.onGround();
+				boolean here = openSky(ctx, p.blockPosition()) && p.onGround()
+						&& (avoid == null || p.blockPosition().distSqr(avoid) > 16);
 				if (here && (fullFloor(ctx, p.blockPosition()) || skySpot != null && skySpot.equals(p.blockPosition()))) {
 					BaritoneBridge.cancelAll();
 					phase(ctx, Phase.RESTOCK);
 					return Result.RUNNING;
 				}
 				if (skySpot == null || ctx.tick() % 100 == 0) {
-					skySpot = findOpenSky(ctx, p.blockPosition());
+					skySpot = findOpenSky(ctx, p.blockPosition(), avoid);
 					if (skySpot == null) {
 						return inPhase > 20 * 10 ? fail("no open sky nearby to take off from") : Result.RUNNING;
 					}
@@ -526,7 +538,7 @@ public final class Flight {
 	}
 
 	/** The nearest standable spot under open sky within 24 blocks (tops of the heightmap), or null. */
-	private static BlockPos findOpenSky(BotContext ctx, BlockPos from) {
+	private static BlockPos findOpenSky(BotContext ctx, BlockPos from, BlockPos avoid) {
 		var level = ctx.level();
 		BlockPos best = null;
 		double bestD = Double.MAX_VALUE;
@@ -541,6 +553,9 @@ public final class Flight {
 					continue;
 				}
 				BlockPos feet = new BlockPos(x, top, z);
+				if (avoid != null && feet.distSqr(avoid) <= 16) {
+					continue;
+				}
 				BlockPos below = feet.below();
 				if (!level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)
 						|| !level.getBlockState(below).getFluidState().isEmpty() || !openSky(ctx, feet)) {
