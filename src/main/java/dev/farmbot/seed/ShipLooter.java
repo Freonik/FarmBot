@@ -277,8 +277,13 @@ final class ShipLooter {
 				} else {
 					List<ItemEntity> items = ctx.level().getEntitiesOfClass(ItemEntity.class, area.inflate(4),
 							e -> e.isAlive() && e.getItem().is(Items.DRAGON_HEAD));
-					if (!items.isEmpty() && items.get(0).onGround() && (!BaritoneBridge.isGoalActive() || ctx.tick() - lastIssue > 20 * 5)) {
-						BaritoneBridge.goNear(items.get(0).blockPosition(), 0);
+					if (!items.isEmpty() && (!BaritoneBridge.isGoalActive() || ctx.tick() - lastIssue > 20 * 4)) {
+						ItemEntity it = items.get(0);
+						if (ctx.tick() % 40 == 0) {
+							Log.info("ship: dragon head item at " + it.position() + " onGround=" + it.onGround());
+						}
+						// it lies where the head was (on the bow): step onto / next to that block
+						BaritoneBridge.goNear(it.blockPosition(), 1);
 						lastIssue = ctx.tick();
 					}
 				}
