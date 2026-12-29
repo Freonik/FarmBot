@@ -1,0 +1,59 @@
+{
+  "result": "FAIL",
+  "plan": [
+    {
+      "name": "protect",
+      "only": "S24",
+      "owner": false,
+      "exclude": ""
+    },
+    {
+      "name": "baseline",
+      "only": "S0",
+      "owner": false,
+      "exclude": "farmbot"
+    }
+  ],
+  "results": [
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 32.3,
+      "shard": "protect"
+    },
+    {
+      "id": "S24",
+      "name": "farm protection",
+      "status": "FAIL",
+      "reason": "structure 'zone' changed (blocks broken/placed/altered): Test failed; differing cells: not located in time",
+      "duration": 90.0,
+      "shard": "protect"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "protect"
+    },
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.8,
+      "shard": "baseline"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "baseline"
+    }
+  ]
+}
