@@ -4724,6 +4724,117 @@
           "min": 10
         }
       ]
+    },
+    {
+      "id": "EL5",
+      "name": "elytra: fly from the main island and land straight on the ship's deck",
+      "shard": "end",
+      "requires": [
+        "farmbot",
+        "baritone"
+      ],
+      "timeout": 600,
+      "steps": [
+        {
+          "rcon": "give ${BOT} minecraft:elytra[enchantments={\"minecraft:mending\":1,\"minecraft:unbreaking\":3}] 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:shulker_box[container=[{slot:0,item:{id:\"minecraft:firework_rocket\",count:64}},{slot:1,item:{id:\"minecraft:firework_rocket\",count:64}},{slot:2,item:{id:\"minecraft:firework_rocket\",count:64}}]] 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:end_stone 128"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:cooked_beef 16"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:diamond_sword 1"
+        },
+        {
+          "rcon": "give ${BOT} minecraft:totem_of_undying 2"
+        },
+        {
+          "mark": "m"
+        },
+        {
+          "chat": "seed 20261227"
+        },
+        {
+          "await_log": "Seed saved",
+          "timeout": 20,
+          "from": "m"
+        },
+        {
+          "chat": "endcities reset"
+        },
+        {
+          "rcon": "execute in minecraft:the_end run forceload add 1543 -361 1703 -201"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "rcon": "execute in minecraft:the_end run place structure minecraft:end_city 1623 61 -281",
+          "expect": "Generated structure"
+        },
+        {
+          "rcon": "execute in minecraft:the_end run forceload remove 1543 -361 1703 -201"
+        },
+        {
+          "rcon": "effect give ${BOT} minecraft:slow_falling 9 0 true"
+        },
+        {
+          "rcon": "execute in minecraft:the_end run tp ${BOT} 30 75 0"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "rcon": "kill @e[type=minecraft:ender_dragon]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "mark": "go"
+        },
+        {
+          "chat": "elytra"
+        },
+        {
+          "await_log": "Flying to the ship",
+          "timeout": 90,
+          "from": "go"
+        },
+        {
+          "await_log": "Landed on the ship - getting the elytra",
+          "timeout": 300,
+          "from": "go"
+        },
+        {
+          "await_log": "FARMBOT_EVENT TASK_DONE elytra Done: 1 ship, 1 elytra, ",
+          "timeout": 200,
+          "from": "go"
+        },
+        {
+          "forbid_log": "FARMBOT_EVENT DEATH",
+          "from": "go"
+        },
+        {
+          "forbid_log": "elytra: phase CLIMB",
+          "from": "go",
+          "_doc": "no pillar from below"
+        },
+        {
+          "chat": "stop"
+        },
+        {
+          "rcon": "execute in minecraft:overworld run tp ${BOT} ${X} ${Y} ${Z}"
+        },
+        {
+          "wait": 3
+        }
+      ]
     }
   ]
 }

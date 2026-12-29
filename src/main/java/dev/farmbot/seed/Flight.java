@@ -69,10 +69,21 @@ public final class Flight {
 	private String message = "";
 
 	public Flight(int targetX, int targetZ, int cruiseY) {
+		this(targetX, targetZ, cruiseY, null);
+	}
+
+	/**
+	 * @param fixedLanding when it returns a spot, land exactly there (e.g. a ship's deck) instead of
+	 *                     searching open ground; null (or a null spot) falls back to the open-ground search
+	 */
+	public Flight(int targetX, int targetZ, int cruiseY, java.util.function.Supplier<BlockPos> fixedLanding) {
 		this.tx = targetX;
 		this.tz = targetZ;
 		this.cruiseY = cruiseY;
+		this.fixedLanding = fixedLanding;
 	}
+
+	private final java.util.function.Supplier<BlockPos> fixedLanding;
 
 	public String message() {
 		return message;
@@ -322,7 +333,10 @@ public final class Flight {
 					return Result.RUNNING;
 				}
 				if (landing == null || ctx.tick() % 20 == 0) {
-					BlockPos l = findLanding(ctx);
+					BlockPos l = fixedLanding != null && !outOfRockets ? fixedLanding.get() : null;
+					if (l == null) {
+						l = findLanding(ctx);
+					}
 					if (l != null) {
 						landing = l;
 						orbit = orbitFor(ctx.level(), l);

@@ -285,8 +285,12 @@ public final class ElytraTask extends WorkTask {
 				if (!flown && d > 150 && Flight.cannotFly(p, d) == null) {
 					flown = true; // one flight; the rest is walked
 					BaritoneBridge.cancelAll();
-					flight = new Flight(city.x(), city.z(), Math.max(170, city.maxY() + 25));
-					ctx.chat().notifyOwners("Flying to the city (" + (int) d + "m)");
+					// straight onto the ship's open deck (found once its chunks are loaded), not next to the city
+					flight = new Flight(city.shipX(), city.shipZ(), Math.max(170, city.maxY() + 25), () -> {
+						BlockPos dk = findDeck(ctx);
+						return dk == null ? null : dk.below();
+					});
+					ctx.chat().notifyOwners("Flying to the ship (" + (int) d + "m)");
 					phase(ctx, Phase.FLY);
 					return TaskStatus.RUNNING;
 				}
@@ -315,7 +319,13 @@ public final class ElytraTask extends WorkTask {
 						ctx.chat().notifyOwners("Flight done, " + flight.message());
 						resetProgress();
 						lastIssue = 0;
-						phase(ctx, Phase.TRAVEL);
+						if (insideShip(p.blockPosition()) && p.onGround()) {
+							ctx.chat().notifyOwners("Landed on the ship - getting the elytra");
+							looter = new ShipLooter(city);
+							phase(ctx, Phase.LOOT);
+						} else {
+							phase(ctx, Phase.TRAVEL); // missed the deck: walk / climb the rest
+						}
 					}
 					case FAILED -> {
 						return TaskStatus.failed("flight failed: " + flight.message());
