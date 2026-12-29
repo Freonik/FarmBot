@@ -169,7 +169,8 @@ public final class Flight {
 			}
 			case OPEN_SKY -> {
 				// never take off under a roof (inside a ship, a house, a cave): walk out to open sky first
-				if (openSky(ctx, p.blockPosition()) && p.onGround() && fullFloor(ctx, p.blockPosition())) {
+				boolean here = openSky(ctx, p.blockPosition()) && p.onGround();
+				if (here && (fullFloor(ctx, p.blockPosition()) || skySpot != null && skySpot.equals(p.blockPosition()))) {
 					BaritoneBridge.cancelAll();
 					phase(ctx, Phase.RESTOCK);
 					return Result.RUNNING;
@@ -542,10 +543,11 @@ public final class Flight {
 				BlockPos feet = new BlockPos(x, top, z);
 				BlockPos below = feet.below();
 				if (!level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)
-						|| !level.getBlockState(below).getFluidState().isEmpty() || !openSky(ctx, feet) || !fullFloor(ctx, feet)) {
+						|| !level.getBlockState(below).getFluidState().isEmpty() || !openSky(ctx, feet)) {
 					continue;
 				}
-				double d = feet.distSqr(from);
+				// a 5x5 floor (room for a shulker box, no ledge) counts as 24 blocks closer
+				double d = Math.sqrt(feet.distSqr(from)) - (fullFloor(ctx, feet) ? 24 : 0);
 				if (d < bestD) {
 					bestD = d;
 					best = feet;
