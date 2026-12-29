@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 final class ShipLooter {
 	enum Result { RUNNING, DONE, FAILED }
 
-	private enum Phase { FIND_FRAME, GO_FRAME, HIT_FRAME, PICKUP, NEXT_CHEST, GO_CHEST, OPEN_CHEST, TAKE, CLOSE, HEAD_GO, HEAD_BREAK, HEAD_PICKUP }
+	private enum Phase { FIND_FRAME, GO_FRAME, HIT_FRAME, PICKUP, NEXT_CHEST, GO_CHEST, OPEN_CHEST, TAKE, CLOSE, HEAD_GO, HEAD_SUPPORT, HEAD_BREAK, HEAD_PICKUP }
 
 	private static final int STEP_TIMEOUT = 20 * 60;
 
@@ -237,8 +237,8 @@ final class ShipLooter {
 				} else if (p.isWithinBlockInteractionRange(head, -0.5) && p.onGround() && !BaritoneBridge.isPathing()) {
 					BaritoneBridge.cancelAll();
 					headsBefore = InventoryUtil.count(p, Set.of(Items.DRAGON_HEAD));
-					Log.info("ship: at the dragon head, breaking it (I am at " + p.blockPosition().toShortString() + ")");
-					phase(ctx, Phase.HEAD_BREAK);
+					Log.info("ship: at the dragon head (I am at " + p.blockPosition().toShortString() + ")");
+					phase(ctx, Phase.HEAD_SUPPORT);
 				} else if (inPhase > STEP_TIMEOUT) {
 					Log.warn("ship: could not reach the dragon head at " + head.toShortString());
 					head = null;
@@ -246,6 +246,25 @@ final class ShipLooter {
 				} else if (!BaritoneBridge.isGoalActive() || ctx.tick() - lastIssue > 20 * 20) {
 					BaritoneBridge.goAdjacent(head);
 					lastIssue = ctx.tick();
+				}
+			}
+			case HEAD_SUPPORT -> {
+				// the head sits on the bow over open air: put a block under it first, or its drop falls off the ship
+				BlockPos under = head.below();
+				if (!ctx.level().getBlockState(under).getCollisionShape(ctx.level(), under).isEmpty()) {
+					phase(ctx, Phase.HEAD_BREAK);
+				} else if (inPhase > 20 * 4) {
+					Log.warn("ship: could not put a block under the dragon head - breaking it anyway");
+					phase(ctx, Phase.HEAD_BREAK);
+				} else if (inPhase % 10 == 1) {
+					int slot = InventoryUtil.find(p, st -> BaritoneBridge.throwawayItems().contains(st.getItem()));
+					if (slot < 0) {
+						phase(ctx, Phase.HEAD_BREAK);
+					} else if (InventoryUtil.select(ctx.mc(), p, slot) >= 0) {
+						Look.at(p, Vec3.atCenterOf(under));
+						ctx.mc().gameMode.useItemOn(p, InteractionHand.MAIN_HAND,
+								new BlockHitResult(Vec3.atCenterOf(head).add(0, -0.25, 0), Direction.DOWN, head, false));
+					}
 				}
 			}
 			case HEAD_BREAK -> {

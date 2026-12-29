@@ -336,7 +336,7 @@ public final class Flight {
 				Vec3 v = p.getDeltaMovement();
 				// something between me and the spot (a wall, a tower): get above it first
 				int pathTop = topAlong(ctx, p, lx, lz);
-				if (hd > 6 && p.getY() < pathTop + 5) {
+				if (hd > 6 && pathTop > landing.getY() + 3 && p.getY() < pathTop + 5) {
 					yawTo(p, lx, lz);
 					p.setXRot(-35f);
 					if (ctx.tick() - lastRocket > 18 && v.length() < 1.2) {
