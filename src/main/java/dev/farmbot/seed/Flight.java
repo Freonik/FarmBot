@@ -286,8 +286,16 @@ public final class Flight {
 				}
 			}
 			case LAND -> {
-				if (p.onGround() || !p.isFallFlying() && p.getDeltaMovement().y > -0.1 && inPhase > 10) {
+				if (p.onGround()) {
 					phase(ctx, Phase.UNEQUIP);
+					return Result.RUNNING;
+				}
+				if (!p.isFallFlying()) {
+					// knocked out of the glide in the air (a bump, a wall): open the elytra again at once, never "land" mid-air
+					if (p.getDeltaMovement().y < 0.05 && p.tryToStartFallFlying()) {
+						p.connection.send(new ServerboundPlayerCommandPacket(p, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
+						Log.info("flight: re-opened the elytra while landing at " + p.blockPosition().toShortString());
+					}
 					return Result.RUNNING;
 				}
 				if (landing == null || ctx.tick() % 20 == 0) {
@@ -368,6 +376,10 @@ public final class Flight {
 				}
 			}
 			case UNEQUIP -> {
+				if (!p.onGround()) {
+					phase(ctx, Phase.TAKEOFF); // not on solid ground after all: keep the elytra, fly on
+					return Result.RUNNING;
+				}
 				active = false;
 				ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
 				if (!chest.is(Items.ELYTRA) || InventoryUtil.freeSlots(p) == 0) {
