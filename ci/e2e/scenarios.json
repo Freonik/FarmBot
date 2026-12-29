@@ -2866,6 +2866,10 @@
       "_doc": "Proves the block-protection guard (an optional mixin) really works, using FarmBot's test-only commands (-Dfarmbot.e2e=true). Only `!fb debug zone` (radius 6, owner raid) at the origin - no setraidspot, whose persistent 32-block zone would also cover the control blocks (S24b tests setraidspot); inside the zone `debug break` and `debug place` must be refused (DEBUG_BREAK/DEBUG_PLACE result=blocked, RAID_PROTECT_BLOCKED) and the blocks stay unchanged (execute if block + snapshot); outside the zone (control, 10 blocks away) the same commands really break and place.",
       "steps": [
         {
+          "rcon": "fill ${X-6} ${Y-1} ${Z-6} ${X+12} ${Y-1} ${Z+6} minecraft:stone",
+          "_doc": "grass under a placed block turns to dirt on a random tick: a stone floor keeps the snapshot stable"
+        },
+        {
           "rcon": "setblock ${X+2} ${Y} ${Z} minecraft:stone"
         },
         {
