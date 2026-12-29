@@ -61,6 +61,12 @@ final class ShipLooter {
 		this.area = new AABB(city.minX(), city.minY(), city.minZ(), city.maxX() + 1, city.maxY() + 1, city.maxZ() + 1).inflate(3);
 	}
 
+	/** After a pause (a fight, eating): the current step's timers start again. */
+	void resume(BotContext ctx) {
+		phaseStart = ctx.tick();
+		lastIssue = 0;
+	}
+
 	String message() {
 		return message;
 	}
@@ -95,7 +101,8 @@ final class ShipLooter {
 				} else if (!droppedElytra(ctx).isEmpty()) {
 					elytraBefore = InventoryUtil.count(p, Set.of(Items.ELYTRA));
 					phase(ctx, Phase.PICKUP);
-				} else if (inPhase > 20 * 10) {
+				} else if (inPhase > 20 * 30 && !ctx.level().getEntitiesOfClass(ItemFrame.class, area, f -> f.isAlive()).isEmpty()
+						|| inPhase > 20 * 60) {
 					message = "no elytra on this ship (already taken?)";
 					phase(ctx, Phase.NEXT_CHEST);
 				}

@@ -538,6 +538,10 @@ public final class ElytraTask extends WorkTask {
 	@Override
 	protected void onResume(BotContext ctx) {
 		lastIssue = 0;
+		if (looter != null) {
+			looter.resume(ctx);
+		}
+		resetProgress();
 	}
 
 	@Override
