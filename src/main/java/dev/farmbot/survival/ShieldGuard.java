@@ -45,7 +45,7 @@ public final class ShieldGuard {
 		if (!ctx.level().getEntitiesOfClass(Shulker.class, around, e -> e.isAlive()).isEmpty()) {
 			lastShulker = ctx.tick();
 		}
-		ShulkerBullet bullet = ctx.level().getEntitiesOfClass(ShulkerBullet.class, p.getBoundingBox().inflate(8), e -> e.isAlive())
+		ShulkerBullet bullet = ctx.level().getEntitiesOfClass(ShulkerBullet.class, p.getBoundingBox().inflate(8), e -> e.isAlive() && p.hasLineOfSight(e))
 				.stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(p))).orElse(null);
 		if (bullet != null) {
 			lastBullet = ctx.tick();
