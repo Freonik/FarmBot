@@ -4906,7 +4906,7 @@
   {
    "id": "GUI1",
    "name": "gui: the FarmBot menu opens (both pages) without errors",
-   "shard": "baseline",
+   "shard": "shulker",
    "requires": [
     "farmbot"
    ],
