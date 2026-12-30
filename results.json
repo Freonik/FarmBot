@@ -1,0 +1,59 @@
+{
+  "result": "PASS",
+  "plan": [
+    {
+      "name": "shulker",
+      "only": "GUI1",
+      "owner": false,
+      "exclude": ""
+    },
+    {
+      "name": "baseline",
+      "only": "S0",
+      "owner": false,
+      "exclude": "farmbot"
+    }
+  ],
+  "results": [
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.2,
+      "shard": "shulker"
+    },
+    {
+      "id": "GUI1",
+      "name": "gui: the FarmBot menu opens (both pages) without errors",
+      "status": "PASS",
+      "reason": "",
+      "duration": 13.3,
+      "shard": "shulker"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "shulker"
+    },
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.1,
+      "shard": "baseline"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "baseline"
+    }
+  ]
+}

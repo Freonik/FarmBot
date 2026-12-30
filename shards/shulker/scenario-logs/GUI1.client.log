@@ -1,0 +1,34 @@
+[16:49:01] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[16:49:01] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[16:49:01] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[16:49:01] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[16:49:01] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[16:49:01] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[16:49:01] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[16:49:01] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[16:49:01] [Render thread/INFO]: Command from console: setmobspot clear
+[16:49:01] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[16:49:01] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[16:49:01] [Render thread/INFO]: Command from console: setmobchest clear
+[16:49:01] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[16:49:01] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[16:49:04] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:49:04] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:49:04] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:49:04] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:49:04] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[16:49:04] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[16:49:04] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[16:49:04] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[16:49:04] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 60ms
+[16:49:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[16:49:05] [Render thread/INFO]: Command from console: sethome
+[16:49:05] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[16:49:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[16:49:10] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb gui
+[16:49:10] [Render thread/INFO]: FarmBot reply [console]: Opening the FarmBot menu
+[16:49:10] [Render thread/INFO]: [System] [CHAT] [FarmBot] Opening the FarmBot menu
+[16:49:14] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[16:49:14] [Render thread/INFO]: Command from console: stop
+[16:49:14] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[16:49:14] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

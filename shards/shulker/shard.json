@@ -1,0 +1,6 @@
+{
+  "name": "shulker",
+  "only": "GUI1",
+  "owner": false,
+  "exclude": ""
+}
