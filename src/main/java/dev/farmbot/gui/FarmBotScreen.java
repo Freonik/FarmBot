@@ -27,14 +27,14 @@ public final class FarmBotScreen extends Screen {
 			new Task("Elytra", "elytra", "5 min 5000", "elytra [ships] [min <distance from 0 0>]"),
 			new Task("Fly", "fly", "0 0", "fly <x> <z>"),
 			new Task("Raid", "raid", "", "raid [raids | <minutes>m]"),
-			new Task("Mob farm", "mobfarm", "", "mobfarm [minutes | <item> <count>]"),
+			new Task("Mobs", "mobfarm", "", "mobfarm [minutes | <item> <count>]"),
 			new Task("Breeze", "breeze", "", "breeze [rods]"),
 			new Task("XP", "xp", "30", "xp <levels> [ores|mobfarm|auto]"),
 			new Task("Craft", "craft", "", "craft <item> [count]"),
 			new Task("Smelt", "smelt", "all", "smelt [item|all] [count]"),
 			new Task("Give", "give", "all", "give <item|all> [count] - trade to you"),
 			new Task("Follow", "follow", "Freonik", "follow <player>"),
-			new Task("End cities", "endcities", "5", "endcities [n] - list the nearest"));
+			new Task("Cities", "endcities", "5", "endcities [n] - list the nearest"));
 
 	private static final List<String[]> QUICK = List.of(
 			new String[] {"Stop", "stop"}, new String[] {"Pause", "pause"}, new String[] {"Resume", "resume"},
@@ -94,7 +94,7 @@ public final class FarmBotScreen extends Screen {
 		// as few columns as fit between the page buttons and the quick actions
 		int avail = qy - 4 - top;
 		int cols = 2;
-		while (cols < 4 && (TASKS.size() + cols - 1) / cols * rowH > avail) {
+		while (cols < 4 && (TASKS.size() + cols - 1) / cols * rowH > avail + 6) {
 			cols++;
 		}
 		int perCol = (TASKS.size() + cols - 1) / cols;
@@ -108,7 +108,8 @@ public final class FarmBotScreen extends Screen {
 			EditBox box = new EditBox(font, x + labelW + 2, y, colW - labelW - 2, 18, Component.literal(t.help()));
 			box.setMaxLength(120);
 			box.setValue(ARGS.getOrDefault(t.cmd(), t.args()));
-			box.setHint(Component.literal(t.help()));
+			String hint = t.help().startsWith(t.cmd()) ? t.help().substring(t.cmd().length()).trim() : t.help();
+			box.setHint(Component.literal(hint));
 			box.setTooltip(Tooltip.create(Component.literal(t.help())));
 			box.setResponder(v -> ARGS.put(t.cmd(), v));
 			addRenderableWidget(Button.builder(Component.literal(t.label()), b -> run((t.cmd() + " " + box.getValue()).trim()))
