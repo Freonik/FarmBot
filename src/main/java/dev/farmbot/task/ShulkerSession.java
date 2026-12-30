@@ -71,6 +71,17 @@ public final class ShulkerSession {
 		this.takeLimit = takeLimit;
 	}
 
+	private int probeIndex = -1;
+
+	/**
+	 * TAKE from a box whose contents the client cannot see (servers that strip the contents from
+	 * shulker items): the n-th such box in the inventory is placed and opened to look inside.
+	 */
+	public ShulkerSession probe(int n) {
+		this.probeIndex = n;
+		return this;
+	}
+
 	/** Stacks moved (in for FILL, out for TAKE). */
 	public int moved() {
 		return moved;
@@ -110,7 +121,8 @@ public final class ShulkerSession {
 		long inPhase = ctx.tick() - phaseStart;
 		switch (phase) {
 			case SELECT -> {
-				int slot = mode == Mode.FILL ? Shulkers.forFill(p) : Shulkers.holding(p, wanted);
+				int slot = probeIndex >= 0 ? Shulkers.unseen(p, probeIndex)
+						: mode == Mode.FILL ? Shulkers.forFill(p) : Shulkers.holding(p, wanted);
 				if (slot < 0) {
 					return fail(ctx, mode == Mode.FILL ? "no shulker box with free room" : "no shulker box holds what I need");
 				}
@@ -127,7 +139,8 @@ public final class ShulkerSession {
 				ItemStack inHand = p.getMainHandItem();
 				// the box in hand must be a right one (forFill/holding choose by contents)
 				boolean right = hb >= 0 && Shulkers.isShulker(inHand) && inHand.getCount() == 1
-						&& (mode == Mode.FILL ? Shulkers.used(inHand) < Shulkers.SLOTS : Shulkers.contains(inHand, wanted));
+						&& (probeIndex >= 0 ? Shulkers.used(inHand) == 0
+								: mode == Mode.FILL ? Shulkers.used(inHand) < Shulkers.SLOTS : Shulkers.contains(inHand, wanted));
 				if (right) {
 					shulkersBefore = Shulkers.count(p);
 					phase(ctx, Phase.PLACE_AIM);

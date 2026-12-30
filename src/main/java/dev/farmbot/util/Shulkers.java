@@ -93,6 +93,33 @@ public final class Shulkers {
 		return best;
 	}
 
+	/** Boxes that look empty: really empty, or the server hides their contents. */
+	public static int unseenCount(LocalPlayer p) {
+		int n = 0;
+		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
+			ItemStack s = InventoryUtil.get(p, i);
+			if (isShulker(s) && s.getCount() == 1 && used(s) == 0) {
+				n++;
+			}
+		}
+		return n;
+	}
+
+	/** The n-th box that looks empty (the last one when there are fewer), or -1. */
+	public static int unseen(LocalPlayer p, int n) {
+		int last = -1, k = 0;
+		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {
+			ItemStack s = InventoryUtil.get(p, i);
+			if (isShulker(s) && s.getCount() == 1 && used(s) == 0) {
+				if (k++ == n) {
+					return i;
+				}
+				last = i;
+			}
+		}
+		return last;
+	}
+
 	/** A shulker holding an item that passes {@code test}, or -1. */
 	public static int holding(LocalPlayer p, Predicate<ItemStack> test) {
 		for (int i = 0; i < InventoryUtil.MAIN_SIZE; i++) {

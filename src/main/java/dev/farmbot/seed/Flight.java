@@ -124,7 +124,8 @@ public final class Flight {
 
 	/** How far the rockets carried (inventory + shulker boxes) can fly. */
 	public static double range(LocalPlayer p) {
-		return Math.max(0, (rocketsAvailable(p) - 12) * BLOCKS_PER_ROCKET);
+		int boxes = Shulkers.unseenCount(p); // may hold rockets the server does not show
+		return Math.max(0, (rocketsAvailable(p) - 12) * BLOCKS_PER_ROCKET) + (boxes > 0 ? 3000 : 0);
 	}
 
 	public static int rocketsNeeded(double distance) {
@@ -156,6 +157,9 @@ public final class Flight {
 		}
 		int need = rocketsNeeded(distance);
 		int have = rocketsAvailable(p);
+		if (have < need && Shulkers.unseenCount(p) > 0) {
+			return null; // contents hidden by the server: the restock opens the boxes and looks
+		}
 		return have < need ? "only " + have + " rockets, " + need + " needed" : null;
 	}
 
@@ -203,7 +207,10 @@ public final class Flight {
 							phase(ctx, Phase.OPEN_SKY);
 							return Result.RUNNING;
 						}
-						return fail("taking rockets out of the shulker box failed: " + why);
+						if (probes == 0) {
+							return fail("taking rockets out of the shulker box failed: " + why);
+						}
+						Log.info("flight: shulker box " + probes + ": " + why);
 					}
 				}
 				int need = rocketsNeeded(dist);
@@ -218,6 +225,14 @@ public final class Flight {
 				if (inInv < need && InventoryUtil.freeSlots(p) > 0 && Shulkers.holding(p, ROCKET) >= 0) {
 					BaritoneBridge.cancelAll();
 					restock = new ShulkerSession(ShulkerSession.Mode.TAKE, ROCKET, Math.max(1, (need - inInv + 63) / 64));
+					return Result.RUNNING;
+				}
+				if (inInv < need && InventoryUtil.freeSlots(p) > 0 && probes < Shulkers.unseenCount(p) && probes < 6) {
+					// boxes that look empty: the server may hide shulker contents - open them and look
+					BaritoneBridge.cancelAll();
+					Log.info("flight: only " + inInv + " rockets known - looking inside shulker box " + (probes + 1));
+					restock = new ShulkerSession(ShulkerSession.Mode.TAKE, ROCKET, Math.max(1, (need - inInv + 63) / 64)).probe(probes);
+					probes++;
 					return Result.RUNNING;
 				}
 				if (inInv < need) {
@@ -511,6 +526,7 @@ public final class Flight {
 	}
 
 	private int landRockets;
+	private int probes;
 	private long deckAt = -1000;
 	private BlockPos deckCache;
 
