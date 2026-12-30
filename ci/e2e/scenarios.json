@@ -4932,9 +4932,6 @@
     {
      "forbid_log": "(?i)exception|crash",
      "from": "g"
-    },
-    {
-     "rcon": "say done"
     }
    ]
   }

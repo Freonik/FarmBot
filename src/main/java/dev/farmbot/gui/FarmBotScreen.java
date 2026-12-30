@@ -68,42 +68,52 @@ public final class FarmBotScreen extends Screen {
 	protected void init() {
 		int cx = width / 2;
 		addRenderableWidget(Button.builder(Component.literal(settingsPage ? "Tasks" : "[Tasks]"), b -> page(false))
-				.bounds(cx - 102, 18, 100, 20).build());
+				.bounds(cx - 102, 18, 100, 18).build());
 		addRenderableWidget(Button.builder(Component.literal(settingsPage ? "[Settings]" : "Settings"), b -> page(true))
-				.bounds(cx + 2, 18, 100, 20).build());
+				.bounds(cx + 2, 18, 100, 18).build());
 		if (settingsPage) {
 			initSettings(cx);
 		} else {
 			initTasks(cx);
 		}
-		addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose()).bounds(cx - 50, height - 24, 100, 20).build());
+		addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose()).bounds(cx - 50, height - 22, 100, 18).build());
 	}
 
 	private void initTasks(int cx) {
-		int perCol = (TASKS.size() + 1) / 2;
-		int rowH = 22, top = 44;
-		int colW = 250;
+		int rowH = 20, top = 42;
+		// quick actions just above the Close button
+		int qw = 52, perRow = Math.max(1, Math.min(QUICK.size(), (width - 12) / (qw + 4)));
+		int qRows = (QUICK.size() + perRow - 1) / perRow;
+		int qy = height - 26 - 10 - qRows * rowH;
+		for (int i = 0; i < QUICK.size(); i++) {
+			String[] q = QUICK.get(i);
+			int inRow = Math.min(perRow, QUICK.size() - (i / perRow) * perRow);
+			int x = cx - (inRow * (qw + 4)) / 2 + (i % perRow) * (qw + 4), y = qy + (i / perRow) * rowH;
+			addRenderableWidget(Button.builder(Component.literal(q[0]), b -> run(q[1])).bounds(x, y, qw, 18).build());
+		}
+		// as few columns as fit between the page buttons and the quick actions
+		int avail = qy - 4 - top;
+		int cols = 2;
+		while (cols < 4 && (TASKS.size() + cols - 1) / cols * rowH > avail) {
+			cols++;
+		}
+		int perCol = (TASKS.size() + cols - 1) / cols;
+		int colW = Math.min(250, (width - 8) / cols - 4);
+		int labelW = Math.min(72, Math.max(44, colW * 2 / 5));
+		int left = cx - (cols * (colW + 4)) / 2;
 		for (int i = 0; i < TASKS.size(); i++) {
 			Task t = TASKS.get(i);
 			int col = i / perCol, row = i % perCol;
-			int x = cx - colW - 4 + col * (colW + 8), y = top + row * rowH;
-			EditBox box = new EditBox(font, x + 74, y, colW - 76, 20, Component.literal(t.help()));
+			int x = left + col * (colW + 4), y = top + row * rowH;
+			EditBox box = new EditBox(font, x + labelW + 2, y, colW - labelW - 2, 18, Component.literal(t.help()));
 			box.setMaxLength(120);
 			box.setValue(ARGS.getOrDefault(t.cmd(), t.args()));
 			box.setHint(Component.literal(t.help()));
 			box.setTooltip(Tooltip.create(Component.literal(t.help())));
 			box.setResponder(v -> ARGS.put(t.cmd(), v));
 			addRenderableWidget(Button.builder(Component.literal(t.label()), b -> run((t.cmd() + " " + box.getValue()).trim()))
-					.bounds(x, y, 72, 20).tooltip(Component.literal(t.help())).build());
+					.bounds(x, y, labelW, 18).tooltip(Component.literal(t.help())).build());
 			addRenderableWidget(box);
-		}
-		int qy = top + perCol * rowH + 8;
-		int qw = 58, perRow = Math.max(1, Math.min(QUICK.size(), (width - 20) / (qw + 4)));
-		for (int i = 0; i < QUICK.size(); i++) {
-			String[] q = QUICK.get(i);
-			int inRow = Math.min(perRow, QUICK.size() - (i / perRow) * perRow);
-			int x = cx - (inRow * (qw + 4)) / 2 + (i % perRow) * (qw + 4), y = qy + (i / perRow) * 22;
-			addRenderableWidget(Button.builder(Component.literal(q[0]), b -> run(q[1])).bounds(x, y, qw, 20).build());
 		}
 	}
 
@@ -112,11 +122,11 @@ public final class FarmBotScreen extends Screen {
 		for (int i = 0; i < TOGGLES.size(); i++) {
 			String[] t = TOGGLES.get(i);
 			int col = i / perCol, row = i % perCol;
-			int x = cx - 154 + col * 158, y = 44 + row * 22;
+			int x = cx - 154 + col * 158, y = 42 + row * 21;
 			addRenderableWidget(Button.builder(toggleLabel(t), b -> {
 				flip(t[0]);
 				b.setMessage(toggleLabel(t));
-			}).bounds(x, y, 150, 20).build());
+			}).bounds(x, y, 150, 19).build());
 		}
 	}
 
@@ -158,7 +168,7 @@ public final class FarmBotScreen extends Screen {
 		super.extractRenderState(g);
 		g.text(font, "FarmBot", width / 2 - font.width("FarmBot") / 2, 6, 0xFF7CFC00, true);
 		if (!status.isEmpty()) {
-			g.text(font, status, width / 2 - font.width(status) / 2, height - 36, 0xFFFFFFFF, true);
+			g.text(font, status, width / 2 - font.width(status) / 2, height - 33, 0xFFFFFFFF, true);
 		}
 	}
 
