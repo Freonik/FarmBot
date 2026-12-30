@@ -1,0 +1,6 @@
+{
+  "name": "owner",
+  "only": "S7,S8,S15,S17",
+  "owner": true,
+  "exclude": ""
+}

@@ -1,0 +1,189 @@
+[17:02:44] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[17:02:44] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[17:02:44] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[17:02:44] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[17:02:44] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[17:02:44] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[17:02:44] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[17:02:44] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[17:02:44] [Render thread/INFO]: Command from console: setmobspot clear
+[17:02:44] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[17:02:44] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[17:02:44] [Render thread/INFO]: Command from console: setmobchest clear
+[17:02:44] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[17:02:44] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[17:02:48] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[17:02:48] [Render thread/INFO]: Command from console: sethome
+[17:02:48] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[17:02:48] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[17:02:55] [Render thread/INFO]: totem: moved a totem into the offhand
+[17:02:56] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb seed 20261227
+[17:02:56] [Render thread/INFO]: FarmBot reply [console]: Seed saved
+[17:02:56] [Render thread/INFO]: [System] [CHAT] [FarmBot] Seed saved
+[17:02:56] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb endcities reset
+[17:02:56] [Render thread/INFO]: FarmBot reply [console]: Forgot 1 visited End Cities
+[17:02:56] [Render thread/INFO]: [System] [CHAT] [FarmBot] Forgot 1 visited End Cities
+[17:03:12] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:03:12] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:03:12] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:03:12] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:03:12] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[17:03:12] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saved region successfully
+[17:03:12] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[17:03:12] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saved region successfully
+[17:03:12] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 10ms
+[17:03:22] [Render thread/INFO]: [STDOUT]: Baritone world data dir: /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256
+[17:03:22] [baritone-pool-1/INFO]: [STDOUT]: Loading region 0,0 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:03:22] [baritone-pool-1/INFO]: [STDOUT]: Loaded region successfully in 20ms
+[17:03:22] [baritone-pool-1/INFO]: [STDOUT]: Loading region 0,-1 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:03:22] [baritone-pool-1/INFO]: [STDOUT]: Loaded region successfully in 31ms
+[17:03:22] [baritone-pool-1/INFO]: [STDOUT]: Loading region -1,0 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:03:22] [baritone-pool-1/INFO]: [STDOUT]: Loaded region successfully in 8ms
+[17:03:22] [baritone-pool-1/INFO]: [STDOUT]: Loading region -1,-1 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:03:22] [baritone-pool-1/INFO]: [STDOUT]: Loaded region successfully in 3ms
+[17:03:27] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:03:27] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:03:27] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:03:27] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:03:27] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[17:03:27] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[17:03:27] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saved region successfully
+[17:03:27] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saved region successfully
+[17:03:27] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 31ms
+[17:03:36] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb elytra
+[17:03:36] [Render thread/INFO]: Command from console: elytra
+[17:03:36] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED elytra
+[17:03:36] [Render thread/INFO]: elytra: phase COMPUTE
+[17:03:36] [Render thread/INFO]: FarmBot reply [console]: Started: elytra
+[17:03:36] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: elytra
+[17:03:36] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[17:03:36] [Render thread/INFO]: FarmBot notice: Going to the End City ship at 1622 120 -377 (1636m)
+[17:03:36] [Render thread/INFO]: [System] [CHAT] [FarmBot] Going to the End City ship at 1622 120 -377 (1636m)
+[17:03:36] [Render thread/INFO]: elytra: phase TRAVEL
+[17:03:36] [Render thread/INFO]: FarmBot notice: Flying to the ship (1627m)
+[17:03:36] [Render thread/INFO]: [System] [CHAT] [FarmBot] Flying to the ship (1627m)
+[17:03:36] [Render thread/INFO]: elytra: phase FLY
+[17:03:36] [Render thread/INFO]: flight: RESTOCK
+[17:03:41] [Render thread/INFO]: shulker: took 1 stack out of a shulker box
+[17:03:41] [Render thread/INFO]: flight: EQUIP
+[17:03:41] [Render thread/INFO]: flight: equip try: chest=minecraft:air slot 0=minecraft:elytra carried=minecraft:air menu=InventoryMenu
+[17:03:41] [Render thread/INFO]: flight: TAKEOFF
+[17:03:42] [Render thread/INFO]: flight: CLIMB
+[17:03:45] [Render thread/INFO]: flight: CRUISE
+[17:03:57] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:03:57] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:03:57] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:03:57] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:03:57] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saved region successfully
+[17:03:57] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[17:03:57] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[17:03:57] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saved region successfully
+[17:03:57] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 28ms
+[17:03:58] [baritone-pool-1/INFO]: [STDOUT]: Loading region 1,-1 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:03:59] [baritone-pool-1/INFO]: [STDOUT]: Loaded region successfully in 36ms
+[17:04:15] [baritone-pool-1/INFO]: [STDOUT]: Loading region 2,-1 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:04:15] [baritone-pool-1/INFO]: [STDOUT]: Loaded region successfully in 29ms
+[17:04:27] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region 2,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:04:27] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:04:27] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region 1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:04:27] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[17:04:27] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saved region successfully
+[17:04:27] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[17:04:27] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 3 regions took 67ms
+[17:04:32] [baritone-pool-1/INFO]: [STDOUT]: Loading region 3,-1 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:04:32] [baritone-pool-1/INFO]: [STDOUT]: Loaded region successfully in 16ms
+[17:04:34] [Render thread/INFO]: flight: LAND
+[17:04:35] [Render thread/INFO]: flight: land orbit=6 spot=1617, 125, -378 hd=68.2 above=40.7 v=1.70 vy=-0.23 flying=true pitch=8
+[17:04:37] [Render thread/INFO]: flight: land orbit=6 spot=1617, 125, -378 hd=6.9 above=23.8 v=1.51 vy=-0.24 flying=true pitch=22
+[17:04:39] [Render thread/INFO]: flight: land orbit=6 spot=1617, 125, -378 hd=5.8 above=22.8 v=1.49 vy=-0.45 flying=true pitch=22
+[17:04:40] [Render thread/INFO]: flight: wall ahead while landing at 1611, 132, -388, turning
+[17:04:42] [Render thread/INFO]: flight: wall ahead while landing at 1610, 129, -374, turning
+[17:04:42] [Render thread/INFO]: flight: touched down after 8 s of landing, 2 rockets used landing
+[17:04:42] [Render thread/INFO]: flight: UNEQUIP
+[17:04:43] [Render thread/INFO]: FarmBot notice: Flight done, landed at 1621, 128, -376
+[17:04:43] [Render thread/INFO]: [System] [CHAT] [FarmBot] Flight done, landed at 1621, 128, -376
+[17:04:43] [Render thread/INFO]: FarmBot notice: Landed on the ship - getting the elytra
+[17:04:43] [Render thread/INFO]: [System] [CHAT] [FarmBot] Landed on the ship - getting the elytra
+[17:04:43] [Render thread/INFO]: elytra: phase LOOT
+[17:04:43] [Render thread/INFO]: ship: inventory full - making room for the elytra first
+[17:04:50] [Render thread/INFO]: shulker: stashed 25 stacks into a shulker box
+[17:04:51] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=647 hp=30 weapon=diamond_sword
+[17:04:52] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=647 hp=24 weapon=diamond_sword
+[17:04:52] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=647 hp=22 weapon=diamond_sword
+[17:04:53] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=647 hp=15 weapon=diamond_sword
+[17:04:53] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=647 hp=10 weapon=diamond_sword
+[17:04:57] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region 2,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:04:57] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region 3,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:04:57] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[17:04:57] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[17:04:57] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 2 regions took 66ms
+[17:04:57] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=646 hp=30 weapon=diamond_sword
+[17:04:58] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=646 hp=28 weapon=diamond_sword
+[17:04:59] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=646 hp=26 weapon=diamond_sword
+[17:04:59] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=646 hp=24 weapon=diamond_sword
+[17:05:00] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=646 hp=22 weapon=diamond_sword
+[17:05:00] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=646 hp=15 weapon=diamond_sword
+[17:05:01] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=646 hp=10 weapon=diamond_sword
+[17:05:01] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=646 hp=3 weapon=diamond_sword
+[17:05:11] [Render thread/INFO]: giving up on unreachable minecraft:shulker id=647
+[17:05:13] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=644 hp=30 weapon=diamond_sword
+[17:05:14] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=644 hp=29 weapon=diamond_sword
+[17:05:14] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=644 hp=26 weapon=diamond_sword
+[17:05:15] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=644 hp=25 weapon=diamond_sword
+[17:05:15] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=644 hp=22 weapon=diamond_sword
+[17:05:16] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=644 hp=21 weapon=diamond_sword
+[17:05:17] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=644 hp=18 weapon=diamond_sword
+[17:05:17] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=644 hp=17 weapon=diamond_sword
+[17:05:18] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=644 hp=14 weapon=diamond_sword
+[17:05:18] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=644 hp=13 weapon=diamond_sword
+[17:05:19] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=644 hp=10 weapon=diamond_sword
+[17:05:19] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=644 hp=9 weapon=diamond_sword
+[17:05:20] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=644 hp=6 weapon=diamond_sword
+[17:05:20] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=644 hp=5 weapon=diamond_sword
+[17:05:21] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=644 hp=2 weapon=diamond_sword
+[17:05:22] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=644 hp=0 weapon=diamond_sword
+[17:05:23] [Render thread/INFO]: ship: got the elytra
+[17:05:23] [Render thread/INFO]: ship: 2 chest(s)
+[17:05:23] [Render thread/INFO]: Loaded 139 advancements
+[17:05:26] [Render thread/INFO]: ship: dragon head at 1622, 128, -391, free slots 17
+[17:05:27] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region 3,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:05:27] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[17:05:27] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 1 regions took 29ms
+[17:05:37] [Render thread/INFO]: ship: at the dragon head (I am at 1622, 128, -392)
+[17:05:39] [Render thread/INFO]: ship: dragon head broken
+[17:05:40] [Render thread/INFO]: ship: got the dragon head
+[17:05:40] [Render thread/INFO]: FarmBot notice: Ship 1/1: Got the elytra, looted 11 stacks from the ship's chests + the dragon head
+[17:05:40] [Render thread/INFO]: [System] [CHAT] [FarmBot] Ship 1/1: Got the elytra, looted 11 stacks from the ship's chests + the dragon head
+[17:05:40] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE elytra Done: 1 ship, 1 elytra, 11 loot stacks
+[17:05:40] [Render thread/INFO]: FarmBot reply [console]: Done: elytra - Done: 1 ship, 1 elytra, 11 loot stacks
+[17:05:40] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: elytra - Done: 1 ship, 1 elytra, 11 loot stacks
+[17:05:40] [Render thread/INFO]: Restored original Baritone settings
+[17:05:40] [baritone-pool-1/INFO]: [STDOUT]: Saving region 3,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:05:40] [Render thread/INFO]: [STDOUT]: Baritone world data dir: /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384
+[17:05:40] [baritone-pool-1/INFO]: [STDOUT]: Saved region successfully
+[17:05:40] [baritone-pool-1/INFO]: [STDOUT]: World save of 1 regions took 32ms
+[17:05:40] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[17:05:40] [baritone-pool-3/INFO]: [STDOUT]: Loading region 0,0 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:05:40] [baritone-pool-3/INFO]: [STDOUT]: Loaded region successfully in 13ms
+[17:05:40] [baritone-pool-3/INFO]: [STDOUT]: Loading region -1,0 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:05:40] [baritone-pool-3/INFO]: [STDOUT]: Loaded region successfully in 4ms
+[17:05:40] [baritone-pool-3/INFO]: [STDOUT]: Loading region 0,-1 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:05:40] [baritone-pool-3/INFO]: [STDOUT]: Loaded region successfully in 4ms
+[17:05:40] [baritone-pool-3/INFO]: [STDOUT]: Loading region -1,-1 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:05:40] [baritone-pool-3/INFO]: [STDOUT]: Loaded region successfully in 3ms
+[17:05:40] [Render thread/INFO]: Command from console: stop
+[17:05:40] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[17:05:40] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[17:05:42] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:05:42] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:05:42] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:05:42] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:05:42] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saved region successfully
+[17:05:42] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[17:05:42] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saved region successfully
+[17:05:42] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[17:05:42] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 11ms
+[17:05:43] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[17:05:43] [Render thread/INFO]: Command from console: stop
+[17:05:43] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[17:05:43] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

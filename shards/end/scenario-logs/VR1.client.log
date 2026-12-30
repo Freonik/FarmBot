@@ -1,0 +1,95 @@
+[17:05:46] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[17:05:46] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[17:05:46] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[17:05:46] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[17:05:46] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[17:05:46] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[17:05:46] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[17:05:46] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[17:05:46] [Render thread/INFO]: Command from console: setmobspot clear
+[17:05:46] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[17:05:46] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[17:05:46] [Render thread/INFO]: Command from console: setmobchest clear
+[17:05:46] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[17:05:46] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[17:05:50] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[17:05:50] [Render thread/INFO]: Command from console: sethome
+[17:05:50] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[17:05:50] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[17:05:56] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:05:56] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:05:56] [baritone-pool-3/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:05:56] [Render thread/INFO]: [STDOUT]: Baritone world data dir: /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256
+[17:05:56] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:05:56] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saved region successfully
+[17:05:56] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[17:05:56] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saved region successfully
+[17:05:56] [baritone-pool-3/INFO]: [STDOUT]: Saved region successfully
+[17:05:56] [baritone-pool-3/INFO]: [STDOUT]: World save of 4 regions took 14ms
+[17:05:56] [baritone-pool-1/INFO]: [STDOUT]: Loading region 0,0 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:05:56] [baritone-pool-1/INFO]: [STDOUT]: Loaded region successfully in 8ms
+[17:05:56] [baritone-pool-1/INFO]: [STDOUT]: Loading region 0,-1 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:05:56] [baritone-pool-1/INFO]: [STDOUT]: Loaded region successfully in 29ms
+[17:05:56] [baritone-pool-1/INFO]: [STDOUT]: Loading region -1,0 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:05:56] [baritone-pool-1/INFO]: [STDOUT]: Loaded region successfully in 6ms
+[17:05:56] [baritone-pool-1/INFO]: [STDOUT]: Loading region -1,-1 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:05:56] [baritone-pool-1/INFO]: [STDOUT]: Loaded region successfully in 2ms
+[17:05:57] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:05:57] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:05:57] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:05:57] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:05:57] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[17:05:57] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saved region successfully
+[17:05:57] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[17:05:57] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saved region successfully
+[17:05:57] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 39ms
+[17:06:09] [Render thread/INFO]: void rescue: falling at 30, 85, 260 - flying back to 30, 60, 0
+[17:06:09] [Render thread/INFO]: FarmBot notice: Falling into the void - opening the elytra, flying back to 30 60 0
+[17:06:09] [Render thread/INFO]: [System] [CHAT] [FarmBot] Falling into the void - opening the elytra, flying back to 30 60 0
+[17:06:09] [Render thread/INFO]: flight: equip try: chest=minecraft:diamond_chestplate slot 0=minecraft:elytra carried=minecraft:air menu=InventoryMenu
+[17:06:09] [Render thread/INFO]: flight: TAKEOFF
+[17:06:09] [Render thread/INFO]: flight: CLIMB
+[17:06:10] [Render thread/INFO]: flight: CRUISE
+[17:06:17] [Render thread/INFO]: flight: LAND
+[17:06:19] [Render thread/INFO]: flight: land orbit=6 spot=30, 59, 0 hd=7.1 above=41.6 v=1.32 vy=-0.20 flying=true pitch=22
+[17:06:21] [Render thread/INFO]: flight: land orbit=6 spot=30, 59, 0 hd=14.5 above=32.5 v=0.66 vy=-0.23 flying=true pitch=22
+[17:06:21] [Render thread/INFO]: flight: wall ahead while landing at 41, 89, -8, turning
+[17:06:23] [Render thread/INFO]: flight: land orbit=6 spot=30, 59, 0 hd=13.0 above=24.2 v=1.51 vy=-0.53 flying=true pitch=22
+[17:06:23] [Render thread/INFO]: flight: wall ahead while landing at 22, 77, -15, turning
+[17:06:25] [Render thread/INFO]: flight: land orbit=6 spot=30, 59, 0 hd=15.5 above=12.3 v=0.31 vy=-0.22 flying=true pitch=30
+[17:06:27] [Render thread/INFO]: flight: land orbit=6 spot=30, 59, 0 hd=2.3 above=0.5 v=0.23 vy=-0.23 flying=true pitch=15
+[17:06:27] [Render thread/INFO]: flight: touched down after 9 s of landing, 1 rockets used landing
+[17:06:27] [Render thread/INFO]: flight: UNEQUIP
+[17:06:27] [Render thread/INFO]: FarmBot notice: Saved myself from the void with the elytra - back on solid ground
+[17:06:27] [Render thread/INFO]: [System] [CHAT] [FarmBot] Saved myself from the void with the elytra - back on solid ground
+[17:06:27] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:06:27] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:06:27] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:06:27] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/the_end_256/cache
+[17:06:27] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saved region successfully
+[17:06:27] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[17:06:28] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[17:06:28] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saved region successfully
+[17:06:28] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 27ms
+[17:06:28] [Render thread/INFO]: [STDOUT]: Baritone world data dir: /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384
+[17:06:28] [baritone-pool-1/INFO]: [STDOUT]: Loading region 0,0 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:06:28] [baritone-pool-1/INFO]: [STDOUT]: Loaded region successfully in 4ms
+[17:06:28] [baritone-pool-1/INFO]: [STDOUT]: Loading region -1,0 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:06:28] [baritone-pool-1/INFO]: [STDOUT]: Loaded region successfully in 3ms
+[17:06:28] [baritone-pool-1/INFO]: [STDOUT]: Loading region 0,-1 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:06:28] [baritone-pool-1/INFO]: [STDOUT]: Loaded region successfully in 3ms
+[17:06:28] [baritone-pool-1/INFO]: [STDOUT]: Loading region -1,-1 from disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:06:28] [baritone-pool-1/INFO]: [STDOUT]: Loaded region successfully in 2ms
+[17:06:31] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[17:06:31] [Render thread/INFO]: Command from console: stop
+[17:06:31] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[17:06:31] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[17:06:33] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:06:33] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:06:33] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:06:33] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[17:06:33] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[17:06:33] [ForkJoinPool.commonPool-worker-6/INFO]: [STDOUT]: Saved region successfully
+[17:06:33] [ForkJoinPool.commonPool-worker-5/INFO]: [STDOUT]: Saved region successfully
+[17:06:33] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[17:06:33] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 9ms

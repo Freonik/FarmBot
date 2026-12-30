@@ -1,0 +1,137 @@
+{
+  "label": "Shard shulker",
+  "summary_head": [
+    "Shard shulker summary  (2026-12-30T16:56:14+00:00)",
+    "commit: 67d294859b7ff30bcabd8cd08459cee55ce29911  ref: main",
+    "minecraft 26.4  fabric-loader 0.20.1  username FarmBotTest (joined as FarmBotTest)",
+    "render mode used: xvfb-egl  attempts: xvfb-egl: joined",
+    "mods:",
+    "  fabric-api  OK          fabric-api 0.169.4+26.4  [explicit] fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)",
+    "  baritone    OK          baritone-meteor 26.4-SNAPSHOT  [auto] repo file libs/runtime/baritone-api-fabric-26.4.jar",
+    "  farmbot     OK          farmbot 0.1.0  [explicit] built from checked-out main (67d2948)"
+  ],
+  "result": "PASS",
+  "render_mode": "xvfb-egl",
+  "attempts": [
+    "xvfb-egl: joined"
+  ],
+  "joined_as": "FarmBotTest",
+  "mods": [
+    {
+      "role": "fabric-api",
+      "status": "OK",
+      "source": "explicit",
+      "desc": "fabric-api 0.169.4+26.4 from maven.fabricmc.net (sha1 ok)",
+      "jar": "/tmp/e2e-work/candidates/fabric-api.jar",
+      "valid": true,
+      "id": "fabric-api",
+      "version": "0.169.4+26.4",
+      "minecraft": "~26.4-",
+      "depends": [
+        "fabricloader",
+        "java",
+        "minecraft"
+      ],
+      "provides": [],
+      "environment": "*",
+      "staged_as": "/tmp/e2e-work/game/mods/fabric-api-fabric-api.jar"
+    },
+    {
+      "role": "baritone",
+      "status": "OK",
+      "source": "auto",
+      "desc": "repo file libs/runtime/baritone-api-fabric-26.4.jar",
+      "jar": "/tmp/e2e-work/candidates/baritone.jar",
+      "valid": true,
+      "id": "baritone-meteor",
+      "version": "26.4-SNAPSHOT",
+      "minecraft": ">=26.4 <26.5",
+      "depends": [
+        "fabricloader",
+        "minecraft"
+      ],
+      "provides": [],
+      "environment": "*",
+      "staged_as": "/tmp/e2e-work/game/mods/baritone-baritone.jar"
+    },
+    {
+      "role": "farmbot",
+      "status": "OK",
+      "source": "explicit",
+      "desc": "built from checked-out main (67d2948)",
+      "jar": "/tmp/e2e-work/candidates/farmbot.jar",
+      "valid": true,
+      "id": "farmbot",
+      "version": "0.1.0",
+      "minecraft": ">=26.4 <26.5",
+      "depends": [
+        "baritone-meteor",
+        "fabric-api",
+        "fabricloader",
+        "java",
+        "minecraft"
+      ],
+      "provides": [],
+      "environment": "client",
+      "staged_as": "/tmp/e2e-work/game/mods/farmbot-farmbot.jar"
+    }
+  ],
+  "results": [
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.6
+    },
+    {
+      "id": "SH1",
+      "name": "stash into shulker",
+      "status": "PASS",
+      "reason": "",
+      "duration": 75.6
+    },
+    {
+      "id": "SH2",
+      "name": "mining stashes into shulker when full",
+      "status": "PASS",
+      "reason": "",
+      "duration": 23.3
+    },
+    {
+      "id": "SE1",
+      "name": "end cities from seed",
+      "status": "PASS",
+      "reason": "",
+      "duration": 11.0
+    },
+    {
+      "id": "TO1",
+      "name": "totem in the offhand, refilled after it pops",
+      "status": "PASS",
+      "reason": "",
+      "duration": 12.8
+    },
+    {
+      "id": "SHD1",
+      "name": "shield up against shulker bullets",
+      "status": "PASS",
+      "reason": "",
+      "duration": 27.1
+    },
+    {
+      "id": "GUI1",
+      "name": "gui: the FarmBot menu opens (both pages) without errors",
+      "status": "PASS",
+      "reason": "",
+      "duration": 13.3
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0
+    }
+  ]
+}

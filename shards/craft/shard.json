@@ -1,0 +1,6 @@
+{
+  "name": "craft",
+  "only": "S18,S18b,S19",
+  "owner": false,
+  "exclude": ""
+}

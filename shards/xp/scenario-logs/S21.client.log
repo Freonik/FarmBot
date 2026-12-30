@@ -1,0 +1,170 @@
+[16:54:09] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[16:54:09] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[16:54:09] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[16:54:09] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[16:54:09] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[16:54:09] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[16:54:09] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[16:54:09] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[16:54:09] [Render thread/INFO]: Command from console: setmobspot clear
+[16:54:09] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[16:54:09] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[16:54:09] [Render thread/INFO]: Command from console: setmobchest clear
+[16:54:09] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[16:54:09] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[16:54:13] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[16:54:13] [Render thread/INFO]: Command from console: sethome
+[16:54:13] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[16:54:13] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[16:54:23] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setbreeze
+[16:54:23] [Render thread/INFO]: FARMBOT_EVENT BREEZE_SPOT_SET pos=0,-60,0 dim=minecraft:overworld
+[16:54:23] [Render thread/INFO]: FarmBot reply [console]: Breeze spot set to 0 -60 0 (minecraft:overworld) (my position); no trial spawner visible within 24 blocks yet (maybe not loaded)
+[16:54:23] [Render thread/INFO]: [System] [CHAT] [FarmBot] Breeze spot set to 0 -60 0 (minecraft:overworld) (my position); no trial spawner visible within 24 blocks yet (maybe not loaded)
+[16:54:26] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[16:54:26] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=52 hp=30 weapon=diamond_sword
+[16:54:26] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=52 hp=29 weapon=diamond_sword
+[16:54:27] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb breeze 2
+[16:54:27] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED breeze 2
+[16:54:27] [Render thread/INFO]: FARMBOT_EVENT BREEZE_STARTED target=2 spot=0,-60,0 deaths=0
+[16:54:27] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ARRIVED pos=3, -60, 0
+[16:54:27] [Render thread/INFO]: FarmBot reply [console]: Started: breeze 2
+[16:54:27] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: breeze 2
+[16:54:33] [Render thread/INFO]: FARMBOT_EVENT BREEZE_SPAWNER pos=0,-60,5 state=waiting_for_players mob=minecraft:breeze ominous=false
+[16:54:33] [Render thread/INFO]: FarmBot reply [console]: At the breeze spot: 1 trial spawner(s) (1 breeze, 0 other, 0 unknown), 1033 safe places to stand.
+[16:54:33] [Render thread/INFO]: [System] [CHAT] [FarmBot] At the breeze spot: 1 trial spawner(s) (1 breeze, 0 other, 0 unknown), 1033 safe places to stand.
+[16:54:33] [Render thread/INFO]: breeze: 1033 safe cells, 1 trial spawner(s) near 0, -60, 0
+[16:54:34] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:54:34] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:54:34] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:54:34] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:54:34] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[16:54:34] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[16:54:34] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[16:54:34] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[16:54:34] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 23ms
+[16:54:34] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=53 hp=30 dist=6
+[16:54:34] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=30 dist=7
+[16:54:35] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=52 hp=22 dist=6
+[16:54:35] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=30 dist=5
+[16:54:35] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=53 hp=30 dist=3
+[16:54:35] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[16:54:35] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=53 hp=30 weapon=diamond_sword
+[16:54:36] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=52 hp=22 dist=6
+[16:54:36] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=52 hp=22 weapon=diamond_sword
+[16:54:36] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=30 dist=4
+[16:54:37] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 1 TICKS. Current distance: 2.0446843407104742. Threshold: 2.0
+[16:54:37] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 2 TICKS. Current distance: 2.5826092330044093. Threshold: 2.0
+[16:54:37] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 3 TICKS. Current distance: 3.050967899307877. Threshold: 2.0
+[16:54:38] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 1 TICKS. Current distance: 2.0982705880776114. Threshold: 2.0
+[16:54:38] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 2 TICKS. Current distance: 2.1191082894914985. Threshold: 2.0
+[16:54:38] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 3 TICKS. Current distance: 2.045866016000028. Threshold: 2.0
+[16:54:38] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=53 hp=23 dist=8
+[16:54:38] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 4 TICKS. Current distance: 2.075300203017747. Threshold: 2.0
+[16:54:38] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=30 dist=6
+[16:54:39] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=54 hp=30 weapon=diamond_sword
+[16:54:39] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=52 hp=15 dist=2
+[16:54:40] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=52 hp=15 weapon=diamond_sword
+[16:54:41] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=23 dist=1
+[16:54:41] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=54 hp=23 weapon=diamond_sword
+[16:54:41] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=52 hp=8 dist=12
+[16:54:41] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 1 TICKS. Current distance: 2.009368476058354. Threshold: 2.0
+[16:54:41] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 2 TICKS. Current distance: 2.2573206502839276. Threshold: 2.0
+[16:54:41] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 3 TICKS. Current distance: 2.4327668684008605. Threshold: 2.0
+[16:54:41] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 4 TICKS. Current distance: 2.513789421214949. Threshold: 2.0
+[16:54:41] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 5 TICKS. Current distance: 2.4882306844208237. Threshold: 2.0
+[16:54:42] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 6 TICKS. Current distance: 2.395021698940697. Threshold: 2.0
+[16:54:42] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 7 TICKS. Current distance: 2.2343804781965417. Threshold: 2.0
+[16:54:42] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 8 TICKS. Current distance: 2.008609554694265. Threshold: 2.0
+[16:54:42] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=16 dist=4
+[16:54:42] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=52 hp=8 dist=4
+[16:54:42] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=52 hp=8 weapon=diamond_sword
+[16:54:42] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=16 dist=5
+[16:54:43] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 1 TICKS. Current distance: 2.6095843298386163. Threshold: 2.0
+[16:54:43] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 2 TICKS. Current distance: 3.4531364192751504. Threshold: 2.0
+[16:54:44] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 1 TICKS. Current distance: 2.0139779473430917. Threshold: 2.0
+[16:54:44] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=53 hp=22 dist=4
+[16:54:44] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=16 dist=2
+[16:54:44] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=54 hp=16 weapon=diamond_sword
+[16:54:45] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=52 hp=1 dist=4
+[16:54:46] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=52 hp=1 weapon=diamond_sword
+[16:54:46] [Render thread/INFO]: Loaded 69 advancements
+[16:54:46] [Render thread/INFO]: FARMBOT_EVENT BREEZE_KILLED id=52 kills=1
+[16:54:46] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=9 dist=5
+[16:54:47] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=53 hp=22 dist=10
+[16:54:47] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=9 dist=4
+[16:54:47] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=54 hp=9 weapon=diamond_sword
+[16:54:47] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=53 hp=22 dist=9
+[16:54:48] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=2 dist=8
+[16:54:48] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=53 hp=22 dist=8
+[16:54:48] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=2 dist=6
+[16:54:49] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 1 TICKS. Current distance: 2.281140501783502. Threshold: 2.0
+[16:54:49] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 2 TICKS. Current distance: 2.530779798623413. Threshold: 2.0
+[16:54:49] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 3 TICKS. Current distance: 2.733242058508778. Threshold: 2.0
+[16:54:49] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 4 TICKS. Current distance: 2.904663916861154. Threshold: 2.0
+[16:54:49] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 5 TICKS. Current distance: 3.064020950572204. Threshold: 2.0
+[16:54:49] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=53 hp=22 dist=4
+[16:54:50] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Not Today, Thank You]
+[16:54:50] [Render thread/INFO]: Loaded 69 advancements
+[16:54:50] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 1 TICKS. Current distance: 2.2847213783310427. Threshold: 2.0
+[16:54:51] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 2 TICKS. Current distance: 2.4741272604818922. Threshold: 2.0
+[16:54:51] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=2 dist=6
+[16:54:51] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 3 TICKS. Current distance: 2.4818106914578375. Threshold: 2.0
+[16:54:51] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 1 TICKS. Current distance: 2.466827131119762. Threshold: 2.0
+[16:54:51] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 2 TICKS. Current distance: 2.4394656152374994. Threshold: 2.0
+[16:54:51] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 3 TICKS. Current distance: 2.405359085666779. Threshold: 2.0
+[16:54:51] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 4 TICKS. Current distance: 2.367586489864269. Threshold: 2.0
+[16:54:51] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 5 TICKS. Current distance: 2.3278290766747705. Threshold: 2.0
+[16:54:51] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 6 TICKS. Current distance: 2.2870063148383704. Threshold: 2.0
+[16:54:51] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 7 TICKS. Current distance: 2.2456209499032393. Threshold: 2.0
+[16:54:51] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 8 TICKS. Current distance: 2.20394864353948. Threshold: 2.0
+[16:54:51] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 9 TICKS. Current distance: 2.162140894353383. Threshold: 2.0
+[16:54:51] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 10 TICKS. Current distance: 2.1202822045725855. Threshold: 2.0
+[16:54:51] [Render thread/INFO]: [STDOUT]: FAR AWAY FROM PATH FOR 11 TICKS. Current distance: 2.0784183468881254. Threshold: 2.0
+[16:54:51] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=53 hp=22 dist=4
+[16:54:52] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=53 hp=22 weapon=diamond_sword
+[16:54:52] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=2 dist=9
+[16:54:52] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=53 hp=15 dist=3
+[16:54:52] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=53 hp=15 weapon=diamond_sword
+[16:54:54] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=53 hp=8 weapon=diamond_sword
+[16:54:55] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=2 dist=7
+[16:54:55] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=53 hp=1 dist=6
+[16:54:56] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=53 hp=1 weapon=diamond_sword
+[16:54:56] [Render thread/INFO]: FARMBOT_EVENT BREEZE_KILLED id=53 kills=2
+[16:54:56] [Render thread/INFO]: FARMBOT_EVENT BREEZE_ENGAGE id=54 hp=2 dist=6
+[16:54:57] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:breeze id=54 hp=2 weapon=diamond_sword
+[16:54:57] [Render thread/INFO]: FARMBOT_EVENT BREEZE_KILLED id=54 kills=3
+[16:54:57] [Render thread/INFO]: Loaded 71 advancements
+[16:54:57] [Render thread/INFO]: FARMBOT_EVENT BREEZE_LOOT item=breeze_rod count=2 total=2
+[16:54:57] [Render thread/INFO]: FARMBOT_EVENT BREEZE_DONE ok=true rods=2 keys=0 kills=3 deaths=0 reason=collected_2_breeze_rods
+[16:54:57] [Render thread/INFO]: FarmBot reply [console]: Breeze: collected 2 breeze rods. Going home to deposit.
+[16:54:57] [Render thread/INFO]: [System] [CHAT] [FarmBot] Breeze: collected 2 breeze rods. Going home to deposit.
+[16:54:58] [Render thread/INFO]: FARMBOT_EVENT BREEZE_LOOT item=breeze_rod count=2 total=4
+[16:55:04] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:55:04] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:55:04] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:55:04] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[16:55:04] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[16:55:04] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[16:55:04] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 3 regions took 12ms
+[16:55:05] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE breeze 2 collected 2 breeze rods - 2/2 breeze rods, 3 breeze(s) killed; deposit failed: no usable chest or barrel within 10 blocks of home
+[16:55:05] [Render thread/INFO]: FarmBot reply [console]: Done: breeze 2 - collected 2 breeze rods - 2/2 breeze rods, 3 breeze(s) killed; deposit failed: no usable chest or barrel within 10 blocks of home
+[16:55:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: breeze 2 - collected 2 breeze rods - 2/2 breeze rods, 3 breeze(s) killed; deposit failed: no usable chest or barrel within 10 blocks of home
+[16:55:05] [Render thread/INFO]: Restored original Baritone settings
+[16:55:06] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[16:55:06] [Render thread/INFO]: Command from console: stop
+[16:55:06] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[16:55:06] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[16:55:08] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[16:55:08] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[16:55:08] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[16:55:08] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[16:55:08] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[16:55:08] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[16:55:08] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[16:55:08] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[16:55:08] [Render thread/INFO]: Command from console: setmobspot clear
+[16:55:08] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[16:55:08] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[16:55:08] [Render thread/INFO]: Command from console: setmobchest clear
+[16:55:08] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[16:55:08] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests

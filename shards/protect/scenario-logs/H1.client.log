@@ -1,0 +1,48 @@
+[16:53:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[16:53:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[16:53:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[16:53:05] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[16:53:05] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[16:53:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[16:53:05] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[16:53:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[16:53:05] [Render thread/INFO]: Command from console: setmobspot clear
+[16:53:05] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[16:53:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[16:53:05] [Render thread/INFO]: Command from console: setmobchest clear
+[16:53:05] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[16:53:05] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[16:53:09] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[16:53:09] [Render thread/INFO]: Command from console: sethome
+[16:53:09] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[16:53:09] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[16:53:33] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:53:33] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:53:33] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:53:33] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:53:33] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[16:53:33] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[16:53:33] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[16:53:33] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[16:53:33] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 32ms
+[16:53:48] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[16:53:48] [Render thread/INFO]: Command from console: stop
+[16:53:48] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[16:53:48] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[16:53:50] [Render thread/INFO]: Villager Villager['Farmer'/2, l='ClientLevel', x=0.90, y=-60.00, z=11.60] died, message: 'Farmer died'
+[16:53:50] [Render thread/INFO]: Villager Villager['Villager'/3, l='ClientLevel', x=1.68, y=-60.00, z=11.51] died, message: 'Villager died'
+[16:53:50] [Render thread/INFO]: Villager Villager['Villager'/4, l='ClientLevel', x=-0.63, y=-60.00, z=10.54] died, message: 'Villager died'
+[16:53:50] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[16:53:50] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[16:53:50] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[16:53:50] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[16:53:50] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[16:53:50] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[16:53:50] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[16:53:50] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[16:53:50] [Render thread/INFO]: Command from console: setmobspot clear
+[16:53:50] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[16:53:50] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[16:53:50] [Render thread/INFO]: Command from console: setmobchest clear
+[16:53:50] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[16:53:50] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests

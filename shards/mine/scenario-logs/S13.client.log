@@ -1,0 +1,88 @@
+[16:53:44] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[16:53:44] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[16:53:44] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[16:53:44] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[16:53:44] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[16:53:44] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[16:53:44] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[16:53:44] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[16:53:44] [Render thread/INFO]: Command from console: setmobspot clear
+[16:53:44] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[16:53:44] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[16:53:44] [Render thread/INFO]: Command from console: setmobchest clear
+[16:53:44] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[16:53:44] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[16:53:49] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[16:53:49] [Render thread/INFO]: Command from console: sethome
+[16:53:49] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[16:53:49] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[16:53:51] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:53:51] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:53:51] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:53:51] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:53:51] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[16:53:51] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[16:53:51] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[16:53:51] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[16:53:51] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 25ms
+[16:53:58] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb mine diamonds 1
+[16:53:58] [Render thread/INFO]: Command from console: mine diamonds 1
+[16:53:58] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED mine diamonds 1
+[16:53:58] [Render thread/INFO]: [CHAT] [Baritone] No locations for BlockOptionalMetaLookup{[BlockOptionalMeta{block=Block{minecraft:diamond_ore},properties={}}, BlockOptionalMeta{block=Block{minecraft:deepslate_diamond_ore},properties={}}]} known, cancelling
+[16:53:58] [Render thread/INFO]: FarmBot reply [console]: Started: mine diamonds 1
+[16:53:58] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: mine diamonds 1
+[16:53:58] [Render thread/INFO]: FarmBot reply [console]: mining diamonds (mode auto: nearby first, then caves, then strip mining), searching at Y -53
+[16:53:58] [Render thread/INFO]: [System] [CHAT] [FarmBot] mining diamonds (mode auto: nearby first, then caves, then strip mining), searching at Y -53
+[16:53:58] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[16:54:02] [Render thread/INFO]: auto: no known diamonds nearby, trying caves
+[16:54:03] [Render thread/INFO]: caves: 0 cave region(s) in Y -64..-37 within 96 blocks
+[16:54:03] [Render thread/INFO]: FarmBot reply [console]: No caves in the ore band - strip mining at Y -53
+[16:54:03] [Render thread/INFO]: [System] [CHAT] [FarmBot] No caves in the ore band - strip mining at Y -53
+[16:54:04] [baritone-pool-2/INFO]: [STDOUT]: 1305208 movements considered
+[16:54:04] [baritone-pool-2/INFO]: [STDOUT]: Open set size: 22927
+[16:54:04] [baritone-pool-2/INFO]: [STDOUT]: PathNode map size: 82255
+[16:54:04] [baritone-pool-2/INFO]: [STDOUT]: 118419 nodes per second
+[16:54:04] [baritone-pool-2/INFO]: [STDOUT]: Path goes for 5.656854249492381 blocks
+[16:54:04] [Render thread/INFO]: FARMBOT_EVENT ORE_LAYER diamond y=-53
+[16:54:04] [Render thread/INFO]: FarmBot reply [console]: No diamonds known nearby - strip mining at Y -53
+[16:54:04] [Render thread/INFO]: [System] [CHAT] [FarmBot] No diamonds known nearby - strip mining at Y -53
+[16:54:04] [baritone-pool-2/INFO]: [STDOUT]: 1147148 movements considered
+[16:54:04] [baritone-pool-2/INFO]: [STDOUT]: Open set size: 21032
+[16:54:04] [baritone-pool-2/INFO]: [STDOUT]: PathNode map size: 73180
+[16:54:04] [baritone-pool-2/INFO]: [STDOUT]: 89447 nodes per second
+[16:54:04] [baritone-pool-2/INFO]: [STDOUT]: Path goes for 134.94813818648998 blocks
+[16:54:06] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Stone Age]
+[16:54:06] [Render thread/INFO]: Loaded 37 advancements
+[16:54:21] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:54:21] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:54:21] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[16:54:21] [ForkJoinPool.commonPool-worker-2/INFO]: [STDOUT]: Saved region successfully
+[16:54:21] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 2 regions took 11ms
+[16:54:21] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[16:54:21] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[16:54:31] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[16:54:31] [Render thread/INFO]: Command from console: stop
+[16:54:31] [Render thread/INFO]: FARMBOT_EVENT TASK_FAILED mine diamonds 1 reason=cancelled: stop command
+[16:54:31] [Render thread/INFO]: FarmBot reply [console]: Stopped: mine diamonds 1 - cancelled: stop command [0/1 diamond, mode auto, searching at Y -53]
+[16:54:31] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped: mine diamonds 1 - cancelled: stop command [0/1 diamond, mode auto, searching at Y -53]
+[16:54:31] [Render thread/INFO]: Restored original Baritone settings
+[16:54:31] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[16:54:31] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[16:54:32] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[16:54:32] [Render thread/INFO]: Command from console: stop
+[16:54:32] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[16:54:32] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
+[16:54:34] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[16:54:34] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[16:54:34] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[16:54:34] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[16:54:34] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[16:54:34] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[16:54:34] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[16:54:34] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[16:54:34] [Render thread/INFO]: Command from console: setmobspot clear
+[16:54:34] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[16:54:34] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[16:54:34] [Render thread/INFO]: Command from console: setmobchest clear
+[16:54:34] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[16:54:34] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests

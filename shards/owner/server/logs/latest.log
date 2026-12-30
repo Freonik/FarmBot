@@ -1,0 +1,84 @@
+[16:53:09] [ServerMain/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[16:53:10] [ServerMain/INFO]: Found new data pack file/e2e, loading it automatically
+[16:53:10] [Worker-Main-2/INFO]: No existing world data, creating new world
+[16:53:10] [Worker-Main-2/ERROR]: No key layers in MapLike[{}]
+[16:53:11] [Worker-Main-1/INFO]: Loaded 1919 advancements
+[16:53:11] [Server thread/INFO]: Starting minecraft server version 26.4
+[16:53:11] [Server thread/INFO]: Loading properties
+[16:53:11] [Server thread/INFO]: Default game type: SURVIVAL
+[16:53:11] [Server thread/INFO]: Starting Minecraft server on *:25565
+[16:53:11] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[16:53:11] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[16:53:11] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[16:53:11] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[16:53:11] [Server thread/INFO]: Preparing level "e2e-world"
+[16:53:11] [Server thread/INFO]: Selecting global world spawn...
+[16:53:11] [Server thread/INFO]: Loading 0 persistent chunks...
+[16:53:11] [Server thread/INFO]: Preparing spawn area: 100%
+[16:53:11] [Server thread/INFO]: Time elapsed: 286 ms
+[16:53:11] [Server thread/INFO]: Done (0.398s)! For help, type "help"
+[16:53:11] [Server thread/INFO]: Starting remote control listener
+[16:53:11] [Server thread/INFO]: Thread RCON Listener started
+[16:53:11] [Server thread/INFO]: RCON running on 0.0.0.0:25575
+[16:53:11] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:overworld
+[16:53:11] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:the_end
+[16:53:11] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:the_nether
+[16:53:12] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[16:53:34] [Server thread/INFO]: FarmBotTest[IP hidden] logged in with entity id 1 at (3.5, -60.0, -9.5)
+[16:53:34] [Server thread/INFO]: System chat: FarmBotTest joined the game
+[16:54:07] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidspot clear
+[16:54:07] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidchest clear
+[16:54:07] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobspot clear
+[16:54:07] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobchest clear
+[16:54:11] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb sethome
+[16:54:35] [Server thread/INFO]: Freonik[IP hidden] logged in with entity id 2 at (-8.5, -60.0, 4.5)
+[16:54:35] [Server thread/INFO]: System chat: Freonik joined the game
+[16:55:12] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb stop
+[16:55:15] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidspot clear
+[16:55:15] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidchest clear
+[16:55:15] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobspot clear
+[16:55:15] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobchest clear
+[16:55:15] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidspot clear
+[16:55:15] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidchest clear
+[16:55:15] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobspot clear
+[16:55:15] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobchest clear
+[16:55:19] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb sethome
+[16:55:48] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb stop
+[16:55:50] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidspot clear
+[16:55:50] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidchest clear
+[16:55:50] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobspot clear
+[16:55:50] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobchest clear
+[16:55:51] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidspot clear
+[16:55:51] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidchest clear
+[16:55:51] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobspot clear
+[16:55:51] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobchest clear
+[16:55:55] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb sethome
+[16:56:22] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb stop
+[16:56:24] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidspot clear
+[16:56:24] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidchest clear
+[16:56:24] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobspot clear
+[16:56:24] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobchest clear
+[16:56:25] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidspot clear
+[16:56:25] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidchest clear
+[16:56:25] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobspot clear
+[16:56:25] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobchest clear
+[16:56:29] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb sethome
+[16:56:34] [Server thread/INFO]: Freonik lost connection: Disconnected
+[16:56:34] [Server thread/INFO]: System chat: Freonik left the game
+[16:56:58] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb stop
+[16:57:00] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidspot clear
+[16:57:00] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setraidchest clear
+[16:57:00] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobspot clear
+[16:57:00] [Server thread/INFO]: System chat: You whisper to FarmBotTest: !fb setmobchest clear
+[16:57:00] [Server thread/INFO]: FarmBotTest lost connection: Disconnected
+[16:57:00] [Server thread/INFO]: System chat: FarmBotTest left the game
+[16:57:00] [Server thread/INFO]: System chat: Stopping the server
+[16:57:00] [Server thread/INFO]: Stopping server
+[16:57:00] [Server thread/INFO]: Saving players
+[16:57:00] [Server thread/INFO]: Saving worlds
+[16:57:01] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:overworld
+[16:57:01] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:the_end
+[16:57:01] [Server thread/INFO]: Saving chunks for level 'ServerLevel[e2e-world]'/minecraft:the_nether
+[16:57:01] [Server thread/INFO]: Thread RCON Listener stopped
+[16:57:01] [RCON Client /127.0.0.1 #2/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[16:57:01] [Server thread/INFO]: Thread RCON Client /127.0.0.1 stopped

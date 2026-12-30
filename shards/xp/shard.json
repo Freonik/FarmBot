@@ -1,0 +1,6 @@
+{
+  "name": "xp",
+  "only": "S20,S20b,S21",
+  "owner": false,
+  "exclude": ""
+}

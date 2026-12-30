@@ -1,0 +1,261 @@
+[16:52:24]   rcon> datapack list enabled
+           < There are 2 data pack(s) enabled: [vanilla (built-in)], [file/e2e (world)]
+[16:52:24]   rcon> scoreboard players get #t e2e_t
+           < #t has 6 [e2e_t]
+[16:52:24] tick timer datapack active
+[16:52:24] world init
+[16:52:25]   rcon> forceload add -32 -32 32 32
+           < Marked 25 chunks in minecraft:overworld from [-2, -2] to [2, 2] to be force loaded
+[16:52:25]   rcon> setworldspawn 0 -60 0
+           < Set the world spawn point to 0, -60, 0 [0.0, 0.0] in minecraft:overworld
+[16:52:26]   rcon> gamerule minecraft:advance_time false
+           < Game rule advance_time is now set to false
+[16:52:26]   rcon> gamerule minecraft:advance_weather false
+           < Game rule advance_weather is now set to false
+[16:52:26]   rcon> gamerule minecraft:spawn_mobs false
+           < Game rule spawn_mobs is now set to false
+[16:52:26]   rcon> gamerule minecraft:immediate_respawn true
+           < Game rule immediate_respawn is now set to true
+[16:52:27]   rcon> gamerule minecraft:spawn_phantoms false
+           < Game rule spawn_phantoms is now set to false
+[16:52:27]   rcon> time set noon
+           < Set minecraft:overworld to time marker minecraft:noon
+[16:52:27]   rcon> weather clear
+           < Set the weather to clear
+[16:52:27]   rcon> difficulty peaceful
+           < The difficulty did not change; it is already set to Peaceful
+[16:52:54] client attempt 1 (xvfb-egl): joined
+[16:52:54]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[16:52:54] === S0 smoke (timeout 120s, difficulty peaceful)
+[16:52:54]   check username
+[16:52:54]   check loader_version
+[16:52:54]   check mods_loaded
+[16:52:54]   await client log /FARMBOT_EVENT PROTECT_MIXIN_ACTIVE/ (timeout 30s)
+[16:52:54]     matched: [16:52:54] [Render thread/INFO]: FARMBOT_EVENT PROTECT_MIXIN_ACTIVE
+[16:52:54]   forbid client log /FARMBOT_EVENT PROTECT_MIXIN_MISSING/
+[16:52:54]   await client log /Baritone world data dir: / (timeout 60s)
+[16:52:54]     matched: [16:52:54] [Render thread/INFO]: [STDOUT]: Baritone world data dir: /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384
+[16:52:54]   wait 30.0s
+[16:53:24]   check connected
+[16:53:25]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[16:53:25]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[16:53:25]   rcon> data get entity FarmBotTest Health
+           < FarmBotTest has the following entity data: 20.0f
+[16:53:25]   check mixin_clean
+[16:53:25]   check no_crash
+[16:53:26] === S0 smoke: PASS (31.9s)
+[16:53:26]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[16:53:26] === S23d mobfarm worn sword, no table in zone (timeout 300s, difficulty easy)
+[16:53:26]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[16:53:26]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[16:53:26]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[16:53:26]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[16:53:26]   wait 1.0s
+[16:53:28]   rcon> gamemode survival FarmBotTest
+           < 
+[16:53:28]   rcon> clear FarmBotTest
+           < No items were found on player FarmBotTest
+[16:53:28]   rcon> effect clear FarmBotTest
+           < Target has no effects to remove
+[16:53:28]   rcon> difficulty easy
+           < The difficulty has been set to Easy
+[16:53:29]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[16:53:29]   rcon> fill -12 -63 -12 12 -62 12 minecraft:dirt
+           < No blocks were filled
+[16:53:29]   rcon> fill -12 -61 -12 12 -61 12 minecraft:grass_block
+           < No blocks were filled
+[16:53:29]   rcon> fill -12 -60 -12 12 -48 12 minecraft:air
+           < No blocks were filled
+[16:53:30]   rcon> tp FarmBotTest 0 -60 40
+           < Teleported FarmBotTest to 0.500000, -60.000000, 40.500000
+[16:53:30]   wait 1.0s
+[16:53:31]   chat (console)> tell FarmBotTest !fb sethome
+[16:53:31]   wait 2.0s
+[16:53:33]   rcon> tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[16:53:33]   rcon> time set noon
+           < Clock minecraft:overworld is already at time marker minecraft:noon
+[16:53:33]   rcon> weather clear
+           < Set the weather to clear
+[16:53:34]   rcon> effect give FarmBotTest minecraft:instant_health 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[16:53:34]   rcon> effect give FarmBotTest minecraft:saturation 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[16:53:34]   wait 2.0s
+[16:53:36]   rcon> gamerule minecraft:random_tick_speed 0
+           < Game rule random_tick_speed is now set to 0
+[16:53:36]   rcon> fill 2 -61 0 3 -61 0 minecraft:air
+           < Successfully filled 2 block(s)
+[16:53:37]   rcon> give FarmBotTest minecraft:iron_chestplate 1
+           < Gave 1 [Iron Chestplate] to FarmBotTest
+[16:53:37]   rcon> setblock 1 -60 -2 minecraft:chest
+           < Changed the block at 1, -60, -2
+[16:53:37]   rcon> tp FarmBotTest 1 -60 0
+           < Teleported FarmBotTest to 1.500000, -60.000000, 0.500000
+[16:53:37]   wait 2.0s
+[16:53:39]   chat (console)> tell FarmBotTest !fb setmobspot
+[16:53:39]   wait 2.0s
+[16:53:41]   chat (console)> tell FarmBotTest !fb setmobchest
+[16:53:41]   wait 2.0s
+[16:53:43]   rcon> give FarmBotTest minecraft:iron_sword[minecraft:damage=240] 1
+           < Gave 1 [Iron Sword] to FarmBotTest
+[16:53:44]   rcon> give FarmBotTest minecraft:oak_log 8
+           < Gave 8 [Oak Log] to FarmBotTest
+[16:53:44]   rcon> forceload add 72 -24 120 24
+           < Marked 16 chunks in minecraft:overworld from [4, -2] to [7, 1] to be force loaded
+[16:53:45]   rcon> clone -24 -63 -24 24 -57 24 72 -63 -24
+           < Successfully cloned 16807 block(s)
+[16:53:45]   mark m
+[16:53:45]   chat (console)> tell FarmBotTest !fb mobfarm rotten_flesh 3
+[16:53:45]   await client log /FARMBOT_EVENT (MOBFARM_STARTED|MOBFARM_REFUSED|CRAFT_AUTO_REPLACE)/ (timeout 60s)
+[16:53:46]     matched: [16:53:46] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_REFUSED reason=no_weapon
+[16:53:46]   await client log /FARMBOT_EVENT (CRAFT_DONE|CRAFT_FAILED|MOBFARM_DONE)/ (timeout 200s)
+[16:53:55]     matched: [16:53:55] [Render thread/INFO]: FARMBOT_EVENT CRAFT_FAILED item=wooden_sword auto=true reason=cannot_walk_away_from_the_protected_farm_without_breaking_blocks_-_not_crafting_here
+[16:53:55]   wait 10.0s
+[16:54:05]   rcon> data modify block 1 -60 -2 Items set value []
+           < Nothing changed. The specified properties already have these values
+[16:54:06]   rcon> execute if blocks -24 -63 -24 24 -57 24 72 -63 -24 all
+           < Test passed. Count: 16807
+[16:54:06]   forbid client log /FARMBOT_EVENT DIED/
+[16:54:06]   chat (console)> tell FarmBotTest !fb stop
+[16:54:06]   wait 2.0s
+[16:54:08]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[16:54:08]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[16:54:08]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[16:54:08]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[16:54:08]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[16:54:08]   rcon> gamerule minecraft:random_tick_speed 3
+           < Game rule random_tick_speed is now set to 3
+[16:54:08] === S23d mobfarm worn sword, no table in zone: PASS (39.2s)
+[16:54:09]   rcon> list
+           < There are 1 of a max of 4 players online: FarmBotTest
+[16:54:09] === S23e mobfarm avoids a door (timeout 300s, difficulty easy)
+[16:54:09]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[16:54:09]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[16:54:09]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[16:54:09]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[16:54:09]   wait 1.0s
+[16:54:10]   rcon> gamemode survival FarmBotTest
+           < 
+[16:54:10]   rcon> clear FarmBotTest
+           < Removed 15 item(s) from player FarmBotTest
+[16:54:10]   rcon> effect clear FarmBotTest
+           < Target has no effects to remove
+[16:54:11]   rcon> difficulty easy
+           < The difficulty did not change; it is already set to Easy
+[16:54:11]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[16:54:11]   rcon> fill -12 -63 -12 12 -62 12 minecraft:dirt
+           < No blocks were filled
+[16:54:11]   rcon> fill -12 -61 -12 12 -61 12 minecraft:grass_block
+           < Successfully filled 2 block(s)
+[16:54:12]   rcon> fill -12 -60 -12 12 -48 12 minecraft:air
+           < Successfully filled 1 block(s)
+[16:54:12]   rcon> tp FarmBotTest 0 -60 40
+           < Teleported FarmBotTest to 0.500000, -60.000000, 40.500000
+[16:54:12]   wait 1.0s
+[16:54:13]   chat (console)> tell FarmBotTest !fb sethome
+[16:54:13]   wait 2.0s
+[16:54:15]   rcon> tp FarmBotTest 0 -60 0
+           < Teleported FarmBotTest to 0.500000, -60.000000, 0.500000
+[16:54:15]   rcon> time set noon
+           < Clock minecraft:overworld is already at time marker minecraft:noon
+[16:54:16]   rcon> weather clear
+           < Set the weather to clear
+[16:54:16]   rcon> effect give FarmBotTest minecraft:instant_health 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[16:54:16]   rcon> effect give FarmBotTest minecraft:saturation 1 10 true
+           < Applied 1 effect(s) to FarmBotTest
+[16:54:16]   wait 2.0s
+[16:54:18]   rcon> gamerule minecraft:random_tick_speed 0
+           < Game rule random_tick_speed is now set to 0
+[16:54:19]   rcon> fill -1 -60 -6 -1 -59 6 minecraft:stone
+           < Successfully filled 26 block(s)
+[16:54:19]   rcon> setblock -1 -60 0 minecraft:oak_door[facing=east,half=lower,open=false]
+           < Changed the block at -1, -60, 0
+[16:54:19]   rcon> setblock -1 -59 0 minecraft:oak_door[facing=east,half=upper,open=false]
+           < Changed the block at -1, -59, 0
+[16:54:19]   rcon> fill 2 -61 0 3 -61 0 minecraft:air
+           < Successfully filled 2 block(s)
+[16:54:20]   rcon> give FarmBotTest minecraft:iron_chestplate 1
+           < Gave 1 [Iron Chestplate] to FarmBotTest
+[16:54:20]   rcon> setblock 1 -60 -2 minecraft:chest
+           < Changed the block at 1, -60, -2
+[16:54:20]   rcon> tp FarmBotTest 1 -60 0
+           < Teleported FarmBotTest to 1.500000, -60.000000, 0.500000
+[16:54:20]   wait 2.0s
+[16:54:22]   chat (console)> tell FarmBotTest !fb setmobspot
+[16:54:22]   wait 2.0s
+[16:54:24]   chat (console)> tell FarmBotTest !fb setmobchest
+[16:54:24]   wait 2.0s
+[16:54:26]   rcon> give FarmBotTest minecraft:iron_sword 1
+           < Gave 1 [Iron Sword] to FarmBotTest
+[16:54:27]   rcon> tp FarmBotTest -5 -60 0
+           < Teleported FarmBotTest to -4.500000, -60.000000, 0.500000
+[16:54:27]   wait 2.0s
+[16:54:29]   rcon> forceload add 84 -12 108 12
+           < No chunks were marked for force loading
+[16:54:30]   rcon> clone -12 -63 -12 12 -57 12 84 -63 -12
+           < Successfully cloned 4375 block(s)
+[16:54:30]   mark m
+[16:54:30]   chat (console)> tell FarmBotTest !fb mobfarm rotten_flesh 3
+[16:54:30]   await client log /FARMBOT_EVENT MOBFARM_STARTED/ (timeout 30s)
+[16:54:31]     matched: [16:54:30] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_STARTED spot=1,-60,0 dim=minecraft:overworld minutes=0 item=minecraft:rotten_flesh count=3 deposit=chest 1,-60,-2 goldFarm=false attackEndermen=false zone=24/16
+[16:54:31]   await client log /FARMBOT_EVENT MOBFARM_AT_SPOT/ (timeout 120s)
+[16:54:34]     matched: [16:54:33] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_AT_SPOT at=1,-60,0 dim=minecraft:overworld
+[16:54:34]   wait 1.0s
+[16:54:35]   rcon> summon minecraft:zombie 2 -61 0 {NoAI:1b,PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Zombie
+[16:54:35]   rcon> summon minecraft:zombie 2 -61 0 {NoAI:1b,PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Zombie
+[16:54:35]   rcon> summon minecraft:zombie 2 -61 0 {NoAI:1b,PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Zombie
+[16:54:36]   rcon> summon minecraft:zombie 2 -61 0 {NoAI:1b,PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Zombie
+[16:54:36]   rcon> summon minecraft:zombie 3 -61 0 {NoAI:1b,PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Zombie
+[16:54:36]   rcon> summon minecraft:zombie 3 -61 0 {NoAI:1b,PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Zombie
+[16:54:37]   rcon> summon minecraft:zombie 3 -61 0 {NoAI:1b,PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Zombie
+[16:54:37]   rcon> summon minecraft:zombie 3 -61 0 {NoAI:1b,PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Zombie
+[16:54:37]   rcon> summon minecraft:skeleton 2 -61 0 {NoAI:1b,PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Skeleton
+[16:54:37]   rcon> summon minecraft:skeleton 3 -61 0 {NoAI:1b,PersistenceRequired:1b,Tags:["e2e"]}
+           < Summoned new Skeleton
+[16:54:38]   rcon> effect give @e[tag=e2e] minecraft:fire_resistance infinite 0 true
+           < Applied 9 effect(s) to 9 targets
+[16:54:38]   await client log /FARMBOT_EVENT MOBFARM_KILL/ (timeout 150s)
+[16:54:38]     matched: [16:54:37] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_KILL type=minecraft:zombie id=7 kills=1
+[16:54:38]   await client log /FARMBOT_EVENT MOBFARM_DONE/ (timeout 200s)
+[16:54:51]     matched: [16:54:50] [Render thread/INFO]: FARMBOT_EVENT MOBFARM_DONE reason=item_target minutes=0 kills=10 collected=13 deposits=0 top=rotten_flesh:9,arrow:3,bone:1
+[16:54:51]   await client log /FARMBOT_EVENT TASK_DONE/ (timeout 60s)
+[16:54:51]     matched: [16:54:50] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE mobfarm minecraft:rotten_flesh 3 collected 9 rotten_flesh (target 3)
+[16:54:51]   wait 3.0s
+[16:54:54]   rcon> data modify block 1 -60 -2 Items set value []
+           < Nothing changed. The specified properties already have these values
+[16:54:54]   rcon> execute if blocks -12 -63 -12 12 -57 12 84 -63 -12 all
+           < Test passed. Count: 4375
+[16:54:54]   rcon> execute if block -1 -60 0 minecraft:oak_door[open=false]
+           < Test passed
+[16:54:55]   chat (console)> tell FarmBotTest !fb stop
+[16:54:55]   wait 2.0s
+[16:54:57]   rcon> kill @e[type=!minecraft:player]
+           < No entity was found
+[16:54:57]   chat (console)> tell FarmBotTest !fb setraidspot clear
+[16:54:57]   chat (console)> tell FarmBotTest !fb setraidchest clear
+[16:54:57]   chat (console)> tell FarmBotTest !fb setmobspot clear
+[16:54:57]   chat (console)> tell FarmBotTest !fb setmobchest clear
+[16:54:57]   rcon> gamerule minecraft:random_tick_speed 3
+           < Game rule random_tick_speed is now set to 3
+[16:54:57] === S23e mobfarm avoids a door: PASS (45.8s)
+[16:54:57]   forbid server log /<FarmBotTest> /
+[16:54:57]   forbid client log /FarmBot reply \[(?!console\]|Freonik\])/
+[16:54:57]   forbid client log /No player was found/

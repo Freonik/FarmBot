@@ -1,0 +1,36 @@
+[16:53:30] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[16:53:30] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[16:53:30] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[16:53:30] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[16:53:30] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[16:53:30] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[16:53:30] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[16:53:30] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[16:53:30] [Render thread/INFO]: Command from console: setmobspot clear
+[16:53:30] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[16:53:30] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[16:53:30] [Render thread/INFO]: Command from console: setmobchest clear
+[16:53:30] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[16:53:30] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[16:53:34] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[16:53:34] [Render thread/INFO]: Command from console: sethome
+[16:53:34] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[16:53:34] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[16:53:41] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb webs 3
+[16:53:41] [Render thread/INFO]: Command from console: webs 3
+[16:53:41] [Render thread/INFO]: FARMBOT_EVENT TASK_STARTED webs 3
+[16:53:41] [Render thread/INFO]: FarmBot reply [console]: Started: webs 3
+[16:53:41] [Render thread/INFO]: [System] [CHAT] [FarmBot] Started: webs 3
+[16:53:41] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[16:53:45] [baritone-pool-2/INFO]: [STDOUT]: 1598241 movements considered
+[16:53:45] [baritone-pool-2/INFO]: [STDOUT]: Open set size: 6946
+[16:53:45] [baritone-pool-2/INFO]: [STDOUT]: PathNode map size: 79599
+[16:53:45] [baritone-pool-2/INFO]: [STDOUT]: 111430 nodes per second
+[16:53:47] [Render thread/INFO]: FARMBOT_EVENT TASK_DONE webs 3 collected=3
+[16:53:47] [Render thread/INFO]: FarmBot reply [console]: Done: webs 3 - collected=3
+[16:53:47] [Render thread/INFO]: [System] [CHAT] [FarmBot] Done: webs 3 - collected=3
+[16:53:47] [Render thread/INFO]: Restored original Baritone settings
+[16:53:48] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[16:53:48] [Render thread/INFO]: Command from console: stop
+[16:53:48] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[16:53:48] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.

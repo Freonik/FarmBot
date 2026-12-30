@@ -1,0 +1,46 @@
+[16:55:27] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidspot clear
+[16:55:27] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setraidchest clear
+[16:55:27] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobspot clear
+[16:55:27] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb setmobchest clear
+[16:55:27] [Render thread/INFO]: FarmBot reply [console]: Raid spot cleared - its farm protection zone is off
+[16:55:27] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid spot cleared - its farm protection zone is off
+[16:55:27] [Render thread/INFO]: FarmBot reply [console]: Raid chest cleared
+[16:55:27] [Render thread/INFO]: [System] [CHAT] [FarmBot] Raid chest cleared
+[16:55:27] [Render thread/INFO]: Command from console: setmobspot clear
+[16:55:27] [Render thread/INFO]: FarmBot reply [console]: Mob spot cleared
+[16:55:27] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob spot cleared
+[16:55:27] [Render thread/INFO]: Command from console: setmobchest clear
+[16:55:27] [Render thread/INFO]: FarmBot reply [console]: Mob chest cleared - deposits go to the home chests
+[16:55:27] [Render thread/INFO]: [System] [CHAT] [FarmBot] Mob chest cleared - deposits go to the home chests
+[16:55:32] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb sethome
+[16:55:32] [Render thread/INFO]: Command from console: sethome
+[16:55:32] [Render thread/INFO]: FarmBot reply [console]: Home set to 0 -60 40 (minecraft:overworld)
+[16:55:32] [Render thread/INFO]: [System] [CHAT] [FarmBot] Home set to 0 -60 40 (minecraft:overworld)
+[16:55:37] [Render thread/INFO]: totem: moved a totem into the offhand
+[16:55:41] [Render thread/INFO]: totem: shield into the offhand (shulkers near)
+[16:55:41] [Render thread/INFO]: Applied FarmBot Baritone settings (itemSaver, allowInventory, protected containers, no parkour)
+[16:55:42] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=55 hp=30 weapon=diamond_sword
+[16:55:42] [baritone-cache-maintenance/INFO]: [STDOUT]: Saving region -1,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:55:42] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saving region 0,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:55:42] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saving region -1,-1 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:55:42] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saving region 0,0 to disk /tmp/e2e-work/game/baritone/127.0.0.1_25565/minecraft/overworld_384/cache
+[16:55:42] [ForkJoinPool.commonPool-worker-3/INFO]: [STDOUT]: Saved region successfully
+[16:55:42] [ForkJoinPool.commonPool-worker-1/INFO]: [STDOUT]: Saved region successfully
+[16:55:42] [baritone-cache-maintenance/INFO]: [STDOUT]: Saved region successfully
+[16:55:42] [ForkJoinPool.commonPool-worker-4/INFO]: [STDOUT]: Saved region successfully
+[16:55:42] [baritone-cache-maintenance/INFO]: [STDOUT]: World save of 4 regions took 18ms
+[16:55:42] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=55 hp=24 weapon=diamond_sword
+[16:55:43] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=55 hp=18 weapon=diamond_sword
+[16:55:43] [Render thread/INFO]: shield: raised against a shulker bullet
+[16:55:43] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=55 hp=12 weapon=diamond_sword
+[16:55:44] [Render thread/INFO]: FARMBOT_EVENT ATTACKED minecraft:shulker id=55 hp=5 weapon=diamond_sword
+[16:55:44] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Monster Hunter]
+[16:55:44] [Render thread/INFO]: Loaded 97 advancements
+[16:55:44] [Render thread/INFO]: Restored original Baritone settings
+[16:55:46] [Render thread/INFO]: shield: raised against a shulker bullet
+[16:55:48] [Render thread/INFO]: [System] [CHAT] FarmBotTest has made the advancement [Not Today, Thank You]
+[16:55:48] [Render thread/INFO]: Loaded 99 advancements
+[16:55:55] [Render thread/INFO]: [System] [CHAT] Server whispers to you: !fb stop
+[16:55:55] [Render thread/INFO]: Command from console: stop
+[16:55:55] [Render thread/INFO]: FarmBot reply [console]: Stopped everything.
+[16:55:55] [Render thread/INFO]: [System] [CHAT] [FarmBot] Stopped everything.
