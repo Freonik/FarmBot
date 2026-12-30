@@ -1,0 +1,5 @@
+== .tmp.tmp.kP2ssPCr3E.com.mojang.renderpearl.backend.vulkan.VulkanBackend
+== .tmp.tmp.kP2ssPCr3E.net.minecraft.client.Minecraft
+== .tmp.tmp.kP2ssPCr3E.net.minecraft.client.Options
+== .tmp.tmp.kP2ssPCr3E.net.minecraft.client.gui.screens.options.VideoSettingsScreen
+== .tmp.tmp.kP2ssPCr3E.net.minecraft.util.datafix.fixes.OptionsForceDefaultGraphicsApiFix

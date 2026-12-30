@@ -1,0 +1,6 @@
+headlessmc-application 3.0.0-RC9 on JVM (powered by Quarkus 3.40.1.2) started in 0.639s. 
+Profile prod activated. 
+Installed features: [cache, cdi, picocli, rest-client, rest-client-jackson, smallrye-context-propagation, vertx]
+name          uuid                                   type   provider
+FarmBotTest   460cab61-f485-49e6-ac3e-24b897a28f9e   msa    offline
+headlessmc-application stopped in 0.034s

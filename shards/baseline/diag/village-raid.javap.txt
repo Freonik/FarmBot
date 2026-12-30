@@ -1,0 +1,281 @@
+  public boolean isVillage(net.minecraft.core.BlockPos);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: iconst_1
+         3: invokevirtual #1988               // Method isCloseToVillage:(Lnet/minecraft/core/BlockPos;I)Z
+         6: ireturn
+
+  public boolean isVillage(net.minecraft.core.SectionPos);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: invokevirtual #1992               // Method net/minecraft/core/SectionPos.center:()Lnet/minecraft/core/BlockPos;
+         5: invokevirtual #1995               // Method isVillage:(Lnet/minecraft/core/BlockPos;)Z
+         8: ireturn
+
+        13: invokevirtual #2002               // Method sectionsToVillage:(Lnet/minecraft/core/SectionPos;)I
+        16: iload_2
+        17: if_icmpgt     24
+        20: iconst_1
+        21: goto          25
+        24: iconst_0
+        25: ireturn
+
+  public int sectionsToVillage(net.minecraft.core.SectionPos);
+    Code:
+         0: aload_0
+         1: invokevirtual #1035               // Method getPoiManager:()Lnet/minecraft/world/entity/ai/village/poi/PoiManager;
+         4: aload_1
+         5: invokevirtual #2006               // Method net/minecraft/world/entity/ai/village/poi/PoiManager.sectionsToVillage:(Lnet/minecraft/core/SectionPos;)I
+         8: ireturn
+
+== PoiManager
+  public static final int MAX_VILLAGE_DISTANCE = 6;
+
+  public static final int VILLAGE_SECTION_SIZE = 1;
+
+  public int sectionsToVillage(net.minecraft.core.SectionPos);
+    Code:
+         0: aload_0
+         1: getfield      #54                 // Field distanceTracker:Lnet/minecraft/world/entity/ai/village/poi/PoiManager$DistanceTracker;
+         4: invokevirtual #271                // Method net/minecraft/world/entity/ai/village/poi/PoiManager$DistanceTracker.runAllUpdates:()V
+         7: aload_0
+         8: getfield      #54                 // Field distanceTracker:Lnet/minecraft/world/entity/ai/village/poi/PoiManager$DistanceTracker;
+        11: aload_1
+        12: invokevirtual #274                // Method net/minecraft/core/SectionPos.asLong:()J
+        15: invokevirtual #276                // Method net/minecraft/world/entity/ai/village/poi/PoiManager$DistanceTracker.getLevel:(J)I
+        18: ireturn
+
+  private boolean isVillageCenter(long);
+    Code:
+         0: aload_0
+         1: lload_1
+         2: invokevirtual #280                // Method get:(J)Ljava/util/Optional;
+         5: astore_3
+         6: aload_3
+         7: ifnonnull     12
+        10: iconst_0
+        11: ireturn
+        12: aload_3
+        13: invokedynamic #282,  0            // InvokeDynamic #27:apply:()Ljava/util/function/Function;
+        18: invokevirtual #211                // Method java/util/Optional.map:(Ljava/util/function/Function;)Ljava/util/Optional;
+        21: iconst_0
+        22: invokestatic  #257                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+        25: invokevirtual #261                // Method java/util/Optional.orElse:(Ljava/lang/Object;)Ljava/lang/Object;
+        28: checkcast     #248                // class java/lang/Boolean
+        31: invokevirtual #250                // Method java/lang/Boolean.booleanValue:()Z
+        34: ireturn
+
+  private static java.lang.Boolean lambda$isVillageCenter$0(net.minecraft.world.entity.ai.village.poi.PoiSection);
+    Code:
+         0: aload_0
+         1: invokedynamic #441,  0            // InvokeDynamic #41:test:()Ljava/util/function/Predicate;
+         6: getstatic     #442                // Field net/minecraft/world/entity/ai/village/poi/PoiManager$Occupancy.IS_OCCUPIED:Lnet/minecraft/world/entity/ai/village/poi/PoiManager$Occupancy;
+         9: invokevirtual #445                // Method net/minecraft/world/entity/ai/village/poi/PoiSection.getRecords:(Ljava/util/function/Predicate;Lnet/minecraft/world/entity/ai/village/poi/PoiManager$Occupancy;)Ljava/util/stream/Stream;
+        12: invokeinterface #449,  1          // InterfaceMethod java/util/stream/Stream.findAny:()Ljava/util/Optional;
+        17: invokevirtual #452                // Method java/util/Optional.isPresent:()Z
+        20: invokestatic  #257                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+        23: areturn
+
+  private static boolean lambda$isVillageCenter$1(net.minecraft.core.Holder);
+    Code:
+         0: aload_0
+         1: getstatic     #455                // Field net/minecraft/tags/PoiTypeTags.VILLAGE:Lnet/minecraft/tags/TagKey;
+         4: invokeinterface #461,  2          // InterfaceMethod net/minecraft/core/Holder.is:(Lnet/minecraft/tags/TagKey;)Z
+         9: ireturn
+
+== PoiTypeTags
+Compiled from "PoiTypeTags.java"
+public class net.minecraft.tags.PoiTypeTags {
+  public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.ai.village.poi.PoiType> ACQUIRABLE_JOB_SITE;
+
+  public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.ai.village.poi.PoiType> VILLAGE;
+
+  public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.ai.village.poi.PoiType> BEE_HOME;
+
+  private net.minecraft.tags.PoiTypeTags();
+    Code:
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+
+  private static net.minecraft.tags.TagKey<net.minecraft.world.entity.ai.village.poi.PoiType> create(java.lang.String);
+    Code:
+         0: getstatic     #7                  // Field net/minecraft/core/registries/Registries.POINT_OF_INTEREST_TYPE:Lnet/minecraft/resources/ResourceKey;
+         3: aload_0
+         4: invokestatic  #13                 // Method net/minecraft/resources/Identifier.withDefaultNamespace:(Ljava/lang/String;)Lnet/minecraft/resources/Identifier;
+         7: invokestatic  #19                 // Method net/minecraft/tags/TagKey.create:(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/resources/Identifier;)Lnet/minecraft/tags/TagKey;
+        10: areturn
+
+  static {};
+    Code:
+         0: ldc           #25                 // String acquirable_job_site
+         2: invokestatic  #27                 // Method create:(Ljava/lang/String;)Lnet/minecraft/tags/TagKey;
+         5: putstatic     #32                 // Field ACQUIRABLE_JOB_SITE:Lnet/minecraft/tags/TagKey;
+         8: ldc           #36                 // String village
+        10: invokestatic  #27                 // Method create:(Ljava/lang/String;)Lnet/minecraft/tags/TagKey;
+        13: putstatic     #38                 // Field VILLAGE:Lnet/minecraft/tags/TagKey;
+        16: ldc           #41                 // String bee_home
+        18: invokestatic  #27                 // Method create:(Ljava/lang/String;)Lnet/minecraft/tags/TagKey;
+        21: putstatic     #43                 // Field BEE_HOME:Lnet/minecraft/tags/TagKey;
+        24: return
+}
+== Raids
+  public net.minecraft.world.entity.raid.Raid createOrExtendRaid(net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos);
+    Code:
+         0: aload_1
+         1: invokevirtual #141                // Method net/minecraft/server/level/ServerPlayer.isSpectator:()Z
+         4: ifeq          9
+         7: aconst_null
+         8: areturn
+         9: aload_1
+        10: invokevirtual #146                // Method net/minecraft/server/level/ServerPlayer.level:()Lnet/minecraft/server/level/ServerLevel;
+        13: astore_3
+        14: aload_3
+        15: invokevirtual #98                 // Method net/minecraft/server/level/ServerLevel.getGameRules:()Lnet/minecraft/world/level/gamerules/GameRules;
+        18: getstatic     #104                // Field net/minecraft/world/level/gamerules/GameRules.RAIDS:Lnet/minecraft/world/level/gamerules/GameRule;
+        21: invokevirtual #110                // Method net/minecraft/world/level/gamerules/GameRules.get:(Lnet/minecraft/world/level/gamerules/GameRule;)Ljava/lang/Object;
+        24: checkcast     #113                // class java/lang/Boolean
+        27: invokevirtual #115                // Method java/lang/Boolean.booleanValue:()Z
+        30: ifne          35
+        33: aconst_null
+        34: areturn
+        35: aload_3
+        36: invokevirtual #150                // Method net/minecraft/server/level/ServerLevel.environmentAttributes:()Lnet/minecraft/world/attribute/EnvironmentAttributeSystem;
+        39: getstatic     #154                // Field net/minecraft/world/attribute/EnvironmentAttributes.CAN_START_RAID:Lnet/minecraft/world/attribute/EnvironmentAttribute;
+        42: aload_2
+        43: invokevirtual #160                // Method net/minecraft/world/attribute/EnvironmentAttributeSystem.getValue:(Lnet/minecraft/world/attribute/EnvironmentAttribute;Lnet/minecraft/core/BlockPos;)Ljava/lang/Object;
+        46: checkcast     #113                // class java/lang/Boolean
+        49: invokevirtual #115                // Method java/lang/Boolean.booleanValue:()Z
+        52: ifne          57
+        55: aconst_null
+        56: areturn
+        57: aload_3
+        58: invokevirtual #165                // Method net/minecraft/server/level/ServerLevel.getPoiManager:()Lnet/minecraft/world/entity/ai/village/poi/PoiManager;
+        61: invokedynamic #169,  0            // InvokeDynamic #0:test:()Ljava/util/function/Predicate;
+        66: aload_2
+        67: bipush        64
+        69: getstatic     #173                // Field net/minecraft/world/entity/ai/village/poi/PoiManager$Occupancy.IS_OCCUPIED:Lnet/minecraft/world/entity/ai/village/poi/PoiManager$Occupancy;
+        72: invokevirtual #179                // Method net/minecraft/world/entity/ai/village/poi/PoiManager.getInRange:(Ljava/util/function/Predicate;Lnet/minecraft/core/BlockPos;ILnet/minecraft/world/entity/ai/village/poi/PoiManager$Occupancy;)Ljava/util/stream/Stream;
+        75: invokeinterface #185,  1          // InterfaceMethod java/util/stream/Stream.toList:()Ljava/util/List;
+        80: astore        4
+        82: iconst_0
+        83: istore        5
+        85: getstatic     #191                // Field net/minecraft/world/phys/Vec3.ZERO:Lnet/minecraft/world/phys/Vec3;
+        88: astore        6
+        90: aload         4
+        92: invokeinterface #23,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+        97: astore        7
+        99: aload         7
+       101: invokeinterface #29,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+       106: ifeq          159
+       109: aload         7
+       111: invokeinterface #35,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+       116: checkcast     #197                // class net/minecraft/world/entity/ai/village/poi/PoiRecord
+       119: astore        8
+       121: aload         8
+       123: invokevirtual #199                // Method net/minecraft/world/entity/ai/village/poi/PoiRecord.getPos:()Lnet/minecraft/core/BlockPos;
+       126: astore        9
+       128: aload         6
+       130: aload         9
+       132: invokevirtual #203                // Method net/minecraft/core/BlockPos.getX:()I
+       135: i2d
+       136: aload         9
+       138: invokevirtual #208                // Method net/minecraft/core/BlockPos.getY:()I
+       141: i2d
+       142: aload         9
+       144: invokevirtual #211                // Method net/minecraft/core/BlockPos.getZ:()I
+       147: i2d
+       148: invokevirtual #214                // Method net/minecraft/world/phys/Vec3.add:(DDD)Lnet/minecraft/world/phys/Vec3;
+       151: astore        6
+       153: iinc          5, 1
+       156: goto          99
+       159: iload         5
+       161: ifle          186
+       164: aload         6
+       166: dconst_1
+       167: iload         5
+       169: i2d
+       170: ddiv
+       171: invokevirtual #218                // Method net/minecraft/world/phys/Vec3.scale:(D)Lnet/minecraft/world/phys/Vec3;
+       174: astore        6
+       176: aload         6
+       178: invokestatic  #222                // Method net/minecraft/core/BlockPos.containing:(Lnet/minecraft/core/Position;)Lnet/minecraft/core/BlockPos;
+       181: astore        7
+       183: goto          189
+       186: aload_2
+       187: astore        7
+       189: aload_0
+       190: aload_3
+       191: aload         7
+       193: invokevirtual #226                // Method getOrCreateRaid:(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/entity/raid/Raid;
+       196: astore        8
+       198: aload         8
+       200: invokevirtual #230                // Method net/minecraft/world/entity/raid/Raid.isStarted:()Z
+       203: ifne          236
+       206: aload_0
+       207: getfield      #10                 // Field raidMap:Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;
+       210: aload         8
+       212: invokeinterface #233,  2          // InterfaceMethod it/unimi/dsi/fastutil/ints/Int2ObjectMap.containsValue:(Ljava/lang/Object;)Z
+       217: ifne          236
+       220: aload_0
+       221: getfield      #10                 // Field raidMap:Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;
+       224: aload_0
+       225: invokevirtual #237                // Method getUniqueId:()I
+       228: aload         8
+       230: invokeinterface #48,  3           // InterfaceMethod it/unimi/dsi/fastutil/ints/Int2ObjectMap.put:(ILjava/lang/Object;)Ljava/lang/Object;
+       235: pop
+       236: aload         8
+       238: invokevirtual #230                // Method net/minecraft/world/entity/raid/Raid.isStarted:()Z
+       241: ifeq          257
+       244: aload         8
+       246: invokevirtual #240                // Method net/minecraft/world/entity/raid/Raid.getRaidOmenLevel:()I
+       249: aload         8
+       251: invokevirtual #243                // Method net/minecraft/world/entity/raid/Raid.getMaxRaidOmenLevel:()I
+       254: if_icmpge     264
+       257: aload         8
+       259: aload_1
+       260: invokevirtual #246                // Method net/minecraft/world/entity/raid/Raid.absorbRaidOmen:(Lnet/minecraft/server/level/ServerPlayer;)Z
+       263: pop
+       264: aload_0
+       265: invokevirtual #20                 // Method setDirty:()V
+       268: aload         8
+       270: areturn
+
+  private static boolean lambda$createOrExtendRaid$0(net.minecraft.core.Holder);
+    Code:
+         0: aload_0
+         1: getstatic     #327                // Field net/minecraft/tags/PoiTypeTags.VILLAGE:Lnet/minecraft/tags/TagKey;
+         4: invokeinterface #333,  2          // InterfaceMethod net/minecraft/core/Holder.is:(Lnet/minecraft/tags/TagKey;)Z
+         9: ireturn
+
+== poi_type tags in the client jar
+{
+  "values": [
+    "minecraft:armorer",
+    "minecraft:butcher",
+    "minecraft:cartographer",
+    "minecraft:cleric",
+    "minecraft:farmer",
+    "minecraft:fisherman",
+    "minecraft:fletcher",
+    "minecraft:leatherworker",
+    "minecraft:librarian",
+    "minecraft:mason",
+    "minecraft:shepherd",
+    "minecraft:toolsmith",
+    "minecraft:weaponsmith"
+  ]
+}{
+  "values": [
+    "minecraft:beehive",
+    "minecraft:bee_nest"
+  ]
+}{
+  "values": [
+    "#minecraft:acquirable_job_site",
+    "minecraft:home",
+    "minecraft:meeting"
+  ]
+}

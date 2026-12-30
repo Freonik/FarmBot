@@ -1,0 +1,97 @@
+{
+  "result": "PASS",
+  "plan": [
+    {
+      "name": "end",
+      "only": "EL3,EL5",
+      "owner": false,
+      "exclude": ""
+    },
+    {
+      "name": "shulker",
+      "only": "SHD1",
+      "owner": false,
+      "exclude": ""
+    },
+    {
+      "name": "baseline",
+      "only": "S0",
+      "owner": false,
+      "exclude": "farmbot"
+    }
+  ],
+  "results": [
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.6,
+      "shard": "end"
+    },
+    {
+      "id": "EL3",
+      "name": "fly: main island to an outer island with rockets from a shulker",
+      "status": "PASS",
+      "reason": "",
+      "duration": 109.3,
+      "shard": "end"
+    },
+    {
+      "id": "EL5",
+      "name": "elytra: full inventory, rockets from the shulker, land straight on the ship's deck",
+      "status": "PASS",
+      "reason": "",
+      "duration": 159.9,
+      "shard": "end"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "end"
+    },
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.1,
+      "shard": "shulker"
+    },
+    {
+      "id": "SHD1",
+      "name": "shield up against shulker bullets",
+      "status": "PASS",
+      "reason": "",
+      "duration": 26.7,
+      "shard": "shulker"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "shulker"
+    },
+    {
+      "id": "S0",
+      "name": "smoke",
+      "status": "PASS",
+      "reason": "",
+      "duration": 31.6,
+      "shard": "baseline"
+    },
+    {
+      "id": "LOG",
+      "name": "full client log scan (mixin/crash)",
+      "status": "PASS",
+      "reason": "",
+      "duration": 0,
+      "shard": "baseline"
+    }
+  ]
+}
