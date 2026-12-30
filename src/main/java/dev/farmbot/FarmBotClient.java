@@ -24,12 +24,24 @@ public final class FarmBotClient implements ClientModInitializer {
 		return bot;
 	}
 
+	private static volatile boolean openGui;
+
+	public static void requestGui() {
+		openGui = true;
+	}
+
 	@Override
 	public void onInitializeClient() {
 		bot = new FarmBot(FabricLoader.getInstance().getConfigDir().resolve("farmbot.json"));
 
 		ClientTickEvents.START_CLIENT_TICK.register(bot::onStartTick);
 		ClientTickEvents.END_CLIENT_TICK.register(bot::onEndTick);
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			if (openGui && mc.gui.screen() == null) {
+				openGui = false;
+				mc.gui.setScreen(new dev.farmbot.gui.FarmBotScreen(bot));
+			}
+		});
 
 		ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, time) -> {
 			try {
@@ -57,7 +69,12 @@ public final class FarmBotClient implements ClientModInitializer {
 						})
 						.then(ClientCommands.argument("args", StringArgumentType.greedyString())
 								.executes(c -> {
-									bot.queueLocalCommand(StringArgumentType.getString(c, "args"));
+									String a = StringArgumentType.getString(c, "args").trim();
+									if (a.equalsIgnoreCase("gui") || a.equalsIgnoreCase("menu")) {
+										openGui = true; // next tick: the chat screen is still closing now
+										return 1;
+									}
+									bot.queueLocalCommand(a);
 									return 1;
 								}))));
 

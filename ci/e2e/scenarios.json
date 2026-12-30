@@ -4902,6 +4902,41 @@
      "wait": 3
     }
    ]
+  },
+  {
+   "id": "GUI1",
+   "name": "gui: the FarmBot menu opens (both pages) without errors",
+   "shard": "baseline",
+   "requires": [
+    "farmbot"
+   ],
+   "timeout": 60,
+   "steps": [
+    {
+     "mark": "g"
+    },
+    {
+     "chat": "gui"
+    },
+    {
+     "await_log": "Opening the FarmBot menu",
+     "timeout": 15,
+     "from": "g"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "screenshot": "GUI1-menu"
+    },
+    {
+     "forbid_log": "(?i)exception|crash",
+     "from": "g"
+    },
+    {
+     "rcon": "say done"
+    }
+   ]
   }
  ]
 }

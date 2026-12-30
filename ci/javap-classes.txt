@@ -1,6 +1,0 @@
-net.minecraft.client.gui.screens.Screen
-net.minecraft.client.gui.components.Button
-net.minecraft.client.gui.components.Button$Builder
-net.minecraft.client.gui.components.EditBox
-net.minecraft.client.gui.components.AbstractWidget
-net.minecraft.client.gui.components.Tooltip

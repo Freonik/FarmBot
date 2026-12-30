@@ -33,7 +33,7 @@ public final class CommandParser {
 		}
 	}
 
-	public static final String USAGE = "Commands: mine <block|alias> [count] [caves|strip|auto] [y10-20], wood [count], farm [loops], setfield [radius], "
+	public static final String USAGE = "Commands: (/farmbot gui = menu) mine <block|alias> [count] [caves|strip|auto] [y10-20], wood [count], farm [loops], setfield [radius], "
 			+ "animals [type], setpen [radius], webs [count], give <item|all> [count], stop, pause, resume, status, "
 			+ "sethome, home, deposit, follow <player>, come, hud, help, craft <item> [count], smelt [item|all] [count], "
 			+ "xp <levels> [ores|mobfarm|auto], setxpspot [clear], breeze [rods], setbreeze [x y z], raid [raids|<minutes>m], setraidspot [x y z | clear], setraidchest [clear], setraidkill [x y z | clear], "

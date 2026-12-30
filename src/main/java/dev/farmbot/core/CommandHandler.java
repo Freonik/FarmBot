@@ -92,6 +92,11 @@ public final class CommandHandler {
 		if (handleMsgs(ctx, line, reply)) {
 			return;
 		}
+		if (line.trim().equalsIgnoreCase("gui") || line.trim().equalsIgnoreCase("menu")) {
+			dev.farmbot.FarmBotClient.requestGui();
+			ctx.chat().reply(reply, "Opening the FarmBot menu");
+			return;
+		}
 		if (dev.farmbot.seed.SeedCommands.handle(ctx, line, reply)) {
 			return;
 		}
